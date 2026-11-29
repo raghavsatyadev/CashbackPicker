@@ -1,10 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -17,7 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -119,20 +116,16 @@ internal fun shortIssuer(issuer: String): String {
 
 private fun Color.darken(f: Float) = Color(red * f, green * f, blue * f, alpha)
 
-/** A diagonal highlight that crosses the card every few seconds (decorative loop: linear tween). */
+/** A diagonal highlight that sweeps across the card once when it appears (one-shot, linear). */
 @Composable
 private fun Modifier.sheen(): Modifier {
   if (!LocalAnimationsEnabled.current) return this
-  val t by
-    rememberInfiniteTransition(label = "sheen")
-      .animateFloat(
-        initialValue = -1f,
-        targetValue = 2.5f,
-        animationSpec = infiniteRepeatable(tween(4200, easing = LinearEasing), RepeatMode.Restart),
-        label = "sheen",
-      )
+  val sweep = remember { Animatable(-1f) }
+  LaunchedEffect(Unit) { sweep.animateTo(2.5f, tween(1400, delayMillis = 250, easing = LinearEasing)) }
   return drawWithContent {
     drawContent()
+    val t = sweep.value
+    if (t >= 2.5f) return@drawWithContent
     val x = size.width * t
     drawRect(
       Brush.linearGradient(

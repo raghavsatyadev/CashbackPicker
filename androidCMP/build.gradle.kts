@@ -4,6 +4,7 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.multiplatform)
   alias(libs.plugins.compose.compiler)
+  alias(libs.plugins.baselineprofile)
 }
 
 kotlin { jvmToolchain(21) }
@@ -68,6 +69,14 @@ android {
         signingConfig = signingConfigs.getByName("release")
       }
     }
+    // Minified like release but installable without secret.properties: used for R8 launch checks
+    // and by :baselineprofile (cold start, Lottie frame time). Same app id as release.
+    create("benchmark") {
+      initWith(getByName("release"))
+      matchingFallbacks += listOf("release")
+      signingConfig = signingConfigs.getByName("debug")
+      isDebuggable = false
+    }
   }
   packaging { resources { excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin") } }
 }
@@ -78,5 +87,7 @@ dependencies {
   implementation(libs.compose.foundation.mp)
   implementation(libs.compose.material3.mp)
   implementation(libs.koin.android)
+  implementation(libs.androidx.profileinstaller)
+  "baselineProfile"(projects.baselineprofile)
   debugImplementation(libs.compose.ui.tooling)
 }

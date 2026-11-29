@@ -1,1 +1,10 @@
-# kotlinx.serialization keeps its generated serializers through its own consumer rules.
+# kotlinx.serialization keeps its generated serializers through its own consumer rules, which also
+# covers the Nav3 @Serializable NavKeys saved by rememberNavBackStack. Manifest components
+# (activity, tile service, widget receiver, notification listener, SMS receiver) are kept by AAPT;
+# WorkManager and Koin ship their own consumer rules (Koin here uses no reflection).
+
+# ML Kit finds its component registrars by class name from manifest meta-data and builds them
+# with the no-arg constructor. R8 dropped those constructors (seen on the minified `benchmark`
+# build: "Could not instantiate ...CommonComponentRegistrar"), which breaks QR-from-photo.
+-keep class com.google.mlkit.**.*Registrar { <init>(); }
+-keep class com.google.android.gms.internal.mlkit_vision_barcode.** { <init>(); }

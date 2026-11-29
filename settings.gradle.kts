@@ -22,4 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "CashbackPicker"
 
-include(":composeApp", ":androidCMP")
+include(":composeApp", ":androidCMP", ":baselineprofile")

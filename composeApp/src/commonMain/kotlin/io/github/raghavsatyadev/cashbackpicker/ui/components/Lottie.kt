@@ -129,10 +129,18 @@ fun ScanHero(modifier: Modifier = Modifier) {
   val composition = rememberBundledLottie(LottieFiles.SCAN_HERO)
   val enabled = LocalAnimationsEnabled.current
   val animatable = rememberLottieAnimatable()
-  LaunchedEffect(composition, enabled) {
+  // Stops looping while the app is in the background, then picks up where it left off.
+  var resumed by remember { mutableStateOf(true) }
+  LifecycleResumeEffect(Unit) {
+    resumed = true
+    onPauseOrDispose { resumed = false }
+  }
+  LaunchedEffect(composition, enabled, resumed) {
     val c = composition ?: return@LaunchedEffect
-    if (enabled) animatable.animate(c, iterations = Compottie.IterateForever)
-    else animatable.snapTo(c, progress = 0.25f)
+    when {
+      !enabled -> animatable.snapTo(c, progress = 0.25f)
+      resumed -> animatable.animate(c, iterations = Compottie.IterateForever, continueFromPreviousAnimate = true)
+    }
   }
   val primary = MaterialTheme.colorScheme.primary
   val accent = MaterialTheme.colorScheme.tertiary
