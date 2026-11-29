@@ -8,3 +8,22 @@ plugins {
   alias(libs.plugins.compose.compiler) apply false
   alias(libs.plugins.compose.multiplatform) apply false
 }
+
+// The androidx tooling libs (compose-ui) run ahead of Compose Multiplatform, which still maps
+// foundation/animation to an older androidx release. Mixed Compose versions crash R8 builds at
+// runtime (NoClassDefFoundError: ComposeUiFlags), so keep every androidx Compose core group on one.
+val composeUi: String = libs.versions.compose.ui.get()
+val alignedComposeGroups =
+  setOf("androidx.compose.animation", "androidx.compose.foundation", "androidx.compose.runtime", "androidx.compose.ui")
+
+subprojects {
+  configurations.configureEach {
+    resolutionStrategy.eachDependency {
+      val alignRipple = requested.group == "androidx.compose.material" && requested.name.startsWith("material-ripple")
+      if (requested.group in alignedComposeGroups || alignRipple) {
+        useVersion(composeUi)
+        because("one androidx Compose version across CMP and androidx tooling")
+      }
+    }
+  }
+}
