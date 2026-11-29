@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,13 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -31,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.back
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_disclaimer
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_excluded
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_fee
@@ -43,7 +40,6 @@ import io.github.raghavsatyadev.cashbackpicker.resources.detail_no_rules
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_open
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_points
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_points_cashback
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.MilestoneKind
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
@@ -52,7 +48,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -83,11 +78,7 @@ fun CardDetailContent(
     topBar = {
       TopAppBar(
         title = { Text(base?.name ?: stringResource(Res.string.detail_open)) },
-        navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(painterResource(Res.drawable.ic_arrow_back_filled), stringResource(Res.string.back))
-          }
-        },
+        navigationIcon = { BackArrow(onBack) },
       )
     }
   ) { padding ->
@@ -117,7 +108,8 @@ fun CardDetailContent(
           Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Title(stringResource(Res.string.detail_excluded))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-              card.excluded.forEach { SuggestionChip(onClick = {}, label = { Text(stringResource(it.label())) }) }
+              // Plain pills: these are facts, not actions, so TalkBack shouldn't announce a button.
+              card.excluded.forEach { ExcludedPill(stringResource(it.label())) }
             }
           }
         }
@@ -233,3 +225,14 @@ private fun Title(text: String) =
 
 @Composable
 private fun Body(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 4.dp))
+
+@Composable
+private fun ExcludedPill(text: String) =
+  Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Text(
+      text,
+      style = MaterialTheme.typography.labelLarge,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+    )
+  }

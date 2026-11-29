@@ -34,6 +34,7 @@ val appModule = module {
   single { PendingStore(get()) }
   single { io.github.raghavsatyadev.cashbackpicker.reminders.ReminderLog(get()) }
   single { Tracker(get(), get(), get(), get(), get()) }
+  single { io.github.raghavsatyadev.cashbackpicker.data.BackupService(get(), get(), get(), get()) }
   viewModel { params -> RecommendViewModel(params.get(), get(), get(), get()) }
   viewModel { HomeViewModel(get(), get(), get(), get(), get()) }
   viewModel { WalletViewModel(get(), get(), get()) }

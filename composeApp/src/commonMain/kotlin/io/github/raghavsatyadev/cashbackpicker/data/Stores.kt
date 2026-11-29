@@ -43,6 +43,9 @@ class WalletStore(settings: Settings) {
   private val slot = JsonSlot(settings, "wallet.v1", Wallet.serializer(), Wallet())
   val wallet: StateFlow<Wallet> = slot.flow
 
+  /** Restore: swaps the whole wallet. */
+  fun replaceAll(wallet: Wallet) = slot.update { wallet }
+
   fun toggleCard(cardId: String) = slot.update { w ->
     if (w.ownsCard(cardId)) w.copy(cards = w.cards.filterNot { it.cardId == cardId })
     else w.copy(cards = w.cards + OwnedCard(cardId))

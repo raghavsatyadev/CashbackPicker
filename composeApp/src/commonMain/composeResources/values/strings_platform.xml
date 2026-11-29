@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Onboarding: restricted settings -->
+  <string name="restricted_page_title">One more step for auto-tracking</string>
+  <string name="restricted_page_body">Android blocks SMS and notification access for apps installed from a file. Allow it once so payments can log themselves. Everything stays on this phone.</string>
+  <string name="restricted_step_1">Tap Open App info below</string>
+  <string name="restricted_step_2">Tap the ⋮ menu at the top right</string>
+  <string name="restricted_step_3">Choose "Allow restricted settings" and confirm</string>
+  <string name="restricted_step_4">Come back here</string>
+  <string name="restricted_allowed_title">Restricted settings allowed</string>
+  <string name="restricted_allowed_body">You can turn on SMS and notification tracking in Settings whenever you like.</string>
+  <string name="restricted_check">Done that? Turn on notification access</string>
+  <string name="restricted_later">You can skip this and do it later from Settings.</string>
+  <string name="backup_header">Your data</string>
+  <string name="backup_export">Back up to a file</string>
+  <string name="backup_export_body">Saves your cards, payments and settings as a JSON file you choose. Nothing is uploaded.</string>
+  <string name="backup_restore">Restore from a file</string>
+  <string name="backup_restore_body">Replaces everything here with a backup file.</string>
+  <string name="backup_restore_confirm">Replace your data?</string>
+  <string name="backup_restore_confirm_body">Your cards, payments and settings on this phone will be replaced by the file's. SMS and notification tracking stay off until you turn them on again.</string>
+  <string name="backup_restore_go">Pick file</string>
+  <string name="backup_cancel">Cancel</string>
+  <string name="backup_done">Your data</string>
+  <string name="backup_ok">OK</string>
+  <string name="backup_result_saved">Backup saved.</string>
+  <string name="backup_result_save_failed">Couldn't save the backup. Try another folder.</string>
+  <string name="backup_result_restored">Restored. Turn tracking back on in Settings if you use it.</string>
+  <string name="backup_result_wrong_file">That file isn't a CashbackPicker backup.</string>
+  <string name="backup_result_too_new">That backup is from a newer version of the app. Update the app, then try again.</string>
+  <string name="backup_result_unreadable">Couldn't read that file. It may be damaged or over 5 MB.</string>
+
+  <string name="spoken_rupees">%1$s rupees</string>
+  <string name="spoken_rupee_one">1 rupee</string>
+  <string name="spoken_rupees_paise">%1$s rupees %2$s paise</string>
+  <string name="spoken_minus">minus %1$s</string>
+  <string name="spoken_about">about %1$s</string>
+
+  <string name="nav_home">Home</string>
+  <string name="list_detail_empty">Pick a card to see how it earns</string>
+</resources>

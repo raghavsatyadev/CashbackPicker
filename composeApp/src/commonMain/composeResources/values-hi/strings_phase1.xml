@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_title">सेटिंग</string>
+  <string name="settings_open">सेटिंग</string>
+  <string name="settings_look">रूप-रंग</string>
+  <string name="settings_wallpaper">वॉलपेपर के रंग इस्तेमाल करें</string>
+  <string name="settings_wallpaper_body">ऐप को अपने फ़ोन के वॉलपेपर से मिलाएँ। इनाम सुनहरे ही रहते हैं।</string>
+  <string name="settings_haptics">कंपन</string>
+  <string name="settings_haptics_body">भुगतान, कार्ड जोड़ने या पूर्ववत करने पर हल्का कंपन।</string>
+  <string name="settings_wallet">आपका वॉलेट</string>
+  <string name="settings_edit_wallet">कार्ड और UPI ऐप बदलें</string>
+  <string name="settings_redo_setup">सेटअप फिर से चलाएँ</string>
+  <string name="settings_privacy">निजता</string>
+  <string name="settings_privacy_body">सब कुछ इसी फ़ोन पर रहता है। ऐप कभी आपके कार्ड नंबर नहीं देखता, कभी भुगतान नहीं लेता और जो पढ़ता है उसे कभी अपलोड नहीं करता।</string>
+  <string name="empty_history_title">अभी कोई भुगतान नहीं</string>
+  <string name="empty_history_body">किसी दुकान का QR स्कैन करें और सुझाए विकल्प से भुगतान करें। हर भुगतान और उसकी कमाई यहाँ दिखेगी।</string>
+  <string name="empty_wallet_title">अपने कार्ड जोड़ें</string>
+  <string name="empty_wallet_body">अपने RuPay क्रेडिट कार्ड और UPI ऐप चुनें। कार्ड नंबर की ज़रूरत नहीं।</string>
+  <string name="scanner_unavailable_title">स्कैनर तैयार नहीं है</string>
+  <string name="scanner_unavailable_body">Google का कोड स्कैनर अभी डाउनलोड हो रहा है या इस फ़ोन पर नहीं है। इसके बजाय QR की तस्वीर चुनें या UPI लिंक पेस्ट करें।</string>
+</resources>

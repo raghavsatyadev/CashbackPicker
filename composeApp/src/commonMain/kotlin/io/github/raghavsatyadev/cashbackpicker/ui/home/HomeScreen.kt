@@ -69,6 +69,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_qr_code_scanner_fill
 import io.github.raghavsatyadev.cashbackpicker.resources.rounded_image_24
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ScanHero
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
+import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
@@ -400,6 +402,7 @@ private fun SetupCard(onWallet: () -> Unit) {
 @Composable
 private fun MonthCard(state: HomeUiState, onClick: () -> Unit) {
   val counted by animateCountUp(state.earnedThisMonth)
+  val speech = rememberRupeeSpeech()
   Surface(
     color = MaterialTheme.colorScheme.primaryContainer,
     shape = MaterialTheme.shapes.extraLarge,
@@ -410,6 +413,7 @@ private fun MonthCard(state: HomeUiState, onClick: () -> Unit) {
       Text(stringResource(Res.string.home_month_title), style = MaterialTheme.typography.titleSmall)
       Text(
         formatRupees(counted.toDouble()),
+        Modifier.spokenAs(speech.speak(state.earnedThisMonth)),
         style = MaterialTheme.typography.displaySmall,
         fontWeight = FontWeight.Bold,
       )
@@ -424,13 +428,15 @@ private fun MonthCard(state: HomeUiState, onClick: () -> Unit) {
 
 @Composable
 private fun RecentRow(p: LoggedPayment, modifier: Modifier) {
+  val speech = rememberRupeeSpeech()
   ListItem(
     modifier = modifier,
     headlineContent = { Text(p.payeeName ?: p.payeeVpa, maxLines = 1) },
-    supportingContent = { Text(formatRupees(p.amount)) },
+    supportingContent = { Text(formatRupees(p.amount), Modifier.spokenAs(speech.speak(p.amount))) },
     trailingContent = {
       Text(
         "+" + formatRupees(p.earned),
+        Modifier.spokenAs("+" + speech.speak(p.earned)),
         color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.SemiBold,
       )

@@ -126,6 +126,7 @@ fun CelebrationOverlay(earned: Double, via: String, onDismiss: () -> Unit) {
       )
       Text(
         formatRupees(counted.toDouble()),
+        Modifier.spokenAs(rememberRupeeSpeech().speak(earned)),
         style = MaterialTheme.typography.displayMedium,
         fontWeight = FontWeight.Bold,
         color = s.primary,

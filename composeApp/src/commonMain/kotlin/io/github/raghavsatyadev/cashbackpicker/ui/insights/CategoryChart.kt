@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
+import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
@@ -44,6 +46,7 @@ internal fun CategoryChart(rows: List<Pair<Category, Double>>, modifier: Modifie
   if (rows.isEmpty()) return
   val names = rows.map { (c, _) -> stringResource(c.label()).replaceFirstChar { it.uppercase() } }
   val values = rows.map { (_, v) -> formatRupees(v) }
+  val speech = rememberRupeeSpeech()
   val max = rows.maxOf { it.second }.coerceAtLeast(0.01)
   val measurer = rememberTextMeasurer()
   val scheme = MaterialTheme.colorScheme
@@ -55,7 +58,7 @@ internal fun CategoryChart(rows: List<Pair<Category, Double>>, modifier: Modifie
   val animate = LocalAnimationsEnabled.current
   val growSpec = AppMotion.spatial<Float>()
   LaunchedEffect(rows, animate) { if (animate) grow.animateTo(1f, growSpec) else grow.snapTo(1f) }
-  val description = names.zip(values).joinToString(", ") { (n, v) -> "$n $v" }
+  val description = names.zip(values).joinToString(", ") { (n, v) -> "$n ${speech.speakIn(v)}" }
   val height = ROW_HEIGHT * rows.size + ROW_GAP * (rows.size - 1)
   Canvas(modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
     val rowH = ROW_HEIGHT.toPx()

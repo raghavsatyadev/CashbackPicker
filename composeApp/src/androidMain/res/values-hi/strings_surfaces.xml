@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Phase 5 surfaces outside the Compose UI (tile, widget, shortcuts); the in-app rows live in composeResources. -->
+  <string name="tile_label">स्कैन और भुगतान</string>
+  <string name="tile_subtitle">सबसे अच्छा कार्ड पहले</string>
+  <string name="widget_name">इस महीने का कैशबैक</string>
+  <string name="widget_description">इस महीने का कैशबैक, दुकानों के लिए आपका सबसे अच्छा कार्ड और स्कैन बटन।</string>
+  <string name="widget_earned_label">इस महीने कमाए</string>
+  <string name="widget_best">दुकानों पर सबसे अच्छा: %1$s · %2$s</string>
+  <string name="widget_best_via">दुकानों पर सबसे अच्छा: %1$s · %2$s, %3$s से</string>
+  <string name="widget_no_cards">सबसे अच्छा विकल्प देखने के लिए कार्ड जोड़ें</string>
+  <string name="widget_scan">स्कैन</string>
+  <string name="widget_photo">फ़ोटो</string>
+  <string name="widget_paste">पेस्ट</string>
+  <string name="shortcut_scan_short">QR स्कैन करें</string>
+  <string name="shortcut_scan_long">QR स्कैन करें और सबसे अच्छा कार्ड चुनें</string>
+  <string name="shortcut_paste_short">लिंक पेस्ट करें</string>
+  <string name="shortcut_paste_long">क्लिपबोर्ड से UPI लिंक पेस्ट करें</string>
+  <string name="shortcut_photo_short">फ़ोटो से स्कैन</string>
+  <string name="shortcut_photo_long">फ़ोटो से QR पढ़ें</string>
+  <string name="shortcut_disabled">इसे इस्तेमाल करने के लिए CashbackPicker खोलें</string>
+</resources>

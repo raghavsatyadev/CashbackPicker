@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.history
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +27,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.back
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_bank
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_search_history
@@ -36,12 +34,13 @@ import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_body
 import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_title
 import io.github.raghavsatyadev.cashbackpicker.resources.history_summary
 import io.github.raghavsatyadev.cashbackpicker.resources.history_title
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.option_any_app
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
+import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ChipRow
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.HistoryQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.HistorySort
@@ -54,7 +53,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
 import kotlinx.collections.immutable.persistentListOf
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -70,11 +68,7 @@ fun HistoryContent(state: HistoryUiState, onQuery: (HistoryQuery) -> Unit, onBac
     topBar = {
       TopAppBar(
         title = { Text(stringResource(Res.string.history_title)) },
-        navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(painterResource(Res.drawable.ic_arrow_back_filled), stringResource(Res.string.back))
-          }
-        },
+        navigationIcon = { BackArrow(onBack) },
       )
     }
   ) { padding ->
@@ -188,6 +182,7 @@ private fun Summary(state: HistoryUiState) {
       )
       Text(
         "+" + formatRupees(state.totalEarned),
+        Modifier.spokenAs("+" + rememberRupeeSpeech().speak(state.totalEarned)),
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -202,12 +197,13 @@ private fun PaymentRow(p: LoggedPayment, names: Map<String, String>, modifier: M
     listOfNotNull(p.cardId?.let { names[it] ?: it }, p.appId?.let { names[it] ?: it })
       .ifEmpty { listOf(stringResource(Res.string.option_any_app)) }
       .joinToString(" · ")
+  val speech = rememberRupeeSpeech()
   ListItem(
     modifier = modifier,
     headlineContent = { Text(p.payeeName ?: p.payeeVpa, maxLines = 1) },
     supportingContent = { Text("${IndiaTime.dayKey(p.atEpochMs)} · ${formatRupees(p.amount)}\n$via", maxLines = 2) },
     trailingContent = {
-      Text("+" + formatRupees(p.earned), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+      Text("+" + formatRupees(p.earned), Modifier.spokenAs("+" + speech.speak(p.earned)), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
     },
     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
   )

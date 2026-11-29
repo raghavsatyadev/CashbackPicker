@@ -1,6 +1,14 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LocalShowBack
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -27,6 +35,7 @@ import io.github.raghavsatyadev.cashbackpicker.platform.PlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.home.HomeScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendScreen
+import io.github.raghavsatyadev.cashbackpicker.ui.settings.BackupSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.PayeeMemorySettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.ReminderSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.whatif.WhatIfScreen
@@ -76,6 +85,20 @@ fun App(bridge: PlatformBridge) {
       fun openSettings() {
         if (backStack.lastOrNull() != SettingsRoute) backStack.add(SettingsRoute)
       }
+      // Another card replaces the one on top, so a list-detail pair stays a pair.
+      fun openCard(id: String) {
+        if (backStack.lastOrNull() is CardDetailRoute) backStack.removeAt(backStack.lastIndex)
+        backStack.add(CardDetailRoute(id))
+      }
+      // A rail tab sits straight on Home, so switching tabs never piles routes up.
+      fun selectTab(tab: RailTab) {
+        if (RailTab.of(backStack) == tab && backStack.last() == tab.route) return
+        backStack.removeAll { it != HomeRoute }
+        if (tab != RailTab.HOME) backStack.add(tab.route)
+      }
+      fun back() {
+        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+      }
       // A shortcut, tile or widget tap waits here until Home is on screen to run it.
       var entry by remember { mutableStateOf<EntryAction?>(null) }
       val motion = rememberNavMotion()
@@ -99,9 +122,34 @@ fun App(bridge: PlatformBridge) {
           }
         }
       }
+      BoxWithConstraints(Modifier.fillMaxSize()) {
+      val width = this.maxWidth
+      val onboarding = backStack.lastOrNull() == OnboardingRoute
+      val rail = width >= 600.dp && !onboarding
+      val railNow = rememberUpdatedState(rail)
+      val twoPane = width >= 840.dp
+      val strategies = remember(twoPane) { listOf(ListDetailStrategy(twoPane)) }
+      // A rail root has no back arrow: the rail is how you leave it.
+      @Composable
+      fun RailRoot(route: NavKey, content: @Composable () -> Unit) =
+        CompositionLocalProvider(LocalShowBack provides !(railNow.value && backStack.indexOf(route) == 1), content)
+      Row(
+        Modifier.fillMaxSize().appShortcuts(
+          enabled = !onboarding,
+          onEntry = {
+            selectTab(RailTab.HOME)
+            entry = it
+          },
+          onTab = ::selectTab,
+          onBack = ::back,
+        )
+      ) {
+      if (rail) AdaptiveRail(RailTab.of(backStack), expanded = width >= 1200.dp, onSelect = ::selectTab)
+      Box(Modifier.weight(1f).fillMaxSize()) {
       NavDisplay(
         backStack = backStack,
-        onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) },
+        onBack = ::back,
+        sceneStrategies = strategies,
         entryDecorators =
           listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
         transitionSpec = motion.push,
@@ -117,37 +165,35 @@ fun App(bridge: PlatformBridge) {
                 onWallet = ::openWallet,
               )
             }
-            entry<WalletRoute> {
-              WalletScreen(
-                koinViewModel(),
-                onBack = { backStack.remove(WalletRoute) },
-                onCard = { backStack.add(CardDetailRoute(it)) },
-              )
+            entry<WalletRoute>(metadata = listPane) {
+              RailRoot(WalletRoute) {
+                WalletScreen(koinViewModel(), onBack = { backStack.remove(WalletRoute) }, onCard = ::openCard)
+              }
             }
-            entry<CardDetailRoute> { route ->
+            entry<CardDetailRoute>(metadata = detailPane) { route ->
               CardDetailScreen(
                 koinViewModel(key = route.cardId) { parametersOf(route.cardId) },
                 onBack = { backStack.remove(route) },
               )
             }
             entry<HistoryRoute> {
-              HistoryScreen(koinViewModel(), onBack = { backStack.remove(HistoryRoute) })
+              RailRoot(HistoryRoute) { HistoryScreen(koinViewModel(), onBack = { backStack.remove(HistoryRoute) }) }
             }
             entry<InsightsRoute> {
-              InsightsScreen(
-                koinViewModel(),
-                onBack = { backStack.remove(InsightsRoute) },
-                onWhatIf = { if (backStack.lastOrNull() != WhatIfRoute) backStack.add(WhatIfRoute) },
-              )
+              RailRoot(InsightsRoute) {
+                InsightsScreen(
+                  koinViewModel(),
+                  onBack = { backStack.remove(InsightsRoute) },
+                  onWhatIf = { if (backStack.lastOrNull() != WhatIfRoute) backStack.add(WhatIfRoute) },
+                )
+              }
             }
-            entry<WhatIfRoute> {
-              WhatIfScreen(
-                koinViewModel(),
-                onBack = { backStack.remove(WhatIfRoute) },
-                onCard = { backStack.add(CardDetailRoute(it)) },
-              )
+            entry<WhatIfRoute>(metadata = listPane) {
+              WhatIfScreen(koinViewModel(), onBack = { backStack.remove(WhatIfRoute) }, onCard = ::openCard)
             }
             entry<SettingsRoute> {
+              RailRoot(SettingsRoute) {
+              BackupSettings { backup ->
               PayeeMemorySettings { payees ->
               SurfaceSettings { surfaces ->
               ReminderSettings { reminders ->
@@ -162,9 +208,12 @@ fun App(bridge: PlatformBridge) {
                       reminders()
                       surfaces()
                       payees()
+                      backup()
                     },
                   )
                 }
+              }
+              }
               }
               }
               }
@@ -174,6 +223,9 @@ fun App(bridge: PlatformBridge) {
             }
           },
       )
+      }
+      }
+      }
     }
   }
 }

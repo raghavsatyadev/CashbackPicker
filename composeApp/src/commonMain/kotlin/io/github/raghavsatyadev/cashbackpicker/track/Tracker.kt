@@ -25,6 +25,9 @@ class PendingStore(settings: Settings) {
 
   fun remove(id: String) = slot.update { list -> list.filterNot { it.id == id } }
 
+  /** Restore: swaps the whole review queue. */
+  fun replaceAll(list: List<PendingTxn>) = slot.update { list.take(MAX_KEPT) }
+
   private companion object {
     const val MAX_KEPT = 200
   }

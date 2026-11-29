@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.insights.CardInsight
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -41,6 +43,16 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val ITEM_WIDTH = 248.dp
+
+/**
+ * The carousel needs one fixed item height. The card art is fixed; the text below it grows with the
+ * font scale, plus room for taller Devanagari lines, so Hindi or 1.5x text doesn't clip.
+ */
+@Composable
+private fun panelHeight(): Dp = ART_HEIGHT + TEXT_HEIGHT * LocalDensity.current.fontScale.coerceAtLeast(1f)
+
+private val ART_HEIGHT = 150.dp
+private val TEXT_HEIGHT = 170.dp
 private val ART_WIDTH = 216.dp
 
 /**
@@ -50,12 +62,13 @@ private val ART_WIDTH = 216.dp
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CardCarousel(cards: List<CardInsight>, modifier: Modifier = Modifier) {
+  val panelHeight = panelHeight()
   val state = rememberCarouselState { cards.size }
   HorizontalMultiBrowseCarousel(
     state = state,
     preferredItemWidth = ITEM_WIDTH,
     itemSpacing = 8.dp,
-    modifier = modifier.fillMaxWidth().height(318.dp),
+    modifier = modifier.fillMaxWidth().height(panelHeight),
   ) { i ->
     val card = cards[i]
     Box(Modifier.maskClip(MaterialTheme.shapes.extraLarge)) {
@@ -68,7 +81,7 @@ internal fun CardCarousel(cards: List<CardInsight>, modifier: Modifier = Modifie
 @Composable
 private fun CardPanel(card: CardInsight) {
   val spatial = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
-  Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.requiredWidth(ITEM_WIDTH).height(318.dp)) {
+  Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.requiredWidth(ITEM_WIDTH).height(panelHeight())) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       CardArt(card.name, card.issuer, card.network, card.artColor, width = ART_WIDTH, last4 = card.last4)
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Card detail -->
+  <string name="detail_open">कार्ड की जानकारी</string>
+  <string name="detail_fee">सालाना फ़ीस %1$s</string>
+  <string name="detail_fee_free">लाइफ़टाइम फ़्री</string>
+  <string name="detail_points">%1$s कमाता है</string>
+  <string name="detail_points_cashback">सीधा कैशबैक</string>
+  <string name="detail_point_value">आपके लिए एक पॉइंट का मूल्य</string>
+  <string name="detail_point_value_hint">कैटलॉग एक पॉइंट को %1$s मानता है। अगर आप अलग तरह से रिडीम करते हैं तो अपना मूल्य डालें; दरें उसी से बनती हैं।</string>
+  <string name="detail_rule">नियम %1$s</string>
+  <string name="detail_any_app">कोई भी UPI ऐप</string>
+  <string name="detail_via">%1$s से</string>
+  <string name="detail_scan_only">पार्टनर ऐप के अंदर स्कैन करें</string>
+  <string name="detail_handoff_only">CashbackPicker ऐप को भुगतान भरकर खोलता है</string>
+  <string name="detail_only">सिर्फ़ %1$s पर</string>
+  <string name="detail_all_categories">नीचे दी गई श्रेणियों को छोड़कर हर श्रेणी</string>
+  <string name="detail_min">%1$s या उससे ज़्यादा के भुगतान</string>
+  <string name="detail_cap_month">एक कैलेंडर महीने में %1$s तक वापस</string>
+  <string name="detail_cap_statement">एक स्टेटमेंट साइकिल में %1$s तक वापस</string>
+  <string name="detail_tier">कार्ड-वर्ष में %1$s खर्च से: %2$s</string>
+  <string name="detail_tier_retro">टियर पूरा होने पर पूरे साल का खर्च नई दर पर टॉप-अप होता है</string>
+  <string name="detail_checked">%1$s को जाँचा</string>
+  <string name="detail_not_checked">तारीख पता नहीं</string>
+  <string name="detail_report">गलत दर की रिपोर्ट करें</string>
+  <string name="detail_excluded">इन पर कुछ नहीं मिलता</string>
+  <string name="detail_milestones">माइलस्टोन</string>
+  <string name="detail_milestone_fee">कार्ड-वर्ष में %1$s खर्च करें: सालाना फ़ीस माफ़</string>
+  <string name="detail_milestone_bonus">कार्ड-वर्ष में %1$s खर्च करें: %2$s का बोनस</string>
+  <string name="detail_no_rules">इस कार्ड की UPI दर अभी पता नहीं। वॉलेट में इसे चालू करें और अपनी दर डालें।</string>
+  <string name="detail_disclaimer">दरें बैंक के सार्वजनिक पेजों से आती हैं और बिना सूचना बदल सकती हैं। भरोसा करने से पहले स्रोत खोलकर देखें। CashbackPicker कभी भुगतान नहीं लेता; भुगतान आपका UPI ऐप करता है।</string>
+  <!-- Why not X -->
+  <string name="why_open">दूसरा कार्ड क्यों नहीं?</string>
+  <string name="why_title">ये क्यों नहीं?</string>
+  <string name="why_person">लोगों को भुगतान पर कार्ड इनाम नहीं मिलते</string>
+  <string name="why_excluded">इस कार्ड पर %1$s भुगतानों पर कुछ नहीं मिलता</string>
+  <string name="why_excluded_unknown">इस तरह के भुगतान पर इस कार्ड से कुछ नहीं मिलता</string>
+  <string name="why_minimum">सिर्फ़ %1$s या उससे ज़्यादा के भुगतान पर मिलता है</string>
+  <string name="why_cap">इस महीने की इनाम सीमा पूरी हो चुकी है</string>
+  <string name="why_app_credit">दुकान के भुगतान के लिए RuPay क्रेडिट कार्ड नहीं लेता</string>
+  <string name="why_no_rate">कोई UPI दर पता नहीं। वॉलेट में अपनी दर जोड़ें।</string>
+  <string name="why_lower">यहाँ %1$s मिलता है (%2$s)</string>
+  <string name="why_empty">आपके वॉलेट में तुलना के लिए और कुछ नहीं।</string>
+  <!-- Catalogue updates -->
+  <plurals name="catalog_updated">
+    <item quantity="one">दरें अपडेट हुईं: %1$s कार्ड बदला</item>
+    <item quantity="other">दरें अपडेट हुईं: %1$s कार्ड बदले</item>
+  </plurals>
+  <string name="catalog_updated_see">क्या बदला, देखें</string>
+  <string name="catalog_diff_title">क्या बदला</string>
+  <string name="catalog_diff_versions">कैटलॉग %1$s से %2$s</string>
+  <string name="catalog_diff_added">नया: %1$s</string>
+  <string name="catalog_diff_removed">हटाया: %1$s</string>
+  <string name="catalog_diff_rate">नियम %1$s: %2$s से %3$s</string>
+  <string name="catalog_diff_terms">दूसरी शर्तें बदलीं (सीमा, ऐप या श्रेणियाँ)</string>
+  <string name="catalog_diff_ok">समझ गया</string>
+</resources>

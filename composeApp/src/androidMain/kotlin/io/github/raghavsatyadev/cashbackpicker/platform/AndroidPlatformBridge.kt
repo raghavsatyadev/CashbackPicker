@@ -12,6 +12,7 @@ import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,17 +74,17 @@ fun rememberAndroidPlatformBridge(
     rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
       uri?.let(bridge::decodeImage)
     }
-  bridge.saveLauncher =
-    rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-      bridge.onSaveTarget(uri)
-    }
+  bridge.saveLauncher = rememberLauncherForActivityResult(CreateTypedDocument()) { uri -> bridge.onSaveTarget(uri) }
+  bridge.openLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> bridge.onOpenTarget(uri) }
   return bridge
 }
 
 internal class AndroidPlatformBridge(private val context: Context) : PlatformBridge {
   lateinit var payLauncher: ManagedActivityResultLauncher<Intent, ActivityResult>
   lateinit var imageLauncher: ManagedActivityResultLauncher<PickVisualMediaRequest, Uri?>
-  lateinit var saveLauncher: ManagedActivityResultLauncher<String, Uri?>
+  lateinit var saveLauncher: ManagedActivityResultLauncher<Pair<String, String>, Uri?>
+  lateinit var openLauncher: ManagedActivityResultLauncher<Array<String>, Uri?>
 
   /** Text waiting for the user to pick where it goes. */
   @Volatile private var pendingText: String? = null
@@ -186,8 +187,7 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
 
   override fun saveText(fileName: String, mimeType: String, text: String) {
     pendingText = text
-    // The contract's MIME type is fixed at registration (text/csv); fileName is the suggestion.
-    runCatching { saveLauncher.launch(fileName) }.onFailure {
+    runCatching { saveLauncher.launch(fileName to mimeType) }.onFailure {
       pendingText = null
       _events.tryEmit(BridgeEvent.TextSaved(false))
     }
@@ -207,10 +207,50 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
     }
   }
 
+  override fun openText(mimeTypes: List<String>) {
+    runCatching { openLauncher.launch(mimeTypes.toTypedArray()) }.onFailure { _events.tryEmit(BridgeEvent.TextOpened(null)) }
+  }
+
+  fun onOpenTarget(uri: Uri?) {
+    if (uri == null) return
+    io.launch {
+      val text =
+        runCatching {
+            context.contentResolver.openInputStream(uri)!!.use { input ->
+              // Read one byte past the cap so an oversized file is refused, not truncated.
+              val out = java.io.ByteArrayOutputStream()
+              val buf = ByteArray(64 * 1024)
+              while (out.size() <= MAX_OPEN_BYTES) {
+                val n = input.read(buf)
+                if (n < 0) break
+                out.write(buf, 0, n)
+              }
+              if (out.size() > MAX_OPEN_BYTES) null else out.toString(Charsets.UTF_8.name())
+            }
+          }
+          .getOrNull()
+      _events.tryEmit(BridgeEvent.TextOpened(text))
+    }
+  }
+
   override fun clipboardText(): String? {
     val cm = context.getSystemService(ClipboardManager::class.java) ?: return null
     return cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
   }
+}
+
+private const val MAX_OPEN_BYTES = 5 * 1024 * 1024
+
+/** CreateDocument whose MIME type comes with each launch: input is (suggested file name, MIME type). */
+private class CreateTypedDocument : ActivityResultContract<Pair<String, String>, Uri?>() {
+  override fun createIntent(context: Context, input: Pair<String, String>): Intent =
+    Intent(Intent.ACTION_CREATE_DOCUMENT)
+      .addCategory(Intent.CATEGORY_OPENABLE)
+      .setType(input.second)
+      .putExtra(Intent.EXTRA_TITLE, input.first)
+
+  override fun parseResult(resultCode: Int, intent: Intent?): Uri? =
+    intent.takeIf { resultCode == android.app.Activity.RESULT_OK }?.data
 }
 
 /** Catalogue app packages (rules.json `packages`); keep in step with the manifest's <queries>. */

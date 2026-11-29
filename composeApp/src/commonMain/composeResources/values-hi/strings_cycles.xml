@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Phase 4: statement cycles, caps and reminders -->
+  <string name="wallet_due_day">बिल की आख़िरी तारीख (1–28)</string>
+
+  <string name="cap_advice_line">%2$s पर %1$s की सीमा बाकी है। यह इस भुगतान के %3$s को कवर करती है।</string>
+  <string name="cap_advice_spill">%1$s से ऊपर, %2$s ज़्यादा कमाता है।</string>
+  <string name="cap_advice_none">%1$s से ऊपर, इससे और कुछ नहीं मिलता।</string>
+
+  <string name="settings_reminders">रिमाइंडर</string>
+  <string name="settings_reminders_body">आपके वॉलेट और भुगतानों से इसी फ़ोन पर तय होते हैं। हर एक तब तक बंद रहता है जब तक आप उसे चालू न करें।</string>
+  <string name="reminder_bill">बिल जल्द देय</string>
+  <string name="reminder_bill_body">कार्ड पर आपकी तय की गई आख़िरी तारीख से 3 दिन पहले</string>
+  <string name="reminder_milestone">माइलस्टोन के करीब</string>
+  <string name="reminder_milestone_body">जब कोई कार्ड ऊँची दर, बोनस या फ़ीस माफ़ी से 10% के अंदर हो</string>
+  <string name="reminder_fee">फ़ीस माफ़ी खतरे में</string>
+  <string name="reminder_fee_body">कार्ड-वर्ष खत्म होने से 30 दिन पहले, अगर माफ़ी वाला खर्च पूरा न हुआ हो</string>
+  <string name="reminder_cap">सीमा पूरी</string>
+  <string name="reminder_cap_body">जब इस महीने या साइकिल में किसी कार्ड की कैशबैक सीमा पूरी हो जाए</string>
+  <string name="reminder_nudge">अब तक का खर्च अपडेट करें</string>
+  <string name="reminder_nudge_body">महीने में एक बार, ऐप के बाहर किए कार्ड खर्च को जोड़ने की याद</string>
+  <string name="reminder_notifs_off">सूचनाएँ बंद हैं</string>
+  <string name="reminder_notifs_off_body">रिमाइंडर आप तक नहीं पहुँच सकते। सूचनाओं की अनुमति देने के लिए टैप करें।</string>
+  <string name="reminder_run_now">रिमाइंडर अभी चलाएँ</string>
+  <string name="reminder_run_now_body">Debug build: हर रिमाइंडर अभी जाँचता है, पहले भेजे गए भी</string>
+
+  <string name="notif_channel">रिमाइंडर</string>
+  <string name="notif_channel_body">बिल की तारीखें, माइलस्टोन, फ़ीस माफ़ी और सीमाएँ</string>
+  <string name="notif_bill_title">%1$s का बिल देय</string>
+  <string name="notif_bill_today">आज देय है। कैशबैक बनाए रखने और ब्याज से बचने के लिए पूरा भुगतान करें।</string>
+  <plurals name="notif_bill_days">
+    <item quantity="one">%1$s दिन में देय। कैशबैक बनाए रखने और ब्याज से बचने के लिए पूरा भुगतान करें।</item>
+    <item quantity="other">%1$s दिनों में देय। कैशबैक बनाए रखने और ब्याज से बचने के लिए पूरा भुगतान करें।</item>
+  </plurals>
+  <string name="notif_milestone_title">%2$s पर %1$s और</string>
+  <string name="notif_milestone_tier">इस कार्ड-वर्ष में इतना खर्च करें और %1$s% वापस पाएँ।</string>
+  <string name="notif_milestone_fee">इस कार्ड-वर्ष में इतना खर्च करें और सालाना फ़ीस माफ़ हो जाएगी।</string>
+  <string name="notif_milestone_bonus">%1$s बोनस के लिए इस कार्ड-वर्ष में इतना खर्च करें।</string>
+  <string name="notif_fee_title">%1$s पर फ़ीस माफ़ी खतरे में</string>
+  <plurals name="notif_fee_body">
+    <item quantity="one">कार्ड-वर्ष में %1$s दिन बाकी। सालाना फ़ीस माफ़ कराने के लिए %2$s और खर्च करें।</item>
+    <item quantity="other">कार्ड-वर्ष में %1$s दिन बाकी। सालाना फ़ीस माफ़ कराने के लिए %2$s और खर्च करें।</item>
+  </plurals>
+  <string name="notif_cap_title">%1$s पर सीमा पूरी</string>
+  <string name="notif_cap_body">आपने अभी के लिए पूरे %1$s कमा लिए हैं। रीसेट होने तक दूसरे कार्ड या ऐप से भुगतान करें।</string>
+  <string name="notif_nudge_title">अब तक का खर्च अपडेट करें</string>
+  <string name="notif_nudge_body">ऐप के बाहर कार्ड पर किया खर्च जोड़ें, ताकि माइलस्टोन और फ़ीस माफ़ी सही रहें।</string>
+</resources>

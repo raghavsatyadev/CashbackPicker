@@ -7,7 +7,10 @@ import io.github.raghavsatyadev.cashbackpicker.ui.filter.matches
 /** Pure rules for first-run setup; host-tested in SetupTest. */
 object Setup {
   /** Pager pages: three intro scenes, then cards, apps, and a last "you're set" page. */
-  enum class Page { RANKED, SCAN, REDIRECT, CARDS, APPS, DONE }
+  enum class Page { RANKED, SCAN, REDIRECT, CARDS, APPS, RESTRICTED, DONE }
+
+  /** Setup pages in order; [Page.RESTRICTED] only when Android probably blocks auto-tracking. */
+  fun pages(showRestricted: Boolean): List<Page> = Page.entries.filter { showRestricted || it != Page.RESTRICTED }
 
   /**
    * Installed catalogue apps to add on first sight. Only when the user owns no apps yet, so a

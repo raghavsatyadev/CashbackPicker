@@ -23,6 +23,9 @@ sealed interface BridgeEvent {
   /** A [PlatformBridge.saveText] finished; false when the write failed. Cancelling sends nothing. */
   data class TextSaved(val ok: Boolean) : BridgeEvent
 
+  /** A [PlatformBridge.openText] finished; null when the file couldn't be read or is over 5 MB. Cancelling sends nothing. */
+  data class TextOpened(val text: String?) : BridgeEvent
+
   /** A reminder notification was tapped: open this card's detail. */
   data class OpenCard(val cardId: String) : BridgeEvent
 
@@ -59,6 +62,9 @@ interface PlatformBridge {
 
   /** Asks the user where to save [text] (no storage permission), then writes it there. */
   fun saveText(fileName: String, mimeType: String, text: String)
+
+  /** Asks the user to pick a file of one of [mimeTypes] (no storage permission), then reads it as text. */
+  fun openText(mimeTypes: List<String>)
 
   /** Text on the clipboard, for "Paste UPI link". */
   fun clipboardText(): String?

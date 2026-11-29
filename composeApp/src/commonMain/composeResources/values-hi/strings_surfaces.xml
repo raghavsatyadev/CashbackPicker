@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Phase 5: Quick Settings tile, home-screen widget, shortcuts -->
+  <string name="settings_quick_access">जल्दी पहुँच</string>
+  <string name="settings_quick_access_body">ऐप खोले बिना स्कैनर खोलें। हर एक सिर्फ़ CashbackPicker खोलता है; भुगतान आप अपने UPI ऐप में ही करते हैं।</string>
+  <string name="surface_add_tile">Quick Settings टाइल जोड़ें</string>
+  <string name="surface_add_tile_body">नोटिफ़िकेशन शेड से स्कैन करें, लॉक स्क्रीन पर अनलॉक के बाद भी।</string>
+  <string name="surface_add_tile_old">Quick Settings टाइल</string>
+  <string name="surface_add_tile_old_body">दो बार नीचे स्वाइप करें, पेंसिल पर टैप करें और "स्कैन और भुगतान" को अपनी टाइलों में खींचें।</string>
+  <string name="surface_add_widget">होम-स्क्रीन विजेट जोड़ें</string>
+  <string name="surface_add_widget_body">इस महीने का कैशबैक और दुकानों के लिए आपका सबसे अच्छा कार्ड, स्कैन बटन के साथ।</string>
+  <string name="surface_add_widget_old">होम-स्क्रीन विजेट</string>
+  <string name="surface_add_widget_old_body">होम स्क्रीन को देर तक दबाएँ, विजेट पर टैप करें और CashbackPicker ढूँढें।</string>
+  <string name="surface_tile_added">टाइल जुड़ गई</string>
+  <string name="surface_shortcuts_hint">सुझाव: QR स्कैन, लिंक पेस्ट और फ़ोटो से स्कैन के लिए ऐप आइकन को देर तक दबाएँ।</string>
+</resources>

@@ -51,6 +51,9 @@ class SettingsStore(settings: Settings) {
 
   fun update(transform: (AppSettings) -> AppSettings) = slot.update(transform)
 
+  /** Restore: swaps all settings. */
+  fun replaceAll(settings: AppSettings) = slot.update { settings }
+
   fun setTracking(transform: (TrackingPrefs) -> TrackingPrefs) = slot.update {
     it.copy(tracking = transform(it.tracking))
   }

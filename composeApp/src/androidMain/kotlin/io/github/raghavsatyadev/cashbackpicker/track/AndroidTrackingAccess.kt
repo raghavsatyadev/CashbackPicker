@@ -1,8 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.track
 
 import android.Manifest
-import android.app.AppOpsManager
-import android.os.Process
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -82,23 +80,7 @@ internal class AndroidTrackingAccess(private val context: Context) : TrackingAcc
 
   override fun restrictedLikely(): Boolean {
     val s = status()
-    return RestrictedSettings.likely(Build.VERSION.SDK_INT, restrictedOp(), packageSource(), s.smsGranted, s.listenerOn)
-  }
-
-  /** The hidden ACCESS_RESTRICTED_SETTINGS op: ERRORED/IGNORED while blocked, ALLOWED once the user allows. */
-  private fun restrictedOp(): RestrictedSettings.OpState {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return RestrictedSettings.OpState.UNKNOWN
-    val ops = context.getSystemService(AppOpsManager::class.java) ?: return RestrictedSettings.OpState.UNKNOWN
-    val mode =
-      runCatching {
-          ops.unsafeCheckOpNoThrow("android:access_restricted_settings", Process.myUid(), context.packageName)
-        }
-        .getOrNull() ?: return RestrictedSettings.OpState.UNKNOWN
-    return when (mode) {
-      AppOpsManager.MODE_ALLOWED -> RestrictedSettings.OpState.ALLOWED
-      AppOpsManager.MODE_ERRORED, AppOpsManager.MODE_IGNORED -> RestrictedSettings.OpState.BLOCKED
-      else -> RestrictedSettings.OpState.UNKNOWN
-    }
+    return RestrictedSettings.likely(Build.VERSION.SDK_INT, packageSource(), s.smsGranted, s.listenerOn)
   }
 
   private fun packageSource(): Int? =

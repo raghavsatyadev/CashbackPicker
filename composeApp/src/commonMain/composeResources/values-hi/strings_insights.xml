@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="insights_title">आँकड़े</string>
+  <string name="insights_open">आँकड़े खोलें</string>
+  <string name="insights_earned">कमाए</string>
+  <string name="insights_missed">छूटे</string>
+  <string name="insights_hit_rate">सबसे अच्छा चुना</string>
+  <string name="insights_no_rating">कोई रेटेड भुगतान नहीं</string>
+  <plurals name="insights_payments">
+    <item quantity="one">%1$s भुगतान · %2$s खर्च</item>
+    <item quantity="other">%1$s भुगतान · %2$s खर्च</item>
+  </plurals>
+  <string name="insights_cards">अभी आपके कार्ड</string>
+  <string name="insights_cap">%2$s की सीमा में से %1$s</string>
+  <string name="insights_no_cap">कोई मासिक सीमा नहीं</string>
+  <string name="insights_all_reached">हर माइलस्टोन पूरा</string>
+  <string name="insights_waiver">फ़ीस माफ़ी: %2$s में से %1$s</string>
+  <plurals name="insights_days_left">
+    <item quantity="one">कार्ड-वर्ष में %1$s दिन बाकी</item>
+    <item quantity="other">कार्ड-वर्ष में %1$s दिन बाकी</item>
+  </plurals>
+  <string name="insights_waiver_done">इस कार्ड-वर्ष फ़ीस माफ़</string>
+  <string name="insights_no_waiver">इस कार्ड पर फ़ीस माफ़ी नहीं</string>
+  <string name="insights_categories">श्रेणी के हिसाब से कमाई</string>
+  <string name="insights_streak_title">सबसे अच्छा चुनने का सिलसिला</string>
+  <plurals name="insights_streak">
+    <item quantity="one">लगातार %1$s बार सबसे अच्छा चुना</item>
+    <item quantity="other">लगातार %1$s बार सबसे अच्छा चुना</item>
+  </plurals>
+  <string name="insights_streak_none">सिलसिला शुरू करने के लिए सबसे अच्छे विकल्प से भुगतान करें।</string>
+  <string name="insights_streak_next">अगला बैज %1$s पर</string>
+  <string name="insights_prev">पिछला महीना</string>
+  <string name="insights_next">अगला महीना</string>
+  <string name="insights_export">CSV निर्यात करें</string>
+  <string name="insights_exported">भुगतान CSV में सहेजे गए</string>
+  <string name="insights_export_failed">फ़ाइल सहेजी नहीं जा सकी</string>
+  <string name="insights_empty_month_title">इस महीने कुछ नहीं</string>
+</resources>

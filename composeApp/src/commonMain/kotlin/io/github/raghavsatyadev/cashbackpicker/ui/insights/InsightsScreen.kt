@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.insights
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -24,10 +25,8 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.back
 import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_body
 import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_title
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_download
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_categories
@@ -82,11 +81,7 @@ fun InsightsContent(
     topBar = {
       TopAppBar(
         title = { Text(stringResource(Res.string.insights_title)) },
-        navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(painterResource(Res.drawable.ic_arrow_back_filled), stringResource(Res.string.back))
-          }
-        },
+        navigationIcon = { BackArrow(onBack) },
         actions = {
           if (state.hasAnyPayments) {
             IconButton(onClick = onExport) {

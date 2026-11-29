@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="onboard_ranked_title">भुगतान का हर तरीका, क्रम से</string>
+  <string name="onboard_ranked_body">बताइए आपके पास कौन-से कार्ड और UPI ऐप हैं। हम पता लगाते हैं कि कौन-सा सबसे ज़्यादा लौटाता है।</string>
+  <string name="onboard_scan_title">कोई भी UPI QR स्कैन करें</string>
+  <string name="onboard_scan_body">काउंटर पर स्कैन करें, फ़ोटो चुनें या लिंक पेस्ट करें। सबसे अच्छा विकल्प पल भर में दिखता है।</string>
+  <string name="onboard_redirect_title">हम आपके पैसे को कभी नहीं छूते</string>
+  <string name="onboard_redirect_body">हम आपको आपके चुने UPI ऐप पर भेजते हैं। भुगतान वहीं, आपके अपने PIN से होता है।</string>
+  <string name="onboard_cards_title">आपके पास कौन-से कार्ड हैं?</string>
+  <string name="onboard_cards_body">अपने वॉलेट वाले कार्ड पर टैप करें। हम कभी कार्ड नंबर नहीं माँगते।</string>
+  <string name="onboard_cards_search">कार्ड या बैंक खोजें</string>
+  <string name="onboard_all_banks">सभी बैंक</string>
+  <string name="onboard_apps_title">आपके UPI ऐप</string>
+  <string name="onboard_apps_body">हमने इस फ़ोन पर इंस्टॉल ऐप चुन लिए हैं। जो चाहें बदलें।</string>
+  <string name="onboard_done_title">सब तैयार है</string>
+  <string name="onboard_done_body">सबसे अच्छा विकल्प देखने के लिए QR स्कैन करें। कार्ड और ऐप कभी भी सेटिंग में बदलें।</string>
+  <string name="onboard_skip">छोड़ें</string>
+  <string name="onboard_continue">आगे बढ़ें</string>
+  <string name="onboard_start">स्कैन शुरू करें</string>
+  <string name="onboard_page">पेज %1$s / %2$s</string>
+  <string name="wallet_statement_day">स्टेटमेंट की तारीख (1–28)</string>
+  <string name="scan_explain_title">स्कैनिंग Google के स्कैनर से होती है</string>
+  <string name="scan_explain_body">कैमरा Google Play services में खुलता है, इस ऐप में नहीं। हमें सिर्फ़ QR कोड का टेक्स्ट मिलता है, तस्वीर हम कभी नहीं देखते।</string>
+  <string name="scan_explain_ok">स्कैनर खोलें</string>
+</resources>

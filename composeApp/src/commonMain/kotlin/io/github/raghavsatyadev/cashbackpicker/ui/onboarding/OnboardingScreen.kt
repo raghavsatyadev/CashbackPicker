@@ -31,6 +31,7 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +43,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalTrackingAccess
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_continue
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_done_body
@@ -71,12 +73,16 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
   val bridge = LocalPlatformBridge.current
+  val access = LocalTrackingAccess.current
+  // Decided once per visit so the pager doesn't shift when the user allows it mid-setup.
+  val showRestricted = remember(access) { access.restrictedLikely() }
   val state by viewModel.state.collectAsStateWithLifecycle()
   LaunchedEffect(Unit) { viewModel.onEvent(OnboardingEvent.InstalledApps(bridge.installedUpiApps())) }
   OnboardingContent(
     state,
     viewModel::onEvent,
     onSource = bridge::openUrl,
+    showRestricted = showRestricted,
     onDone = {
       viewModel.onEvent(OnboardingEvent.Finish)
       onDone()
@@ -90,9 +96,10 @@ fun OnboardingContent(
   onEvent: (OnboardingEvent) -> Unit,
   onSource: (String) -> Unit,
   onDone: () -> Unit,
+  showRestricted: Boolean = false,
   initialPage: Int = 0,
 ) {
-  val pages = Setup.Page.entries
+  val pages = remember(showRestricted) { Setup.pages(showRestricted) }
   val pager = rememberPagerState(initialPage = initialPage.coerceIn(0, pages.lastIndex)) { pages.size }
   val scope = rememberCoroutineScope()
   val haptics = rememberAppHaptics()
@@ -133,6 +140,7 @@ fun OnboardingContent(
           Scene(LottieFiles.ONBOARD_REDIRECT, Res.string.onboard_redirect_title, Res.string.onboard_redirect_body)
         Setup.Page.CARDS -> if (state.loaded) SetupCards(state, onEvent, onSource) else Loading()
         Setup.Page.APPS -> if (state.loaded) SetupApps(state, onEvent, onSource) else Loading()
+        Setup.Page.RESTRICTED -> RestrictedPage()
         Setup.Page.DONE -> Scene(LottieFiles.CELEBRATE, Res.string.onboard_done_title, Res.string.onboard_done_body)
       }
     }

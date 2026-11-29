@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Phase 7: per-merchant memory -->
+  <string name="smart_last_time">पिछली बार: %1$s, %2$s से, %3$s वापस</string>
+  <string name="smart_last_time_one">पिछली बार: %1$s, %2$s वापस</string>
+  <string name="smart_bank_account">बैंक खाता</string>
+  <!-- Category correction -->
+  <string name="smart_ask_title">क्या यह %1$s के लिए था?</string>
+  <string name="smart_ask_title_unknown">यह भुगतान किसके लिए था?</string>
+  <string name="smart_ask_body">इस QR में कोई श्रेणी नहीं है। आपका चुनाव इस UPI ID के लिए याद रखा जाता है और अगली बार कार्ड क्रम में काम आता है।</string>
+  <string name="smart_ask_yes">हाँ</string>
+  <string name="smart_ask_dismiss">अभी नहीं</string>
+  <string name="smart_category_yours">आपका चुनाव</string>
+  <!-- Amount presets -->
+  <string name="smart_presets">कोई राशि आज़माएँ</string>
+  <!-- Fee-aware value (card detail) -->
+  <string name="smart_net_title">इस कार्ड-वर्ष का शुद्ध लाभ</string>
+  <string name="smart_net_rewards">दर्ज इनाम: %1$s</string>
+  <string name="smart_net_bonuses">माइलस्टोन बोनस: %1$s</string>
+  <string name="smart_net_fee">सालाना फ़ीस (GST से पहले): −%1$s</string>
+  <string name="smart_net_waived">फ़ीस माफ़: +%1$s</string>
+  <string name="smart_net_waiver_left">फ़ीस वापस पाने के लिए इस कार्ड-वर्ष %1$s और खर्च करें।</string>
+  <string name="smart_net_formula">शुद्ध = इनाम − फ़ीस (+ माफ़ होने पर फ़ीस वापस)</string>
+  <!-- What-if -->
+  <string name="whatif_title">अगर ऐसा होता</string>
+  <string name="whatif_entry_title">दूसरे कार्ड कितना कमाते?</string>
+  <string name="whatif_entry_body">आपके पिछले 90 दिनों के दुकान भुगतानों को उन कार्ड से दोहराता है जो आपके पास नहीं हैं।</string>
+  <string name="whatif_header">जो कार्ड आपके पास नहीं हैं, वे पिछले %2$s दिनों में %1$s तक कमा सकते थे</string>
+  <string name="whatif_actual">आपने %2$s दुकान भुगतानों पर %1$s कमाए (%3$s खर्च)।</string>
+  <string name="whatif_row_earned">%2$s भुगतानों पर %1$s वापस</string>
+  <string name="whatif_row_fee">फ़ीस का हिस्सा %1$s, सालाना %2$s में से (GST से पहले)</string>
+  <string name="whatif_row_free">लाइफ़टाइम फ़्री</string>
+  <string name="whatif_row_net">शुद्ध %1$s</string>
+  <string name="whatif_neutral">निष्पक्ष क्रम: हर कार्ड के फ़ीस हिस्से के बाद का शुद्ध लाभ, फिर नाम। कोई affiliate लिंक नहीं, कोई प्रायोजित कार्ड नहीं। किसी आँकड़े के पीछे के नियम देखने के लिए कार्ड पर टैप करें।</string>
+  <string name="whatif_assumptions">मान लिया गया है कि आपने कार्ड के सबसे अच्छे पार्टनर ऐप से भुगतान किया होता। सीमाएँ, स्टेटमेंट साइकिल और खर्च टियर क्रम से दोहराए जाते हैं। आँकड़े अनुमान हैं, ऑफ़र नहीं।</string>
+  <string name="whatif_empty_title">दोहराने को अभी कुछ नहीं</string>
+  <string name="whatif_empty_body">कुछ दुकान भुगतान दर्ज करें, फिर यह दिखाएगा कि दूसरे कार्ड कितना कमाते।</string>
+  <string name="whatif_all_owned">कैटलॉग का हर कार्ड आपके पास पहले से है।</string>
+  <!-- Settings: remembered payees -->
+  <string name="payees_header">याद रखे गए पाने वाले</string>
+  <string name="payees_body">दुकान या व्यक्ति, और श्रेणी — आपके किए सुधार, UPI ID के हिसाब से।</string>
+  <string name="payees_empty">अभी कोई नहीं। भुगतान स्क्रीन पर किए सुधार यहाँ दिखेंगे।</string>
+  <string name="payees_shop">दुकान</string>
+  <string name="payees_person">व्यक्ति</string>
+  <string name="payees_forget">भूल जाएँ</string>
+</resources>

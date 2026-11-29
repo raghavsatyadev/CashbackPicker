@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -7,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -25,12 +24,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.back
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_installed
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_mine
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_search_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_verified
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_apps
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_catalog
@@ -47,7 +44,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.persistentMapOf
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -71,11 +67,7 @@ fun WalletContent(
     topBar = {
       TopAppBar(
         title = { Text(stringResource(Res.string.wallet_title)) },
-        navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(painterResource(Res.drawable.ic_arrow_back_filled), stringResource(Res.string.back))
-          }
-        },
+        navigationIcon = { BackArrow(onBack) },
       )
     }
   ) { padding ->

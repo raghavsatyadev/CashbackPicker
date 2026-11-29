@@ -1,12 +1,12 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -16,13 +16,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.data.AppSettings
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.back
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_edit_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_haptics
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_haptics_body
@@ -38,7 +37,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.wallpaperColorsSupported
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -71,11 +69,7 @@ fun SettingsContent(
     topBar = {
       TopAppBar(
         title = { Text(stringResource(Res.string.settings_title)) },
-        navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(painterResource(Res.drawable.ic_arrow_back_filled), stringResource(Res.string.back))
-          }
-        },
+        navigationIcon = { BackArrow(onBack) },
       )
     }
   ) { padding ->
@@ -160,8 +154,9 @@ fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean)
   ListItem(
     headlineContent = { Text(title) },
     supportingContent = { Text(body) },
-    trailingContent = { Switch(checked = checked, onCheckedChange = onChange) },
-    modifier = Modifier.clickable { onChange(!checked) },
+    // One TalkBack node for the row: the row toggles, the Switch only draws.
+    trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+    modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
   )
 }
 

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="track_pending_title">
+    <item quantity="one">जाँचने के लिए %1$s कार्ड भुगतान</item>
+    <item quantity="other">जाँचने के लिए %1$s कार्ड भुगतान</item>
+  </plurals>
+  <string name="track_pending_body">आपके बैंक अलर्ट में दिखा। बताइए कौन-सा कार्ड था, फिर यह सीमाओं और माइलस्टोन में गिना जाएगा।</string>
+  <string name="track_pending_review">जाँचें</string>
+  <string name="track_review_title">क्या यह आपका है?</string>
+  <string name="track_review_card">कौन-सा कार्ड?</string>
+  <string name="track_review_ending">कार्ड के आख़िरी अंक %1$s</string>
+  <string name="track_review_unknown_card">अलर्ट में कार्ड का नाम नहीं</string>
+  <string name="track_review_confirm">इस कार्ड पर दर्ज करें</string>
+  <string name="track_review_dismiss">मेरा नहीं</string>
+  <string name="track_review_learn">हम आख़िरी चार अंक याद रखेंगे और अगले भुगतान खुद दर्ज करेंगे।</string>
+  <string name="track_paid_elsewhere">कहीं और भुगतान किया</string>
+  <string name="track_manual_title">कार्ड भुगतान जोड़ें</string>
+  <string name="track_manual_body">CashbackPicker के बाहर कार्ड से भुगतान किया? इसे जोड़ें ताकि सीमाएँ और माइलस्टोन सही रहें।</string>
+  <string name="track_manual_amount">राशि</string>
+  <string name="track_manual_note">कहाँ (वैकल्पिक)</string>
+  <string name="track_manual_save">भुगतान जोड़ें</string>
+  <string name="track_manual_no_cards">पहले अपने वॉलेट में कोई कार्ड जोड़ें।</string>
+  <string name="track_source_sms">SMS</string>
+  <string name="track_source_notification">सूचना</string>
+  <string name="track_source_email">ईमेल</string>
+  <string name="track_source_manual">आपने जोड़ा</string>
+  <string name="settings_tracking">ऑटो-ट्रैकिंग</string>
+  <string name="settings_tracking_body">ऐप के बाहर हुए कार्ड भुगतान दर्ज करने के लिए इसी फ़ोन पर बैंक अलर्ट पढ़ता है। कुछ भी फ़ोन से बाहर नहीं जाता।</string>
+  <string name="settings_track_sms">बैंक SMS</string>
+  <string name="settings_track_sms_body">बैंक भेजने वालों के कार्ड अलर्ट पढ़ता है, और इस कार्ड साइकिल के पुराने अलर्ट एक बार।</string>
+  <string name="settings_track_notifications">ऐप सूचनाएँ</string>
+  <string name="settings_track_notifications_body">UPI और बैंक ऐप की भुगतान सूचनाएँ पढ़ता है।</string>
+  <string name="settings_track_gmail">Gmail</string>
+  <string name="settings_track_gmail_off">इस बिल्ड में अभी सेट नहीं है। ऐप सूचनाएँ चालू होने पर Gmail की सूचनाएँ फिर भी पढ़ी जाती हैं।</string>
+  <string name="settings_track_needs_access">अनुमति चाहिए। अनुमति देने के लिए टैप करें।</string>
+  <string name="restricted_title">प्रतिबंधित सेटिंग की अनुमति दें</string>
+  <string name="restricted_body">Play Store के बाहर से इंस्टॉल ऐप के लिए Android इसे रोकता है। अनुमति देने के लिए: App info खोलें, ऊपर ⋮ मेन्यू पर टैप करें, "Allow restricted settings" चुनें, फिर वापस आकर इसे दोबारा चालू करें।</string>
+  <string name="restricted_open">App info खोलें</string>
+  <string name="restricted_try">फिर कोशिश करें</string>
+  <string name="listener_title">भुगतान सूचनाएँ पढ़ें</string>
+  <string name="listener_body">आगे Android सूचना एक्सेस वाले ऐप की सूची दिखाएगा। CashbackPicker चालू करें। सिर्फ़ UPI और बैंक ऐप की भुगतान सूचनाएँ, इसी फ़ोन पर पढ़ी जाती हैं।</string>
+  <string name="listener_open">सेटिंग खोलें</string>
+  <string name="common_cancel">रद्द करें</string>
+</resources>

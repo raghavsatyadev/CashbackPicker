@@ -32,6 +32,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.insights_streak_title
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
+import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -43,6 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifier) {
   val counted by animateCountUp(summary.earned)
+  val spoken = rememberRupeeSpeech().speak(summary.earned)
   val progress = if (summary.earned <= 0.0) 1f else (counted / summary.earned.toFloat()).coerceIn(0f, 1f)
   // Swell: weight 400 → 800 with the count; size peaks mid-way and settles.
   val weight = FontWeight(400 + (400 * progress).toInt())
@@ -55,7 +58,7 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
         style = MaterialTheme.typography.displaySmall,
         fontWeight = weight,
         color = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = Modifier.graphicsLayer {
+        modifier = Modifier.spokenAs(spoken).graphicsLayer {
           scaleX = swell
           scaleY = swell
           transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)

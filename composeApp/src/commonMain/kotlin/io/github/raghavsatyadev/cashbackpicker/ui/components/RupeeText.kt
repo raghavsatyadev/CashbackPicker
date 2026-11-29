@@ -32,6 +32,7 @@ fun RupeeText(
   paise: Boolean = true,
 ) {
   val enabled = LocalAnimationsEnabled.current
+  val spoken = rememberRupeeSpeech().speak(amount, paise)
   val shown by animateCountUp(amount)
   val weight = remember { Animatable(if (swell && enabled) 400f else 700f) }
   val spec = AppMotion.spatial<Float>()
@@ -45,7 +46,7 @@ fun RupeeText(
   }
   Text(
     formatRupees(shown.toDouble(), paise),
-    modifier = modifier,
+    modifier = modifier.spokenAs(spoken),
     style = style,
     color = color,
     fontWeight = FontWeight(weight.value.toInt().coerceIn(1, 1000)),

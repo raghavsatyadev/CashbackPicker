@@ -129,9 +129,11 @@ fun OptionCard(
         Column(horizontalAlignment = Alignment.End) {
           Text(
             option.headline(),
+            Modifier.spokenAs(rememberRupeeSpeech().speakIn(option.headline())),
             style = if (hero) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = if (hero) s.primary else s.onSurface,
+            // onPrimaryContainer: primary-on-primaryContainer misses AA (4.5:1) in some dynamic schemes.
+            color = if (hero) s.onPrimaryContainer else s.onSurface,
           )
           if (option.rewardRupees != null) {
             Text(

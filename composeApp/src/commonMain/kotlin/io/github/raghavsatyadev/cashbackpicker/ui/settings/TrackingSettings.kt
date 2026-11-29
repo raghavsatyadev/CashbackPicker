@@ -101,14 +101,14 @@ fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
       else ->
         access.requestSms { granted ->
           status = access.status()
-          if (granted) startSms() else sheet = TrackSheet.RESTRICTED
+          if (granted) startSms() else if (access.restrictedLikely()) sheet = TrackSheet.RESTRICTED
         }
     }
   }
   val onNotifications: (Boolean) -> Unit = { on ->
     haptics.tick()
     store.setTracking { it.copy(notifications = on) }
-    if (on && !status.listenerOn) sheet = TrackSheet.LISTENER
+    if (on && !status.listenerOn) sheet = if (access.restrictedLikely()) TrackSheet.RESTRICTED else TrackSheet.LISTENER
   }
 
   content {
