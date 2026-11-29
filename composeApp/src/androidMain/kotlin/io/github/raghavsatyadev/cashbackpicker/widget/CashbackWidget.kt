@@ -3,6 +3,8 @@ package io.github.raghavsatyadev.cashbackpicker.widget
 import android.content.Context
 import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,8 +55,13 @@ class CashbackWidget : GlanceAppWidget() {
   override val sizeMode = SizeMode.Responsive(setOf(SMALL, LARGE))
 
   override suspend fun provideGlance(context: Context, id: GlanceId) {
-    val summary = withContext(Dispatchers.IO) { WidgetData.load(context) }
-    provideContent { GlanceTheme(colors = colors()) { WidgetContent(summary) } }
+    val first = withContext(Dispatchers.IO) { WidgetData.load(context) }
+    provideContent {
+      // A session stays open for a while and updateAll only recomposes it, so the numbers have to
+      // follow the stores here rather than being read once above.
+      val summary by produceState(first) { WidgetData.changes().collect { value = withContext(Dispatchers.IO) { WidgetData.load(context) } } }
+      GlanceTheme(colors = colors()) { WidgetContent(summary) }
+    }
   }
 
   /** Wallpaper colours on Android 12+; Charcoal Dust below that. */

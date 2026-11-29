@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
@@ -30,23 +31,28 @@ internal object WidgetData {
       installed = AndroidPlatformBridge(context).installedUpiApps(),
     )
   }
+
+  /** Emits (debounced) after payments, the wallet or the catalogue change; not on start. */
+  @OptIn(FlowPreview::class)
+  fun changes(): Flow<Unit> {
+    val koin = GlobalContext.get()
+    return combine(
+        koin.get<PaymentLog>().payments,
+        koin.get<WalletStore>().wallet,
+        koin.get<CatalogRepository>().catalogs,
+      ) { _, _, _ -> Unit }
+      .drop(1)
+      .debounce(1_000)
+  }
 }
 
 /** Redraws placed widgets whenever payments, the wallet or the catalogue change. */
 object WidgetRefresher {
-  @OptIn(FlowPreview::class)
   fun start(context: Context) {
     val app = context.applicationContext
-    val koin = GlobalContext.get()
     CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
-      combine(
-          koin.get<PaymentLog>().payments,
-          koin.get<WalletStore>().wallet,
-          koin.get<CatalogRepository>().catalogs,
-        ) { _, _, _ -> Unit }
-        .drop(1)
-        .debounce(1_000)
-        .collect { runCatching { CashbackWidget().updateAll(app) } }
+      // Starts a session for widgets with none open; an open one follows WidgetData.changes itself.
+      WidgetData.changes().collect { runCatching { CashbackWidget().updateAll(app) } }
     }
   }
 }
