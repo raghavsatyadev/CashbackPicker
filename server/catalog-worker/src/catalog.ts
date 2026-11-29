@@ -39,6 +39,26 @@ export function importSigningKey(pkcs8b64: string): Promise<CryptoKey> {
   return k;
 }
 
+export interface SignedCatalog {
+  body: string;
+  version: number;
+  signature: string;
+}
+
+// One isolate serves many requests; validating and signing the same body each time would spend
+// most of the 10 ms CPU budget, so the last result is kept until the body or key changes.
+let lastSigned: (SignedCatalog & { key: string }) | null = null;
+
+/** Validates and signs [body], reusing the previous result when nothing changed. */
+export async function signedCatalog(pkcs8b64: string, body: string): Promise<SignedCatalog> {
+  const hit = lastSigned;
+  if (hit && hit.key === pkcs8b64 && hit.body === body) return hit;
+  const { version } = validateCatalog(body);
+  const signature = await signCatalog(pkcs8b64, body);
+  lastSigned = { key: pkcs8b64, body, version, signature };
+  return lastSigned;
+}
+
 export async function signCatalog(pkcs8b64: string, body: string): Promise<string> {
   const sig = await crypto.subtle.sign({ name: "Ed25519" }, await importSigningKey(pkcs8b64), utf8.encode(body));
   return b64encode(new Uint8Array(sig));

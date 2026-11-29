@@ -7,7 +7,8 @@
 // No request carries user data: the attestation chain identifies a key, not a person.
 
 import { b64decode } from "./b64.ts";
-import { signCatalog, validateCatalog } from "./catalog.ts";
+import { BodyTooLarge, isJson, readCapped } from "./body.ts";
+import { signedCatalog } from "./catalog.ts";
 import { issueChallenge } from "./challenge.ts";
 import { TOKEN_TTL_MS, issueToken, readToken } from "./token.ts";
 import { verifyChain } from "./verify.ts";
@@ -67,11 +68,17 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
 }
 
 async function attest(req: Request, env: Env, deps: Deps): Promise<Response> {
-  const len = Number(req.headers.get("content-length") ?? "0");
-  if (len > 64 * 1024) return json(413, { error: "too-large" });
+  if (!isJson(req)) return json(415, { error: "content-type" });
+  let text: string;
+  try {
+    text = await readCapped(req);
+  } catch (e) {
+    if (e instanceof BodyTooLarge) return json(413, { error: "too-large" });
+    return json(400, { error: "bad-request" });
+  }
   let chain: Uint8Array[];
   try {
-    const body = (await req.json()) as { chain?: unknown };
+    const body = JSON.parse(text) as { chain?: unknown };
     if (!Array.isArray(body.chain) || !body.chain.every((c) => typeof c === "string")) throw new Error();
     chain = (body.chain as string[]).map(b64decode);
   } catch {
@@ -103,12 +110,11 @@ async function catalog(req: Request, url: URL, env: Env, deps: Deps): Promise<Re
   if (!(await deps.limiter.limit({ key: "key:" + claims.k })).success) return json(429, { error: "rate" });
   const body = await deps.catalogJson();
   if (!body) return json(503, { error: "no-catalog" });
-  const { version } = validateCatalog(body);
+  const { version, signature } = await signedCatalog(env.CATALOG_SIGNING_KEY, body);
   const since = Number(url.searchParams.get("since") ?? "0");
   if (Number.isFinite(since) && since >= version) {
     return new Response(null, { status: 204, headers: { "X-Catalog-Version": String(version), "Cache-Control": "no-store" } });
   }
-  const signature = await signCatalog(env.CATALOG_SIGNING_KEY, body);
   return new Response(body, {
     status: 200,
     headers: { ...JSON_HEADERS, "X-Catalog-Signature": signature, "X-Catalog-Version": String(version) },
