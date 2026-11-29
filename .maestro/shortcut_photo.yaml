@@ -1,0 +1,24 @@
+# Phase 5: launcher shortcut "Scan from photo" reaches Recommend in 2 taps (shortcut + photo).
+# Setup: debug APK installed, onboarding done, a UPI QR image as the newest photo, e.g.
+#   adb push shop_qr.png /sdcard/Pictures/ && adb shell am broadcast \
+#     -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/shop_qr.png
+# The app icon must be on the home screen (hotseat). Never taps Pay.
+appId: io.github.raghavsatyadev.cashbackpicker.debug
+---
+- pressKey: Home
+- longPressOn: "CashbackPicker"
+- extendedWaitUntil:
+    visible: "Scan from photo"
+    timeout: 10000
+- tapOn: "Scan from photo"
+- extendedWaitUntil:
+    visible: "Photos"
+    timeout: 10000
+# First photo in the system picker grid.
+- tapOn:
+    point: "17%,55%"
+- extendedWaitUntil:
+    visible: "Best way to pay"
+    timeout: 15000
+- assertVisible: "Ramesh Tea Stall"
+- takeScreenshot: shortcut_photo_recommend

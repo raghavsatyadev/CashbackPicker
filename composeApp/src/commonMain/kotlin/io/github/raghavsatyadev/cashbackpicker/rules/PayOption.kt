@@ -1,0 +1,72 @@
+package io.github.raghavsatyadev.cashbackpicker.rules
+
+import androidx.compose.runtime.Immutable
+import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+
+enum class OptionWarning {
+  /** No MCC, so the card might exclude this shop. */
+  UNKNOWN_CATEGORY,
+  /** The rate comes from a source we haven't checked against the bank's terms. */
+  UNVERIFIED,
+  /** The cap is used up for this window (month, statement cycle or card year). */
+  CAP_REACHED,
+  /** Only part of the reward fits under the cap. */
+  CAP_PARTIAL,
+  BELOW_MINIMUM,
+  NOT_INSTALLED,
+  /** Credit-card UPI above ₹2,000 costs small shops a fee, so some refuse it. */
+  SMALL_SHOP_LIMIT,
+  /** Rate typed by the user. */
+  USER_RATE,
+}
+
+@Immutable
+data class PayOption(
+  /** Stable id: funding, card, app and mode. */
+  val key: String,
+  val funding: Funding,
+  val cardId: String?,
+  val cardName: String?,
+  /** Null means "any UPI app" (system chooser). */
+  val appId: String?,
+  val appName: String?,
+  /** Installed package to open, when known. */
+  val appPackage: String?,
+  val mode: PayMode,
+  val ratePercent: Double,
+  /** Null while the amount is unknown. */
+  val rewardRupees: Double?,
+  val warnings: ImmutableList<OptionWarning>,
+  val note: String?,
+  val sourceUrl: String?,
+  val capKey: String?,
+  /** Cashback still under this rule's cap before this payment; null when uncapped. */
+  val capLeft: Double? = null,
+  /** One-off top-up this payment earns by crossing a retroactive tier; already in [rewardRupees]. */
+  val milestoneBonus: Double? = null,
+  /** What more spend on this card unlocks next. */
+  val next: NextMilestone? = null,
+  /** For the card art: issuer name and the catalogue colour, when this pays by card. */
+  val cardIssuer: String? = null,
+  val cardArtColor: String? = null,
+  val cardNetwork: String? = null,
+  /** True when the reward is points valued in rupees, shown with "≈". */
+  val approx: Boolean = false,
+)
+
+@Immutable
+data class CardSkip(val cardName: String, val category: Category)
+
+@Immutable
+data class Recommendation(
+  val guess: PayeeGuess,
+  val category: Category?,
+  val options: ImmutableList<PayOption> = persistentListOf(),
+  /** Owned cards that earn nothing here because the card excludes the category. */
+  val skipped: ImmutableList<CardSkip> = persistentListOf(),
+  /** True for a person: credit cards can't pay people over UPI. */
+  val creditNotAllowed: Boolean = false,
+)

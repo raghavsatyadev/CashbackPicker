@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher long-press shortcuts. targetPackage must be literal, hence one copy per build type
+     (debug adds .debug). Actions match EntryIntents; MainActivity reads only the action. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut
+    android:shortcutId="scan"
+    android:enabled="true"
+    android:icon="@drawable/ic_surface_scan"
+    android:shortcutShortLabel="@string/shortcut_scan_short"
+    android:shortcutLongLabel="@string/shortcut_scan_long"
+    android:shortcutDisabledMessage="@string/shortcut_disabled">
+    <intent
+      android:action="io.github.raghavsatyadev.cashbackpicker.action.SCAN"
+      android:targetPackage="io.github.raghavsatyadev.cashbackpicker"
+      android:targetClass="io.github.raghavsatyadev.cashbackpicker.MainActivity" />
+  </shortcut>
+  <shortcut
+    android:shortcutId="paste"
+    android:enabled="true"
+    android:icon="@drawable/ic_surface_paste"
+    android:shortcutShortLabel="@string/shortcut_paste_short"
+    android:shortcutLongLabel="@string/shortcut_paste_long"
+    android:shortcutDisabledMessage="@string/shortcut_disabled">
+    <intent
+      android:action="io.github.raghavsatyadev.cashbackpicker.action.PASTE"
+      android:targetPackage="io.github.raghavsatyadev.cashbackpicker"
+      android:targetClass="io.github.raghavsatyadev.cashbackpicker.MainActivity" />
+  </shortcut>
+  <shortcut
+    android:shortcutId="photo"
+    android:enabled="true"
+    android:icon="@drawable/ic_surface_photo"
+    android:shortcutShortLabel="@string/shortcut_photo_short"
+    android:shortcutLongLabel="@string/shortcut_photo_long"
+    android:shortcutDisabledMessage="@string/shortcut_disabled">
+    <intent
+      android:action="io.github.raghavsatyadev.cashbackpicker.action.PHOTO"
+      android:targetPackage="io.github.raghavsatyadev.cashbackpicker"
+      android:targetClass="io.github.raghavsatyadev.cashbackpicker.MainActivity" />
+  </shortcut>
+</shortcuts>

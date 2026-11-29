@@ -1,0 +1,27 @@
+package io.github.raghavsatyadev.cashbackpicker
+
+import android.app.Application
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogConfig
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncWorker
+import io.github.raghavsatyadev.cashbackpicker.di.appModule
+import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderWorker
+import io.github.raghavsatyadev.cashbackpicker.widget.WidgetRefresher
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
+import org.koin.dsl.module
+
+class CashbackApp : Application() {
+  override fun onCreate() {
+    super.onCreate()
+    val buildModule = module {
+      single { CatalogConfig(BuildConfig.CATALOG_URL, BuildConfig.VERSION_NAME, BuildConfig.CATALOG_PUBLIC_KEY) }
+    }
+    startKoin {
+      androidContext(this@CashbackApp)
+      modules(appModule, buildModule)
+    }
+    CatalogSyncWorker.schedule(this)
+    ReminderWorker.schedule(this)
+    WidgetRefresher.start(this)
+  }
+}

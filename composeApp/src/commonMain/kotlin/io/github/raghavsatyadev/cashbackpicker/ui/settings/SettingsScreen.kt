@@ -1,0 +1,175 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.settings
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.cashbackpicker.data.AppSettings
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.back
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_edit_wallet
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_haptics
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_haptics_body
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_look
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_privacy
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_privacy_body
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_redo_setup
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_title
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_wallet
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_wallpaper
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_wallpaper_body
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.wallpaperColorsSupported
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * App settings. Later phases add their own sections through [extra] (tracking, reminders, backup),
+ * so this file stays small.
+ */
+@Composable
+fun SettingsScreen(
+  viewModel: SettingsViewModel,
+  onBack: () -> Unit,
+  onEditWallet: () -> Unit,
+  onRedoSetup: () -> Unit,
+  extra: LazyListScope.() -> Unit = {},
+) {
+  val state by viewModel.state.collectAsStateWithLifecycle()
+  SettingsContent(state, viewModel::onEvent, onBack, onEditWallet, onRedoSetup, extra)
+}
+
+@Composable
+fun SettingsContent(
+  state: AppSettings,
+  onEvent: (SettingsEvent) -> Unit,
+  onBack: () -> Unit,
+  onEditWallet: () -> Unit,
+  onRedoSetup: () -> Unit = {},
+  extra: LazyListScope.() -> Unit = {},
+) {
+  val haptics = rememberAppHaptics()
+  Scaffold(
+    topBar = {
+      TopAppBar(
+        title = { Text(stringResource(Res.string.settings_title)) },
+        navigationIcon = {
+          IconButton(onClick = onBack) {
+            Icon(painterResource(Res.drawable.ic_arrow_back_filled), stringResource(Res.string.back))
+          }
+        },
+      )
+    }
+  ) { padding ->
+    LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 32.dp)) {
+      item { Header(stringResource(Res.string.settings_look)) }
+      if (wallpaperColorsSupported) {
+        item {
+          SwitchRow(
+            stringResource(Res.string.settings_wallpaper),
+            stringResource(Res.string.settings_wallpaper_body),
+            state.useWallpaperColours,
+          ) {
+            haptics.tick()
+            onEvent(SettingsEvent.Wallpaper(it))
+          }
+        }
+      }
+      item {
+        SwitchRow(
+          stringResource(Res.string.settings_haptics),
+          stringResource(Res.string.settings_haptics_body),
+          state.hapticsOn,
+        ) {
+          onEvent(SettingsEvent.Haptics(it))
+        }
+      }
+      item { Header(stringResource(Res.string.settings_wallet)) }
+      item { LinkRow(stringResource(Res.string.settings_edit_wallet), onClick = onEditWallet) }
+      item { LinkRow(stringResource(Res.string.settings_redo_setup), onClick = onRedoSetup) }
+      extra()
+      item { Header(stringResource(Res.string.settings_privacy)) }
+      item {
+        Text(
+          stringResource(Res.string.settings_privacy_body),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+      }
+    }
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun SettingsLightPreview() {
+  PreviewHost(dark = false) {
+    SettingsContent(
+      state = PreviewFixtures.sampleSettings,
+      onEvent = {},
+      onBack = {},
+      onEditWallet = {},
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun SettingsDarkPreview() {
+  PreviewHost(dark = true) {
+    SettingsContent(
+      state = PreviewFixtures.sampleSettings,
+      onEvent = {},
+      onBack = {},
+      onEditWallet = {},
+    )
+  }
+}
+
+@Composable
+fun Header(text: String) {
+  Text(
+    text,
+    style = MaterialTheme.typography.titleSmall,
+    color = MaterialTheme.colorScheme.primary,
+    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp),
+  )
+}
+
+@Composable
+fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+  ListItem(
+    headlineContent = { Text(title) },
+    supportingContent = { Text(body) },
+    trailingContent = { Switch(checked = checked, onCheckedChange = onChange) },
+    modifier = Modifier.clickable { onChange(!checked) },
+  )
+}
+
+@Composable
+fun LinkRow(title: String, body: String? = null, onClick: () -> Unit) {
+  ListItem(
+    headlineContent = { Text(title) },
+    supportingContent = body?.let { { Text(it) } },
+    modifier = Modifier.clickable(onClick = onClick),
+  )
+}

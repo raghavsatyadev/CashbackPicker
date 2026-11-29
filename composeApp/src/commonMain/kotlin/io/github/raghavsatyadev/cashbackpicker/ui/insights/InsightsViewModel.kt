@@ -1,0 +1,109 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.insights
+
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
+import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
+import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
+import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
+import io.github.raghavsatyadev.cashbackpicker.insights.CardInsight
+import io.github.raghavsatyadev.cashbackpicker.insights.CardInsights
+import io.github.raghavsatyadev.cashbackpicker.insights.Insights
+import io.github.raghavsatyadev.cashbackpicker.insights.MonthSummary
+import io.github.raghavsatyadev.cashbackpicker.insights.PaymentsCsv
+import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+
+@Immutable
+data class InsightsUiState(
+  val month: String = "",
+  val summary: MonthSummary? = null,
+  val categories: ImmutableList<Pair<Category, Double>> = persistentListOf(),
+  val cards: ImmutableList<CardInsight> = persistentListOf(),
+  /** Best-pick streak over every payment, not just this month. */
+  val streak: Int = 0,
+  /** A streak milestone reached and not yet celebrated; the screen plays the streak animation once. */
+  val celebrate: Int? = null,
+  val canGoBack: Boolean = false,
+  val canGoForward: Boolean = false,
+  val hasAnyPayments: Boolean = false,
+) {
+  val monthEmpty: Boolean
+    get() = (summary?.count ?: 0) == 0
+}
+
+sealed interface InsightsEvent {
+  data object PrevMonth : InsightsEvent
+
+  data object NextMonth : InsightsEvent
+
+  data class Celebrated(val milestone: Int) : InsightsEvent
+}
+
+/** Month summary, card progress, categories and streak, all worked out on the device. */
+@OptIn(ExperimentalTime::class)
+class InsightsViewModel(
+  private val paymentLog: PaymentLog,
+  walletStore: WalletStore,
+  catalogs: CatalogRepository,
+  private val settingsStore: SettingsStore,
+) : ViewModel() {
+  private val catalog = MutableStateFlow<Catalog?>(null)
+  private val now = Clock.System.now().toEpochMilliseconds()
+  private val currentMonth = IndiaTime.monthKey(now)
+  private val month = MutableStateFlow(currentMonth)
+
+  val state: StateFlow<InsightsUiState> =
+    combine(paymentLog.payments, walletStore.wallet, catalog, month, settingsStore.settings) { payments, wallet, c, m, s ->
+        val inMonth = payments.filter { it.month == m }
+        val earliest = payments.minOfOrNull { it.month } ?: currentMonth
+        val streak = Insights.streak(payments)
+        InsightsUiState(
+          month = m,
+          summary = Insights.monthSummary(payments, m),
+          categories = Insights.byCategory(inMonth).toImmutableList(),
+          cards = c?.let { CardInsights.of(wallet.cards, it, payments, now) }.orEmpty().toImmutableList(),
+          streak = streak,
+          celebrate = Insights.streakToCelebrate(streak, s.streakCelebrated),
+          canGoBack = m > earliest,
+          canGoForward = m < currentMonth,
+          hasAnyPayments = payments.isNotEmpty(),
+        )
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InsightsUiState(month = currentMonth))
+
+  init {
+    viewModelScope.launch { catalog.value = catalogs.catalog() }
+  }
+
+  fun onEvent(event: InsightsEvent) {
+    when (event) {
+      InsightsEvent.PrevMonth -> if (state.value.canGoBack) month.value = Insights.shiftMonth(month.value, -1)
+      InsightsEvent.NextMonth -> if (state.value.canGoForward) month.value = Insights.shiftMonth(month.value, 1)
+      is InsightsEvent.Celebrated ->
+        settingsStore.update { it.copy(streakCelebrated = maxOf(it.streakCelebrated, event.milestone)) }
+    }
+  }
+
+  /** Every logged payment as CSV, with card and app names from the catalogue. */
+  fun csv(): String {
+    val c = catalog.value
+    val names = c?.let { cat -> cat.cards.associate { it.id to it.name } + cat.apps.associate { it.id to it.name } }.orEmpty()
+    return PaymentsCsv.build(paymentLog.payments.value, names::get)
+  }
+
+  fun csvFileName(): String = "cashbackpicker-payments-${IndiaTime.dayKey(Clock.System.now().toEpochMilliseconds())}.csv"
+}

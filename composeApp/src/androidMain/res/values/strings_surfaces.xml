@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Phase 5 surfaces outside the Compose UI (tile, widget, shortcuts); the in-app rows live in composeResources. -->
+  <string name="tile_label">Scan &amp; pay</string>
+  <string name="tile_subtitle">Best card first</string>
+  <string name="widget_name">Cashback this month</string>
+  <string name="widget_description">This month\'s cashback, your best card at shops and a Scan button.</string>
+  <string name="widget_earned_label">Earned this month</string>
+  <string name="widget_best">Best at shops: %1$s · %2$s</string>
+  <string name="widget_best_via">Best at shops: %1$s · %2$s via %3$s</string>
+  <string name="widget_no_cards">Add a card to see your best pick</string>
+  <string name="widget_scan">Scan</string>
+  <string name="widget_photo">Photo</string>
+  <string name="widget_paste">Paste</string>
+  <string name="shortcut_scan_short">Scan QR</string>
+  <string name="shortcut_scan_long">Scan a QR and pick the best card</string>
+  <string name="shortcut_paste_short">Paste link</string>
+  <string name="shortcut_paste_long">Paste a UPI link from the clipboard</string>
+  <string name="shortcut_photo_short">Scan from photo</string>
+  <string name="shortcut_photo_long">Read a QR from a photo</string>
+  <string name="shortcut_disabled">Open CashbackPicker to use this</string>
+</resources>

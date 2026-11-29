@@ -1,0 +1,104 @@
+package io.github.raghavsatyadev.cashbackpicker
+
+import android.content.ContentResolver
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
+import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalReminderAccess
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalSurfaceAccess
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalTrackingAccess
+import io.github.raghavsatyadev.cashbackpicker.platform.rememberAndroidPlatformBridge
+import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderNotifier
+import io.github.raghavsatyadev.cashbackpicker.reminders.rememberAndroidReminderAccess
+import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryIntents
+import io.github.raghavsatyadev.cashbackpicker.surfaces.rememberAndroidSurfaceAccess
+import io.github.raghavsatyadev.cashbackpicker.track.rememberAndroidTrackingAccess
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.App
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
+
+class MainActivity : ComponentActivity() {
+  /** UPI links shared to us from other apps, held until the UI picks them up. */
+  private val shared = Channel<String>(Channel.BUFFERED)
+
+  /** Gallery images shared to us, decoded for a QR. */
+  private val images = Channel<Uri>(Channel.BUFFERED)
+
+  /** Taps on reminder notifications, shortcuts, the tile and the widget. */
+  private val opens = Channel<BridgeEvent>(Channel.BUFFERED)
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    enableEdgeToEdge()
+    super.onCreate(savedInstanceState)
+    if (savedInstanceState == null) {
+      takeShared(intent)
+      takeOpen(intent)
+    }
+    val flow = shared.receiveAsFlow()
+    val openFlow = opens.receiveAsFlow()
+    val imageFlow = images.receiveAsFlow()
+    setContent {
+      CompositionLocalProvider(
+        LocalTrackingAccess provides rememberAndroidTrackingAccess(),
+        LocalReminderAccess provides rememberAndroidReminderAccess(),
+        LocalSurfaceAccess provides rememberAndroidSurfaceAccess(),
+      ) {
+        App(rememberAndroidPlatformBridge(flow, openFlow, imageFlow))
+      }
+    }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    takeShared(intent)
+    takeOpen(intent)
+  }
+
+  private fun takeOpen(intent: Intent?) {
+    // Shortcut / tile / widget: only the action string is read and mapped to a closed set.
+    EntryIntents.parse(intent)?.let {
+      opens.trySend(BridgeEvent.Entry(it))
+      intent?.action = Intent.ACTION_MAIN
+    }
+    val card = intent?.getStringExtra(ReminderNotifier.EXTRA_CARD)
+    when {
+      card != null -> opens.trySend(BridgeEvent.OpenCard(card))
+      intent?.getBooleanExtra(ReminderNotifier.EXTRA_WALLET, false) == true -> opens.trySend(BridgeEvent.OpenWallet)
+    }
+    // A recreated activity keeps its intent; don't open the card again.
+    intent?.removeExtra(ReminderNotifier.EXTRA_CARD)
+    intent?.removeExtra(ReminderNotifier.EXTRA_WALLET)
+  }
+
+  private fun takeShared(intent: Intent?) {
+    if (intent?.action != Intent.ACTION_SEND) return
+    if (intent.type?.startsWith("image/") == true) {
+      sharedImage(intent)?.let(images::trySend)
+      return
+    }
+    intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()?.takeIf { it.isNotEmpty() }?.let(shared::trySend)
+  }
+
+  /** A shared image stream: content:// from another app only, never our own files. */
+  private fun sharedImage(intent: Intent): Uri? {
+    val uri =
+      runCatching {
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+          } else {
+            @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
+          }
+        }
+        .getOrNull() ?: return null
+    if (uri.scheme != ContentResolver.SCHEME_CONTENT) return null
+    val authority = uri.authority ?: return null
+    if (authority == packageName || authority.startsWith("$packageName.")) return null
+    return uri
+  }
+}

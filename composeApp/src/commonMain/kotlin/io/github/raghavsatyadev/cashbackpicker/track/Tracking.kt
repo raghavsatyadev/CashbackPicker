@@ -1,0 +1,113 @@
+package io.github.raghavsatyadev.cashbackpicker.track
+
+import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
+import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
+import io.github.raghavsatyadev.cashbackpicker.data.Wallet
+import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.rules.Funding
+import kotlin.math.abs
+import kotlinx.serialization.Serializable
+
+/** An alert we think is the user's but aren't sure about: "Is this yours?". */
+@Serializable
+data class PendingTxn(
+  val id: String,
+  val atEpochMs: Long,
+  val amount: Double,
+  val last4: String? = null,
+  val bank: String? = null,
+  val merchant: String? = null,
+  val vpa: String? = null,
+  val source: PaymentSource,
+  val confidence: Double,
+  val suggestedCardId: String? = null,
+)
+
+sealed interface Decision {
+  data class Log(val cardId: String) : Decision
+
+  data class Review(val suggestedCardId: String?) : Decision
+
+  data object Duplicate : Decision
+
+  data object Ignore : Decision
+}
+
+/** Decides what to do with one parsed alert. Pure, so every rule is host-tested. */
+object Tracking {
+  const val WINDOW_MS = 10 * 60 * 1000L
+  const val AUTO_LOG_CONFIDENCE = 0.7
+
+  fun decide(
+    p: ParsedTxn,
+    wallet: Wallet,
+    catalog: Catalog,
+    logged: List<LoggedPayment>,
+    pending: List<PendingTxn>,
+    templates: AlertTemplates = AlertTemplates.Default,
+  ): Decision {
+    // Refunds, bank-account and debit-card spends don't move card rewards; skip them for now.
+    if (p.kind != TxnKind.DEBIT) return Decision.Ignore
+    if (p.instrument == Instrument.BANK_ACCOUNT || p.instrument == Instrument.DEBIT_CARD) return Decision.Ignore
+    if (wallet.cards.isEmpty()) return Decision.Ignore
+    val byLast4 = p.last4?.let { l -> wallet.cards.firstOrNull { it.last4 == l }?.cardId }
+    val candidates =
+      byLast4?.let { listOf(it) }
+        ?: wallet.cards
+          .filter { owned -> p.last4 == null || owned.last4 == null }
+          .filter { owned ->
+            val rule = p.bank?.let { b -> templates.senders.firstOrNull { it.bank == b } } ?: return@filter p.bank == null
+            val issuer = catalog.card(owned.cardId)?.issuer?.uppercase() ?: return@filter false
+            rule.issuerWords.any { Regex("\\b${Regex.escape(it)}\\b").containsMatchIn(issuer) }
+          }
+          .map { it.cardId }
+    if (isDuplicate(p, candidates, logged, pending)) return Decision.Duplicate
+    if (byLast4 != null && p.confidence >= AUTO_LOG_CONFIDENCE) return Decision.Log(byLast4)
+    if (candidates.isEmpty() && p.bank != null) return Decision.Ignore
+    if (candidates.isEmpty() && p.instrument != Instrument.CREDIT_CARD) return Decision.Ignore
+    return Decision.Review(candidates.singleOrNull())
+  }
+
+  /** Same amount within ±10 minutes on a card that could be the same one. */
+  fun isDuplicate(p: ParsedTxn, cardIds: List<String>, logged: List<LoggedPayment>, pending: List<PendingTxn>): Boolean {
+    fun near(at: Long, amount: Double) = abs(at - p.atEpochMs) <= WINDOW_MS && abs(amount - p.amount) < 0.01
+    val inLog = logged.any { near(it.atEpochMs, it.amount) && (it.cardId == null || cardIds.isEmpty() || it.cardId in cardIds) }
+    val inPending = pending.any { near(it.atEpochMs, it.amount) && (it.last4 == null || p.last4 == null || it.last4 == p.last4) }
+    return inLog || inPending
+  }
+
+  fun dedupeKey(p: ParsedTxn): String =
+    "${(p.amount * 100).toLong()}|${p.last4 ?: "-"}|${p.atEpochMs / WINDOW_MS}"
+
+  fun toPayment(p: ParsedTxn, cardId: String, id: String): LoggedPayment =
+    LoggedPayment(
+      id = id,
+      atEpochMs = p.atEpochMs,
+      month = IndiaTime.monthKey(p.atEpochMs),
+      payeeVpa = p.vpa.orEmpty(),
+      payeeName = p.merchant,
+      amount = p.amount,
+      funding = Funding.RUPAY_CREDIT,
+      cardId = cardId,
+      source = p.source,
+      dedupeKey = dedupeKey(p),
+    )
+
+  fun toPending(p: ParsedTxn, suggested: String?, id: String): PendingTxn =
+    PendingTxn(id, p.atEpochMs, p.amount, p.last4, p.bank, p.merchant, p.vpa, p.source, p.confidence, suggested)
+
+  /** A confirmed review: logged on [cardId], with the alert's last four remembered for next time. */
+  fun confirm(t: PendingTxn, cardId: String): LoggedPayment =
+    LoggedPayment(
+      id = t.id,
+      atEpochMs = t.atEpochMs,
+      month = IndiaTime.monthKey(t.atEpochMs),
+      payeeVpa = t.vpa.orEmpty(),
+      payeeName = t.merchant,
+      amount = t.amount,
+      funding = Funding.RUPAY_CREDIT,
+      cardId = cardId,
+      source = t.source,
+    )
+}

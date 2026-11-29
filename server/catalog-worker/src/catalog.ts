@@ -1,0 +1,45 @@
+// Catalogue body checks and Ed25519 signing. The app verifies X-Catalog-Signature over the exact
+// body bytes with the public key it ships with, so a compromised CDN or KV edit without the
+// private key cannot change rates.
+
+import { b64decode, b64encode, utf8 } from "./b64.ts";
+
+export interface CatalogMeta {
+  version: number;
+}
+
+/** Throws when [json] is not a usable catalogue. Alert templates are optional. */
+export function validateCatalog(json: string): CatalogMeta {
+  const c = JSON.parse(json) as Record<string, unknown>;
+  if (typeof c.version !== "number" || !Number.isInteger(c.version) || c.version < 1) throw new Error("version");
+  if (!Array.isArray(c.cards) || c.cards.length === 0) throw new Error("cards");
+  for (const card of c.cards as Record<string, unknown>[]) {
+    if (typeof card?.id !== "string" || typeof card?.name !== "string") throw new Error("card id/name");
+    if (card.upiRules !== undefined && !Array.isArray(card.upiRules)) throw new Error("card upiRules");
+  }
+  const t = c.alertTemplates as Record<string, unknown> | undefined;
+  if (t !== undefined) {
+    if (typeof t !== "object" || t === null) throw new Error("alertTemplates");
+    for (const k of ["senders", "genericPackages"]) {
+      const v = t[k];
+      if (v !== undefined && !(Array.isArray(v) && v.every((s) => typeof s === "string"))) throw new Error("alertTemplates." + k);
+    }
+  }
+  return { version: c.version };
+}
+
+const signingKeys = new Map<string, Promise<CryptoKey>>();
+
+export function importSigningKey(pkcs8b64: string): Promise<CryptoKey> {
+  let k = signingKeys.get(pkcs8b64);
+  if (!k) {
+    k = crypto.subtle.importKey("pkcs8", b64decode(pkcs8b64), { name: "Ed25519" }, false, ["sign"]);
+    signingKeys.set(pkcs8b64, k);
+  }
+  return k;
+}
+
+export async function signCatalog(pkcs8b64: string, body: string): Promise<string> {
+  const sig = await crypto.subtle.sign({ name: "Ed25519" }, await importSigningKey(pkcs8b64), utf8.encode(body));
+  return b64encode(new Uint8Array(sig));
+}

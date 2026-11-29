@@ -1,0 +1,61 @@
+package io.github.raghavsatyadev.cashbackpicker.data
+
+import com.russhwolf.settings.Settings
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.serialization.Serializable
+
+/** Opt-in reminders (Phase 4). Each is off until the user turns it on. */
+@Serializable
+data class ReminderPrefs(
+  val billDue: Boolean = false,
+  val nearMilestone: Boolean = false,
+  val feeWaiverAtRisk: Boolean = false,
+  val capUsedUp: Boolean = false,
+  /** Monthly nudge to update "spent elsewhere" on each card. */
+  val spentNudge: Boolean = false,
+) {
+  val anyOn: Boolean get() = billDue || nearMilestone || feeWaiverAtRisk || capUsedUp || spentNudge
+}
+
+/** Which outside-spend sources the user turned on (Phase 8). All parse on the device only. */
+@Serializable
+data class TrackingPrefs(
+  val sms: Boolean = false,
+  val notifications: Boolean = false,
+  val gmail: Boolean = false,
+  /** Epoch ms of the last SMS backfill, so it runs once per cycle. */
+  val smsBackfilledAt: Long? = null,
+  /** Epoch ms of the last Gmail sync. */
+  val gmailSyncedAt: Long? = null,
+)
+
+@Serializable
+data class AppSettings(
+  val onboardingDone: Boolean = false,
+  val useWallpaperColours: Boolean = false,
+  val hapticsOn: Boolean = true,
+  /** The camera explainer was shown before the first scan. */
+  val scanExplained: Boolean = false,
+  val reminders: ReminderPrefs = ReminderPrefs(),
+  val tracking: TrackingPrefs = TrackingPrefs(),
+  /** Successful scans, to ask once about the Quick Settings tile after the third. */
+  val scanCount: Int = 0,
+  val tilePrompted: Boolean = false,
+  /** Highest best-pick streak already celebrated. */
+  val streakCelebrated: Int = 0,
+)
+
+class SettingsStore(settings: Settings) {
+  private val slot = JsonSlot(settings, "settings.v1", AppSettings.serializer(), AppSettings())
+  val settings: StateFlow<AppSettings> = slot.flow
+
+  fun update(transform: (AppSettings) -> AppSettings) = slot.update(transform)
+
+  fun setTracking(transform: (TrackingPrefs) -> TrackingPrefs) = slot.update {
+    it.copy(tracking = transform(it.tracking))
+  }
+
+  fun setReminders(transform: (ReminderPrefs) -> ReminderPrefs) = slot.update {
+    it.copy(reminders = transform(it.reminders))
+  }
+}

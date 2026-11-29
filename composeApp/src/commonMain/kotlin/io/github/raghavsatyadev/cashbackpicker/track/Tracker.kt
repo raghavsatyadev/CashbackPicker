@@ -1,0 +1,130 @@
+package io.github.raghavsatyadev.cashbackpicker.track
+
+import com.russhwolf.settings.Settings
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
+import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
+import io.github.raghavsatyadev.cashbackpicker.data.JsonSlot
+import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
+import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
+import io.github.raghavsatyadev.cashbackpicker.data.TrackingPrefs
+import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
+import kotlin.random.Random
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.builtins.ListSerializer
+
+/** Alerts waiting for "Is this yours?". Only parsed fields are kept, never the alert text. */
+class PendingStore(settings: Settings) {
+  private val slot = JsonSlot(settings, "pending.v1", ListSerializer(PendingTxn.serializer()), emptyList())
+  val pending: StateFlow<List<PendingTxn>> = slot.flow
+
+  fun add(t: PendingTxn) = slot.update { (listOf(t) + it).take(MAX_KEPT) }
+
+  fun remove(id: String) = slot.update { list -> list.filterNot { it.id == id } }
+
+  private companion object {
+    const val MAX_KEPT = 200
+  }
+}
+
+/** What one ingest did, for logs and tests. */
+enum class IngestResult {
+  LOGGED,
+  REVIEW,
+  DUPLICATE,
+  IGNORED,
+  SOURCE_OFF,
+  NOT_A_PAYMENT,
+}
+
+/**
+ * Takes alerts from SMS, notifications and mail, parses them on the device, and logs or queues
+ * them. Nothing here touches the network.
+ */
+class Tracker(
+  private val settings: SettingsStore,
+  private val walletStore: WalletStore,
+  private val paymentLog: PaymentLog,
+  private val pendingStore: PendingStore,
+  private val catalogs: CatalogRepository,
+  private val templates: AlertTemplates = AlertTemplates.Default,
+) {
+  private val mutex = Mutex()
+
+  /** [force] skips the source switch; the debug and backfill paths use it after their own checks. */
+  suspend fun ingest(alert: RawAlert, force: Boolean = false): IngestResult =
+    mutex.withLock {
+      if (!force && !settings.settings.value.tracking.allows(alert.source)) return@withLock IngestResult.SOURCE_OFF
+      val catalog = catalogs.catalog()
+      // A catalogue update can ship new sender IDs; the built-in list is the fallback.
+      val templates = catalog.alertTemplates ?: templates
+      val parsed = TxnParser.parse(alert, templates) ?: return@withLock IngestResult.NOT_A_PAYMENT
+      val decision =
+        Tracking.decide(
+          parsed,
+          walletStore.wallet.value,
+          catalog,
+          paymentLog.payments.value,
+          pendingStore.pending.value,
+          templates,
+        )
+      when (decision) {
+        is Decision.Log -> {
+          log(Tracking.toPayment(parsed, decision.cardId, newId(parsed.atEpochMs)))
+          IngestResult.LOGGED
+        }
+        is Decision.Review -> {
+          pendingStore.add(Tracking.toPending(parsed, decision.suggestedCardId, newId(parsed.atEpochMs)))
+          IngestResult.REVIEW
+        }
+        Decision.Duplicate -> IngestResult.DUPLICATE
+        Decision.Ignore -> IngestResult.IGNORED
+      }
+    }
+
+  /** Logs a pending alert on [cardId] and remembers its last four for next time. */
+  suspend fun confirm(id: String, cardId: String) =
+    mutex.withLock {
+      val t = pendingStore.pending.value.firstOrNull { it.id == id } ?: return@withLock
+      log(Tracking.confirm(t, cardId))
+      t.last4?.let { walletStore.setLast4(cardId, it) }
+      pendingStore.remove(id)
+    }
+
+  /** A "Paid elsewhere" entry from the quick-add sheet. */
+  suspend fun addManual(cardId: String, amount: Double, note: String?, atEpochMs: Long) =
+    mutex.withLock {
+      log(
+        LoggedPayment(
+          id = newId(atEpochMs),
+          atEpochMs = atEpochMs,
+          month = IndiaTime.monthKey(atEpochMs),
+          payeeName = note?.trim()?.takeIf { it.isNotEmpty() },
+          amount = amount,
+          cardId = cardId,
+          source = PaymentSource.MANUAL,
+        )
+      )
+    }
+
+  /** Adds [p] with its estimated reward, so it counts against caps like an in-app payment. */
+  private suspend fun log(p: LoggedPayment) {
+    paymentLog.addAll(listOf(Estimate.onCard(p, walletStore.wallet.value, catalogs.catalog(), paymentLog.payments.value)))
+  }
+
+  fun dismiss(id: String) = pendingStore.remove(id)
+
+  private fun newId(at: Long) = "$at-${Random.nextInt(1_000_000)}"
+}
+
+fun TrackingPrefs.allows(source: PaymentSource): Boolean =
+  when (source) {
+    PaymentSource.SMS -> sms
+    PaymentSource.NOTIFICATION -> notifications
+    PaymentSource.EMAIL -> gmail
+    PaymentSource.IN_APP,
+    PaymentSource.MANUAL -> true
+  }

@@ -1,0 +1,108 @@
+package io.github.raghavsatyadev.cashbackpicker.track
+
+import android.app.Notification
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.provider.Telephony
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import org.koin.core.context.GlobalContext
+
+/** Hands alerts to the shared [Tracker]. Text is parsed in memory and never stored. */
+internal object AlertIngest {
+  val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+  /** Debug builds also take `adb shell cmd notification post` (com.android.shell) and any SMS sender. */
+  private const val SHELL = "com.android.shell"
+  private val dltSender = Regex("""^[A-Z]{2}-[A-Z0-9]{5,8}(-[A-Z])?$""")
+
+  fun tracker(): Tracker = GlobalContext.get().get()
+
+  fun isDebug(context: Context) = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+
+  fun wantsPackage(context: Context, pkg: String) =
+    pkg in AlertTemplates.Default.packages || (pkg == SHELL && isDebug(context))
+
+  /** Bank senders are DLT headers (`VM-AXISBK-S`); personal numbers are skipped. */
+  fun wantsSender(context: Context, sender: String) =
+    AlertTemplates.Default.ruleFor(sender) != null || dltSender.matches(sender.uppercase()) || isDebug(context)
+}
+
+/** Reads payment notifications from UPI, bank and mail apps on the allow-list. */
+class AlertListenerService : NotificationListenerService() {
+  override fun onNotificationPosted(sbn: StatusBarNotification) {
+    if (!AlertIngest.wantsPackage(this, sbn.packageName)) return
+    val n = sbn.notification
+    if (n.flags and (Notification.FLAG_GROUP_SUMMARY or Notification.FLAG_ONGOING_EVENT) != 0) return
+    val extras = n.extras
+    val text =
+      listOfNotNull(
+          extras.getCharSequence(Notification.EXTRA_TITLE),
+          extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras.getCharSequence(Notification.EXTRA_TEXT),
+        )
+        .joinToString(" ")
+    if (text.isBlank()) return
+    val alert = RawAlert(PaymentSource.NOTIFICATION, sbn.packageName, text, sbn.postTime)
+    AlertIngest.scope.launch { AlertIngest.tracker().ingest(alert) }
+  }
+}
+
+/** New bank SMS. Multipart messages are joined per sender before parsing. */
+class SmsReceiver : BroadcastReceiver() {
+  override fun onReceive(context: Context, intent: Intent) {
+    if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
+    val parts = Telephony.Sms.Intents.getMessagesFromIntent(intent) ?: return
+    val alerts =
+      parts
+        .filterNotNull()
+        .groupBy { it.originatingAddress.orEmpty() }
+        .filterKeys { AlertIngest.wantsSender(context, it) }
+        .map { (sender, list) ->
+          RawAlert(PaymentSource.SMS, sender, list.joinToString("") { it.messageBody.orEmpty() }, list.first().timestampMillis)
+        }
+    if (alerts.isEmpty()) return
+    val pending = goAsync()
+    AlertIngest.scope.launch {
+      try {
+        alerts.forEach { AlertIngest.tracker().ingest(it) }
+      } finally {
+        pending.finish()
+      }
+    }
+  }
+}
+
+/** One-off read of recent inbox SMS so the current cycle is covered from day one. */
+internal object SmsBackfill {
+  suspend fun run(context: Context, sinceMs: Long): Int {
+    val tracker = AlertIngest.tracker()
+    var found = 0
+    val cursor =
+      runCatching {
+          context.contentResolver.query(
+            Telephony.Sms.Inbox.CONTENT_URI,
+            arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE),
+            "${Telephony.Sms.DATE} > ?",
+            arrayOf(sinceMs.toString()),
+            "${Telephony.Sms.DATE} ASC",
+          )
+        }
+        .getOrNull() ?: return 0
+    cursor.use { c ->
+      while (c.moveToNext()) {
+        val sender = c.getString(0).orEmpty()
+        if (!AlertIngest.wantsSender(context, sender)) continue
+        val result = tracker.ingest(RawAlert(PaymentSource.SMS, sender, c.getString(1).orEmpty(), c.getLong(2)), force = true)
+        if (result != IngestResult.NOT_A_PAYMENT) found++
+      }
+    }
+    return found
+  }
+}

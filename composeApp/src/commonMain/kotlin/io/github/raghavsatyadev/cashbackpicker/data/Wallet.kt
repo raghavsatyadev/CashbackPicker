@@ -1,0 +1,96 @@
+package io.github.raghavsatyadev.cashbackpicker.data
+
+import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
+import io.github.raghavsatyadev.cashbackpicker.rules.Funding
+import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class OwnedCard(
+  val cardId: String,
+  /** The user's own rate, used when no catalog rule matches. */
+  val userRatePercent: Double? = null,
+  /** Month (1-12) the card year starts: the card's anniversary or membership date. Null is January. */
+  val yearStartMonth: Int? = null,
+  /** Spent on this card this card year outside CashbackPicker, as the user entered it. */
+  val spentElsewhere: Double? = null,
+  /** `yyyy-MM` card-year start that [spentElsewhere] belongs to; a stale figure is ignored. */
+  val spentElsewhereYear: String? = null,
+  /** Day of month (1-28) the statement is generated; null means calendar months. */
+  val statementDay: Int? = null,
+  /** Day of month (1-28) the bill is due, for reminders. */
+  val dueDay: Int? = null,
+  /** The user's own rupee value per reward point, over the catalogue's. */
+  val pointValueOverride: Double? = null,
+  val nickname: String? = null,
+  /** Last four digits printed on the card, only to match bank alerts. Never the full number. */
+  val last4: String? = null,
+)
+
+@Serializable
+data class OwnedApp(
+  val appId: String,
+  /** Cashback this app pays on bank-account UPI, as the user sees it. */
+  val bankRatePercent: Double? = null,
+  /** True when that cashback also applies to payments to people. */
+  val peopleToo: Boolean = false,
+)
+
+@Serializable
+data class Wallet(
+  val cards: List<OwnedCard> = emptyList(),
+  val apps: List<OwnedApp> = emptyList(),
+  /** Shop/person corrections the user made, keyed by lower-case VPA. */
+  val payeeOverrides: Map<String, PayeeKind> = emptyMap(),
+  /** Category the user picked for a payee whose QR has no MCC, keyed by lower-case VPA. */
+  val categoryOverrides: Map<String, Category> = emptyMap(),
+) {
+  fun ownsCard(id: String) = cards.any { it.cardId == id }
+
+  fun ownsApp(id: String) = apps.any { it.appId == id }
+}
+
+/** Where a logged payment came from. */
+@Serializable
+enum class PaymentSource {
+  /** Paid through a hand-off or scan this app started. */
+  IN_APP,
+  /** "Paid elsewhere" quick-add. */
+  MANUAL,
+  SMS,
+  NOTIFICATION,
+  EMAIL,
+}
+
+/**
+ * One payment that went through. Rows from bank alerts often lack a VPA or mode, so every field
+ * past [amount] has a default; old JSON (v0) still decodes.
+ */
+@Serializable
+data class LoggedPayment(
+  val id: String,
+  val atEpochMs: Long,
+  /** `yyyy-MM` in India time. */
+  val month: String,
+  val payeeVpa: String = "",
+  val payeeName: String? = null,
+  val amount: Double,
+  val earned: Double = 0.0,
+  val funding: Funding = Funding.RUPAY_CREDIT,
+  val cardId: String? = null,
+  val appId: String? = null,
+  val mode: PayMode = PayMode.HANDOFF,
+  /** Rule the reward counted against, for monthly caps. */
+  val capKey: String? = null,
+  val txnId: String? = null,
+  val source: PaymentSource = PaymentSource.IN_APP,
+  /** The user's correction of the payee's category. */
+  val category: Category? = null,
+  /** What the top-ranked option would have earned, for "missed" insights. */
+  val bestOptionReward: Double? = null,
+  /** True when the user paid with the top-ranked option. */
+  val tookBest: Boolean? = null,
+  /** Key that ties the same payment seen by SMS, notification and email together. */
+  val dedupeKey: String? = null,
+)

@@ -1,0 +1,220 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.insights
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.back
+import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_body
+import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_title
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_download
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_cards
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_categories
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_empty_month_title
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_export
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_export_failed
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_exported
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_title
+import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
+import kotlinx.collections.immutable.persistentListOf
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun InsightsScreen(viewModel: InsightsViewModel, onBack: () -> Unit, onWhatIf: () -> Unit = {}) {
+  val bridge = LocalPlatformBridge.current
+  val state by viewModel.state.collectAsStateWithLifecycle()
+  val snackbar = remember { SnackbarHostState() }
+  LaunchedEffect(Unit) {
+    bridge.events.collect { event ->
+      if (event is BridgeEvent.TextSaved) {
+        snackbar.showSnackbar(getString(if (event.ok) Res.string.insights_exported else Res.string.insights_export_failed))
+      }
+    }
+  }
+  InsightsContent(
+    state = state,
+    snackbar = snackbar,
+    onEvent = viewModel::onEvent,
+    onExport = { bridge.saveText(viewModel.csvFileName(), "text/csv", viewModel.csv()) },
+    onBack = onBack,
+    onWhatIf = onWhatIf,
+  )
+}
+
+@Composable
+fun InsightsContent(
+  state: InsightsUiState,
+  snackbar: SnackbarHostState,
+  onEvent: (InsightsEvent) -> Unit,
+  onExport: () -> Unit,
+  onBack: () -> Unit,
+  onWhatIf: () -> Unit = {},
+) {
+  Scaffold(
+    snackbarHost = { SnackbarHost(snackbar) },
+    topBar = {
+      TopAppBar(
+        title = { Text(stringResource(Res.string.insights_title)) },
+        navigationIcon = {
+          IconButton(onClick = onBack) {
+            Icon(painterResource(Res.drawable.ic_arrow_back_filled), stringResource(Res.string.back))
+          }
+        },
+        actions = {
+          if (state.hasAnyPayments) {
+            IconButton(onClick = onExport) {
+              Icon(painterResource(Res.drawable.ic_download), stringResource(Res.string.insights_export))
+            }
+          }
+        },
+      )
+    },
+  ) { padding ->
+    LazyColumn(
+      contentPadding =
+        PaddingValues(
+          start = 16.dp,
+          end = 16.dp,
+          top = padding.calculateTopPadding(),
+          bottom = padding.calculateBottomPadding() + 24.dp,
+        ),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      item(key = "month") {
+        MonthSwitcher(
+          month = state.month,
+          canGoBack = state.canGoBack,
+          canGoForward = state.canGoForward,
+          onPrev = { onEvent(InsightsEvent.PrevMonth) },
+          onNext = { onEvent(InsightsEvent.NextMonth) },
+        )
+      }
+      val summary = state.summary
+      if (state.monthEmpty || summary == null) {
+        item(key = "empty") {
+          EmptyState(
+            lottie = LottieFiles.EMPTY_HISTORY,
+            title =
+              stringResource(if (state.hasAnyPayments) Res.string.insights_empty_month_title else Res.string.empty_history_title),
+            body = stringResource(Res.string.empty_history_body),
+            modifier = Modifier.padding(vertical = 16.dp),
+          )
+        }
+      } else {
+        item(key = "summary") { MonthSummaryCard(summary, Modifier.animateItem().staggerIn(0)) }
+        if (state.categories.isNotEmpty()) {
+          item(key = "categories-title") { SectionTitle(stringResource(Res.string.insights_categories)) }
+          item(key = "categories") { CategoryChart(state.categories, Modifier.animateItem().staggerIn(1)) }
+        }
+      }
+      if (state.hasAnyPayments) {
+        item(key = "streak") {
+          StreakCard(
+            streak = state.streak,
+            celebrate = state.celebrate,
+            onCelebrated = { onEvent(InsightsEvent.Celebrated(it)) },
+            modifier = Modifier.animateItem().staggerIn(2),
+          )
+        }
+      }
+      if (state.cards.isNotEmpty()) {
+        item(key = "cards-title") { SectionTitle(stringResource(Res.string.insights_cards)) }
+        item(key = "cards") { CardCarousel(state.cards, Modifier.animateItem().staggerIn(3)) }
+      }
+      if (state.hasAnyPayments) {
+        item(key = "what-if") { WhatIfEntry(onWhatIf, Modifier.animateItem().staggerIn(4)) }
+      }
+    }
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun InsightsLightPreview() {
+  PreviewHost(dark = false) {
+    InsightsContent(
+      state = sampleInsightsState(),
+      snackbar = remember { SnackbarHostState() },
+      onEvent = {},
+      onExport = {},
+      onBack = {},
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun InsightsDarkPreview() {
+  PreviewHost(dark = true) {
+    InsightsContent(
+      state = sampleInsightsState(),
+      snackbar = remember { SnackbarHostState() },
+      onEvent = {},
+      onExport = {},
+      onBack = {},
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun InsightsEmptyPreview() {
+  PreviewHost(dark = false) {
+    InsightsContent(
+      state = InsightsUiState(month = "2026-11", hasAnyPayments = false),
+      snackbar = remember { SnackbarHostState() },
+      onEvent = {},
+      onExport = {},
+      onBack = {},
+    )
+  }
+}
+
+private fun sampleInsightsState() =
+  InsightsUiState(
+    month = "2026-11",
+    summary = PreviewFixtures.sampleMonthSummary,
+    categories =
+      persistentListOf(
+        Category.GROCERY to 295.0,
+        Category.DINING to 186.5,
+        Category.SHOPPING to 131.0,
+      ),
+    cards = PreviewFixtures.sampleCardInsights,
+    streak = 7,
+    canGoBack = true,
+    canGoForward = false,
+    hasAnyPayments = true,
+  )
+
+@Composable
+private fun SectionTitle(text: String) {
+  Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+}

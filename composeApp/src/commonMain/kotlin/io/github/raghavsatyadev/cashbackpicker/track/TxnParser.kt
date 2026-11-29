@@ -1,0 +1,116 @@
+package io.github.raghavsatyadev.cashbackpicker.track
+
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
+
+enum class TxnKind {
+  DEBIT,
+  REFUND,
+}
+
+enum class Instrument {
+  CREDIT_CARD,
+  DEBIT_CARD,
+  BANK_ACCOUNT,
+  UNKNOWN,
+}
+
+/** What one alert says, without the alert text. */
+data class ParsedTxn(
+  val amount: Double,
+  val kind: TxnKind,
+  val instrument: Instrument,
+  val last4: String?,
+  /** [SenderRule.bank] when known. */
+  val bank: String?,
+  val merchant: String?,
+  val vpa: String?,
+  val atEpochMs: Long,
+  val source: PaymentSource,
+  /** 0..1; low scores go to review instead of the log. */
+  val confidence: Double,
+)
+
+/**
+ * Reads Indian bank and UPI alerts (SMS, notifications, mail snippets). Pure and offline: it
+ * never touches the network. Ideas from open-source SMS parsers; no code copied.
+ */
+object TxnParser {
+  private const val AMOUNT = """(?:rs\.?|inr|₹)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)"""
+  private val amountRx = Regex(AMOUNT, RegexOption.IGNORE_CASE)
+  private val balanceBefore = Regex("""(avl|avbl|available|bal|balance|limit)\W{0,4}\w{0,8}\W{0,4}$""", RegexOption.IGNORE_CASE)
+  private val notTxn =
+    Regex(
+      """\b(otp|one[ -]time password|total (amt |amount )?due|min(imum)?\.? (amt |amount )?due|statement|requested|request(ed)? money|will be debited|is due|scheduled|reminder|cashback)\b""",
+      RegexOption.IGNORE_CASE,
+    )
+  private val refundRx = Regex("""\b(refund(ed)?|reversal|reversed)\b""", RegexOption.IGNORE_CASE)
+  private val debitRx =
+    Regex("""\b(spent|debited|paid|sent|used|purchase|charged|withdrawn|txn of|transaction of)\b""", RegexOption.IGNORE_CASE)
+  private val cardLast4 =
+    Regex("""\bcard\b[^0-9]{0,24}?(?:[x*•.]{1,}\s?)?(\d{4})\b""", RegexOption.IGNORE_CASE)
+  private val accountLast4 =
+    Regex("""\b(?:a/c|acct|account|ac)\b[^0-9]{0,16}?[x*•.]+\s?(\d{3,6})\b""", RegexOption.IGNORE_CASE)
+  private val maskedLast4 = Regex("""(?:[xX*•]{2,}|ending(?: with| in)?)\s?(\d{4})\b""")
+  private val vpaRx = Regex("""\b([a-zA-Z0-9._-]{2,}@[a-zA-Z][a-zA-Z0-9]{1,})\b""")
+  private val merchantRx =
+    Regex(
+      """\b(?:at|to|towards)\s+([A-Za-z0-9][A-Za-z0-9 &._'@-]{1,40}?)(?=\s+(?:on|via|ref|upi|avl|avbl|using|from|txn|for)\b|[.,;:]|\s*$)""",
+      RegexOption.IGNORE_CASE,
+    )
+  private val notMerchant = Regex("""^(your|you|a/c|ac|card|the|xx)""", RegexOption.IGNORE_CASE)
+
+  fun parse(alert: RawAlert, templates: AlertTemplates = AlertTemplates.Default): ParsedTxn? {
+    val text = alert.text.replace('\n', ' ').trim()
+    if (notTxn.containsMatchIn(text)) return null
+    val refund = refundRx.containsMatchIn(text)
+    if (!refund && !debitRx.containsMatchIn(text)) return null
+    val amount = amount(text) ?: return null
+    val rule = templates.ruleFor(alert.sender) ?: templates.bankInText(text)
+    val instrument = instrument(text)
+    val last4 = if (instrument == Instrument.BANK_ACCOUNT) null else last4(text)
+    val vpa = vpaRx.find(text)?.groupValues?.get(1)
+    val merchant =
+      merchantRx.findAll(text).map { it.groupValues[1].trim() }.firstOrNull { !notMerchant.containsMatchIn(it) }
+    var confidence = 0.5
+    if (templates.ruleFor(alert.sender) != null) confidence += 0.2
+    if (last4 != null) confidence += 0.15
+    if (merchant != null || vpa != null) confidence += 0.1
+    if (instrument == Instrument.CREDIT_CARD) confidence += 0.05
+    return ParsedTxn(
+      amount = amount,
+      kind = if (refund) TxnKind.REFUND else TxnKind.DEBIT,
+      instrument = instrument,
+      last4 = last4,
+      bank = rule?.bank,
+      merchant = merchant,
+      vpa = vpa,
+      atEpochMs = alert.atEpochMs,
+      source = alert.source,
+      confidence = confidence.coerceAtMost(1.0),
+    )
+  }
+
+  /** First rupee amount that isn't a balance or limit. */
+  private fun amount(text: String): Double? =
+    amountRx
+      .findAll(text)
+      .firstOrNull { m -> !balanceBefore.containsMatchIn(text.substring(maxOf(0, m.range.first - 24), m.range.first)) }
+      ?.groupValues
+      ?.get(1)
+      ?.replace(",", "")
+      ?.toDoubleOrNull()
+      ?.takeIf { it > 0 }
+
+  private fun instrument(text: String): Instrument {
+    val lower = text.lowercase()
+    return when {
+      "debit card" in lower -> Instrument.DEBIT_CARD
+      "credit card" in lower || Regex("""\bcard\b""").containsMatchIn(lower) -> Instrument.CREDIT_CARD
+      accountLast4.containsMatchIn(text) -> Instrument.BANK_ACCOUNT
+      else -> Instrument.UNKNOWN
+    }
+  }
+
+  private fun last4(text: String): String? =
+    (cardLast4.find(text) ?: maskedLast4.find(text))?.groupValues?.get(1)
+}

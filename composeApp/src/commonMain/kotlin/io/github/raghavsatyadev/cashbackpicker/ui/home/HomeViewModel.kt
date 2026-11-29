@@ -1,0 +1,112 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.home
+
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
+import io.github.raghavsatyadev.cashbackpicker.rules.CatalogDiff
+import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
+import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
+import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
+import io.github.raghavsatyadev.cashbackpicker.track.PendingStore
+import io.github.raghavsatyadev.cashbackpicker.track.PendingTxn
+import io.github.raghavsatyadev.cashbackpicker.track.Tracker
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+/** An owned card as the tracking sheets show it. */
+@Immutable
+data class CardChoice(
+  val id: String,
+  val name: String,
+  val issuer: String,
+  val network: String,
+  val artColor: String?,
+  val last4: String?,
+)
+
+@Immutable
+data class HomeUiState(
+  val earnedThisMonth: Double = 0.0,
+  val paymentsThisMonth: Int = 0,
+  val recent: ImmutableList<LoggedPayment> = persistentListOf(),
+  val walletEmpty: Boolean = true,
+  /** Alerts waiting for "Is this yours?". */
+  val pending: ImmutableList<PendingTxn> = persistentListOf(),
+  val cards: ImmutableList<CardChoice> = persistentListOf(),
+  /** What the last catalogue download changed, until the user has seen it. */
+  val catalogDiff: CatalogDiff? = null,
+)
+
+sealed interface HomeEvent {
+  data class Confirm(val pendingId: String, val cardId: String) : HomeEvent
+
+  data class Dismiss(val pendingId: String) : HomeEvent
+
+  /** A card payment made outside the app, entered by hand. */
+  data class AddManual(val cardId: String, val amount: Double, val note: String?) : HomeEvent
+
+  data object DismissDiff : HomeEvent
+}
+
+/** The month's running total, the latest payments and alerts to check, all from local storage. */
+class HomeViewModel(
+  private val paymentLog: PaymentLog,
+  walletStore: WalletStore,
+  pendingStore: PendingStore,
+  private val tracker: Tracker,
+  private val catalogs: CatalogRepository,
+) : ViewModel() {
+  @OptIn(ExperimentalTime::class)
+  val state: StateFlow<HomeUiState> =
+    combine(paymentLog.payments, walletStore.wallet, pendingStore.pending, catalogs.catalogs, catalogs.pendingDiff) {
+        payments,
+        wallet,
+        pending,
+        catalog,
+        diff ->
+        val month = IndiaTime.monthKey(Clock.System.now().toEpochMilliseconds())
+        val thisMonth = payments.filter { it.month == month }
+        HomeUiState(
+          earnedThisMonth = thisMonth.sumOf { it.earned },
+          paymentsThisMonth = thisMonth.size,
+          recent = payments.take(RECENT).toImmutableList(),
+          walletEmpty = wallet.cards.isEmpty() && wallet.apps.isEmpty(),
+          pending = pending.toImmutableList(),
+          cards =
+            wallet.cards
+              .mapNotNull { owned ->
+                catalog.card(owned.cardId)?.let { CardChoice(it.id, it.name, it.issuer, it.network, it.artColor, owned.last4) }
+              }
+              .toImmutableList(),
+          catalogDiff = diff,
+        )
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+
+  @OptIn(ExperimentalTime::class)
+  fun onEvent(event: HomeEvent) {
+    when (event) {
+      is HomeEvent.Confirm -> viewModelScope.launch { tracker.confirm(event.pendingId, event.cardId) }
+      is HomeEvent.Dismiss -> tracker.dismiss(event.pendingId)
+      HomeEvent.DismissDiff -> catalogs.dismissDiff()
+      is HomeEvent.AddManual ->
+        viewModelScope.launch {
+          tracker.addManual(event.cardId, event.amount, event.note, Clock.System.now().toEpochMilliseconds())
+        }
+    }
+  }
+
+  private companion object {
+    const val RECENT = 5
+  }
+}

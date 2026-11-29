@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="insights_title">Insights</string>
+  <string name="insights_open">Open insights</string>
+  <string name="insights_earned">Earned</string>
+  <string name="insights_missed">Missed</string>
+  <string name="insights_hit_rate">Best pick</string>
+  <string name="insights_no_rating">No rated payments</string>
+  <plurals name="insights_payments">
+    <item quantity="one">%1$s payment · %2$s spent</item>
+    <item quantity="other">%1$s payments · %2$s spent</item>
+  </plurals>
+  <string name="insights_cards">Your cards right now</string>
+  <string name="insights_cap">%1$s of %2$s cap</string>
+  <string name="insights_no_cap">No monthly cap</string>
+  <string name="insights_all_reached">Every milestone reached</string>
+  <string name="insights_waiver">Fee waiver %1$s of %2$s</string>
+  <plurals name="insights_days_left">
+    <item quantity="one">%1$s day left in card year</item>
+    <item quantity="other">%1$s days left in card year</item>
+  </plurals>
+  <string name="insights_waiver_done">Fee waived this card year</string>
+  <string name="insights_no_waiver">No fee waiver on this card</string>
+  <string name="insights_categories">Earned by category</string>
+  <string name="insights_streak_title">Best-pick streak</string>
+  <plurals name="insights_streak">
+    <item quantity="one">%1$s top pick in a row</item>
+    <item quantity="other">%1$s top picks in a row</item>
+  </plurals>
+  <string name="insights_streak_none">Pay with the top pick to start a streak.</string>
+  <string name="insights_streak_next">Next badge at %1$s</string>
+  <string name="insights_prev">Previous month</string>
+  <string name="insights_next">Next month</string>
+  <string name="insights_export">Export CSV</string>
+  <string name="insights_exported">Payments saved as CSV</string>
+  <string name="insights_export_failed">Couldn't save the file</string>
+  <string name="insights_empty_month_title">Nothing in this month</string>
+</resources>

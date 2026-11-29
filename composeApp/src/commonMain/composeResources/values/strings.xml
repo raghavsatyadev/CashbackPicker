@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">CashbackPicker</string>
+
+  <!-- Home -->
+  <string name="home_tagline">Scan a UPI QR to see which card and app pays you most.</string>
+  <string name="home_scan">Scan QR</string>
+  <string name="home_pick_image">From photo</string>
+  <string name="home_paste">Paste link</string>
+  <string name="home_wallet">Wallet</string>
+  <string name="home_month_title">This month</string>
+  <plurals name="home_month_payments">
+    <item quantity="one">%1$s payment logged</item>
+    <item quantity="other">%1$s payments logged</item>
+  </plurals>
+  <string name="home_month_empty">Pay through CashbackPicker and your rewards add up here.</string>
+  <string name="home_recent">Recent</string>
+  <string name="home_paste_empty">The clipboard has no UPI link.</string>
+  <string name="home_qr_not_found">No QR code found in that photo.</string>
+  <string name="home_scanner_unavailable">The scanner isn't ready. Try again in a moment, or pick a photo.</string>
+  <string name="home_setup_hint">Add your RuPay cards and UPI apps first.</string>
+  <string name="home_setup_action">Set up wallet</string>
+
+  <!-- Recommend -->
+  <string name="recommend_title">Best way to pay</string>
+  <string name="back">Back</string>
+  <string name="recommend_not_upi">This isn't a UPI payment QR.</string>
+  <string name="recommend_missing_payee">This QR has no payee address.</string>
+  <string name="recommend_amount">Amount</string>
+  <string name="recommend_amount_fixed">Amount set by the QR</string>
+  <string name="recommend_amount_hint">Enter the amount to see rupees earned</string>
+  <string name="recommend_shop">Shop</string>
+  <string name="recommend_person">Person</string>
+  <string name="recommend_person_note">Credit cards can't pay people over UPI. Only bank-account cashback applies.</string>
+  <string name="recommend_no_options">Nothing in your wallet earns a reward here.</string>
+  <string name="recommend_open_wallet">Edit wallet</string>
+  <string name="recommend_skipped">%1$s excludes %2$s, so it earns nothing here.</string>
+  <string name="recommend_other_options">Other ways</string>
+  <string name="recommend_pay_any">Pay without a reward</string>
+
+  <!-- Option card -->
+  <string name="option_best">Best pick</string>
+  <string name="option_card_via">%1$s via %2$s</string>
+  <string name="option_bank_via">Bank account via %1$s</string>
+  <string name="option_any_app">any UPI app</string>
+  <string name="option_rate">%1$s% back</string>
+  <string name="option_mode_handoff">We open %1$s with the payment filled in</string>
+  <string name="option_mode_scan">Open %1$s and scan the QR there</string>
+  <string name="option_pay_in">Pay in %1$s</string>
+  <string name="option_source">Source</string>
+
+  <!-- Warnings -->
+  <string name="warn_unknown_category">Shop type unknown</string>
+  <string name="warn_unverified">Rate unverified</string>
+  <string name="warn_cap_reached">Monthly cap used up</string>
+  <string name="warn_cap_partial">Partly over cap</string>
+  <string name="warn_below_minimum">Below minimum</string>
+  <string name="warn_not_installed">Not installed</string>
+  <string name="warn_small_shop">Small shops may refuse credit above ₹2,000</string>
+  <string name="warn_user_rate">Your rate</string>
+
+  <!-- Payee guess -->
+  <string name="confidence_sure">Sure</string>
+  <string name="confidence_likely">Likely</string>
+  <string name="confidence_guess">Guess</string>
+  <string name="reason_user_said">you said so</string>
+  <string name="reason_has_mcc">has a merchant code</string>
+  <string name="reason_bharat_qr">BharatQR</string>
+  <string name="reason_signed">signed merchant QR</string>
+  <string name="reason_merchant_handle">merchant UPI handle</string>
+  <string name="reason_business_name">business name</string>
+  <string name="reason_no_shop_signs">no shop signs</string>
+
+  <!-- Payment flow -->
+  <string name="pay_waiting">Waiting for %1$s…</string>
+  <string name="pay_did_it_go">Did the payment go through?</string>
+  <string name="pay_scan_prompt">Paid in %1$s? Tell us so we can log the reward.</string>
+  <string name="pay_i_paid">I paid</string>
+  <string name="pay_not_paid">Not paid</string>
+  <string name="pay_failed">The payment failed. Nothing was logged.</string>
+  <string name="pay_could_not_open">Couldn't open the app.</string>
+  <string name="pay_dismiss">OK</string>
+  <string name="pay_simulate">Simulate success (debug)</string>
+
+  <!-- Celebration -->
+  <string name="celebrate_title">Payment done</string>
+  <string name="celebrate_earned">earned with %1$s</string>
+  <string name="celebrate_logged">Logged. Tap to close.</string>
+
+  <!-- Wallet -->
+  <string name="wallet_title">Wallet</string>
+  <string name="wallet_cards">RuPay credit cards</string>
+  <string name="wallet_apps">UPI apps</string>
+  <string name="wallet_own_rate">Your rate %</string>
+  <string name="wallet_bank_rate">Bank-account cashback %</string>
+  <string name="wallet_people_too">Also when paying people</string>
+  <string name="wallet_verified">Verified</string>
+  <string name="wallet_unverified">Unverified</string>
+  <string name="wallet_installed">Installed</string>
+  <string name="wallet_catalog">Rates as of %1$s</string>
+
+  <!-- Categories -->
+  <string name="cat_travel">travel</string>
+  <string name="cat_fuel">fuel</string>
+  <string name="cat_grocery">groceries</string>
+  <string name="cat_dining">dining</string>
+  <string name="cat_utilities">utilities</string>
+  <string name="cat_telecom">telecom</string>
+  <string name="cat_insurance">insurance</string>
+  <string name="cat_government">government</string>
+  <string name="cat_education">education</string>
+  <string name="cat_rent">rent</string>
+  <string name="cat_financial">financial services</string>
+  <string name="cat_gambling">gambling</string>
+  <string name="cat_health">health</string>
+  <string name="cat_shopping">shopping</string>
+  <string name="cat_electronics">electronics</string>
+  <string name="cat_jewellery">jewellery</string>
+  <string name="cat_entertainment">entertainment</string>
+  <string name="cat_services">services</string>
+  <string name="cat_other">other</string>
+  <string name="filter_clear">Clear search</string>
+  <string name="filter_sort">Sort: %1$s</string>
+  <string name="filter_no_match">Nothing matches these filters</string>
+  <string name="filter_reset">Reset filters</string>
+  <string name="filter_search_options">Search apps and cards</string>
+  <string name="filter_search_wallet">Search cards and apps</string>
+  <string name="filter_search_history">Search payee, card or app</string>
+  <string name="filter_cards">Cards</string>
+  <string name="filter_bank">Bank</string>
+  <string name="filter_installed">Installed</string>
+  <string name="filter_verified">Verified</string>
+  <string name="filter_mine">Mine</string>
+  <string name="sort_best">Best</string>
+  <string name="sort_rate">Rate</string>
+  <string name="sort_app">App</string>
+  <string name="sort_name">Name</string>
+  <string name="sort_newest">Newest</string>
+  <string name="sort_oldest">Oldest</string>
+  <string name="sort_earned">Earned</string>
+  <string name="sort_amount">Amount</string>
+  <string name="history_title">Payments</string>
+  <string name="history_empty">No payments logged yet</string>
+  <string name="history_summary">%1$s payments · %2$s spent</string>
+  <string name="home_see_all">See all</string>
+  <string name="milestone_next_rate">Spend %1$s more for %2$s% back</string>
+  <string name="milestone_next_fee">Spend %1$s more to waive the annual fee</string>
+  <string name="milestone_next_bonus">Spend %1$s more for a %2$s bonus</string>
+  <string name="step_rate">%1$s · %2$s%</string>
+  <string name="step_fee">%1$s · fee waived</string>
+  <string name="step_bonus">%1$s · %2$s bonus</string>
+  <string name="option_milestone_bonus">Includes %1$s milestone top-up</string>
+  <string name="wallet_auto_rate">%1$s% on UPI</string>
+  <string name="wallet_auto_rate_up_to">up to %1$s%</string>
+  <string name="wallet_spent_year">%1$s spent this card year</string>
+  <string name="wallet_all_reached">Every milestone reached this year</string>
+  <string name="wallet_year_start">Card year starts: %1$s</string>
+  <string name="wallet_spent_elsewhere">Spent outside this app this card year</string>
+  <string-array name="months">
+    <item>January</item>
+    <item>February</item>
+    <item>March</item>
+    <item>April</item>
+    <item>May</item>
+    <item>June</item>
+    <item>July</item>
+    <item>August</item>
+    <item>September</item>
+    <item>October</item>
+    <item>November</item>
+    <item>December</item>
+  </string-array>
+</resources>

@@ -1,0 +1,104 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.onboarding
+
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
+import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
+import io.github.raghavsatyadev.cashbackpicker.data.Wallet
+import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
+import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
+import io.github.raghavsatyadev.cashbackpicker.rules.AppMatcher
+import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
+import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.rules.PayApp
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.WalletEvent
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.apply
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+@Immutable
+data class OnboardingState(
+  val loaded: Boolean = false,
+  val wallet: Wallet = Wallet(),
+  val search: String = "",
+  val issuer: String? = null,
+  val issuers: ImmutableList<String> = persistentListOf(),
+  val cards: ImmutableList<CardProduct> = persistentListOf(),
+  val apps: ImmutableList<PayApp> = persistentListOf(),
+  val installedIds: ImmutableSet<String> = persistentSetOf(),
+)
+
+sealed interface OnboardingEvent {
+  data class InstalledApps(val apps: List<InstalledApp>) : OnboardingEvent
+
+  data class Search(val text: String) : OnboardingEvent
+
+  data class Issuer(val issuer: String?) : OnboardingEvent
+
+  data class Wallet(val event: WalletEvent) : OnboardingEvent
+
+  /** Skip or finish: either way setup never shows again on its own. */
+  data object Finish : OnboardingEvent
+}
+
+class OnboardingViewModel(
+  catalogs: CatalogRepository,
+  private val store: WalletStore,
+  private val settings: SettingsStore,
+) : ViewModel() {
+  private val catalog = MutableStateFlow<Catalog?>(null)
+  private val installed = MutableStateFlow<List<InstalledApp>?>(null)
+  private val search = MutableStateFlow("")
+  private val issuer = MutableStateFlow<String?>(null)
+
+  val state: StateFlow<OnboardingState> =
+    combine(catalog, store.wallet, installed, search, issuer) { c, w, apps, text, iss ->
+        if (c == null) return@combine OnboardingState()
+        val ids = AppMatcher.resolve(c, apps.orEmpty()).keys
+        OnboardingState(
+          loaded = true,
+          wallet = w,
+          search = text,
+          issuer = iss,
+          issuers = Setup.issuers(c.cards).toImmutableList(),
+          cards = Setup.filterCards(c.cards, text, iss, w).toImmutableList(),
+          // Installed apps first so the preselected ones sit at the top.
+          apps = c.apps.sortedByDescending { it.id in ids }.toImmutableList(),
+          installedIds = ids.toImmutableSet(),
+        )
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OnboardingState())
+
+  init {
+    viewModelScope.launch { catalog.value = catalogs.catalog() }
+    // Preselect once, as soon as both the catalogue and the installed list are known.
+    viewModelScope.launch {
+      val c = catalog.filterNotNull().first()
+      val apps = installed.filterNotNull().first()
+      store.addApps(Setup.appsToPreselect(AppMatcher.resolve(c, apps).keys, store.wallet.value))
+    }
+  }
+
+  fun onEvent(event: OnboardingEvent) {
+    when (event) {
+      is OnboardingEvent.InstalledApps -> installed.value = event.apps
+      is OnboardingEvent.Search -> search.value = event.text
+      is OnboardingEvent.Issuer -> issuer.value = event.issuer
+      is OnboardingEvent.Wallet -> store.apply(event.event)
+      OnboardingEvent.Finish -> settings.update { it.copy(onboardingDone = true) }
+    }
+  }
+}

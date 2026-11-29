@@ -1,0 +1,73 @@
+// Local stand-in for `wrangler dev`: same handler, Node http on 127.0.0.1:8787 (the emulator
+// reaches it as 10.0.2.2:8787). Reads secrets from .dev.vars (run `node scripts/gen-dev-keys.ts`
+// first) and serves the app's bundled rules.json, or CATALOG_FILE if set.
+// Usage: node dev-server.ts
+
+import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { handle, type Env } from "./src/app.ts";
+import { pemToDer } from "./src/b64.ts";
+import { fetchRevocations, parseRevocations } from "./src/revocation.ts";
+import { GOOGLE_ROOT_PEMS } from "./src/roots.ts";
+import { parseCertificate } from "./src/x509.ts";
+
+const here = new URL(".", import.meta.url);
+const vars = Object.fromEntries(
+  readFileSync(new URL(".dev.vars", here), "utf8")
+    .split(/\r?\n/)
+    .filter((l) => /^[A-Z_]+=/.test(l))
+    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).replace(/^"|"$/g, "")]),
+);
+const env: Env = {
+  HMAC_SECRET: vars.HMAC_SECRET,
+  CATALOG_SIGNING_KEY: vars.CATALOG_SIGNING_KEY,
+  ALLOWED_PACKAGE: vars.ALLOWED_PACKAGE ?? "io.github.raghavsatyadev.cashbackpicker",
+  RELEASE_SIGNERS: vars.RELEASE_SIGNERS ?? "",
+  ALLOW_DEBUG_SIGNERS: vars.ALLOW_DEBUG_SIGNERS ?? "",
+};
+const catalogFile = process.env.CATALOG_FILE ?? new URL("../../composeApp/src/commonMain/composeResources/files/rules.json", here);
+const roots = GOOGLE_ROOT_PEMS.map((p) => parseCertificate(pemToDer(p)));
+
+let revoked = new Set<string>();
+fetchRevocations()
+  .then((t) => {
+    revoked = parseRevocations(t);
+    console.log(`revocation list: ${revoked.size} entries`);
+  })
+  .catch((e) => console.log("revocation list unavailable, using empty set:", e.message));
+
+const windows = new Map<string, { start: number; count: number }>();
+const limiter = {
+  async limit({ key }: { key: string }) {
+    const now = Date.now();
+    const w = windows.get(key);
+    if (!w || now - w.start > 60_000) {
+      windows.set(key, { start: now, count: 1 });
+      return { success: true };
+    }
+    w.count++;
+    return { success: w.count <= 30 };
+  },
+};
+
+createServer(async (req, res) => {
+  const chunks: Buffer[] = [];
+  for await (const c of req) chunks.push(c as Buffer);
+  const body = chunks.length ? Buffer.concat(chunks) : undefined;
+  const request = new Request("http://127.0.0.1:8787" + req.url, {
+    method: req.method,
+    headers: req.headers as Record<string, string>,
+    body: req.method === "GET" || req.method === "HEAD" ? undefined : body,
+  });
+  const response = await handle(request, env, {
+    now: () => Date.now(),
+    limiter,
+    roots,
+    revoked: async () => revoked,
+    catalogJson: async () => readFileSync(catalogFile, "utf8"),
+    log: (m) => console.log(m),
+  });
+  console.log(req.method, req.url, response.status);
+  res.writeHead(response.status, Object.fromEntries(response.headers));
+  res.end(Buffer.from(await response.arrayBuffer()));
+}).listen(8787, "127.0.0.1", () => console.log("catalog dev server on http://127.0.0.1:8787"));

@@ -1,0 +1,82 @@
+import java.util.Properties
+
+plugins {
+  alias(libs.plugins.android.application)
+  alias(libs.plugins.compose.multiplatform)
+  alias(libs.plugins.compose.compiler)
+}
+
+kotlin { jvmToolchain(21) }
+
+// Release signing, from the untracked secret.properties at the repo root. Without it the release
+// build is left unsigned rather than failing.
+val signingProps =
+  Properties().apply {
+    rootProject.file("secret.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+  }
+
+// Dev catalogue key: server/catalog-worker/.dev.vars holds the private half (gitignored).
+val catalogDevKey = "uT1d4kNm9MsJEVhOigF+EzPV4vIJ5+s3LdFQdGNaLvQ="
+
+android {
+  namespace = libs.versions.nameSpace.get()
+  compileSdk {
+    version =
+      release(libs.versions.compileSdk.get().toInt()) {
+        minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+      }
+  }
+  buildToolsVersion = libs.versions.buildTools.get()
+
+  defaultConfig {
+    applicationId = libs.versions.appIdProd.get()
+    minSdk = libs.versions.minSdk.get().toInt()
+    targetSdk = libs.versions.targetSdk.get().toInt()
+    versionCode = libs.versions.versionCode.get().toInt()
+    versionName = libs.versions.versionName.get()
+    resValue("string", "app_name", libs.versions.releaseAppName.get())
+    ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+  }
+  buildFeatures {
+    resValues = true
+    buildConfig = true
+  }
+  signingConfigs {
+    create("release") {
+      signingProps.getProperty("storeFile")?.let { storeFile = file(it) }
+      storePassword = signingProps.getProperty("storePassword")
+      keyAlias = signingProps.getProperty("keyAlias")
+      keyPassword = signingProps.getProperty("keyPassword")
+    }
+  }
+  buildTypes {
+    getByName("debug") {
+      applicationIdSuffix = ".debug"
+      // Local dev server (server/catalog-worker/dev-server.ts); the emulator sees the host as 10.0.2.2.
+      // The key is the dev public key printed by scripts/gen-dev-keys.ts; it only signs local catalogues.
+      buildConfigField("String", "CATALOG_URL", "\"http://10.0.2.2:8787\"")
+      buildConfigField("String", "CATALOG_PUBLIC_KEY", "\"${catalogDevKey}\"")
+    }
+    getByName("release") {
+      // Production Worker URL and signing key arrive with deploy (D8); empty means "use bundled".
+      buildConfigField("String", "CATALOG_URL", "\"${signingProps.getProperty("catalogUrl", "")}\"")
+      buildConfigField("String", "CATALOG_PUBLIC_KEY", "\"${signingProps.getProperty("catalogPublicKey", "")}\"")
+      isMinifyEnabled = true
+      isShrinkResources = true
+      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      if (signingProps.getProperty("storeFile") != null) {
+        signingConfig = signingConfigs.getByName("release")
+      }
+    }
+  }
+  packaging { resources { excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin") } }
+}
+
+dependencies {
+  implementation(projects.composeApp)
+  implementation(libs.compose.activity)
+  implementation(libs.compose.foundation.mp)
+  implementation(libs.compose.material3.mp)
+  implementation(libs.koin.android)
+  debugImplementation(libs.compose.ui.tooling)
+}

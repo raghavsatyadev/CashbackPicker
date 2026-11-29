@@ -1,0 +1,74 @@
+# Gradle / IDE
+.gradle/
+.kotlin/
+.idea/
+*.iml
+build/
+bin/
+out/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+gradle-daemon-jvm.properties
+
+# Secrets and signing (never commit)
+*.jks
+*.keystore
+secret.properties
+keystore.properties
+*service-account*.json
+google-services.json
+.env
+.env.*
+!.env.example
+
+# Build outputs
+*.apk
+*.aab
+
+# Agent kit
+tmp/
+memory/
+.cache/
+# setup-env links each .agents/skills/<name> here; links, not files to commit
+.claude/skills/
+# Personal Claude Code overrides
+.claude/settings.local.json
+
+# Local-only agent notes: plan, decisions, history, handoff (never commit)
+/.claude/
+/HANDOFF.md
+/.agents/PLAN.md
+/.agents/DECISIONS.md
+/.agents/HISTORY.md
+/.agents/.history-archive.md
+/.agents/plan-archive/
+
+# plan-keeper state
+.claude/.last-ask
+.claude/.turn
+.claude/.turn-start
+.claude/.last-prompt
+.claude/.plan-*
+.claude/.PLAN.md.bak
+.agents/.last-ask
+.agents/.turn
+.agents/.turn-start
+.agents/.last-prompt
+.agents/.plan-*
+.agents/.PLAN.md.bak
+
+# Windows folder settings
+desktop.ini
+
+# Catalogue Worker
+node_modules/
+.dev.vars
+.wrangler/
+# >>> agent-workflow project kit (scripts/link-project.sh) >>>
+/.agents/
+/.claude/
+/.gemini/
+/tmp/
+# <<< agent-workflow project kit <<<

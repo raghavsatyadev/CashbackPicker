@@ -1,0 +1,137 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.filter
+
+import androidx.compose.runtime.Immutable
+import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
+import io.github.raghavsatyadev.cashbackpicker.data.Wallet
+import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
+import io.github.raghavsatyadev.cashbackpicker.rules.Funding
+import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
+import io.github.raghavsatyadev.cashbackpicker.rules.PayApp
+import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
+
+/** True when every word of [query] appears in one of [fields], ignoring case. */
+internal fun matches(query: String, vararg fields: String?): Boolean {
+  val words = query.trim().lowercase().split(' ').filter { it.isNotEmpty() }
+  if (words.isEmpty()) return true
+  val hay = fields.filterNotNull().joinToString(" ").lowercase()
+  return words.all { it in hay }
+}
+
+enum class OptionSort {
+  /** The engine's ranking: most rupees (or highest rate) first. */
+  BEST,
+  RATE,
+  APP,
+}
+
+/** Search, filters and sort for the ranked ways to pay. */
+@Immutable
+data class OptionQuery(
+  val text: String = "",
+  /** Null shows both cards and bank account. */
+  val funding: Funding? = null,
+  val installedOnly: Boolean = false,
+  val verifiedOnly: Boolean = false,
+  val sort: OptionSort = OptionSort.BEST,
+) {
+  val isActive: Boolean
+    get() = text.isNotBlank() || funding != null || installedOnly || verifiedOnly
+
+  fun apply(options: List<PayOption>): List<PayOption> {
+    val kept =
+      options.filter { o ->
+        matches(text, o.cardName, o.appName) &&
+          (funding == null || o.funding == funding) &&
+          (!installedOnly || OptionWarning.NOT_INSTALLED !in o.warnings) &&
+          (!verifiedOnly || (OptionWarning.UNVERIFIED !in o.warnings && OptionWarning.USER_RATE !in o.warnings))
+      }
+    return when (sort) {
+      OptionSort.BEST -> kept
+      OptionSort.RATE -> kept.sortedByDescending { it.ratePercent }
+      OptionSort.APP -> kept.sortedWith(compareBy({ it.appName?.lowercase() ?: "~" }, { it.cardName.orEmpty() }))
+    }
+  }
+}
+
+enum class WalletSort {
+  NAME,
+  RATE,
+}
+
+/** Search, filters and sort for the wallet's cards and apps. */
+@Immutable
+data class WalletQuery(
+  val text: String = "",
+  /** Only cards and apps the user has switched on. */
+  val mineOnly: Boolean = false,
+  val installedOnly: Boolean = false,
+  val verifiedOnly: Boolean = false,
+  val sort: WalletSort = WalletSort.NAME,
+) {
+  val isActive: Boolean
+    get() = text.isNotBlank() || mineOnly || installedOnly || verifiedOnly
+
+  /** Installed-only applies to apps; cards are never installed, so it leaves them alone. */
+  fun cards(cards: List<CardProduct>, wallet: Wallet): List<CardProduct> {
+    val kept =
+      cards.filter { c ->
+        matches(text, c.name, c.issuer) &&
+          (!mineOnly || wallet.ownsCard(c.id)) &&
+          (!verifiedOnly || c.source?.verified == true)
+      }
+    return when (sort) {
+      WalletSort.NAME -> kept.sortedBy { it.name.lowercase() }
+      WalletSort.RATE -> kept.sortedByDescending { c -> c.upiRules.maxOfOrNull { r -> r.tiers.maxOfOrNull { it.ratePercent } ?: r.ratePercent } ?: 0.0 }
+    }
+  }
+
+  fun apps(apps: List<PayApp>, wallet: Wallet, installed: Set<String>): List<PayApp> {
+    val kept =
+      apps.filter { a ->
+        matches(text, a.name, *a.matchNames.toTypedArray()) &&
+          (!mineOnly || wallet.ownsApp(a.id)) &&
+          (!installedOnly || a.id in installed) &&
+          (!verifiedOnly || a.offers.any { it.source?.verified == true })
+      }
+    return when (sort) {
+      WalletSort.NAME -> kept.sortedBy { it.name.lowercase() }
+      WalletSort.RATE -> kept.sortedByDescending { a -> a.offers.maxOfOrNull { it.ratePercent } ?: 0.0 }
+    }
+  }
+}
+
+enum class HistorySort {
+  NEWEST,
+  OLDEST,
+  EARNED,
+  AMOUNT,
+}
+
+/** Search, filters and sort for logged payments. */
+@Immutable
+data class HistoryQuery(
+  val text: String = "",
+  val funding: Funding? = null,
+  /** `yyyy-MM`, or null for every month. */
+  val month: String? = null,
+  val sort: HistorySort = HistorySort.NEWEST,
+) {
+  val isActive: Boolean
+    get() = text.isNotBlank() || funding != null || month != null
+
+  /** [names] turns a card or app id into its display name so those can be searched too. */
+  fun apply(payments: List<LoggedPayment>, names: (String) -> String?): List<LoggedPayment> {
+    val kept =
+      payments.filter { p ->
+        matches(text, p.payeeName, p.payeeVpa, p.cardId?.let(names), p.appId?.let(names), p.txnId) &&
+          (funding == null || p.funding == funding) &&
+          (month == null || p.month == month)
+      }
+    return when (sort) {
+      HistorySort.NEWEST -> kept.sortedByDescending { it.atEpochMs }
+      HistorySort.OLDEST -> kept.sortedBy { it.atEpochMs }
+      HistorySort.EARNED -> kept.sortedByDescending { it.earned }
+      HistorySort.AMOUNT -> kept.sortedByDescending { it.amount }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Phase 4: statement cycles, caps and reminders -->
+  <string name="wallet_due_day">Bill due day (1–28)</string>
+
+  <string name="cap_advice_line">%1$s cap left on %2$s. That covers %3$s of this payment.</string>
+  <string name="cap_advice_spill">Above %1$s, %2$s earns more.</string>
+  <string name="cap_advice_none">Above %1$s, this earns nothing more.</string>
+
+  <string name="settings_reminders">Reminders</string>
+  <string name="settings_reminders_body">Worked out on this phone from your wallet and payments. Each one is off until you turn it on.</string>
+  <string name="reminder_bill">Bill due soon</string>
+  <string name="reminder_bill_body">3 days before the due day you set on a card</string>
+  <string name="reminder_milestone">Close to a milestone</string>
+  <string name="reminder_milestone_body">When a card is within 10% of a higher rate, a bonus or a fee waiver</string>
+  <string name="reminder_fee">Fee waiver at risk</string>
+  <string name="reminder_fee_body">30 days before the card year ends, if the waiver spend isn't met</string>
+  <string name="reminder_cap">Cap used up</string>
+  <string name="reminder_cap_body">When a card's cashback cap is used up for this month or cycle</string>
+  <string name="reminder_nudge">Update spent so far</string>
+  <string name="reminder_nudge_body">Once a month, a nudge to add card spend made outside the app</string>
+  <string name="reminder_notifs_off">Notifications are off</string>
+  <string name="reminder_notifs_off_body">Reminders can't reach you. Tap to allow notifications.</string>
+  <string name="reminder_run_now">Run reminders now</string>
+  <string name="reminder_run_now_body">Debug build: checks every reminder now, including ones already sent</string>
+
+  <string name="notif_channel">Reminders</string>
+  <string name="notif_channel_body">Bill dates, milestones, fee waivers and caps</string>
+  <string name="notif_bill_title">%1$s bill due</string>
+  <string name="notif_bill_today">Due today. Pay it in full to keep your cashback and skip interest.</string>
+  <plurals name="notif_bill_days">
+    <item quantity="one">Due in %1$s day. Pay it in full to keep your cashback and skip interest.</item>
+    <item quantity="other">Due in %1$s days. Pay it in full to keep your cashback and skip interest.</item>
+  </plurals>
+  <string name="notif_milestone_title">%1$s more on %2$s</string>
+  <string name="notif_milestone_tier">Spend it this card year and you get %1$s% back.</string>
+  <string name="notif_milestone_fee">Spend it this card year and the annual fee is waived.</string>
+  <string name="notif_milestone_bonus">Spend it this card year for a %1$s bonus.</string>
+  <string name="notif_fee_title">Fee waiver at risk on %1$s</string>
+  <plurals name="notif_fee_body">
+    <item quantity="one">%1$s day left in the card year. Spend %2$s more to get the annual fee waived.</item>
+    <item quantity="other">%1$s days left in the card year. Spend %2$s more to get the annual fee waived.</item>
+  </plurals>
+  <string name="notif_cap_title">Cap used up on %1$s</string>
+  <string name="notif_cap_body">You've earned the full %1$s for now. Pay with another card or app until it resets.</string>
+  <string name="notif_nudge_title">Update spent so far</string>
+  <string name="notif_nudge_body">Add what you spent on your cards outside the app, so milestones and fee waivers stay right.</string>
+</resources>

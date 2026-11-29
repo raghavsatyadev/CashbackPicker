@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="onboard_ranked_title">Every way to pay, ranked</string>
+  <string name="onboard_ranked_body">Tell us which cards and UPI apps you have. We work out which one pays you the most back.</string>
+  <string name="onboard_scan_title">Scan any UPI QR</string>
+  <string name="onboard_scan_body">Scan at the counter, pick a photo or paste a link. The best pick shows up in a second.</string>
+  <string name="onboard_redirect_title">We never touch your money</string>
+  <string name="onboard_redirect_body">We hand you over to the UPI app you choose. You pay there, with your own PIN.</string>
+  <string name="onboard_cards_title">Which cards do you have?</string>
+  <string name="onboard_cards_body">Tap the ones in your wallet. We never ask for card numbers.</string>
+  <string name="onboard_cards_search">Search cards or banks</string>
+  <string name="onboard_all_banks">All banks</string>
+  <string name="onboard_apps_title">Your UPI apps</string>
+  <string name="onboard_apps_body">We picked the ones installed on this phone. Change anything you like.</string>
+  <string name="onboard_done_title">You're set</string>
+  <string name="onboard_done_body">Scan a QR to see your best pick. Change your cards and apps any time in Settings.</string>
+  <string name="onboard_skip">Skip</string>
+  <string name="onboard_continue">Continue</string>
+  <string name="onboard_start">Start scanning</string>
+  <string name="onboard_page">Page %1$s of %2$s</string>
+  <string name="wallet_statement_day">Statement day (1–28)</string>
+  <string name="scan_explain_title">Scanning uses Google's scanner</string>
+  <string name="scan_explain_body">The camera opens in Google Play services, not in this app. We only get the text of the QR code, and we never see the picture.</string>
+  <string name="scan_explain_ok">Open scanner</string>
+</resources>

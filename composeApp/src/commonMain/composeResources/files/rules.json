@@ -1,0 +1,415 @@
+{
+  "version": 2,
+  "updatedOn": "2026-11-29",
+  "cards": [
+    {
+      "id": "kiwi_yes_rupay",
+      "name": "Kiwi RuPay credit card",
+      "issuer": "YES Bank / Axis Bank via Kiwi",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "GAMBLING"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 1.5,
+          "viaApps": [
+            "kiwi"
+          ],
+          "modes": [
+            "SCAN"
+          ],
+          "note": "Scan & Pay inside the Kiwi app.",
+          "source": {
+            "url": "https://gokiwi.in/blog/cashback-on-every-upi-payment",
+            "checkedOn": "2026-11-28",
+            "verified": false
+          }
+        },
+        {
+          "ratePercent": 0.5,
+          "viaApps": [
+            "kiwi"
+          ],
+          "modes": [
+            "HANDOFF"
+          ],
+          "note": "Payments opened from another app count as online spends.",
+          "source": {
+            "url": "https://www.bankbazaar.com/credit-card/kiwi-credit-card.html",
+            "checkedOn": "2026-11-28",
+            "verified": false
+          }
+        }
+      ],
+      "source": {
+        "url": "https://github.com/GamerJagdish/UPI-MCC-Checker",
+        "checkedOn": "2026-11-28",
+        "verified": false
+      }
+    },
+    {
+      "id": "axis_supermoney_rupay",
+      "name": "Axis Bank SUPERMONEY RuPay credit card (SuperCard Pro)",
+      "issuer": "Axis Bank",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "GAMBLING",
+        "FINANCIAL"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 3.0,
+          "viaApps": [
+            "supermoney"
+          ],
+          "modes": [
+            "SCAN"
+          ],
+          "note": "Cashback on UPI is capped at the cashback you earned on other spends in the same statement cycle.",
+          "source": {
+            "url": "https://www.axis.bank.in/docs/default-source/default-document-library/credit-cards/axis-bank-supermoney-rupay-credit-card.pdf",
+            "checkedOn": "2026-11-28",
+            "verified": true
+          },
+          "minAmount": 100.0
+        },
+        {
+          "ratePercent": 1.0,
+          "viaApps": [],
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "minAmount": 100.0,
+          "note": "1% on other UPI and card spends; nothing below ₹100.",
+          "source": {
+            "url": "https://www.axis.bank.in/docs/default-source/default-document-library/credit-cards/axis-bank-supermoney-rupay-credit-card.pdf",
+            "checkedOn": "2026-11-28",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.axis.bank.in/docs/default-source/default-document-library/credit-cards/axis-bank-supermoney-rupay-credit-card.pdf",
+        "checkedOn": "2026-11-28",
+        "verified": true
+      }
+    },
+    {
+      "id": "tata_neu_infinity",
+      "name": "Tata Neu Infinity HDFC RuPay credit card",
+      "issuer": "HDFC Bank",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "GAMBLING"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 1.5,
+          "viaApps": [
+            "tataneu"
+          ],
+          "modes": [
+            "SCAN"
+          ],
+          "note": "Paid as NeuCoins.",
+          "source": {
+            "url": "https://www.thenewsminute.com/partner/credit-cards-and-upi-cashback-how-to-maximise-your-earnings-in-2026",
+            "checkedOn": "2026-11-28",
+            "verified": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "kiwi_neon_rupay",
+      "name": "Kiwi RuPay credit card with Neon",
+      "issuer": "YES Bank via Kiwi",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "GAMBLING"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 2.0,
+          "viaApps": [
+            "kiwi"
+          ],
+          "modes": [
+            "SCAN"
+          ],
+          "note": "Neon pays 2% on Scan & Pay, rising to 3% at ₹50k, 4% at ₹1L and 5% at ₹1.5L spend in the membership year. Each step tops up earlier spend to the new rate. Monthly cashback is capped at 1% of the credit limit; milestone top-ups don't count toward it.",
+          "source": {
+            "url": "https://gokiwi.in/neon/neon2",
+            "checkedOn": "2026-11-29",
+            "verified": true
+          },
+          "tiers": [
+            {
+              "fromSpend": 50000.0,
+              "ratePercent": 3.0
+            },
+            {
+              "fromSpend": 100000.0,
+              "ratePercent": 4.0
+            },
+            {
+              "fromSpend": 150000.0,
+              "ratePercent": 5.0
+            }
+          ],
+          "tiersRetroactive": true
+        },
+        {
+          "ratePercent": 0.5,
+          "viaApps": [
+            "kiwi"
+          ],
+          "modes": [
+            "HANDOFF"
+          ],
+          "note": "Payments opened from another app count as online spends.",
+          "source": {
+            "url": "https://gokiwi.in/neon/neon2",
+            "checkedOn": "2026-11-29",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://gokiwi.in/neon/neon2",
+        "checkedOn": "2026-11-29",
+        "verified": true
+      },
+      "annualFee": 999.0
+    },
+    {
+      "id": "idfc_power_plus_rupay",
+      "name": "IDFC FIRST Power+ RuPay credit card",
+      "issuer": "IDFC FIRST Bank",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "GAMBLING",
+        "FINANCIAL",
+        "INSURANCE"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 0.5,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "minAmount": 150.0,
+          "note": "3 reward points per ₹150 on UPI, worth ₹0.25 each. No UPI rewards on fuel, insurance or EMI.",
+          "source": {
+            "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/FIRST-Power-plus-Product-Guide-26th-Sept.pdf",
+            "checkedOn": "2026-11-29",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 5.0,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "categories": [
+            "GROCERY",
+            "UTILITIES"
+          ],
+          "minAmount": 150.0,
+          "monthlyCap": 100.0,
+          "note": "30X points on grocery and utility shops by MCC, up to 400 points (₹100) a month. The guide lists this by shop type; that it applies to UPI is our reading.",
+          "source": {
+            "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/FIRST-Power-plus-Product-Guide-26th-Sept.pdf",
+            "checkedOn": "2026-11-29",
+            "verified": false
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/FIRST-Power-plus-Product-Guide-26th-Sept.pdf",
+        "checkedOn": "2026-11-29",
+        "verified": true
+      },
+      "annualFee": 499.0,
+      "milestones": [
+        {
+          "spend": 150000.0,
+          "kind": "FEE_WAIVER",
+          "note": "Fee reversed at ₹1.5L spend in the card year."
+        }
+      ],
+      "pointValueRupees": 0.25,
+      "pointProgramme": "IDFC FIRST Rewards"
+    },
+    {
+      "id": "bob_eterna_rupay",
+      "name": "BOBCARD Eterna RuPay credit card",
+      "issuer": "Bank of Baroda (BOBCARD)",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "GAMBLING"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 0.75,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "note": "UPI earns core points only: 3 per ₹100, valued here at ₹0.25 each. The point value isn't confirmed.",
+          "source": {
+            "url": "https://cardinsider.com/bob-eterna-credit-card-now-rupay/",
+            "checkedOn": "2026-11-29",
+            "verified": false
+          }
+        }
+      ],
+      "source": {
+        "url": "https://cardinsider.com/bob-eterna-credit-card-now-rupay/",
+        "checkedOn": "2026-11-28",
+        "verified": false
+      },
+      "milestones": [
+        {
+          "spend": 250000.0,
+          "kind": "FEE_WAIVER",
+          "note": "Fee reversed at ₹2.5L spend in the card year."
+        },
+        {
+          "spend": 500000.0,
+          "kind": "BONUS",
+          "valueRupees": 5000.0,
+          "note": "20,000 bonus points at ₹5L spend (about ₹5,000 at ₹0.25 a point)."
+        }
+      ],
+      "pointValueRupees": 0.25,
+      "pointProgramme": "BOBCARD Rewards"
+    },
+    {
+      "id": "other_rupay",
+      "name": "Other RuPay credit card",
+      "issuer": "Any bank",
+      "excluded": [],
+      "upiRules": []
+    }
+  ],
+  "apps": [
+    {
+      "id": "gpay",
+      "name": "Google Pay",
+      "packages": [
+        "com.google.android.apps.nbu.paisa.user"
+      ],
+      "matchNames": [
+        "google pay",
+        "gpay"
+      ]
+    },
+    {
+      "id": "phonepe",
+      "name": "PhonePe",
+      "packages": [
+        "com.phonepe.app"
+      ],
+      "matchNames": [
+        "phonepe"
+      ]
+    },
+    {
+      "id": "paytm",
+      "name": "Paytm",
+      "packages": [
+        "net.one97.paytm"
+      ],
+      "matchNames": [
+        "paytm"
+      ]
+    },
+    {
+      "id": "bhim",
+      "name": "BHIM",
+      "packages": [
+        "in.org.npci.upiapp"
+      ],
+      "matchNames": [
+        "bhim"
+      ]
+    },
+    {
+      "id": "cred",
+      "name": "CRED",
+      "packages": [
+        "com.dreamplug.androidapp"
+      ],
+      "matchNames": [
+        "cred"
+      ]
+    },
+    {
+      "id": "amazonpay",
+      "name": "Amazon Pay",
+      "packages": [
+        "in.amazon.mShop.android.shopping"
+      ],
+      "matchNames": [
+        "amazon"
+      ]
+    },
+    {
+      "id": "mobikwik",
+      "name": "MobiKwik",
+      "packages": [
+        "com.mobikwik_new"
+      ],
+      "matchNames": [
+        "mobikwik"
+      ]
+    },
+    {
+      "id": "tataneu",
+      "name": "Tata Neu",
+      "packages": [
+        "com.tatadigital.tcp"
+      ],
+      "matchNames": [
+        "tata neu",
+        "neu"
+      ]
+    },
+    {
+      "id": "kiwi",
+      "name": "Kiwi",
+      "packages": [
+        "in.gokiwi.kiwitpap"
+      ],
+      "matchNames": [
+        "kiwi"
+      ]
+    },
+    {
+      "id": "supermoney",
+      "name": "super.money",
+      "packages": [],
+      "matchNames": [
+        "super.money",
+        "supermoney"
+      ]
+    }
+  ]
+}

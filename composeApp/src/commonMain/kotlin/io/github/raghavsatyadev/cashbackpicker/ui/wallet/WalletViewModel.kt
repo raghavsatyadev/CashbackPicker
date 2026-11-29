@@ -1,0 +1,123 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.wallet
+
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
+import io.github.raghavsatyadev.cashbackpicker.data.Wallet
+import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
+import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
+import io.github.raghavsatyadev.cashbackpicker.rules.AppMatcher
+import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
+import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
+import io.github.raghavsatyadev.cashbackpicker.rules.PayApp
+import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletQuery
+import kotlin.time.Clock
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
+import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+@Immutable
+data class WalletUiState(
+  val catalog: Catalog? = null,
+  val wallet: Wallet = Wallet(),
+  /** Catalog app ids found on this phone. */
+  val installedIds: ImmutableSet<String> = persistentSetOf(),
+  val query: WalletQuery = WalletQuery(),
+  /** Cards and apps after search, filters and sort. */
+  val cards: ImmutableList<CardProduct> = persistentListOf(),
+  val apps: ImmutableList<PayApp> = persistentListOf(),
+  /** Spend on each owned card this card year, logged plus entered. */
+  val yearSpend: ImmutableMap<String, Double> = persistentMapOf(),
+)
+
+sealed interface WalletEvent {
+  data class InstalledApps(val apps: List<InstalledApp>) : WalletEvent
+
+  data class ToggleCard(val cardId: String) : WalletEvent
+
+  data class CardRate(val cardId: String, val rate: Double?) : WalletEvent
+
+  data class YearStart(val cardId: String, val month: Int?) : WalletEvent
+
+  data class SpentElsewhere(val cardId: String, val amount: Double?) : WalletEvent
+
+  data class StatementDay(val cardId: String, val day: Int?) : WalletEvent
+
+  data class DueDay(val cardId: String, val day: Int?) : WalletEvent
+
+  data class PointValue(val cardId: String, val value: Double?) : WalletEvent
+
+  data class ToggleApp(val appId: String) : WalletEvent
+
+  data class AppRate(val appId: String, val rate: Double?, val peopleToo: Boolean) : WalletEvent
+
+  data class Query(val query: WalletQuery) : WalletEvent
+}
+
+class WalletViewModel(
+  catalogs: CatalogRepository,
+  private val store: WalletStore,
+  paymentLog: PaymentLog,
+) : ViewModel() {
+  private val catalog = MutableStateFlow<Catalog?>(null)
+  private val installed = MutableStateFlow<List<InstalledApp>>(emptyList())
+  private val query = MutableStateFlow(WalletQuery())
+
+  val state: StateFlow<WalletUiState> =
+    combine(catalog, store.wallet, installed, query, paymentLog.payments) { c, w, apps, q, payments ->
+        val ids = c?.let { AppMatcher.resolve(it, apps).keys } ?: emptySet()
+        WalletUiState(
+          catalog = c,
+          wallet = w,
+          installedIds = ids.toImmutableSet(),
+          query = q,
+          cards = c?.let { q.cards(it.cards, w) }.orEmpty().toImmutableList(),
+          apps = c?.let { q.apps(it.apps, w, ids) }.orEmpty().toImmutableList(),
+          yearSpend = Milestones.yearSpend(w.cards, payments, Clock.System.now().toEpochMilliseconds()).toImmutableMap(),
+        )
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WalletUiState())
+
+  init {
+    viewModelScope.launch { catalogs.catalogs.collect { catalog.value = it } }
+  }
+
+  fun onEvent(event: WalletEvent) {
+    when (event) {
+      is WalletEvent.InstalledApps -> installed.value = event.apps
+      is WalletEvent.Query -> query.value = event.query
+      else -> store.apply(event)
+    }
+  }
+}
+
+/** Applies a wallet edit; shared by Wallet and first-run setup. View-only events are ignored. */
+internal fun WalletStore.apply(event: WalletEvent, nowMs: Long = Clock.System.now().toEpochMilliseconds()) {
+  when (event) {
+    is WalletEvent.ToggleCard -> toggleCard(event.cardId)
+    is WalletEvent.CardRate -> setCardRate(event.cardId, event.rate)
+    is WalletEvent.YearStart -> setCardYearStart(event.cardId, event.month, nowMs)
+    is WalletEvent.SpentElsewhere -> setSpentElsewhere(event.cardId, event.amount, nowMs)
+    is WalletEvent.StatementDay -> setStatementDay(event.cardId, event.day)
+    is WalletEvent.DueDay -> setDueDay(event.cardId, event.day)
+    is WalletEvent.PointValue -> setPointValue(event.cardId, event.value)
+    is WalletEvent.ToggleApp -> toggleApp(event.appId)
+    is WalletEvent.AppRate -> setAppBankRate(event.appId, event.rate, event.peopleToo)
+    is WalletEvent.InstalledApps, is WalletEvent.Query -> Unit
+  }
+}

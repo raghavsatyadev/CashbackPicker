@@ -1,0 +1,122 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.insights
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.cashbackpicker.insights.Insights
+import io.github.raghavsatyadev.cashbackpicker.insights.MonthSummary
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_earned
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_hit_rate
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_missed
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_no_rating
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_payments
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_streak
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_streak_next
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_streak_none
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_streak_title
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
+import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
+import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * Earned counts up while its weight swells from regular to heavy and it grows a touch, settling
+ * once the count lands. Missed and hit rate sit below it.
+ */
+@Composable
+internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifier) {
+  val counted by animateCountUp(summary.earned)
+  val progress = if (summary.earned <= 0.0) 1f else (counted / summary.earned.toFloat()).coerceIn(0f, 1f)
+  // Swell: weight 400 → 800 with the count; size peaks mid-way and settles.
+  val weight = FontWeight(400 + (400 * progress).toInt())
+  val swell = 1f + 0.08f * (1f - (2f * progress - 1f) * (2f * progress - 1f))
+  Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.extraLarge, modifier = modifier.fillMaxWidth()) {
+    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      Text(stringResource(Res.string.insights_earned), style = MaterialTheme.typography.titleSmall)
+      Text(
+        formatRupees(counted.toDouble()),
+        style = MaterialTheme.typography.displaySmall,
+        fontWeight = weight,
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = Modifier.graphicsLayer {
+          scaleX = swell
+          scaleY = swell
+          transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+        },
+      )
+      Text(
+        pluralStringResource(Res.plurals.insights_payments, summary.count, summary.count.toString(), formatRupees(summary.spent, paise = false)),
+        style = MaterialTheme.typography.bodyMedium,
+      )
+      Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Stat(stringResource(Res.string.insights_missed), formatRupees(summary.missed), Modifier.weight(1f))
+        Stat(
+          stringResource(Res.string.insights_hit_rate),
+          summary.hitRate?.let { "${kotlin.math.round(it * 100).toInt()}%" } ?: stringResource(Res.string.insights_no_rating),
+          Modifier.weight(1f),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun Stat(label: String, value: String, modifier: Modifier) {
+  Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.6f), shape = MaterialTheme.shapes.large, modifier = modifier) {
+    Column(Modifier.padding(12.dp)) {
+      Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+  }
+}
+
+/**
+ * The best-pick streak. The streak animation plays once when the streak reaches 5, 10, 25 or 50
+ * ([celebrate]); otherwise the scene rests on its last frame.
+ */
+@Composable
+internal fun StreakCard(streak: Int, celebrate: Int?, onCelebrated: (Int) -> Unit, modifier: Modifier = Modifier) {
+  Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.extraLarge, modifier = modifier.fillMaxWidth()) {
+    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+      Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
+        if (celebrate != null) {
+          // A fresh key restarts the one-shot for each new milestone.
+          androidx.compose.runtime.key(celebrate) {
+            ThemedLottie(LottieFiles.STREAK, Modifier.size(72.dp), loop = false, onEnd = { onCelebrated(celebrate) })
+          }
+        } else {
+          ThemedLottie(LottieFiles.STREAK, Modifier.size(72.dp), loop = false)
+        }
+      }
+      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(Res.string.insights_streak_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+          if (streak == 0) stringResource(Res.string.insights_streak_none)
+          else pluralStringResource(Res.plurals.insights_streak, streak, streak.toString()),
+          style = if (streak == 0) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleLarge,
+          fontWeight = if (streak == 0) null else FontWeight.SemiBold,
+        )
+        Insights.STREAK_MILESTONES.firstOrNull { it > streak }?.let {
+          Text(stringResource(Res.string.insights_streak_next, it.toString()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+      }
+    }
+  }
+}

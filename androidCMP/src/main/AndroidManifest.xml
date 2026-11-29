@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <!-- Weekly signed catalogue download (rates only; no user data is sent). -->
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+  <!-- Auto-tracking (Phase 8): bank SMS read on the device only; nothing is sent anywhere. -->
+  <uses-permission android:name="android.permission.RECEIVE_SMS" />
+  <uses-permission android:name="android.permission.READ_SMS" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+  <!-- Lets us find UPI apps and hand a payment to them. -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.VIEW" />
+      <data android:scheme="upi" />
+    </intent>
+    <!-- Catalogue UPI apps, checked directly (AndroidPlatformBridge.KNOWN_UPI_PACKAGES). -->
+    <package android:name="com.google.android.apps.nbu.paisa.user" />
+    <package android:name="com.phonepe.app" />
+    <package android:name="net.one97.paytm" />
+    <package android:name="in.org.npci.upiapp" />
+    <package android:name="com.dreamplug.androidapp" />
+    <package android:name="in.amazon.mShop.android.shopping" />
+    <package android:name="com.mobikwik_new" />
+    <package android:name="com.tatadigital.tcp" />
+    <package android:name="in.gokiwi.kiwitpap" />
+  </queries>
+
+  <application
+    android:name=".CashbackApp"
+    android:allowBackup="false"
+    android:dataExtractionRules="@xml/data_extraction_rules"
+    android:enableOnBackInvokedCallback="true"
+    android:fullBackupContent="@xml/backup_rules"
+    android:networkSecurityConfig="@xml/network_security_config"
+    android:icon="@mipmap/ic_launcher"
+    android:roundIcon="@mipmap/ic_launcher"
+    android:label="@string/app_name"
+    android:supportsRtl="true"
+    android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <activity
+      android:name=".MainActivity"
+      android:exported="true"
+      android:launchMode="singleTop"
+      android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+      <!-- "Share" a UPI link from another app straight into a recommendation. -->
+      <intent-filter>
+        <action android:name="android.intent.action.SEND" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="text/plain" />
+      </intent-filter>
+      <!-- Share a photo of a QR from the gallery; only content:// streams are read. -->
+      <intent-filter>
+        <action android:name="android.intent.action.SEND" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="image/*" />
+      </intent-filter>
+      <!-- Launcher long-press: Scan QR / Paste link / Scan from photo (per build type). -->
+      <meta-data
+        android:name="android.app.shortcuts"
+        android:resource="@xml/shortcuts" />
+    </activity>
+
+    <!-- Quick Settings tile: only System UI (BIND_QUICK_SETTINGS_TILE) can bind it. It only opens the scanner. -->
+    <service
+      android:name="io.github.raghavsatyadev.cashbackpicker.tile.ScanTileService"
+      android:exported="true"
+      android:icon="@drawable/ic_surface_scan"
+      android:label="@string/tile_label"
+      android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+        android:value="false" />
+    </service>
+
+    <!-- Home-screen widget. Exported for the launcher's APPWIDGET_UPDATE; it reads no extras. -->
+    <receiver
+      android:name="io.github.raghavsatyadev.cashbackpicker.widget.CashbackWidgetReceiver"
+      android:exported="true"
+      android:label="@string/widget_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/cashback_widget_info" />
+    </receiver>
+
+    <!-- Reads payment notifications from allow-listed UPI/bank/mail apps (AlertTemplates). -->
+    <service
+      android:name="io.github.raghavsatyadev.cashbackpicker.track.AlertListenerService"
+      android:exported="true"
+      android:label="@string/app_name"
+      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter>
+        <action android:name="android.service.notification.NotificationListenerService" />
+      </intent-filter>
+    </service>
+
+    <!-- Only the system (holding BROADCAST_SMS) can deliver to this receiver. -->
+    <receiver
+      android:name="io.github.raghavsatyadev.cashbackpicker.track.SmsReceiver"
+      android:exported="true"
+      android:permission="android.permission.BROADCAST_SMS">
+      <intent-filter>
+        <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

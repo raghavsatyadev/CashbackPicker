@@ -1,0 +1,116 @@
+package io.github.raghavsatyadev.cashbackpicker.insights
+
+import androidx.compose.runtime.Immutable
+import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
+import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+
+/** One month of payments, as the Insights summary card shows it. */
+@Immutable
+data class MonthSummary(
+  /** `yyyy-MM` in India time. */
+  val month: String,
+  val count: Int,
+  val spent: Double,
+  val earned: Double,
+  /** Rupees left on the table by not taking the top pick. */
+  val missed: Double,
+  /** Share (0..1) of rated payments made with the top pick; null when none were rated. */
+  val hitRate: Double?,
+)
+
+/**
+ * Pure maths behind the Insights tab. Payments read from bank alerts or added by hand have no
+ * ranking (null `tookBest`/`bestOptionReward`), so they count toward totals but never toward
+ * missed, hit rate or streak.
+ */
+object Insights {
+  /** Streak lengths that play the streak animation. */
+  val STREAK_MILESTONES = listOf(5, 10, 25, 50)
+
+  /** Same month test as the History filter (stored `month`), so the totals match it. */
+  fun monthSummary(payments: List<LoggedPayment>, month: String): MonthSummary {
+    val inMonth = payments.filter { it.month == month }
+    return MonthSummary(
+      month = month,
+      count = inMonth.size,
+      spent = inMonth.sumOf { it.amount },
+      earned = inMonth.sumOf { it.earned },
+      missed = missed(inMonth),
+      hitRate = hitRate(inMonth),
+    )
+  }
+
+  /** Sum of `bestOptionReward − earned` where the user didn't take the top pick; never negative. */
+  fun missed(payments: List<LoggedPayment>): Double =
+    payments
+      .filter { it.tookBest == false && it.bestOptionReward != null }
+      .sumOf { (it.bestOptionReward!! - it.earned).coerceAtLeast(0.0) }
+
+  /** Share of rated payments made with the top pick; null when no payment was rated. */
+  fun hitRate(payments: List<LoggedPayment>): Double? {
+    val rated = payments.filter { it.tookBest != null }
+    if (rated.isEmpty()) return null
+    return rated.count { it.tookBest == true }.toDouble() / rated.size
+  }
+
+  /** Consecutive best-pick payments, newest back; unrated payments neither count nor break it. */
+  fun streak(payments: List<LoggedPayment>): Int =
+    payments
+      .asSequence()
+      .filter { it.tookBest != null }
+      .sortedByDescending { it.atEpochMs }
+      .takeWhile { it.tookBest == true }
+      .count()
+
+  /** The highest streak milestone reached and not yet celebrated, or null. */
+  fun streakToCelebrate(streak: Int, celebrated: Int): Int? =
+    STREAK_MILESTONES.lastOrNull { streak >= it }?.takeIf { it > celebrated }
+
+  /**
+   * Earned by category, highest first. Unknown category goes to [Category.OTHER]; anything past
+   * [top] categories folds into it too, so the chart never needs more than [top] + 1 bars.
+   */
+  fun byCategory(payments: List<LoggedPayment>, top: Int = 6): List<Pair<Category, Double>> {
+    val sums =
+      payments
+        .groupBy { it.category ?: Category.OTHER }
+        .mapValues { (_, list) -> list.sumOf { it.earned } }
+        .filterValues { it > 0.0 }
+    val named = sums.filterKeys { it != Category.OTHER }.toList().sortedByDescending { it.second }
+    val kept = named.take(top)
+    val other = (sums[Category.OTHER] ?: 0.0) + named.drop(top).sumOf { it.second }
+    return if (other > 0.0) kept + (Category.OTHER to other) else kept
+  }
+
+  /** `yyyy-MM` moved by [delta] months. */
+  fun shiftMonth(month: String, delta: Int): String {
+    val (y, m) = month.split('-').map { it.toInt() }
+    val index = y * 12 + (m - 1) + delta
+    val year = index.floorDiv(12)
+    val mon = index.mod(12) + 1
+    return "$year-${mon.toString().padStart(2, '0')}"
+  }
+
+  /** Whole days from [nowMs] until the card year that started at [yearStart] (`yyyy-MM`) ends. */
+  fun daysLeftInCardYear(nowMs: Long, yearStart: String): Int {
+    val end = shiftMonth(yearStart, 12)
+    val (y, m) = end.split('-').map { it.toInt() }
+    val endDay = daysFromCivil(y, m, 1)
+    val today = (nowMs + IST_OFFSET_MS).floorDiv(DAY_MS)
+    return (endDay - today).toInt().coerceAtLeast(0)
+  }
+
+  private const val IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000L
+  private const val DAY_MS = 86_400_000L
+
+  /** Howard Hinnant's civil-to-days algorithm (days since 1970-01-01). */
+  private fun daysFromCivil(year: Int, month: Int, day: Int): Long {
+    val y = (if (month <= 2) year - 1 else year).toLong()
+    val era = y.floorDiv(400L)
+    val yoe = y - era * 400
+    val mp = (month + 9) % 12
+    val doy = (153 * mp + 2) / 5 + day - 1
+    val doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    return era * 146_097 + doe - 719_468
+  }
+}

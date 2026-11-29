@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Phase 7: per-merchant memory -->
+  <string name="smart_last_time">Last time: %1$s via %2$s, %3$s back</string>
+  <string name="smart_last_time_one">Last time: %1$s, %2$s back</string>
+  <string name="smart_bank_account">Bank account</string>
+  <!-- Category correction -->
+  <string name="smart_ask_title">Was this for %1$s?</string>
+  <string name="smart_ask_title_unknown">What was this payment for?</string>
+  <string name="smart_ask_body">This QR has no category. Your pick is remembered for this UPI ID and used to rank cards next time.</string>
+  <string name="smart_ask_yes">Yes</string>
+  <string name="smart_ask_dismiss">Not now</string>
+  <string name="smart_category_yours">your pick</string>
+  <!-- Amount presets -->
+  <string name="smart_presets">Try an amount</string>
+  <!-- Fee-aware value (card detail) -->
+  <string name="smart_net_title">Net this card year</string>
+  <string name="smart_net_rewards">Rewards logged: %1$s</string>
+  <string name="smart_net_bonuses">Milestone bonuses: %1$s</string>
+  <string name="smart_net_fee">Annual fee (before GST): −%1$s</string>
+  <string name="smart_net_waived">Fee waived: +%1$s</string>
+  <string name="smart_net_waiver_left">Spend %1$s more this card year to get the fee back.</string>
+  <string name="smart_net_formula">Net = rewards − fee (+ fee back when waived)</string>
+  <!-- What-if -->
+  <string name="whatif_title">What if</string>
+  <string name="whatif_entry_title">What would other cards earn?</string>
+  <string name="whatif_entry_body">Replays your last 90 days of shop payments through cards you don't have.</string>
+  <string name="whatif_header">Cards you don't have would have earned up to %1$s on your last %2$s days</string>
+  <string name="whatif_actual">You earned %1$s on %2$s shop payments (%3$s spent).</string>
+  <string name="whatif_row_earned">%1$s back on %2$s payments</string>
+  <string name="whatif_row_fee">Fee share %1$s of %2$s a year (before GST)</string>
+  <string name="whatif_row_free">Lifetime free</string>
+  <string name="whatif_row_net">Net %1$s</string>
+  <string name="whatif_neutral">Neutral ranking: net of each card's fee share, then name. No affiliate links, no sponsored cards. Tap a card to see the rules behind its figure.</string>
+  <string name="whatif_assumptions">Assumes you'd have paid through the card's best partner app. Caps, statement cycles and spend tiers are replayed in order. Figures are estimates, not offers.</string>
+  <string name="whatif_empty_title">Nothing to replay yet</string>
+  <string name="whatif_empty_body">Log a few shop payments and this shows what other cards would have earned.</string>
+  <string name="whatif_all_owned">You already hold every card in the catalogue.</string>
+  <!-- Settings: remembered payees -->
+  <string name="payees_header">Remembered payees</string>
+  <string name="payees_body">Shop or person, and category, corrections you made, by UPI ID.</string>
+  <string name="payees_empty">None yet. Corrections you make on the pay screen show up here.</string>
+  <string name="payees_shop">Shop</string>
+  <string name="payees_person">Person</string>
+  <string name="payees_forget">Forget</string>
+</resources>

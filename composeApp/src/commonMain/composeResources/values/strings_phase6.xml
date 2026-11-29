@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Card detail -->
+  <string name="detail_open">Card details</string>
+  <string name="detail_fee">Annual fee %1$s</string>
+  <string name="detail_fee_free">Lifetime free</string>
+  <string name="detail_points">Earns %1$s</string>
+  <string name="detail_points_cashback">Straight cashback</string>
+  <string name="detail_point_value">Your value per point</string>
+  <string name="detail_point_value_hint">The catalogue counts one point as %1$s. Set your own value if you redeem differently; rates use it.</string>
+  <string name="detail_rule">Rule %1$s</string>
+  <string name="detail_any_app">Any UPI app</string>
+  <string name="detail_via">Through %1$s</string>
+  <string name="detail_scan_only">Scan inside the partner app</string>
+  <string name="detail_handoff_only">CashbackPicker opens the app with the payment filled in</string>
+  <string name="detail_only">Only on %1$s</string>
+  <string name="detail_all_categories">Every category except the ones below</string>
+  <string name="detail_min">Payments of %1$s or more</string>
+  <string name="detail_cap_month">Up to %1$s back a calendar month</string>
+  <string name="detail_cap_statement">Up to %1$s back a statement cycle</string>
+  <string name="detail_tier">From %1$s spent in the card year: %2$s</string>
+  <string name="detail_tier_retro">Reaching a tier tops up the whole year to the new rate</string>
+  <string name="detail_checked">Checked %1$s</string>
+  <string name="detail_not_checked">Date not known</string>
+  <string name="detail_report">Report a wrong rate</string>
+  <string name="detail_excluded">Earns nothing on</string>
+  <string name="detail_milestones">Milestones</string>
+  <string name="detail_milestone_fee">Spend %1$s in a card year: annual fee waived</string>
+  <string name="detail_milestone_bonus">Spend %1$s in a card year: bonus worth %2$s</string>
+  <string name="detail_no_rules">No UPI rate known for this card yet. Turn it on in Wallet and enter your own rate.</string>
+  <string name="detail_disclaimer">Rates come from the bank's public pages and change without notice. Open the source before you rely on one. CashbackPicker never takes payments; your UPI app does.</string>
+  <!-- Why not X -->
+  <string name="why_open">Why not another card?</string>
+  <string name="why_title">Why not these?</string>
+  <string name="why_person">Payments to people don't earn card rewards</string>
+  <string name="why_excluded">%1$s payments earn nothing on this card</string>
+  <string name="why_excluded_unknown">This kind of payment earns nothing on this card</string>
+  <string name="why_minimum">Earns only on payments of %1$s or more</string>
+  <string name="why_cap">This month's reward cap is used up</string>
+  <string name="why_app_credit">Doesn't take RuPay credit cards for shop payments</string>
+  <string name="why_no_rate">No UPI rate known. Add your own in Wallet.</string>
+  <string name="why_lower">Earns %1$s here (%2$s)</string>
+  <string name="why_empty">Nothing else in your wallet to compare.</string>
+  <!-- Catalogue updates -->
+  <plurals name="catalog_updated">
+    <item quantity="one">Rates updated: %1$s card changed</item>
+    <item quantity="other">Rates updated: %1$s cards changed</item>
+  </plurals>
+  <string name="catalog_updated_see">See what changed</string>
+  <string name="catalog_diff_title">What changed</string>
+  <string name="catalog_diff_versions">Catalogue %1$s to %2$s</string>
+  <string name="catalog_diff_added">New: %1$s</string>
+  <string name="catalog_diff_removed">Removed: %1$s</string>
+  <string name="catalog_diff_rate">Rule %1$s: %2$s to %3$s</string>
+  <string name="catalog_diff_terms">Other terms changed (caps, apps or categories)</string>
+  <string name="catalog_diff_ok">Got it</string>
+</resources>

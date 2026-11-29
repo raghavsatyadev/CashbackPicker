@@ -1,0 +1,229 @@
+package io.github.raghavsatyadev.cashbackpicker.data
+
+import com.russhwolf.settings.Settings
+import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
+import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+
+internal val appJson = Json {
+  ignoreUnknownKeys = true
+  encodeDefaults = false
+  explicitNulls = false
+}
+
+/** A JSON value kept in [Settings] and mirrored in a StateFlow. */
+internal class JsonSlot<T>(
+  private val settings: Settings,
+  private val key: String,
+  private val serializer: KSerializer<T>,
+  default: T,
+) {
+  private val state =
+    MutableStateFlow(
+      settings.getStringOrNull(key)?.let { runCatching { appJson.decodeFromString(serializer, it) }.getOrNull() }
+        ?: default
+    )
+  val flow: StateFlow<T> = state.asStateFlow()
+
+  fun update(transform: (T) -> T) {
+    state.update { old ->
+      transform(old).also { settings.putString(key, appJson.encodeToString(serializer, it)) }
+    }
+  }
+}
+
+class WalletStore(settings: Settings) {
+  private val slot = JsonSlot(settings, "wallet.v1", Wallet.serializer(), Wallet())
+  val wallet: StateFlow<Wallet> = slot.flow
+
+  fun toggleCard(cardId: String) = slot.update { w ->
+    if (w.ownsCard(cardId)) w.copy(cards = w.cards.filterNot { it.cardId == cardId })
+    else w.copy(cards = w.cards + OwnedCard(cardId))
+  }
+
+  fun setCardRate(cardId: String, rate: Double?) = slot.update { w ->
+    w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(userRatePercent = rate) else it })
+  }
+
+  /** Moves the card year; a spent-elsewhere figure follows it into the new year. */
+  fun setCardYearStart(cardId: String, month: Int?, nowMs: Long) = slot.update { w ->
+    w.copy(
+      cards =
+        w.cards.map {
+          if (it.cardId != cardId) it
+          else
+            it.copy(
+              yearStartMonth = month,
+              spentElsewhereYear = it.spentElsewhere?.let { Milestones.cardYearStart(nowMs, month) },
+            )
+        }
+    )
+  }
+
+  /** What the user spent on the card this card year outside the app. */
+  fun setSpentElsewhere(cardId: String, amount: Double?, nowMs: Long) = slot.update { w ->
+    w.copy(
+      cards =
+        w.cards.map {
+          if (it.cardId != cardId) it
+          else
+            it.copy(
+              spentElsewhere = amount,
+              spentElsewhereYear = amount?.let { _ -> Milestones.cardYearStart(nowMs, it.yearStartMonth) },
+            )
+        }
+    )
+  }
+
+  fun setStatementDay(cardId: String, day: Int?) = slot.update { w ->
+    w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(statementDay = day?.coerceIn(1, 28)) else it })
+  }
+
+  fun setDueDay(cardId: String, day: Int?) = slot.update { w ->
+    w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(dueDay = day?.coerceIn(1, 28)) else it })
+  }
+
+  /** The user's own rupee value per reward point; null goes back to the catalogue's. */
+  fun setPointValue(cardId: String, value: Double?) = slot.update { w ->
+    w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(pointValueOverride = value?.takeIf { v -> v > 0.0 }) else it })
+  }
+
+  /** The card's last four digits, learnt from a confirmed alert; cleared from any other card. */
+  fun setLast4(cardId: String, last4: String?) = slot.update { w ->
+    w.copy(
+      cards =
+        w.cards.map {
+          when {
+            it.cardId == cardId -> it.copy(last4 = last4)
+            last4 != null && it.last4 == last4 -> it.copy(last4 = null)
+            else -> it
+          }
+        }
+    )
+  }
+
+  /** Adds apps not owned yet, keeping order; used to preselect installed apps at setup. */
+  fun addApps(appIds: Collection<String>) = slot.update { w ->
+    val new = appIds.filterNot { w.ownsApp(it) }.map { OwnedApp(it) }
+    if (new.isEmpty()) w else w.copy(apps = w.apps + new)
+  }
+
+  fun toggleApp(appId: String) = slot.update { w ->
+    if (w.ownsApp(appId)) w.copy(apps = w.apps.filterNot { it.appId == appId })
+    else w.copy(apps = w.apps + OwnedApp(appId))
+  }
+
+  fun setAppBankRate(appId: String, rate: Double?, peopleToo: Boolean) = slot.update { w ->
+    w.copy(
+      apps = w.apps.map { if (it.appId == appId) it.copy(bankRatePercent = rate, peopleToo = peopleToo) else it }
+    )
+  }
+
+  fun setPayeeOverride(vpa: String, kind: PayeeKind?) = slot.update { w ->
+    val key = vpa.lowercase()
+    w.copy(payeeOverrides = if (kind == null) w.payeeOverrides - key else w.payeeOverrides + (key to kind))
+  }
+
+  /** Remembers (or with null forgets) the category of a payee; blank VPAs are ignored. */
+  fun setCategoryOverride(vpa: String, category: Category?) = slot.update { w ->
+    val key = vpa.trim().lowercase()
+    if (key.isEmpty()) return@update w
+    w.copy(categoryOverrides = if (category == null) w.categoryOverrides - key else w.categoryOverrides + (key to category))
+  }
+}
+
+class PaymentLog(settings: Settings) {
+  private val slot =
+    JsonSlot(settings, "payments.v1", ListSerializer(LoggedPayment.serializer()), emptyList())
+  val payments: StateFlow<List<LoggedPayment>> = slot.flow
+
+  fun add(payment: LoggedPayment) = slot.update { (listOf(payment) + it).take(MAX_KEPT) }
+
+  /** Adds payments read from alerts, skipping any whose dedupe key is already logged. */
+  fun addAll(new: List<LoggedPayment>): Int {
+    var added = 0
+    slot.update { old ->
+      val keys = old.mapNotNullTo(HashSet()) { it.dedupeKey }
+      val fresh = new.filter { p -> p.dedupeKey == null || keys.add(p.dedupeKey) }
+      added = fresh.size
+      (fresh + old).sortedByDescending { it.atEpochMs }.take(MAX_KEPT)
+    }
+    return added
+  }
+
+  fun update(id: String, transform: (LoggedPayment) -> LoggedPayment) = slot.update { list ->
+    list.map { if (it.id == id) transform(it) else it }
+  }
+
+  fun remove(id: String) = slot.update { list -> list.filterNot { it.id == id } }
+
+  fun replaceAll(list: List<LoggedPayment>) = slot.update { list.take(MAX_KEPT) }
+
+  private companion object {
+    /** About two years of daily payments; an SMS backfill can add a cycle at once. */
+    const val MAX_KEPT = 3000
+  }
+}
+
+object IndiaTime {
+  private const val IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000L
+
+  /** `yyyy-MM` for the given instant in India time (UTC+5:30, no daylight saving). */
+  fun monthKey(epochMs: Long): String {
+    val days = (epochMs + IST_OFFSET_MS).floorDiv(86_400_000L)
+    val (y, m) = civilFromDays(days)
+    return "$y-${m.toString().padStart(2, '0')}"
+  }
+
+  /** `yyyy-MM-dd` for the given instant in India time. */
+  fun dayKey(epochMs: Long): String {
+    val days = (epochMs + IST_OFFSET_MS).floorDiv(86_400_000L)
+    val (y, m, day) = civilFromDays(days)
+    return "$y-${m.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
+  }
+
+  /** Year, month (1-12) and day for the given instant in India time. */
+  fun date(epochMs: Long): Triple<Int, Int, Int> {
+    val (y, m, d) = civilFromDays((epochMs + IST_OFFSET_MS).floorDiv(86_400_000L))
+    return Triple(y.toInt(), m, d)
+  }
+
+  /** Epoch ms of 00:00 India time on the given day. Day and month overflow roll forward (31 Feb is 3 Mar). */
+  fun startOfDay(year: Int, month: Int, day: Int): Long {
+    val y0 = year + (month - 1).floorDiv(12)
+    val m0 = (month - 1).mod(12) + 1
+    return (daysFromCivil(y0, m0, 1) + day - 1) * 86_400_000L - IST_OFFSET_MS
+  }
+
+  /** Howard Hinnant's civil-to-days algorithm. */
+  private fun daysFromCivil(year: Int, month: Int, day: Int): Long {
+    val y = (if (month <= 2) year - 1 else year).toLong()
+    val era = y.floorDiv(400L)
+    val yoe = y - era * 400
+    val mp = (month + 9) % 12
+    val doy = (153 * mp + 2) / 5 + day - 1
+    val doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    return era * 146_097 + doe - 719_468
+  }
+
+  /** Howard Hinnant's days-to-civil algorithm. */
+  private fun civilFromDays(daysSinceEpoch: Long): Triple<Long, Int, Int> {
+    val z = daysSinceEpoch + 719_468
+    val era = z.floorDiv(146_097L)
+    val doe = z - era * 146_097
+    val yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365
+    val doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+    val mp = (5 * doy + 2) / 153
+    val m = (if (mp < 10) mp + 3 else mp - 9).toInt()
+    val y = yoe + era * 400 + if (m <= 2) 1 else 0
+    val d = (doy - (153 * mp + 2) / 5 + 1).toInt()
+    return Triple(y, m, d)
+  }
+}

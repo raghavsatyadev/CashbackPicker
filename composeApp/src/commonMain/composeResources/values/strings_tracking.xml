@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="track_pending_title">
+    <item quantity="one">%1$s card payment to check</item>
+    <item quantity="other">%1$s card payments to check</item>
+  </plurals>
+  <string name="track_pending_body">Seen in your bank alerts. Tell us which card it was and it counts towards caps and milestones.</string>
+  <string name="track_pending_review">Check</string>
+  <string name="track_review_title">Is this yours?</string>
+  <string name="track_review_card">Which card?</string>
+  <string name="track_review_ending">Card ending %1$s</string>
+  <string name="track_review_unknown_card">Card not named in the alert</string>
+  <string name="track_review_confirm">Log on this card</string>
+  <string name="track_review_dismiss">Not mine</string>
+  <string name="track_review_learn">We'll remember the last four digits and log the next ones on their own.</string>
+  <string name="track_paid_elsewhere">Paid elsewhere</string>
+  <string name="track_manual_title">Add a card payment</string>
+  <string name="track_manual_body">Paid with a card outside CashbackPicker? Add it so caps and milestones stay right.</string>
+  <string name="track_manual_amount">Amount</string>
+  <string name="track_manual_note">Where (optional)</string>
+  <string name="track_manual_save">Add payment</string>
+  <string name="track_manual_no_cards">Add a card to your wallet first.</string>
+  <string name="track_source_sms">SMS</string>
+  <string name="track_source_notification">Notification</string>
+  <string name="track_source_email">Email</string>
+  <string name="track_source_manual">Added by you</string>
+  <string name="settings_tracking">Auto-tracking</string>
+  <string name="settings_tracking_body">Reads bank alerts on this phone to log card payments made outside the app. Nothing leaves your phone.</string>
+  <string name="settings_track_sms">Bank SMS</string>
+  <string name="settings_track_sms_body">Reads card alerts from bank senders, and this card cycle's past alerts once.</string>
+  <string name="settings_track_notifications">App notifications</string>
+  <string name="settings_track_notifications_body">Reads payment notifications from UPI and bank apps.</string>
+  <string name="settings_track_gmail">Gmail</string>
+  <string name="settings_track_gmail_off">Not set up in this build yet. Gmail notifications are still read when app notifications are on.</string>
+  <string name="settings_track_needs_access">Needs access. Tap to allow.</string>
+  <string name="restricted_title">Allow restricted settings</string>
+  <string name="restricted_body">Android blocks this for apps installed outside the Play Store. To allow it: open App info, tap the ⋮ menu at the top, choose "Allow restricted settings", then come back and turn this on again.</string>
+  <string name="restricted_open">Open App info</string>
+  <string name="restricted_try">Try again</string>
+  <string name="listener_title">Read payment notifications</string>
+  <string name="listener_body">Next, Android shows a list of apps with notification access. Turn on CashbackPicker. Only payment notifications from UPI and bank apps are read, on this phone.</string>
+  <string name="listener_open">Open settings</string>
+  <string name="common_cancel">Cancel</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Phase 5: Quick Settings tile, home-screen widget, shortcuts -->
+  <string name="settings_quick_access">Quick access</string>
+  <string name="settings_quick_access_body">Open the scanner without opening the app first. Each one only opens CashbackPicker; you still pay in your UPI app.</string>
+  <string name="surface_add_tile">Add Quick Settings tile</string>
+  <string name="surface_add_tile_body">Scan from the notification shade, even on the lock screen after unlocking.</string>
+  <string name="surface_add_tile_old">Quick Settings tile</string>
+  <string name="surface_add_tile_old_body">Swipe down twice, tap the pencil and drag "Scan &amp; pay" into your tiles.</string>
+  <string name="surface_add_widget">Add home-screen widget</string>
+  <string name="surface_add_widget_body">Shows this month's cashback and your best card for shops, with a Scan button.</string>
+  <string name="surface_add_widget_old">Home-screen widget</string>
+  <string name="surface_add_widget_old_body">Long-press your home screen, tap Widgets and find CashbackPicker.</string>
+  <string name="surface_tile_added">Tile added</string>
+  <string name="surface_shortcuts_hint">Tip: long-press the app icon for Scan QR, Paste link and Scan from photo.</string>
+</resources>

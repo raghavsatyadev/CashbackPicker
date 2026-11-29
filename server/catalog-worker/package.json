@@ -1,0 +1,9 @@
+{
+  "name": "cashbackpicker-catalog-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.ts",
+    "keys": "node scripts/gen-dev-keys.ts"
+  }
+}

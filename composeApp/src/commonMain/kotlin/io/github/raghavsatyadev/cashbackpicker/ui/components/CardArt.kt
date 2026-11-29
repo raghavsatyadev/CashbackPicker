@@ -1,0 +1,145 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.components
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
+
+/** ID-1 card proportions (85.6 × 53.98 mm). */
+const val CARD_ASPECT = 1.586f
+
+/**
+ * A drawn card face: the catalogue colour (or one derived from the issuer) as a gradient, the issuer
+ * and card name, and the network. Never shows a card number. [sheen] sweeps a slow highlight across
+ * owned cards; it stops when animations are off.
+ */
+@Composable
+fun CardArt(
+  name: String,
+  issuer: String,
+  network: String,
+  artColor: String?,
+  modifier: Modifier = Modifier,
+  width: Dp = 112.dp,
+  sheen: Boolean = false,
+  last4: String? = null,
+) {
+  val base = remember(artColor, issuer) { Color(ArtColors.forCard(artColor, issuer).toInt()) }
+  // White text is checked against the base in ArtColorsTest; the gradient only darkens from there.
+  val ink = Color.White
+  val compact = width < 140.dp
+  Box(
+    modifier
+      .width(width)
+      .aspectRatio(CARD_ASPECT)
+      .clip(MaterialTheme.shapes.medium)
+      .background(Brush.linearGradient(listOf(base, base.darken(0.55f))))
+      .then(if (sheen) Modifier.sheen() else Modifier)
+  ) {
+    Column(Modifier.fillMaxSize().padding(if (compact) 8.dp else 14.dp)) {
+      // Compact art sits beside the full name, so it shows only the issuer's short name.
+      Text(
+        if (compact) shortIssuer(issuer) else issuer,
+        color = ink.copy(alpha = if (compact) 1f else 0.8f),
+        style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelMedium,
+        fontWeight = if (compact) FontWeight.Bold else null,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      if (!compact) {
+        Text(
+          name,
+          color = ink,
+          style = MaterialTheme.typography.titleSmall,
+          fontWeight = FontWeight.Bold,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+    }
+    if (last4 != null && !compact) {
+      Text(
+        "•••• $last4",
+        color = ink.copy(alpha = 0.85f),
+        style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.align(Alignment.BottomStart).padding(14.dp),
+      )
+    }
+    Surface(
+      shape = MaterialTheme.shapes.extraSmall,
+      color = ink.copy(alpha = 0.18f),
+      contentColor = ink,
+      modifier = Modifier.align(Alignment.BottomEnd).padding(if (compact) 5.dp else 12.dp),
+    ) {
+      Text(
+        network,
+        style = if (compact) MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp) else MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+      )
+    }
+  }
+}
+
+/** "Axis Bank" → "Axis", "Bank of Baroda (BOBCARD)" → "BoB". */
+internal fun shortIssuer(issuer: String): String {
+  val words = issuer.substringBefore('(').trim().split(' ', '/').filter { it.isNotBlank() }
+  val first = words.firstOrNull() ?: return issuer
+  if (!first.equals("Bank", ignoreCase = true)) return first
+  return words.joinToString("") { w -> if (w.equals("of", true)) "o" else w.take(1).uppercase() }
+}
+
+private fun Color.darken(f: Float) = Color(red * f, green * f, blue * f, alpha)
+
+/** A diagonal highlight that crosses the card every few seconds (decorative loop: linear tween). */
+@Composable
+private fun Modifier.sheen(): Modifier {
+  if (!LocalAnimationsEnabled.current) return this
+  val t by
+    rememberInfiniteTransition(label = "sheen")
+      .animateFloat(
+        initialValue = -1f,
+        targetValue = 2.5f,
+        animationSpec = infiniteRepeatable(tween(4200, easing = LinearEasing), RepeatMode.Restart),
+        label = "sheen",
+      )
+  return drawWithContent {
+    drawContent()
+    val x = size.width * t
+    drawRect(
+      Brush.linearGradient(
+        listOf(Color.Transparent, Color.White.copy(alpha = 0.22f), Color.Transparent),
+        start = Offset(x - size.width * 0.3f, 0f),
+        end = Offset(x + size.width * 0.3f, size.height),
+      )
+    )
+  }
+}
