@@ -405,7 +405,9 @@
     {
       "id": "supermoney",
       "name": "super.money",
-      "packages": [],
+      "packages": [
+        "money.super.payments"
+      ],
       "matchNames": [
         "super.money",
         "supermoney"

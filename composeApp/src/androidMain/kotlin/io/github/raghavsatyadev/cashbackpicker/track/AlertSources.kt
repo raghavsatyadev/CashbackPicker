@@ -8,6 +8,7 @@ import android.content.pm.ApplicationInfo
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,18 +28,21 @@ internal object AlertIngest {
 
   fun isDebug(context: Context) = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
 
-  fun wantsPackage(context: Context, pkg: String) =
-    pkg in AlertTemplates.Default.packages || (pkg == SHELL && isDebug(context))
+  /** A catalogue update can ship new senders and packages; the built-in list is the fallback. */
+  suspend fun templates(): AlertTemplates =
+    GlobalContext.get().get<CatalogRepository>().catalog().alertTemplates ?: AlertTemplates.Default
+
+  suspend fun wantsPackage(context: Context, pkg: String) =
+    pkg in templates().packages || (pkg == SHELL && isDebug(context))
 
   /** Bank senders are DLT headers (`VM-AXISBK-S`); personal numbers are skipped. */
-  fun wantsSender(context: Context, sender: String) =
-    AlertTemplates.Default.ruleFor(sender) != null || dltSender.matches(sender.uppercase()) || isDebug(context)
+  fun wantsSender(context: Context, sender: String, templates: AlertTemplates) =
+    templates.ruleFor(sender) != null || dltSender.matches(sender.uppercase()) || isDebug(context)
 }
 
 /** Reads payment notifications from UPI, bank and mail apps on the allow-list. */
 class AlertListenerService : NotificationListenerService() {
   override fun onNotificationPosted(sbn: StatusBarNotification) {
-    if (!AlertIngest.wantsPackage(this, sbn.packageName)) return
     val n = sbn.notification
     if (n.flags and (Notification.FLAG_GROUP_SUMMARY or Notification.FLAG_ONGOING_EVENT) != 0) return
     val extras = n.extras
@@ -50,7 +54,10 @@ class AlertListenerService : NotificationListenerService() {
         .joinToString(" ")
     if (text.isBlank()) return
     val alert = RawAlert(PaymentSource.NOTIFICATION, sbn.packageName, text, sbn.postTime)
-    AlertIngest.scope.launch { AlertIngest.tracker().ingest(alert) }
+    val context = applicationContext
+    AlertIngest.scope.launch {
+      if (AlertIngest.wantsPackage(context, sbn.packageName)) AlertIngest.tracker().ingest(alert)
+    }
   }
 }
 
@@ -63,7 +70,6 @@ class SmsReceiver : BroadcastReceiver() {
       parts
         .filterNotNull()
         .groupBy { it.originatingAddress.orEmpty() }
-        .filterKeys { AlertIngest.wantsSender(context, it) }
         .map { (sender, list) ->
           RawAlert(PaymentSource.SMS, sender, list.joinToString("") { it.messageBody.orEmpty() }, list.first().timestampMillis)
         }
@@ -71,7 +77,8 @@ class SmsReceiver : BroadcastReceiver() {
     val pending = goAsync()
     AlertIngest.scope.launch {
       try {
-        alerts.forEach { AlertIngest.tracker().ingest(it) }
+        val templates = AlertIngest.templates()
+        alerts.filter { AlertIngest.wantsSender(context, it.sender, templates) }.forEach { AlertIngest.tracker().ingest(it) }
       } finally {
         pending.finish()
       }
@@ -83,6 +90,7 @@ class SmsReceiver : BroadcastReceiver() {
 internal object SmsBackfill {
   suspend fun run(context: Context, sinceMs: Long): Int {
     val tracker = AlertIngest.tracker()
+    val templates = AlertIngest.templates()
     var found = 0
     val cursor =
       runCatching {
@@ -98,7 +106,7 @@ internal object SmsBackfill {
     cursor.use { c ->
       while (c.moveToNext()) {
         val sender = c.getString(0).orEmpty()
-        if (!AlertIngest.wantsSender(context, sender)) continue
+        if (!AlertIngest.wantsSender(context, sender, templates)) continue
         val result = tracker.ingest(RawAlert(PaymentSource.SMS, sender, c.getString(1).orEmpty(), c.getLong(2)), force = true)
         if (result != IngestResult.NOT_A_PAYMENT) found++
       }

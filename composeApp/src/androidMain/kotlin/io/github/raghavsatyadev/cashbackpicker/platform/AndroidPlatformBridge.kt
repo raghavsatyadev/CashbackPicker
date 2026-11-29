@@ -265,4 +265,5 @@ internal val KNOWN_UPI_PACKAGES =
     "com.mobikwik_new",
     "com.tatadigital.tcp",
     "in.gokiwi.kiwitpap",
+    "money.super.payments",
   )

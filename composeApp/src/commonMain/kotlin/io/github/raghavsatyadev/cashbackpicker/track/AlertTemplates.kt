@@ -71,6 +71,7 @@ data class AlertTemplates(
             "in.amazon.mShop.android.shopping",
             "com.mobikwik_new",
             "com.tatadigital.tcp",
+            "money.super.payments",
             "com.google.android.gm",
           ),
       )
