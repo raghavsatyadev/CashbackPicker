@@ -1,0 +1,88 @@
+package io.github.raghavsatyadev.cashbackpicker.track
+
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
+import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
+import kotlin.coroutines.cancellation.CancellationException
+
+/**
+ * Where Gmail API calls go. Blank means the build has no Gmail access (release until the OAuth
+ * client exists, D8); debug builds point at the local mock in server/gmail-mock.
+ */
+data class MailConfig(val baseUrl: String) {
+  val enabled: Boolean get() = baseUrl.isNotBlank()
+}
+
+/** One mail as the client hands it over. Only parsed fields outlive [GmailSync.run]. */
+data class MailItem(val from: String, val subject: String, val body: String, val atEpochMs: Long)
+
+/** `gmail.readonly`: sign in, list message ids newer than a time, read one message. */
+interface MailClient {
+  suspend fun signIn(): Boolean
+
+  suspend fun listSince(sinceMs: Long): List<String>
+
+  suspend fun get(id: String): MailItem?
+}
+
+/**
+ * Reads bank alert mail and hands it to [Tracker], which parses it on the device (D4). Mail
+ * text is never stored or logged; only the sync time is kept.
+ */
+class GmailSync(
+  private val config: MailConfig,
+  private val client: MailClient,
+  private val tracker: Tracker,
+  private val settings: SettingsStore,
+) {
+  val available: Boolean get() = config.enabled
+
+  /** Signs in and turns the source on. False when sign-in fails. */
+  suspend fun connect(): Boolean {
+    if (!available || safe { client.signIn() } != true) return false
+    settings.setTracking { it.copy(gmail = true) }
+    return true
+  }
+
+  fun disconnect() = settings.setTracking { it.copy(gmail = false) }
+
+  /** Reads mail since the last sync (first time: [firstSinceMs]); returns how many payments it added (logged or to review). */
+  suspend fun run(nowMs: Long, firstSinceMs: Long): Int? {
+    val prefs = settings.settings.value.tracking
+    if (!available || !prefs.gmail) return null
+    val ids = safe { client.listSince(prefs.gmailSyncedAt ?: firstSinceMs) } ?: return null
+    var found = 0
+    for (id in ids.asReversed()) {
+      val mail = safe { client.get(id) } ?: continue
+      val alert = RawAlert(PaymentSource.EMAIL, mail.from, alertText(mail.subject, mail.body), mail.atEpochMs)
+      val r = tracker.ingest(alert)
+      if (r == IngestResult.LOGGED || r == IngestResult.REVIEW) found++
+    }
+    settings.setTracking { it.copy(gmailSyncedAt = nowMs) }
+    return found
+  }
+
+  private inline fun <T> safe(block: () -> T): T? =
+    try {
+      block()
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      null
+    }
+
+  companion object {
+    /**
+     * Subject plus the first paragraph only: bank mail footers carry words such as "statement",
+     * "cashback" or "OTP" that would make the parser drop a real alert.
+     */
+    fun alertText(subject: String, body: String): String {
+      val first = body.trim().split(Regex("""\r?\n\s*\r?\n""")).firstOrNull().orEmpty()
+      return "$subject. ${first.replace(Regex("""\s+"""), " ")}".take(MAX_CHARS)
+    }
+
+    private const val MAX_CHARS = 600
+  }
+}
+
+/** The platform's Gmail API client. */
+expect fun createMailClient(config: MailConfig, settings: com.russhwolf.settings.Settings): MailClient

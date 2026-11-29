@@ -57,11 +57,15 @@ android {
       // The key is the dev public key printed by scripts/gen-dev-keys.ts; it only signs local catalogues.
       buildConfigField("String", "CATALOG_URL", "\"http://10.0.2.2:8787\"")
       buildConfigField("String", "CATALOG_PUBLIC_KEY", "\"${catalogDevKey}\"")
+      // Local Gmail API mock (server/gmail-mock): fake OAuth token + users.messages.list/get.
+      buildConfigField("String", "GMAIL_API_URL", "\"http://10.0.2.2:8788\"")
     }
     getByName("release") {
       // Production Worker URL and signing key arrive with deploy (D8); empty means "use bundled".
       buildConfigField("String", "CATALOG_URL", "\"${signingProps.getProperty("catalogUrl", "")}\"")
       buildConfigField("String", "CATALOG_PUBLIC_KEY", "\"${signingProps.getProperty("catalogPublicKey", "")}\"")
+      // Gmail needs the Google OAuth client (D8); blank keeps the Settings row "not set up".
+      buildConfigField("String", "GMAIL_API_URL", "\"\"")
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

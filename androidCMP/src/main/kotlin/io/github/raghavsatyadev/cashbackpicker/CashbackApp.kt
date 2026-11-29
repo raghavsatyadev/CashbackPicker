@@ -15,6 +15,7 @@ class CashbackApp : Application() {
     super.onCreate()
     val buildModule = module {
       single { CatalogConfig(BuildConfig.CATALOG_URL, BuildConfig.VERSION_NAME, BuildConfig.CATALOG_PUBLIC_KEY) }
+      single { io.github.raghavsatyadev.cashbackpicker.track.MailConfig(BuildConfig.GMAIL_API_URL) }
     }
     startKoin {
       androidContext(this@CashbackApp)

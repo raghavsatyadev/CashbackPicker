@@ -32,6 +32,10 @@
   <string name="settings_track_notifications_body">Reads payment notifications from UPI and bank apps.</string>
   <string name="settings_track_gmail">Gmail</string>
   <string name="settings_track_gmail_off">Not set up in this build yet. Gmail notifications are still read when app notifications are on.</string>
+  <string name="settings_track_gmail_local">Gmail (local test server)</string>
+  <string name="settings_track_gmail_local_body">Debug build: reads sample bank mail from the local test server. Mail is parsed on this phone and never stored.</string>
+  <string name="settings_track_gmail_found">Synced. %1$s payments added from mail.</string>
+  <string name="settings_track_gmail_failed">Couldn't reach the test server. Start server/gmail-mock and try again.</string>
   <string name="settings_track_needs_access">Needs access. Tap to allow.</string>
   <string name="restricted_title">Allow restricted settings</string>
   <string name="restricted_body">Android blocks this for apps installed outside the Play Store. To allow it: open App info, tap the ⋮ menu at the top, choose "Allow restricted settings", then come back and turn this on again.</string>

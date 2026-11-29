@@ -40,7 +40,12 @@ import io.github.raghavsatyadev.cashbackpicker.resources.restricted_body
 import io.github.raghavsatyadev.cashbackpicker.resources.restricted_open
 import io.github.raghavsatyadev.cashbackpicker.resources.restricted_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_found
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_local
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_local_body
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_off
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_failed
+import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_needs_access
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_notifications
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_notifications_body
@@ -76,6 +81,8 @@ fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   var sheet by remember { mutableStateOf<TrackSheet?>(null) }
   val scope = rememberCoroutineScope()
   val haptics = rememberAppHaptics()
+  val gmailSync = koinInject<GmailSync>()
+  var gmailFound by remember { mutableStateOf<Int?>(null) }
   LifecycleResumeEffect(access) {
     status = access.status()
     onPauseOrDispose {}
@@ -111,8 +118,22 @@ fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
     if (on && !status.listenerOn) sheet = if (access.restrictedLikely()) TrackSheet.RESTRICTED else TrackSheet.LISTENER
   }
 
+  // Debug builds only (GMAIL_API_URL is blank in release): reads the local Gmail mock.
+  val gmail = if (!gmailSync.available) null else GmailRow(tracking.gmail, gmailFound) { on ->
+    haptics.tick()
+    if (!on) {
+      gmailSync.disconnect()
+      gmailFound = null
+    } else {
+      scope.launch {
+        val now = Clock.System.now().toEpochMilliseconds()
+        gmailFound = if (gmailSync.connect()) gmailSync.run(now, now - BACKFILL_MS) ?: -1 else -1
+      }
+    }
+  }
+
   content {
-    trackingRows(tracking.sms, tracking.notifications, status, onSms, onNotifications) { sheet = TrackSheet.LISTENER }
+    trackingRows(tracking.sms, tracking.notifications, status, onSms, onNotifications, gmail) { sheet = TrackSheet.LISTENER }
   }
 
   when (sheet) {
@@ -152,6 +173,7 @@ private fun LazyListScope.trackingRows(
   status: TrackingStatus,
   onSms: (Boolean) -> Unit,
   onNotifications: (Boolean) -> Unit,
+  gmail: GmailRow?,
   onFixListener: () -> Unit,
 ) {
   item { Header(stringResource(Res.string.settings_tracking)) }
@@ -181,12 +203,25 @@ private fun LazyListScope.trackingRows(
     ) { on -> if (on && needsAccess) onFixListener() else onNotifications(on) }
   }
   item {
-    ListItem(
-      headlineContent = { Text(stringResource(Res.string.settings_track_gmail)) },
-      supportingContent = { Text(stringResource(Res.string.settings_track_gmail_off)) },
-    )
+    if (gmail == null) {
+      ListItem(
+        headlineContent = { Text(stringResource(Res.string.settings_track_gmail)) },
+        supportingContent = { Text(stringResource(Res.string.settings_track_gmail_off)) },
+      )
+    } else {
+      val body =
+        when (val n = gmail.found) {
+          null -> stringResource(Res.string.settings_track_gmail_local_body)
+          -1 -> stringResource(Res.string.settings_track_gmail_failed)
+          else -> stringResource(Res.string.settings_track_gmail_found, n.toString())
+        }
+      SwitchRow(stringResource(Res.string.settings_track_gmail_local), body, gmail.on, gmail.onChange)
+    }
   }
 }
+
+/** Gmail switch state; [found] is the last sync's payment count, -1 when it failed. */
+private class GmailRow(val on: Boolean, val found: Int?, val onChange: (Boolean) -> Unit)
 
 @Composable
 private fun ExplainSheet(
