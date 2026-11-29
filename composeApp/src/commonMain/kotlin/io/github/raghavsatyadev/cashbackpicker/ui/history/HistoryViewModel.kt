@@ -42,10 +42,15 @@ data class HistoryUiState(
 
 sealed interface HistoryEvent {
   data class Query(val query: HistoryQuery) : HistoryEvent
+
+  data class Delete(val payment: LoggedPayment) : HistoryEvent
+
+  /** Undo of [Delete]. */
+  data class Restore(val payment: LoggedPayment) : HistoryEvent
 }
 
 /** Every logged payment, searchable and sortable. */
-class HistoryViewModel(paymentLog: PaymentLog, catalogs: CatalogRepository) : ViewModel() {
+class HistoryViewModel(private val paymentLog: PaymentLog, catalogs: CatalogRepository) : ViewModel() {
   private val catalog = MutableStateFlow<Catalog?>(null)
   private val query = MutableStateFlow(HistoryQuery())
 
@@ -70,6 +75,8 @@ class HistoryViewModel(paymentLog: PaymentLog, catalogs: CatalogRepository) : Vi
   fun onEvent(event: HistoryEvent) {
     when (event) {
       is HistoryEvent.Query -> query.value = event.query
+      is HistoryEvent.Delete -> paymentLog.remove(event.payment.id)
+      is HistoryEvent.Restore -> paymentLog.restore(event.payment)
     }
   }
 }

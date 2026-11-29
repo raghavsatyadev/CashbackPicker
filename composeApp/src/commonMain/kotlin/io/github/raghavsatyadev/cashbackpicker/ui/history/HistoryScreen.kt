@@ -9,22 +9,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_bank
@@ -32,9 +34,10 @@ import io.github.raghavsatyadev.cashbackpicker.resources.filter_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_search_history
 import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_body
 import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_title
+import io.github.raghavsatyadev.cashbackpicker.resources.history_deleted
 import io.github.raghavsatyadev.cashbackpicker.resources.history_summary
+import io.github.raghavsatyadev.cashbackpicker.resources.history_undo
 import io.github.raghavsatyadev.cashbackpicker.resources.history_title
-import io.github.raghavsatyadev.cashbackpicker.resources.option_any_app
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
@@ -53,18 +56,42 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun HistoryScreen(viewModel: HistoryViewModel, onBack: () -> Unit) {
   val state by viewModel.state.collectAsStateWithLifecycle()
-  HistoryContent(state, onQuery = { viewModel.onEvent(HistoryEvent.Query(it)) }, onBack = onBack)
+  val snackbar = remember { SnackbarHostState() }
+  val scope = rememberCoroutineScope()
+  HistoryContent(
+    state,
+    snackbar = snackbar,
+    onQuery = { viewModel.onEvent(HistoryEvent.Query(it)) },
+    onDelete = { p ->
+      viewModel.onEvent(HistoryEvent.Delete(p))
+      scope.launch {
+        snackbar.currentSnackbarData?.dismiss()
+        val result = snackbar.showSnackbar(getString(Res.string.history_deleted), getString(Res.string.history_undo))
+        if (result == SnackbarResult.ActionPerformed) viewModel.onEvent(HistoryEvent.Restore(p))
+      }
+    },
+    onBack = onBack,
+  )
 }
 
 @Composable
-fun HistoryContent(state: HistoryUiState, onQuery: (HistoryQuery) -> Unit, onBack: () -> Unit) {
+fun HistoryContent(
+  state: HistoryUiState,
+  onQuery: (HistoryQuery) -> Unit,
+  onBack: () -> Unit,
+  onDelete: (LoggedPayment) -> Unit = {},
+  snackbar: SnackbarHostState = remember { SnackbarHostState() },
+) {
   val q = state.query
   Scaffold(
+    snackbarHost = { SnackbarHost(snackbar) },
     topBar = {
       TopAppBar(
         title = { Text(stringResource(Res.string.history_title)) },
@@ -119,7 +146,7 @@ fun HistoryContent(state: HistoryUiState, onQuery: (HistoryQuery) -> Unit, onBac
         item(key = "no-match") { NoMatch(onReset = { onQuery(HistoryQuery()) }) }
       }
       items(state.payments, key = { it.id }) { p ->
-        PaymentRow(p, state.names, Modifier.animateItem().staggerIn(0))
+        SwipePaymentRow(p, state.names, onDelete, Modifier.animateItem().staggerIn(0))
       }
     }
   }
@@ -189,22 +216,4 @@ private fun Summary(state: HistoryUiState) {
       )
     }
   }
-}
-
-@Composable
-private fun PaymentRow(p: LoggedPayment, names: Map<String, String>, modifier: Modifier) {
-  val via =
-    listOfNotNull(p.cardId?.let { names[it] ?: it }, p.appId?.let { names[it] ?: it })
-      .ifEmpty { listOf(stringResource(Res.string.option_any_app)) }
-      .joinToString(" · ")
-  val speech = rememberRupeeSpeech()
-  ListItem(
-    modifier = modifier,
-    headlineContent = { Text(p.payeeName ?: p.payeeVpa, maxLines = 1) },
-    supportingContent = { Text("${IndiaTime.dayKey(p.atEpochMs)} · ${formatRupees(p.amount)}\n$via", maxLines = 2) },
-    trailingContent = {
-      Text("+" + formatRupees(p.earned), Modifier.spokenAs("+" + speech.speak(p.earned)), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
-    },
-    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-  )
 }

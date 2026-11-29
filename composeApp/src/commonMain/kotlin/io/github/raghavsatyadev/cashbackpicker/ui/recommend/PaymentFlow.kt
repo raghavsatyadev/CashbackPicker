@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieLine
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_error_outline_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_help_outline
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_could_not_open
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_did_it_go
@@ -92,7 +93,7 @@ fun PaymentPanel(
           val text =
             if (pending.stage == PayStage.FAILED) stringResource(Res.string.pay_failed)
             else stringResource(Res.string.pay_could_not_open)
-          IconLine(Res.drawable.ic_error_outline_filled, text)
+          LottieLine(LottieFiles.HANDOFF_FAILED, text, size = 56.dp, style = MaterialTheme.typography.titleMedium)
           TextButton(onClick = { onEvent(RecommendEvent.NotPaid) }, colors = onPanel()) {
             Text(stringResource(Res.string.pay_dismiss))
           }

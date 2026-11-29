@@ -11,7 +11,7 @@
   <string name="settings_edit_wallet">Edit cards and UPI apps</string>
   <string name="settings_redo_setup">Run setup again</string>
   <string name="settings_privacy">Privacy</string>
-  <string name="settings_privacy_body">Everything stays on this phone. The app never sees your card numbers, never takes payments and never uploads what it reads.</string>
+  <string name="settings_privacy_body">Your payments, cards and alerts stay on this phone. The app never sees your card numbers, never takes payments and never uploads what it reads. Once a week it downloads the latest card rates, with no account and nothing about you sent along.</string>
   <string name="empty_history_title">No payments yet</string>
   <string name="empty_history_body">Scan a shop's QR and pay through the pick. Each payment and what it earned shows up here.</string>
   <string name="empty_wallet_title">Add the cards you own</string>

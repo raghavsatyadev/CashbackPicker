@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieLine
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,11 +67,11 @@ internal fun CardProgressPanel(card: CardProduct, owned: OwnedCard, spent: Doubl
         fontWeight = FontWeight.SemiBold,
       )
       LinearWavyProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
-      Text(
-        next?.text() ?: stringResource(Res.string.wallet_all_reached),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+      if (next == null) {
+        LottieLine(LottieFiles.MILESTONE_UNLOCKED, stringResource(Res.string.wallet_all_reached))
+      } else {
+        Text(next.text(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      }
       ChipRow {
         progress.steps.forEach { step ->
           AssistChip(

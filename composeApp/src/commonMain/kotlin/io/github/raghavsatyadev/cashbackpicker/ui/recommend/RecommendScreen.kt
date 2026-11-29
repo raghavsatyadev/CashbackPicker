@@ -1,5 +1,8 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +17,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -139,7 +141,7 @@ fun RecommendContent(
         state.problem != null -> ProblemState(state.problem, Modifier.padding(padding))
         qr == null || rec == null ->
           Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-            LoadingIndicator()
+            ThemedLottie(LottieFiles.THINKING, Modifier.size(160.dp))
           }
         else ->
           LazyColumn(

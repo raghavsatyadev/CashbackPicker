@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.insights
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -22,6 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
@@ -39,6 +41,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.insights_waiver_done
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.text
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,12 +59,24 @@ private val TEXT_HEIGHT = 170.dp
 private val ART_WIDTH = 216.dp
 
 /**
+ * At least [ITEM_WIDTH] wide and pinned to the start edge: a squeezed item masks its end, so text
+ * always reads from its first letter, and a wide item (large windows) fills its slot.
+ */
+private fun Modifier.startAlignedPanel() = layout { measurable, constraints ->
+  val slot = if (constraints.hasBoundedWidth) constraints.maxWidth else ITEM_WIDTH.roundToPx()
+  val width = maxOf(slot, ITEM_WIDTH.roundToPx())
+  val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+  layout(slot, placeable.height) { placeable.placeRelative(0, 0) }
+}
+
+/**
  * Owned cards as a multi-browse carousel. Each item is drawn at full width and masked, so a card
  * squeezed to the side shows a slice of its art rather than reflowing.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun CardCarousel(cards: List<CardInsight>, modifier: Modifier = Modifier) {
+internal fun CardCarousel(cards: List<CardInsight>, onCard: (String) -> Unit, modifier: Modifier = Modifier) {
+  val haptics = rememberAppHaptics()
   val panelHeight = panelHeight()
   val state = rememberCarouselState { cards.size }
   HorizontalMultiBrowseCarousel(
@@ -71,7 +86,12 @@ internal fun CardCarousel(cards: List<CardInsight>, modifier: Modifier = Modifie
     modifier = modifier.fillMaxWidth().height(panelHeight),
   ) { i ->
     val card = cards[i]
-    Box(Modifier.maskClip(MaterialTheme.shapes.extraLarge)) {
+    Box(
+      Modifier.maskClip(MaterialTheme.shapes.extraLarge).clickable(role = Role.Button) {
+        haptics.tick()
+        onCard(card.cardId)
+      }
+    ) {
       CardPanel(card)
     }
   }
@@ -81,7 +101,7 @@ internal fun CardCarousel(cards: List<CardInsight>, modifier: Modifier = Modifie
 @Composable
 private fun CardPanel(card: CardInsight) {
   val spatial = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
-  Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.requiredWidth(ITEM_WIDTH).height(panelHeight())) {
+  Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.startAlignedPanel().height(panelHeight())) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       CardArt(card.name, card.issuer, card.network, card.artColor, width = ART_WIDTH, last4 = card.last4)
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

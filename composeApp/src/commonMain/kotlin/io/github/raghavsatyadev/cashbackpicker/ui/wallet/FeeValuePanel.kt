@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieLine
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,7 +44,7 @@ fun FeeValuePanel(value: FeeValue, modifier: Modifier = Modifier) {
       if (value.bonuses > 0.0) Line(stringResource(Res.string.smart_net_bonuses, formatRupees(value.bonuses)))
       if (value.fee > 0.0) {
         Line(stringResource(Res.string.smart_net_fee, formatRupees(value.fee, paise = false)))
-        if (value.waived) Line(stringResource(Res.string.smart_net_waived, formatRupees(value.fee, paise = false)))
+        if (value.waived) LottieLine(LottieFiles.FEE_WAIVED, stringResource(Res.string.smart_net_waived, formatRupees(value.fee, paise = false)))
       }
       value.waiverSpendLeft?.let { Line(stringResource(Res.string.smart_net_waiver_left, formatRupees(it, paise = false))) }
       Text(

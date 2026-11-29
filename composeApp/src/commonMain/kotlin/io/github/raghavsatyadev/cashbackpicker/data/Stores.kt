@@ -167,6 +167,11 @@ class PaymentLog(settings: Settings) {
 
   fun remove(id: String) = slot.update { list -> list.filterNot { it.id == id } }
 
+  /** Puts back a payment the user just deleted, in date order. */
+  fun restore(payment: LoggedPayment) = slot.update { list ->
+    if (list.any { it.id == payment.id }) list else (list + payment).sortedByDescending { it.atEpochMs }.take(MAX_KEPT)
+  }
+
   fun replaceAll(list: List<LoggedPayment>) = slot.update { list.take(MAX_KEPT) }
 
   private companion object {

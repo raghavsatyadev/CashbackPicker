@@ -23,8 +23,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,6 +36,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.celebrate_title
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -54,7 +53,7 @@ private const val AUTO_DISMISS_MS = 4_000L
 @Composable
 fun CelebrationOverlay(earned: Double, via: String, onDismiss: () -> Unit) {
   val enabled = LocalAnimationsEnabled.current
-  val haptics = LocalHapticFeedback.current
+  val haptics = rememberAppHaptics()
   val dismiss by rememberUpdatedState(onDismiss)
   val composition = rememberBundledLottie(LottieFiles.CELEBRATE)
   val lottie = rememberLottieAnimatable()
@@ -62,7 +61,7 @@ fun CelebrationOverlay(earned: Double, via: String, onDismiss: () -> Unit) {
   val effects = AppMotion.effects<Float>()
 
   LaunchedEffect(Unit) {
-    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+    haptics.confirm()
     launch { scrim.animateTo(1f, effects) }
     delay(AUTO_DISMISS_MS)
     dismiss()
@@ -129,7 +128,7 @@ fun CelebrationOverlay(earned: Double, via: String, onDismiss: () -> Unit) {
         Modifier.spokenAs(rememberRupeeSpeech().speak(earned)),
         style = MaterialTheme.typography.displayMedium,
         fontWeight = FontWeight.Bold,
-        color = s.primary,
+        color = s.tertiary,
       )
       Text(
         stringResource(Res.string.celebrate_earned, via),

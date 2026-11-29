@@ -46,7 +46,12 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun InsightsScreen(viewModel: InsightsViewModel, onBack: () -> Unit, onWhatIf: () -> Unit = {}) {
+fun InsightsScreen(
+  viewModel: InsightsViewModel,
+  onBack: () -> Unit,
+  onWhatIf: () -> Unit = {},
+  onCard: (String) -> Unit = {},
+) {
   val bridge = LocalPlatformBridge.current
   val state by viewModel.state.collectAsStateWithLifecycle()
   val snackbar = remember { SnackbarHostState() }
@@ -64,6 +69,7 @@ fun InsightsScreen(viewModel: InsightsViewModel, onBack: () -> Unit, onWhatIf: (
     onExport = { bridge.saveText(viewModel.csvFileName(), "text/csv", viewModel.csv()) },
     onBack = onBack,
     onWhatIf = onWhatIf,
+    onCard = onCard,
   )
 }
 
@@ -75,6 +81,7 @@ fun InsightsContent(
   onExport: () -> Unit,
   onBack: () -> Unit,
   onWhatIf: () -> Unit = {},
+  onCard: (String) -> Unit = {},
 ) {
   Scaffold(
     snackbarHost = { SnackbarHost(snackbar) },
@@ -141,7 +148,7 @@ fun InsightsContent(
       }
       if (state.cards.isNotEmpty()) {
         item(key = "cards-title") { SectionTitle(stringResource(Res.string.insights_cards)) }
-        item(key = "cards") { CardCarousel(state.cards, Modifier.animateItem().staggerIn(3)) }
+        item(key = "cards") { CardCarousel(state.cards, onCard, Modifier.animateItem().staggerIn(3)) }
       }
       if (state.hasAnyPayments) {
         item(key = "what-if") { WhatIfEntry(onWhatIf, Modifier.animateItem().staggerIn(4)) }

@@ -89,7 +89,9 @@
   <string name="celebrate_logged">दर्ज हो गया। बंद करने के लिए टैप करें।</string>
 
   <!-- Wallet -->
-  <string name="wallet_title">वॉलेट</string>
+  <string name="wallet_title">
+  <string name="wallet_empty_title">आपका वॉलेट खाली है</string>
+  <string name="wallet_empty_body">अपने कार्ड और UPI ऐप चालू करें। सुझाव सिर्फ़ वॉलेट में मौजूद चीज़ों से बनते हैं।</string>वॉलेट</string>
   <string name="wallet_cards">RuPay क्रेडिट कार्ड</string>
   <string name="wallet_apps">UPI ऐप</string>
   <string name="wallet_own_rate">आपकी दर %</string>
@@ -143,6 +145,9 @@
   <string name="history_title">भुगतान</string>
   <string name="history_empty">अभी तक कोई भुगतान दर्ज नहीं</string>
   <string name="history_summary">%1$s भुगतान · %2$s खर्च</string>
+  <string name="history_delete">भुगतान हटाएँ</string>
+  <string name="history_deleted">भुगतान हटाया गया</string>
+  <string name="history_undo">वापस लाएँ</string>
   <string name="home_see_all">सब देखें</string>
   <string name="milestone_next_rate">%2$s% वापसी के लिए %1$s और खर्च करें</string>
   <string name="milestone_next_fee">सालाना फ़ीस माफ़ कराने के लिए %1$s और खर्च करें</string>

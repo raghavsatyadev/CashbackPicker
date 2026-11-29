@@ -1,0 +1,47 @@
+# Phase 10: main journey on a clean install: onboarding -> wallet -> recommend -> insights.
+# Setup: debug APK installed on an emulator. Clears app data first. Never taps Pay.
+appId: io.github.raghavsatyadev.cashbackpicker.debug
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Every way to pay, ranked"
+    timeout: 15000
+- repeat:
+    while:
+      notVisible: "Start scanning"
+    commands:
+      - tapOn: "Continue"
+- tapOn: "Start scanning"
+# Wallet: turn on the first RuPay card.
+- tapOn: "Set up wallet"
+- assertVisible: "Your wallet is empty"
+- tapOn:
+    checked: false
+    below: "RuPay credit cards"
+    index: 0
+- assertNotVisible: "Your wallet is empty"
+- takeScreenshot: tmp/maestro/journey_wallet
+# Put a UPI link on the phone's clipboard (setClipboard only fills Maestro's own) via the search field.
+- tapOn: "Search cards and apps"
+- inputText: "upi://pay?pa=rameshtea@okaxis&pn=Ramesh Tea Stall&am=250&cu=INR"
+- longPressOn: "upi://pay.*"
+- tapOn: "Select all"
+- tapOn: "Copy"
+- eraseText: 80
+- hideKeyboard
+- back
+# Recommend: paste the link.
+- tapOn: "Paste link"
+- extendedWaitUntil:
+    visible: "Best way to pay"
+    timeout: 15000
+- assertVisible: "Ramesh Tea Stall"
+- takeScreenshot: tmp/maestro/journey_recommend
+- back
+# Insights.
+- tapOn: "Open insights"
+- extendedWaitUntil:
+    visible: "Insights"
+    timeout: 10000
+- takeScreenshot: tmp/maestro/journey_insights

@@ -192,6 +192,7 @@ private fun WhatIfRow(card: WhatIfCard, rank: Int, onClick: () -> Unit, modifier
         Text(
           stringResource(Res.string.whatif_row_earned, formatRupees(card.wouldEarn), card.paymentsEarning.toString()),
           style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.tertiary,
         )
         val fee = card.annualFee
         Text(
@@ -203,7 +204,7 @@ private fun WhatIfRow(card: WhatIfCard, rank: Int, onClick: () -> Unit, modifier
         Text(
           stringResource(Res.string.whatif_row_net, formatRupees(card.net)),
           style = MaterialTheme.typography.labelLarge,
-          color = MaterialTheme.colorScheme.primary,
+          color = if (card.net >= 0.0) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
         )
       }
     }

@@ -1,5 +1,9 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_empty_title
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_empty_body
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -88,6 +92,15 @@ fun WalletContent(
         ),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+      if (state.wallet.cards.isEmpty() && state.wallet.apps.isEmpty()) {
+        item(key = "empty-wallet") {
+          EmptyState(
+            lottie = LottieFiles.EMPTY_WALLET,
+            title = stringResource(Res.string.wallet_empty_title),
+            body = stringResource(Res.string.wallet_empty_body),
+          )
+        }
+      }
       item(key = "search") {
         SearchField(q.text, { onQuery(q.copy(text = it)) }, stringResource(Res.string.filter_search_wallet))
       }

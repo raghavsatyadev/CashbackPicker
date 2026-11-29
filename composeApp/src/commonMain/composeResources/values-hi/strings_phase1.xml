@@ -11,7 +11,7 @@
   <string name="settings_edit_wallet">कार्ड और UPI ऐप बदलें</string>
   <string name="settings_redo_setup">सेटअप फिर से चलाएँ</string>
   <string name="settings_privacy">निजता</string>
-  <string name="settings_privacy_body">सब कुछ इसी फ़ोन पर रहता है। ऐप कभी आपके कार्ड नंबर नहीं देखता, कभी भुगतान नहीं लेता और जो पढ़ता है उसे कभी अपलोड नहीं करता।</string>
+  <string name="settings_privacy_body">आपके भुगतान, कार्ड और अलर्ट इसी फ़ोन पर रहते हैं। ऐप कभी आपके कार्ड नंबर नहीं देखता, कभी भुगतान नहीं लेता और जो पढ़ता है उसे कभी अपलोड नहीं करता। हफ़्ते में एक बार यह नई कार्ड दरें डाउनलोड करता है, बिना किसी खाते के और आपकी कोई जानकारी भेजे बिना।</string>
   <string name="empty_history_title">अभी कोई भुगतान नहीं</string>
   <string name="empty_history_body">किसी दुकान का QR स्कैन करें और सुझाए विकल्प से भुगतान करें। हर भुगतान और उसकी कमाई यहाँ दिखेगी।</string>
   <string name="empty_wallet_title">अपने कार्ड जोड़ें</string>

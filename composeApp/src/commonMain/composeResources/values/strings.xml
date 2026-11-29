@@ -89,6 +89,8 @@
 
   <!-- Wallet -->
   <string name="wallet_title">Wallet</string>
+  <string name="wallet_empty_title">Your wallet is empty</string>
+  <string name="wallet_empty_body">Turn on the cards and UPI apps you have. Picks only use what is in your wallet.</string>
   <string name="wallet_cards">RuPay credit cards</string>
   <string name="wallet_apps">UPI apps</string>
   <string name="wallet_own_rate">Your rate %</string>
@@ -142,6 +144,9 @@
   <string name="history_title">Payments</string>
   <string name="history_empty">No payments logged yet</string>
   <string name="history_summary">%1$s payments · %2$s spent</string>
+  <string name="history_delete">Delete payment</string>
+  <string name="history_deleted">Payment deleted</string>
+  <string name="history_undo">Undo</string>
   <string name="home_see_all">See all</string>
   <string name="milestone_next_rate">Spend %1$s more for %2$s% back</string>
   <string name="milestone_next_fee">Spend %1$s more to waive the annual fee</string>

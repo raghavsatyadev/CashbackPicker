@@ -185,6 +185,7 @@ fun App(bridge: PlatformBridge) {
                   koinViewModel(),
                   onBack = { backStack.remove(InsightsRoute) },
                   onWhatIf = { if (backStack.lastOrNull() != WhatIfRoute) backStack.add(WhatIfRoute) },
+                  onCard = ::openCard,
                 )
               }
             }
