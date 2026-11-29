@@ -4,6 +4,16 @@
   "type": "module",
   "scripts": {
     "dev": "node dev-server.ts",
+    "dev:wrangler": "wrangler dev --ip 127.0.0.1 --port 8787",
+    "seed:local": "node scripts/seed-local.ts --bump",
+    "tamper": "node scripts/tamper-proxy.ts",
     "keys": "node scripts/gen-dev-keys.ts"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261127.1": true
   }
 }
