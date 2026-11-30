@@ -176,7 +176,7 @@ private fun HistoryEmptyPreview() {
   }
 }
 
-private fun sampleHistoryState() =
+fun sampleHistoryState() =
   HistoryUiState(
     payments = PreviewFixtures.samplePayments,
     hasAny = true,

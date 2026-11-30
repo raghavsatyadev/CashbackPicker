@@ -201,7 +201,7 @@ private fun InsightsEmptyPreview() {
   }
 }
 
-private fun sampleInsightsState() =
+fun sampleInsightsState() =
   InsightsUiState(
     month = "2026-11",
     summary = PreviewFixtures.sampleMonthSummary,

@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_open_in_new
@@ -44,6 +45,8 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -168,6 +171,31 @@ fun OptionCard(
           }
         }
       }
+    }
+  }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+private fun OptionCardLightPreview() {
+  PreviewHost {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      val options = PreviewFixtures.sampleRecommendation.options
+      OptionCard(options[0], hero = true, onPay = {}, onSource = {})
+      OptionCard(options[1], hero = false, onPay = {}, onSource = {})
+    }
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun OptionCardDarkPreview() {
+  PreviewHost(dark = true) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      val options = PreviewFixtures.sampleRecommendation.options
+      OptionCard(options[0], hero = true, onPay = {}, onSource = {})
+      OptionCard(options[1], hero = false, onPay = {}, onSource = {})
     }
   }
 }

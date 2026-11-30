@@ -138,7 +138,7 @@ private fun WhatIfEmptyPreview() {
   }
 }
 
-private fun sampleWhatIfState() =
+fun sampleWhatIfState() =
   WhatIfUiState(loading = false, result = PreviewFixtures.sampleWhatIf, allOwned = false)
 
 @Composable

@@ -171,7 +171,7 @@ private fun CardDetailDarkPreview() {
   }
 }
 
-private fun sampleCardDetailState() =
+fun sampleCardDetailState() =
   CardDetailUiState(
     loading = false,
     card = PreviewFixtures.tataNeuCard,

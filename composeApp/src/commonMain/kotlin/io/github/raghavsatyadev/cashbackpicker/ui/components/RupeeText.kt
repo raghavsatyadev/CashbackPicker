@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,8 +13,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
 import kotlinx.coroutines.launch
 
@@ -51,4 +55,17 @@ fun RupeeText(
     color = color,
     fontWeight = FontWeight(weight.value.toInt().coerceIn(1, 1000)),
   )
+}
+
+
+@Preview(showBackground = true)
+@Composable
+private fun RupeeTextLightPreview() {
+  PreviewHost { RupeeText(612.5, Modifier.padding(16.dp)) }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RupeeTextDarkPreview() {
+  PreviewHost(dark = true) { RupeeText(24_650.0, Modifier.padding(16.dp), paise = false) }
 }

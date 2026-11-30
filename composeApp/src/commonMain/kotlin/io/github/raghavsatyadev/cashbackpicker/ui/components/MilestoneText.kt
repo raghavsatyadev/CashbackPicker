@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -12,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_trending_up
@@ -25,6 +27,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.step_rate
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProgress
 import io.github.raghavsatyadev.cashbackpicker.rules.MilestoneKind
 import io.github.raghavsatyadev.cashbackpicker.rules.NextMilestone
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -73,5 +76,26 @@ fun MilestoneLine(next: NextMilestone?, bonus: Double?, modifier: Modifier = Mod
         Text(it.text(), style = MaterialTheme.typography.bodySmall, color = LocalContentColor.current.copy(alpha = 0.85f))
       }
     }
+  }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+private fun MilestoneLineLightPreview() {
+  PreviewHost {
+    MilestoneLine(NextMilestone(spendLeft = 18_500.0, ratePercent = 4.0), bonus = 250.0, Modifier.padding(16.dp))
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MilestoneLineDarkPreview() {
+  PreviewHost(dark = true) {
+    MilestoneLine(
+      NextMilestone(spendLeft = 42_000.0, kind = MilestoneKind.FEE_WAIVER, valueRupees = 1499.0),
+      bonus = null,
+      Modifier.padding(16.dp),
+    )
   }
 }

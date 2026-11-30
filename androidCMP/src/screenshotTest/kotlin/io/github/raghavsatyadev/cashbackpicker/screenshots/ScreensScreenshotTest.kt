@@ -1,0 +1,163 @@
+package io.github.raghavsatyadev.cashbackpicker.screenshots
+
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.android.tools.screenshot.PreviewTest
+import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryContent
+import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryUiState
+import io.github.raghavsatyadev.cashbackpicker.ui.history.sampleHistoryState
+import io.github.raghavsatyadev.cashbackpicker.ui.home.HomeContent
+import io.github.raghavsatyadev.cashbackpicker.ui.home.HomeUiState
+import io.github.raghavsatyadev.cashbackpicker.ui.home.sampleHomeState
+import io.github.raghavsatyadev.cashbackpicker.ui.insights.InsightsContent
+import io.github.raghavsatyadev.cashbackpicker.ui.insights.sampleInsightsState
+import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.OnboardingContent
+import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.Setup
+import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.sampleOnboardingState
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.ParseProblem
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendContent
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendUiState
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.sampleRecommendState
+import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsContent
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CardDetailContent
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.WalletContent
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.sampleCardDetailState
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.sampleWalletState
+import io.github.raghavsatyadev.cashbackpicker.ui.whatif.WhatIfContent
+import io.github.raghavsatyadev.cashbackpicker.ui.whatif.sampleWhatIfState
+
+@Composable
+private fun Home(state: HomeUiState) {
+  ScreenHost {
+    HomeContent(
+      state = state,
+      snackbar = remember { SnackbarHostState() },
+      onScan = {},
+      onPickImage = {},
+      onPaste = {},
+      onWallet = {},
+      onHistory = {},
+    )
+  }
+}
+
+/** Home: scan hero, this month's card and recent payments. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun HomeScreenshot() = Home(sampleHomeState())
+
+/** Home before any card is added: the set-up prompt. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun HomeEmptyWalletScreenshot() = Home(HomeUiState(walletEmpty = true))
+
+/** Recommend: payee header, best-pick hero and the runner-up options. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun RecommendScreenshot() {
+  ScreenHost {
+    RecommendContent(sampleRecommendState(), isDebug = false, onEvent = {}, onBack = {}, onWallet = {}, onSource = {})
+  }
+}
+
+/** Recommend for a QR that isn't a UPI payment. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun RecommendInvalidQrScreenshot() {
+  ScreenHost {
+    RecommendContent(
+      RecommendUiState(problem = ParseProblem.NOT_UPI),
+      isDebug = false,
+      onEvent = {},
+      onBack = {},
+      onWallet = {},
+      onSource = {},
+    )
+  }
+}
+
+/** Wallet: card rows with year spend and the UPI app tiles. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun WalletScreenshot() {
+  ScreenHost { WalletContent(sampleWalletState(), onEvent = {}, onBack = {}, onSource = {}) }
+}
+
+/** Card detail: art hero, progress, rules and sources. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun CardDetailScreenshot() {
+  ScreenHost { CardDetailContent(sampleCardDetailState(), onBack = {}, onSource = {}, onReport = {}, onPointValue = {}) }
+}
+
+/** Insights: month summary, streak, card carousel and categories. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun InsightsScreenshot() {
+  ScreenHost {
+    InsightsContent(sampleInsightsState(), remember { SnackbarHostState() }, onEvent = {}, onExport = {}, onBack = {})
+  }
+}
+
+/** What-if: what other cards would have earned this month. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun WhatIfScreenshot() {
+  ScreenHost { WhatIfContent(sampleWhatIfState(), onBack = {}, onCard = {}) }
+}
+
+/** History with payments, and the empty state. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun HistoryScreenshot() {
+  ScreenHost { HistoryContent(sampleHistoryState(), onQuery = {}, onBack = {}) }
+}
+
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun HistoryEmptyScreenshot() {
+  ScreenHost { HistoryContent(HistoryUiState(hasAny = false), onQuery = {}, onBack = {}) }
+}
+
+/** Settings. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun SettingsScreenshot() {
+  ScreenHost { SettingsContent(PreviewFixtures.sampleSettings, onEvent = {}, onBack = {}, onEditWallet = {}) }
+}
+
+/** Onboarding: the first page, and the pick-your-cards page. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun OnboardingWelcomeScreenshot() {
+  ScreenHost { OnboardingContent(sampleOnboardingState(), onEvent = {}, onSource = {}, onDone = {}) }
+}
+
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun OnboardingCardsScreenshot() {
+  ScreenHost {
+    OnboardingContent(
+      sampleOnboardingState(),
+      onEvent = {},
+      onSource = {},
+      onDone = {},
+      initialPage = Setup.Page.CARDS.ordinal,
+    )
+  }
+}

@@ -4,12 +4,14 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,10 +28,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 
 /** ID-1 card proportions (85.6 × 53.98 mm). */
 const val CARD_ASPECT = 1.586f
@@ -107,6 +112,26 @@ fun CardArt(
         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
       )
     }
+  }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+private fun CardArtLightPreview() {
+  PreviewHost {
+    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      PreviewFixtures.cards.forEach { CardArt(it.name, it.issuer, it.network, it.artColor) }
+    }
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CardArtDarkLargePreview() {
+  PreviewHost(dark = true) {
+    val kiwi = PreviewFixtures.kiwiCard
+    CardArt(kiwi.name, kiwi.issuer, kiwi.network, kiwi.artColor, Modifier.padding(16.dp), width = 300.dp, last4 = "4821")
   }
 }
 

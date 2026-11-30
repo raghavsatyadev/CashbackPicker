@@ -327,7 +327,7 @@ private fun HomeEmptyWalletPreview() {
   }
 }
 
-private fun sampleHomeState() =
+fun sampleHomeState() =
   HomeUiState(
     earnedThisMonth = 612.5,
     paymentsThisMonth = 18,

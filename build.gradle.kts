@@ -7,6 +7,7 @@ plugins {
   alias(libs.plugins.kotlin.serialization) apply false
   alias(libs.plugins.compose.compiler) apply false
   alias(libs.plugins.compose.multiplatform) apply false
+  alias(libs.plugins.screenshot) apply false
 }
 
 // The androidx tooling libs (compose-ui) run ahead of Compose Multiplatform, which still maps

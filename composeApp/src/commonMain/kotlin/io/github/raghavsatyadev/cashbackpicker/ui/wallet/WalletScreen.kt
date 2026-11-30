@@ -194,7 +194,7 @@ private fun WalletDarkPreview() {
   }
 }
 
-private fun sampleWalletState() =
+fun sampleWalletState() =
   WalletUiState(
     catalog = PreviewFixtures.catalog,
     wallet = PreviewFixtures.wallet,
