@@ -65,11 +65,28 @@ object Cycles {
 
   /** Cashback still to earn under rule [ruleIndex]'s cap this window; null when it has no cap. */
   fun capLeft(card: CardProduct, ruleIndex: Int, owned: OwnedCard?, payments: List<LoggedPayment>, nowMs: Long): Double? {
-    val cap = card.upiRules.getOrNull(ruleIndex)?.monthlyCap ?: return null
     val start = capWindowStart(card, owned, nowMs)
-    val key = "${card.id}#$ruleIndex"
-    val earned = payments.filter { it.capKey == key && it.atEpochMs in start..nowMs }.sumOf { it.earned }
-    return (cap - earned).coerceAtLeast(0.0)
+    val earnedByCap =
+      payments
+        .filter { it.capKey?.substringBefore('#') == card.id && it.atEpochMs in start..nowMs }
+        .groupBy { it.capKey!! }
+        .mapValues { (_, list) -> list.sumOf { it.earned } }
+    val cap = effectiveCap(card, ruleIndex, earnedByCap) ?: return null
+    return (cap - (earnedByCap["${card.id}#$ruleIndex"] ?: 0.0)).coerceAtLeast(0.0)
+  }
+
+  /**
+   * Rule [ruleIndex]'s cap in the current window, given [earnedByCap] for that window (see
+   * [earnedByCap]); null when it has no cap. A [RewardRule.capMatchesOtherCashback] rule's cap is the
+   * larger of its [RewardRule.monthlyCap] floor and what the card's other rules earned.
+   */
+  fun effectiveCap(card: CardProduct, ruleIndex: Int, earnedByCap: Map<String, Double>): Double? {
+    val rule = card.upiRules.getOrNull(ruleIndex) ?: return null
+    val floor = rule.monthlyCap ?: return null
+    if (!rule.capMatchesOtherCashback) return floor
+    val own = "${card.id}#$ruleIndex"
+    val other = earnedByCap.filterKeys { it != own && it.substringBefore('#') == card.id }.values.sum()
+    return maxOf(floor, other)
   }
 
   /** Epoch ms of the next day-of-month [day] (00:00 India time), today included. */

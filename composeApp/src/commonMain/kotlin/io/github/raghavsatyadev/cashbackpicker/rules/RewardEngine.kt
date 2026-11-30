@@ -105,7 +105,7 @@ object RewardEngine {
       val rule = match.value
       rate = Milestones.tierRate(rule, spent)
       capKey = "${card.id}#${match.index}"
-      cap = rule.monthlyCap
+      cap = Cycles.effectiveCap(card, match.index, input.earnedInWindow)
       note = rule.note
       source = rule.source ?: card.source
       if (rule.minAmount != null && input.amount != null && input.amount < rule.minAmount) {

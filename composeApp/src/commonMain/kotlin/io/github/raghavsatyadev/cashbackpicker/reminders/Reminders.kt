@@ -94,8 +94,9 @@ object Reminders {
         if (prefs.capUsedUp) {
           val windowStart = Cycles.capWindowStart(card, owned, nowMs)
           card.upiRules.forEachIndexed { i, rule ->
-            val cap = rule.monthlyCap ?: return@forEachIndexed
+            if (rule.monthlyCap == null) return@forEachIndexed
             if (Cycles.capLeft(card, i, owned, payments, nowMs) == 0.0) {
+              val cap = Cycles.effectiveCap(card, i, Cycles.earnedByCap(wallet, catalog, payments, nowMs)) ?: return@forEachIndexed
               add(Reminder(ReminderKind.CAP_USED, "cap|${card.id}#$i|${IndiaTime.dayKey(windowStart)}", card.id, name, amount = cap))
             }
           }

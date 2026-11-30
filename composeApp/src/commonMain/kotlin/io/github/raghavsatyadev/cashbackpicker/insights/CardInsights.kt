@@ -43,9 +43,9 @@ object CardInsights {
     val yearSpend = Milestones.yearSpend(cards, payments, nowMs)
     return cards.mapNotNull { owned ->
       val card = catalog.card(owned.cardId) ?: return@mapNotNull null
-      val capped = card.upiRules.withIndex().filter { it.value.monthlyCap != null }
-      val capTotal = capped.sumOf { it.value.monthlyCap!! }.takeIf { capped.isNotEmpty() }
-      val capUsed = capTotal?.let { capped.sumOf { earnedByCap["${card.id}#${it.index}"] ?: 0.0 } }
+      val caps = card.upiRules.indices.mapNotNull { i -> Cycles.effectiveCap(card, i, earnedByCap)?.let { i to it } }
+      val capTotal = caps.sumOf { it.second }.takeIf { caps.isNotEmpty() }
+      val capUsed = capTotal?.let { caps.sumOf { (i, _) -> earnedByCap["${card.id}#$i"] ?: 0.0 } }
       val spent = yearSpend[owned.cardId] ?: 0.0
       val rule = card.upiRules.firstOrNull { it.tiers.isNotEmpty() }
       val next = Milestones.next(card, rule, spent)

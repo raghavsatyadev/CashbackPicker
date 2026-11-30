@@ -54,6 +54,7 @@
       "id": "axis_supermoney_rupay",
       "name": "Axis Bank SUPERMONEY RuPay credit card (SuperCard Pro)",
       "issuer": "Axis Bank",
+      "capPeriod": "STATEMENT_CYCLE",
       "excluded": [
         "FUEL",
         "RENT",
@@ -70,7 +71,9 @@
           "modes": [
             "SCAN"
           ],
-          "note": "Cashback on UPI is capped at the cashback you earned on other spends in the same statement cycle.",
+          "monthlyCap": 100.0,
+          "capMatchesOtherCashback": true,
+          "note": "Since 1 Jan 2026 the 3% is capped each statement cycle at the cashback this card earned on other spends, but never below ₹100. With no other spends that is ₹100 a cycle.",
           "source": {
             "url": "https://www.axis.bank.in/docs/default-source/default-document-library/credit-cards/axis-bank-supermoney-rupay-credit-card.pdf",
             "checkedOn": "2026-11-28",

@@ -29,6 +29,12 @@ data class RewardRule(
   val minAmount: Double? = null,
   /** Most cashback this rule pays in a calendar month, in rupees. */
   val monthlyCap: Double? = null,
+  /**
+   * True when [monthlyCap] is only a floor: each window the cap rises to the cashback the card
+   * earned under its other rules (Axis SUPERMONEY: 3% via super.money is capped at the other
+   * cashback in the statement cycle, never below ₹100). See [Cycles.effectiveCap].
+   */
+  val capMatchesOtherCashback: Boolean = false,
   val note: String? = null,
   val source: Source? = null,
   /** `yyyy-MM-dd` the rate was last checked against the issuer's page. */
