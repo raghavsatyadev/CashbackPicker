@@ -16,7 +16,7 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
+import androidx.compose.material3.carousel.HorizontalUncontainedCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -79,9 +79,9 @@ internal fun CardCarousel(cards: List<CardInsight>, onCard: (String) -> Unit, mo
   val haptics = rememberAppHaptics()
   val panelHeight = panelHeight()
   val state = rememberCarouselState { cards.size }
-  HorizontalMultiBrowseCarousel(
+  HorizontalUncontainedCarousel(
     state = state,
-    preferredItemWidth = ITEM_WIDTH,
+    itemWidth = ITEM_WIDTH,
     itemSpacing = 8.dp,
     modifier = modifier.fillMaxWidth().height(panelHeight),
   ) { i ->
