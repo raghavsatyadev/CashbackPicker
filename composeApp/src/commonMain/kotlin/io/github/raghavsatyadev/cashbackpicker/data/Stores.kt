@@ -4,6 +4,7 @@ import com.russhwolf.settings.Settings
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
+import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,6 +51,44 @@ class WalletStore(settings: Settings) {
   fun toggleCard(cardId: String) = slot.update { w ->
     if (w.ownsCard(cardId)) w.copy(cards = w.cards.filterNot { it.cardId == cardId })
     else w.copy(cards = w.cards + OwnedCard(cardId))
+  }
+
+  /**
+   * Swaps an owned card for another version of it (Plus to Infinity, Neon on or off). It is the
+   * same physical card, so dates, last four digits and this year's spend carry over.
+   */
+  fun selectVariant(fromId: String, toId: String) = slot.update { w ->
+    if (fromId == toId || !w.ownsCard(fromId)) return@update w
+    w.copy(
+      cards =
+        w.cards
+          .filterNot { it.cardId == toId }
+          .map { if (it.cardId == fromId) it.copy(cardId = toId, formerIds = (it.formerIds + fromId - toId).distinct()) else it }
+    )
+  }
+
+  /**
+   * Wallets from before groups may hold two versions of one card. Keeps the later version in
+   * catalogue order (the higher tier, or the add-on) and folds the others into its history.
+   */
+  fun keepOneVariant(catalog: Catalog) = slot.update { w ->
+    val drop = mutableSetOf<String>()
+    val former = mutableMapOf<String, List<String>>()
+    catalog.groups.forEach { g ->
+      val owned = catalog.cards.filter { it.group == g.id && w.ownsCard(it.id) }.map { it.id }
+      if (owned.size > 1) {
+        drop += owned.dropLast(1)
+        former[owned.last()] = owned.dropLast(1)
+      }
+    }
+    if (drop.isEmpty()) w
+    else
+      w.copy(
+        cards =
+          w.cards
+            .filterNot { it.cardId in drop }
+            .map { c -> former[c.cardId]?.let { c.copy(formerIds = (c.formerIds + it).distinct()) } ?: c }
+      )
   }
 
   /** Adds or replaces a user-built card; a new one is also ticked as owned. */

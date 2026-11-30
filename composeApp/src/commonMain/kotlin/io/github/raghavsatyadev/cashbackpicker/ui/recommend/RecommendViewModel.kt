@@ -159,6 +159,7 @@ class RecommendViewModel(
   private fun observe(qr: UpiQr) {
     viewModelScope.launch {
       val catalog = catalogs.catalog()
+      walletStore.keepOneVariant(catalog)
       val openedAt = Clock.System.now().toEpochMilliseconds()
       // Only payments from before this visit count as "last time".
       val lastTime = MerchantMemory.last(qr.payeeVpa, paymentLog.payments.value.filter { it.atEpochMs < openedAt }, catalog)

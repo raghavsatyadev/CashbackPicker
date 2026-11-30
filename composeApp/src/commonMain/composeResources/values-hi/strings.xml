@@ -160,6 +160,7 @@
   <string name="wallet_auto_rate_up_to">%1$s% तक</string>
   <string name="wallet_spent_year">इस कार्ड-वर्ष में %1$s खर्च</string>
   <string name="wallet_use_item">%1$s इस्तेमाल करें</string>
+  <string name="wallet_variant">वैरिएंट</string>
   <string name="wallet_all_reached">इस साल हर माइलस्टोन पूरा</string>
   <string name="wallet_year_start">कार्ड-वर्ष शुरू: %1$s</string>
   <string name="wallet_spent_elsewhere">इस कार्ड-वर्ष में इस ऐप के बाहर का खर्च</string>

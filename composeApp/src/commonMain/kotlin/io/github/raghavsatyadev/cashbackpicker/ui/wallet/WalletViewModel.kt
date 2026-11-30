@@ -50,6 +50,9 @@ sealed interface WalletEvent {
 
   data class ToggleCard(val cardId: String) : WalletEvent
 
+  /** Switches an owned card to another version of it. */
+  data class SelectVariant(val fromId: String, val toId: String) : WalletEvent
+
   data class CardRate(val cardId: String, val rate: Double?) : WalletEvent
 
   data class YearStart(val cardId: String, val month: Int?) : WalletEvent
@@ -91,7 +94,7 @@ class WalletViewModel(
           wallet = w,
           installedIds = ids.toImmutableSet(),
           query = q,
-          cards = c?.let { q.cards(it.cards, w) }.orEmpty().toImmutableList(),
+          cards = c?.let { q.cards(it.cards, w, it.groups) }.orEmpty().toImmutableList(),
           apps = c?.let { q.apps(it.apps, w, ids) }.orEmpty().toImmutableList(),
           yearSpend = Milestones.yearSpend(w.cards, payments, Clock.System.now().toEpochMilliseconds()).toImmutableMap(),
         )
@@ -99,7 +102,12 @@ class WalletViewModel(
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WalletUiState())
 
   init {
-    viewModelScope.launch { catalogs.catalogs.collect { catalog.value = it } }
+    viewModelScope.launch {
+      catalogs.catalogs.collect {
+        store.keepOneVariant(it)
+        catalog.value = it
+      }
+    }
   }
 
   fun onEvent(event: WalletEvent) {
@@ -115,6 +123,7 @@ class WalletViewModel(
 internal fun WalletStore.apply(event: WalletEvent, nowMs: Long = Clock.System.now().toEpochMilliseconds()) {
   when (event) {
     is WalletEvent.ToggleCard -> toggleCard(event.cardId)
+    is WalletEvent.SelectVariant -> selectVariant(event.fromId, event.toId)
     is WalletEvent.CardRate -> setCardRate(event.cardId, event.rate)
     is WalletEvent.YearStart -> setCardYearStart(event.cardId, event.month, nowMs)
     is WalletEvent.SpentElsewhere -> setSpentElsewhere(event.cardId, event.amount, nowMs)

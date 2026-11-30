@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "updatedOn": "2026-11-30",
+  "version": 6,
+  "updatedOn": "2026-12-01",
   "cards": [
     {
       "id": "kiwi_yes_rupay",
@@ -59,7 +59,9 @@
       },
       "annualFee": 0.0,
       "pointValueRupees": 0.25,
-      "pointProgramme": "Kiwis"
+      "pointProgramme": "Kiwis",
+      "group": "kiwi",
+      "variant": "Standard"
     },
     {
       "id": "axis_supermoney_rupay",
@@ -113,6 +115,66 @@
         "checkedOn": "2026-11-28",
         "verified": true
       }
+    },
+    {
+      "id": "tata_neu_plus_rupay",
+      "name": "Tata Neu Plus HDFC RuPay credit card",
+      "issuer": "HDFC Bank",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "GAMBLING"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 0.25,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "monthlyCap": 500.0,
+          "note": "0.25% as NeuCoins on any UPI app. All UPI NeuCoins together are capped at 500 a calendar month.",
+          "source": {
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-plus-hdfc-bank-credit-card/pdfs/additional-upi-neucoins-plus-new.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 1.0,
+          "viaApps": [
+            "tataneu"
+          ],
+          "modes": [
+            "SCAN"
+          ],
+          "monthlyCap": 500.0,
+          "note": "0.25% plus 0.75% extra with the Tata Neu UPI ID. All UPI NeuCoins together are capped at 500 a calendar month.",
+          "source": {
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-plus-hdfc-bank-credit-card/pdfs/additional-upi-neucoins-plus-new.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-plus-hdfc-bank-credit-card/pdfs/additional-upi-neucoins-plus-new.pdf",
+        "checkedOn": "2026-11-30",
+        "verified": true
+      },
+      "annualFee": 499.0,
+      "milestones": [
+        {
+          "spend": 100000.0,
+          "kind": "FEE_WAIVER",
+          "note": "Renewal fee waived at ₹1 lakh spend in the year."
+        }
+      ],
+      "pointValueRupees": 1.0,
+      "pointProgramme": "Tata NeuCoins",
+      "group": "tata_neu_hdfc",
+      "variant": "Plus"
     },
     {
       "id": "tata_neu_infinity",
@@ -172,7 +234,9 @@
         }
       ],
       "pointValueRupees": 1.0,
-      "pointProgramme": "Tata NeuCoins"
+      "pointProgramme": "Tata NeuCoins",
+      "group": "tata_neu_hdfc",
+      "variant": "Infinity"
     },
     {
       "id": "kiwi_neon_rupay",
@@ -244,7 +308,9 @@
         "checkedOn": "2026-11-30",
         "verified": true
       },
-      "annualFee": 999.0
+      "annualFee": 999.0,
+      "group": "kiwi",
+      "variant": "Neon membership"
     },
     {
       "id": "idfc_power_plus_rupay",
@@ -438,64 +504,6 @@
       "pointProgramme": "HDFC CashPoints"
     },
     {
-      "id": "tata_neu_plus_rupay",
-      "name": "Tata Neu Plus HDFC RuPay credit card",
-      "issuer": "HDFC Bank",
-      "excluded": [
-        "FUEL",
-        "RENT",
-        "GOVERNMENT",
-        "GAMBLING"
-      ],
-      "upiRules": [
-        {
-          "ratePercent": 0.25,
-          "modes": [
-            "SCAN",
-            "HANDOFF"
-          ],
-          "monthlyCap": 500.0,
-          "note": "0.25% as NeuCoins on any UPI app. All UPI NeuCoins together are capped at 500 a calendar month.",
-          "source": {
-            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-plus-hdfc-bank-credit-card/pdfs/additional-upi-neucoins-plus-new.pdf",
-            "checkedOn": "2026-11-30",
-            "verified": true
-          }
-        },
-        {
-          "ratePercent": 1.0,
-          "viaApps": [
-            "tataneu"
-          ],
-          "modes": [
-            "SCAN"
-          ],
-          "monthlyCap": 500.0,
-          "note": "0.25% plus 0.75% extra with the Tata Neu UPI ID. All UPI NeuCoins together are capped at 500 a calendar month.",
-          "source": {
-            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-plus-hdfc-bank-credit-card/pdfs/additional-upi-neucoins-plus-new.pdf",
-            "checkedOn": "2026-11-30",
-            "verified": true
-          }
-        }
-      ],
-      "source": {
-        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-plus-hdfc-bank-credit-card/pdfs/additional-upi-neucoins-plus-new.pdf",
-        "checkedOn": "2026-11-30",
-        "verified": true
-      },
-      "annualFee": 499.0,
-      "milestones": [
-        {
-          "spend": 100000.0,
-          "kind": "FEE_WAIVER",
-          "note": "Renewal fee waived at ₹1 lakh spend in the year."
-        }
-      ],
-      "pointValueRupees": 1.0,
-      "pointProgramme": "Tata NeuCoins"
-    },
-    {
       "id": "phonepe_hdfc_uno",
       "name": "PhonePe HDFC Bank Uno credit card",
       "issuer": "HDFC Bank",
@@ -560,7 +568,9 @@
         }
       ],
       "pointValueRupees": 1.0,
-      "pointProgramme": "HDFC Reward Points"
+      "pointProgramme": "HDFC Reward Points",
+      "group": "phonepe_hdfc",
+      "variant": "Uno"
     },
     {
       "id": "phonepe_hdfc_ultimo",
@@ -627,7 +637,9 @@
         }
       ],
       "pointValueRupees": 1.0,
-      "pointProgramme": "HDFC Reward Points"
+      "pointProgramme": "HDFC Reward Points",
+      "group": "phonepe_hdfc",
+      "variant": "Ultimo"
     },
     {
       "id": "gpay_flex_axis",
@@ -943,6 +955,23 @@
         "super.money",
         "supermoney"
       ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "kiwi",
+      "name": "Kiwi RuPay credit card",
+      "kind": "ADD_ON"
+    },
+    {
+      "id": "tata_neu_hdfc",
+      "name": "Tata Neu HDFC RuPay credit card",
+      "kind": "ONE_OF"
+    },
+    {
+      "id": "phonepe_hdfc",
+      "name": "PhonePe HDFC Bank credit card",
+      "kind": "ONE_OF"
     }
   ]
 }

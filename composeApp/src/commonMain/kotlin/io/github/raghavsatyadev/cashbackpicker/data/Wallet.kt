@@ -27,6 +27,8 @@ data class OwnedCard(
   val nickname: String? = null,
   /** Last four digits printed on the card, only to match bank alerts. Never the full number. */
   val last4: String? = null,
+  /** Other versions of this card the user switched from; their logged spend still counts this card year. */
+  val formerIds: List<String> = emptyList(),
 )
 
 @Serializable

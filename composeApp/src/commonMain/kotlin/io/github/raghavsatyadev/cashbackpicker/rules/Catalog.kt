@@ -88,7 +88,22 @@ data class CardProduct(
   val network: String = "RuPay",
   /** True for a card the user built in the app: its numbers are theirs, not a source's. */
   val custom: Boolean = false,
+  /** [CardGroup] id when this card is one version of a product; a wallet holds one version at a time. */
+  val group: String? = null,
+  /** Short name of this version inside its group, e.g. "Infinity" or "Neon membership". */
+  val variant: String? = null,
 )
+
+/** How a group's versions relate: pick one, or a base card with an optional paid add-on. */
+@Serializable
+enum class VariantKind {
+  ONE_OF,
+  ADD_ON,
+}
+
+/** Versions of one product shown as a single card; its cards come in catalogue order, base first. */
+@Serializable
+data class CardGroup(val id: String, val name: String, val kind: VariantKind = VariantKind.ONE_OF)
 
 @Serializable
 enum class CapPeriod {
@@ -136,10 +151,17 @@ data class Catalog(
   val apps: List<PayApp>,
   /** Bank alert senders, shipped with the catalogue so new sender IDs need no app update. */
   val alertTemplates: AlertTemplates? = null,
+  val groups: List<CardGroup> = emptyList(),
 ) {
   fun card(id: String): CardProduct? = cards.firstOrNull { it.id == id }
 
   fun app(id: String): PayApp? = apps.firstOrNull { it.id == id }
+
+  fun group(id: String?): CardGroup? = id?.let { g -> groups.firstOrNull { it.id == g } }
+
+  /** The card's versions in catalogue order; just the card when it has none. */
+  fun variantsOf(card: CardProduct): List<CardProduct> =
+    card.group?.let { g -> cards.filter { it.group == g } }?.takeIf { it.isNotEmpty() } ?: listOf(card)
 
   /** This catalogue plus the user's own cards; a catalogue id always wins over a custom one. */
   fun withCustom(custom: List<CardProduct>): Catalog =

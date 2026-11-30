@@ -1,6 +1,8 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.onboarding
 
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
+import io.github.raghavsatyadev.cashbackpicker.rules.CardGroup
+import io.github.raghavsatyadev.cashbackpicker.rules.CardGroups
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.LEGACY_OTHER_CARD
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.matches
@@ -23,6 +25,7 @@ object Setup {
   /** Issuer chips: the short bank name, most cards first, then A to Z. */
   fun issuers(cards: List<CardProduct>): List<String> =
     cards
+      .distinctBy { it.group ?: it.id }
       .groupingBy { issuerKey(it.issuer) }
       .eachCount()
       .entries
@@ -30,11 +33,27 @@ object Setup {
       .map { it.key }
 
   /** Cards for the search text and chosen issuer chip; owned cards first so picks stay in view. */
-  fun filterCards(cards: List<CardProduct>, text: String, issuer: String?, wallet: Wallet): List<CardProduct> =
-    cards
-      .filter { it.id != LEGACY_OTHER_CARD || wallet.ownsCard(it.id) }
-      .filter { matches(text, it.name, it.issuer) && (issuer == null || issuerKey(it.issuer) == issuer) }
-      .sortedWith(compareByDescending<CardProduct> { wallet.ownsCard(it.id) }.thenBy { it.name.lowercase() })
+  fun filterCards(
+    cards: List<CardProduct>,
+    text: String,
+    issuer: String?,
+    wallet: Wallet,
+    groups: List<CardGroup> = emptyList(),
+  ): List<CardProduct> {
+    val ownedGroups = cards.filter { it.group != null && wallet.ownsCard(it.id) }.mapNotNull { it.group }.toSet()
+    val listed =
+      cards
+        .filter { it.id != LEGACY_OTHER_CARD || wallet.ownsCard(it.id) }
+        .filter {
+          matches(text, it.name, it.issuer, it.variant, CardGroups.title(it, groups).takeIf { _ -> it.group != null }) &&
+            (issuer == null || issuerKey(it.issuer) == issuer)
+        }
+        .sortedWith(
+          compareByDescending<CardProduct> { wallet.ownsCard(it.id) || it.group in ownedGroups }
+            .thenBy { CardGroups.title(it, groups).lowercase() }
+        )
+    return CardGroups.collapse(listed, cards, wallet)
+  }
 
   /** "HDFC Bank" → "HDFC", "Bank of Baroda (BOBCARD)" → "Bank of Baroda". */
   fun issuerKey(issuer: String): String {
