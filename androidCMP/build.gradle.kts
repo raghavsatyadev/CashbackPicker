@@ -5,6 +5,7 @@ plugins {
   alias(libs.plugins.compose.multiplatform)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.baselineprofile)
+  alias(libs.plugins.screenshot)
 }
 
 kotlin { jvmToolchain(21) }
@@ -20,6 +21,7 @@ val signingProps =
 val catalogDevKey = "uT1d4kNm9MsJEVhOigF+EzPV4vIJ5+s3LdFQdGNaLvQ="
 
 android {
+  experimentalProperties["android.experimental.enableScreenshotTest"] = true
   namespace = libs.versions.nameSpace.get()
   compileSdk {
     version =
@@ -94,4 +96,13 @@ dependencies {
   implementation(libs.androidx.profileinstaller)
   "baselineProfile"(projects.baselineprofile)
   debugImplementation(libs.compose.ui.tooling)
+
+  screenshotTestImplementation(projects.composeApp)
+  screenshotTestImplementation(libs.screenshot.validation.api)
+  screenshotTestImplementation(libs.compose.ui.tooling)
+  screenshotTestImplementation(libs.bundles.compose.mp)
+  screenshotTestImplementation(libs.kotlinx.collections.immutable)
 }
+
+// Rendering every screenshot preview needs more than the test JVM's 512 MB default.
+tasks.withType<Test>().configureEach { maxHeapSize = "2g" }

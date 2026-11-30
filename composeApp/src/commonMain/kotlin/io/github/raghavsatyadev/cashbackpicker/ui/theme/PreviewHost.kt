@@ -50,7 +50,7 @@ fun PreviewHost(dark: Boolean = false, content: @Composable () -> Unit) {
   }
 }
 
-internal object PreviewFixtures {
+object PreviewFixtures {
   private val verifiedSource = Source("https://example.com/terms", "2026-11-28", verified = true)
 
   val kiwiCard =
