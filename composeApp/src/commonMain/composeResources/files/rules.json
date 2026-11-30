@@ -980,11 +980,11 @@
             "SCAN",
             "HANDOFF"
           ],
-          "note": "1% as reward points on Scan & Pay in the PhonePe app, 1 point = ₹1. From 1 Jul 2026 UPI paid from any other app earns no points, and tolls, jewellery, education, and utilities or insurance paid outside PhonePe are excluded. The 1% rate is from PhonePe's card page; SBI's notice confirms the UPI exclusion.",
+          "note": "1% as reward points on Scan & Pay in the PhonePe app, 1 point = ₹1. From 1 Jul 2026 UPI paid from any other app earns no points, and tolls, jewellery, education, and utilities or insurance paid outside PhonePe are excluded. The 1% rate is from PhonePe's card page (SBI's notice gives the exclusions and caps, not the rate), so it is unverified.",
           "source": {
             "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/ekit-tncs/PhonePe-Black-pdf-27Apr2026.pdf",
             "checkedOn": "2026-12-01",
-            "verified": true
+            "verified": false
           }
         }
       ],
