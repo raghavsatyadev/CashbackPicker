@@ -13,7 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 
 /** An empty or failed screen: a themed Lottie scene, a title, a hint and an optional action. */
 @Composable
@@ -41,5 +43,27 @@ fun EmptyState(
     if (action != null) {
       FilledTonalButton(onClick = onAction, shapes = ButtonDefaults.shapes()) { Text(action) }
     }
+  }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+private fun EmptyStateLightPreview() {
+  PreviewHost {
+    EmptyState(
+      lottie = LottieFiles.EMPTY_HISTORY,
+      title = "No payments yet",
+      body = "Scan a QR to see which card earns the most.",
+      action = "Scan a QR",
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun EmptyStateDarkPreview() {
+  PreviewHost(dark = true) {
+    EmptyState(lottie = LottieFiles.EMPTY_WALLET, title = "Your wallet is empty", body = "Add the cards and UPI apps you use.")
   }
 }

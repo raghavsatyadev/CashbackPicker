@@ -3,6 +3,8 @@ package io.github.raghavsatyadev.cashbackpicker.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -10,11 +12,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.alexzhirkevich.compottie.Compottie
 import io.github.alexzhirkevich.compottie.LottieComposition
 import io.github.alexzhirkevich.compottie.LottieCompositionSpec
@@ -24,6 +28,7 @@ import io.github.alexzhirkevich.compottie.rememberLottieComposition
 import io.github.alexzhirkevich.compottie.rememberLottiePainter
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 
 /** Paths of the generated animations (see `tools/lottie/gen.py`). */
 object LottieFiles {
@@ -161,6 +166,19 @@ fun ScanHero(modifier: Modifier = Modifier) {
       dynamicProperties = props,
     )
   Image(painter = painter, contentDescription = null, modifier = modifier)
+}
+
+
+@Preview(showBackground = true)
+@Composable
+private fun ScanHeroLightPreview() {
+  PreviewHost { ScanHero(Modifier.padding(16.dp).size(200.dp)) }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ScanHeroDarkPreview() {
+  PreviewHost(dark = true) { ScanHero(Modifier.padding(16.dp).size(200.dp)) }
 }
 
 /** Confetti colours, cycled over the twelve `confetti_i` layers. */
