@@ -9,6 +9,12 @@ import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayApp
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 
+/**
+ * The old one-off "Other RuPay credit card". Users now add their own cards instead, so it only
+ * shows for wallets that already have it.
+ */
+internal const val LEGACY_OTHER_CARD = "other_rupay"
+
 /** True when every word of [query] appears in one of [fields], ignoring case. */
 internal fun matches(query: String, vararg fields: String?): Boolean {
   val words = query.trim().lowercase().split(' ').filter { it.isNotEmpty() }
@@ -76,6 +82,7 @@ data class WalletQuery(
     val kept =
       cards.filter { c ->
         matches(text, c.name, c.issuer) &&
+          (c.id != LEGACY_OTHER_CARD || wallet.ownsCard(c.id)) &&
           (!mineOnly || wallet.ownsCard(c.id)) &&
           (!verifiedOnly || c.source?.verified == true)
       }

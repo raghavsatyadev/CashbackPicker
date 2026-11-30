@@ -7,7 +7,7 @@
   <string name="onboard_redirect_title">We never touch your money</string>
   <string name="onboard_redirect_body">We hand you over to the UPI app you choose. You pay there, with your own PIN.</string>
   <string name="onboard_cards_title">Which cards do you have?</string>
-  <string name="onboard_cards_body">Tap the ones in your wallet. We never ask for card numbers.</string>
+  <string name="onboard_cards_body">Tap the ones in your wallet. Only RuPay credit cards pay on UPI; if yours isn't listed, add it at the end. No RuPay card? Skip ahead, bank-account UPI still earns app cashback. We never ask for card numbers.</string>
   <string name="onboard_cards_search">Search cards or banks</string>
   <string name="onboard_all_banks">All banks</string>
   <string name="onboard_apps_title">Your UPI apps</string>

@@ -69,7 +69,7 @@ class HistoryViewModel(private val paymentLog: PaymentLog, catalogs: CatalogRepo
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
 
   init {
-    viewModelScope.launch { catalog.value = catalogs.catalog() }
+    viewModelScope.launch { catalogs.catalogs.collect { catalog.value = it } }
   }
 
   fun onEvent(event: HistoryEvent) {

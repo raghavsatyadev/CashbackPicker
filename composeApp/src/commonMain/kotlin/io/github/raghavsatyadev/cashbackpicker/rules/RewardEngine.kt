@@ -114,7 +114,8 @@ object RewardEngine {
       } else if (input.amount != null) {
         bonus = Milestones.crossingBonus(rule, spent, input.amount)
       }
-      if (source?.verified != true) warnings += OptionWarning.UNVERIFIED
+      if (card.custom) warnings += OptionWarning.USER_RATE
+      else if (source?.verified != true) warnings += OptionWarning.UNVERIFIED
     } else if (userRate != null && userRate > 0) {
       rate = userRate
       warnings += OptionWarning.USER_RATE

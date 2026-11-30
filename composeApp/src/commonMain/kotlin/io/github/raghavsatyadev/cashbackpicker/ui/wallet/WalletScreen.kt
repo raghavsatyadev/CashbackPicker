@@ -20,6 +20,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -81,6 +84,15 @@ fun WalletContent(
       return@Scaffold
     }
     val q = state.query
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    editing?.let { id ->
+      CustomCardSheet(
+        initial = state.wallet.customCards.firstOrNull { it.id == id },
+        banks = CustomCardDraft.banks,
+        onEvent = onEvent,
+        onDismiss = { editing = null },
+      )
+    }
     val onQuery = { next: WalletQuery -> onEvent(WalletEvent.Query(next)) }
     LazyColumn(
       contentPadding =
@@ -131,9 +143,11 @@ fun WalletContent(
             onEvent = onEvent,
             onSource = onSource,
             onDetails = onCard,
+            onEdit = { editing = it },
           )
         }
       }
+      item(key = "add-card") { AddCardTile(onAdd = { editing = CustomCardDraft.NEW }, Modifier.animateItem()) }
       if (state.apps.isNotEmpty()) {
         item(key = "apps-title") { SectionTitle(Res.string.wallet_apps) }
       }

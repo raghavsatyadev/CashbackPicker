@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.cashbackpicker.data
 
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
+import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import kotlinx.serialization.Serializable
@@ -45,6 +46,8 @@ data class Wallet(
   val payeeOverrides: Map<String, PayeeKind> = emptyMap(),
   /** Category the user picked for a payee whose QR has no MCC, keyed by lower-case VPA. */
   val categoryOverrides: Map<String, Category> = emptyMap(),
+  /** Cards the user built because the catalogue doesn't list them; ids start with `custom_`. */
+  val customCards: List<CardProduct> = emptyList(),
 ) {
   fun ownsCard(id: String) = cards.any { it.cardId == id }
 

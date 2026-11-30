@@ -62,6 +62,11 @@ sealed interface WalletEvent {
 
   data class PointValue(val cardId: String, val value: Double?) : WalletEvent
 
+  /** Adds or updates a card the user built. */
+  data class SaveCustomCard(val card: CardProduct) : WalletEvent
+
+  data class DeleteCustomCard(val cardId: String) : WalletEvent
+
   data class ToggleApp(val appId: String) : WalletEvent
 
   data class AppRate(val appId: String, val rate: Double?, val peopleToo: Boolean) : WalletEvent
@@ -116,6 +121,8 @@ internal fun WalletStore.apply(event: WalletEvent, nowMs: Long = Clock.System.no
     is WalletEvent.StatementDay -> setStatementDay(event.cardId, event.day)
     is WalletEvent.DueDay -> setDueDay(event.cardId, event.day)
     is WalletEvent.PointValue -> setPointValue(event.cardId, event.value)
+    is WalletEvent.SaveCustomCard -> saveCustomCard(event.card)
+    is WalletEvent.DeleteCustomCard -> deleteCustomCard(event.cardId)
     is WalletEvent.ToggleApp -> toggleApp(event.appId)
     is WalletEvent.AppRate -> setAppBankRate(event.appId, event.rate, event.peopleToo)
     is WalletEvent.InstalledApps, is WalletEvent.Query -> Unit

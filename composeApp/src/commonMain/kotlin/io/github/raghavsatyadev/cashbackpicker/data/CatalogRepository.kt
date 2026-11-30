@@ -7,7 +7,10 @@ import io.github.raghavsatyadev.cashbackpicker.rules.CatalogDiff
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
@@ -34,6 +37,8 @@ object CatalogChoice {
  */
 class CatalogRepository(
   private val settings: Settings,
+  /** The user's own cards are merged in, so every screen sees them like catalogue cards. */
+  private val wallet: StateFlow<Wallet> = MutableStateFlow(Wallet()),
   private val bundled: suspend () -> String = { Res.readBytes("files/rules.json").decodeToString() },
 ) {
   private val mutex = Mutex()
@@ -43,13 +48,21 @@ class CatalogRepository(
   /** Changes from the last accepted download; null once seen. */
   val pendingDiff: StateFlow<CatalogDiff?> = diffSlot.flow
 
-  /** The catalogue now, then each newer one as it is accepted. */
+  /** The catalogue now (with the user's cards), then again on each newer download or card edit. */
   val catalogs: Flow<Catalog> = flow {
-    catalog()
-    emitAll(current.filterNotNull())
+    raw()
+    emitAll(
+      combine(current.filterNotNull(), wallet.map { it.customCards }.distinctUntilChanged()) { c, custom ->
+        c.withCustom(custom)
+      }
+    )
   }
 
-  suspend fun catalog(): Catalog =
+  /** The catalogue with the user's own cards. */
+  suspend fun catalog(): Catalog = raw().withCustom(wallet.value.customCards)
+
+  /** Bundled or downloaded catalogue only; versions and change lists never see custom cards. */
+  private suspend fun raw(): Catalog =
     mutex.withLock {
       current.value
         ?: run {
@@ -64,7 +77,7 @@ class CatalogRepository(
 
   /** Stores [json] when it is a newer catalogue. Returns true when it was taken. */
   suspend fun accept(json: String): Boolean {
-    val old = catalog()
+    val old = raw()
     return mutex.withLock {
       val next = CatalogChoice.accept(old, json) ?: return@withLock false
       settings.putString(REMOTE_KEY, json)

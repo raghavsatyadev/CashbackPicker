@@ -15,6 +15,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,7 +29,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_badge
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_open
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_open_in_new
 import io.github.raghavsatyadev.cashbackpicker.resources.option_source
@@ -65,10 +69,12 @@ internal fun CardRow(
   onEvent: (WalletEvent) -> Unit,
   onSource: (String) -> Unit,
   onDetails: (String) -> Unit = {},
+  onEdit: (String) -> Unit = {},
 ) {
+  val badge = if (card.custom) stringResource(Res.string.custom_badge) else null
   ToggleTile(
     title = card.name,
-    subtitle = listOfNotNull(card.issuer, rateSummary(card, spent)).joinToString(" · "),
+    subtitle = listOfNotNull(card.issuer, badge, rateSummary(card, spent)).joinToString(" · "),
     checked = owned != null,
     onToggle = { onEvent(WalletEvent.ToggleCard(card.id)) },
     source = card.source,
@@ -85,6 +91,12 @@ internal fun CardRow(
       )
     },
   ) {
+    if (card.custom) {
+      TextButton(onClick = { onEdit(card.id) }) {
+        Icon(painterResource(Res.drawable.ic_edit), null, Modifier.padding(end = 8.dp))
+        Text(stringResource(Res.string.custom_edit))
+      }
+    }
     if (owned == null) return@ToggleTile
     if (card.upiRules.isEmpty()) {
       RateField(Res.string.wallet_own_rate, owned.userRatePercent) { onEvent(WalletEvent.CardRate(card.id, it)) }

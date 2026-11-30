@@ -26,7 +26,7 @@ val appModule = module {
   single<Settings> { Settings() }
   single { WalletStore(get()) }
   single { PaymentLog(get()) }
-  single { CatalogRepository(get()) }
+  single { CatalogRepository(get(), get<WalletStore>().wallet) }
   // CatalogConfig comes from the app module (BuildConfig URL + public key).
   single<CatalogClient> { createCatalogClient(get(), get()) }
   single { CatalogSync(get<CatalogClient>(), get<CatalogRepository>()) }

@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.onboarding
 
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
+import io.github.raghavsatyadev.cashbackpicker.ui.filter.LEGACY_OTHER_CARD
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.matches
 
 /** Pure rules for first-run setup; host-tested in SetupTest. */
@@ -31,6 +32,7 @@ object Setup {
   /** Cards for the search text and chosen issuer chip; owned cards first so picks stay in view. */
   fun filterCards(cards: List<CardProduct>, text: String, issuer: String?, wallet: Wallet): List<CardProduct> =
     cards
+      .filter { it.id != LEGACY_OTHER_CARD || wallet.ownsCard(it.id) }
       .filter { matches(text, it.name, it.issuer) && (issuer == null || issuerKey(it.issuer) == issuer) }
       .sortedWith(compareByDescending<CardProduct> { wallet.ownsCard(it.id) }.thenBy { it.name.lowercase() })
 

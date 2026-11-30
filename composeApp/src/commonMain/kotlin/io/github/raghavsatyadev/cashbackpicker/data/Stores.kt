@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.cashbackpicker.data
 import com.russhwolf.settings.Settings
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
+import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,6 +50,20 @@ class WalletStore(settings: Settings) {
   fun toggleCard(cardId: String) = slot.update { w ->
     if (w.ownsCard(cardId)) w.copy(cards = w.cards.filterNot { it.cardId == cardId })
     else w.copy(cards = w.cards + OwnedCard(cardId))
+  }
+
+  /** Adds or replaces a user-built card; a new one is also ticked as owned. */
+  fun saveCustomCard(card: CardProduct) = slot.update { w ->
+    val custom = card.copy(custom = true)
+    val list =
+      if (w.customCards.any { it.id == custom.id }) w.customCards.map { if (it.id == custom.id) custom else it }
+      else w.customCards + custom
+    w.copy(customCards = list, cards = if (w.ownsCard(custom.id)) w.cards else w.cards + OwnedCard(custom.id))
+  }
+
+  /** Removes a user-built card and its wallet entry. Logged payments keep their history. */
+  fun deleteCustomCard(cardId: String) = slot.update { w ->
+    w.copy(customCards = w.customCards.filterNot { it.id == cardId }, cards = w.cards.filterNot { it.cardId == cardId })
   }
 
   fun setCardRate(cardId: String, rate: Double?) = slot.update { w ->

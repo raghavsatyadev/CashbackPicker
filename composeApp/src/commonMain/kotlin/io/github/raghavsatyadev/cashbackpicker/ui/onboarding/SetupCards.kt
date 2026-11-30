@@ -11,6 +11,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -24,7 +28,10 @@ import io.github.raghavsatyadev.cashbackpicker.ui.filter.ChipRow
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ToggleChip
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.AddCardTile
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.AppRow
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CustomCardDraft
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CustomCardSheet
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CardRow
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.WalletEvent
 import org.jetbrains.compose.resources.stringResource
@@ -33,6 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun SetupCards(state: OnboardingState, onEvent: (OnboardingEvent) -> Unit, onSource: (String) -> Unit) {
   val haptics = rememberAppHaptics()
+  var editing by rememberSaveable { mutableStateOf<String?>(null) }
   val onWallet = { e: WalletEvent ->
     if (e is WalletEvent.ToggleCard) {
       if (state.wallet.ownsCard(e.cardId)) haptics.reject() else haptics.confirm()
@@ -66,9 +74,19 @@ internal fun SetupCards(state: OnboardingState, onEvent: (OnboardingEvent) -> Un
           spent = 0.0,
           onEvent = onWallet,
           onSource = onSource,
+          onEdit = { editing = it },
         )
       }
     }
+    item(key = "add-card") { AddCardTile(onAdd = { editing = CustomCardDraft.NEW }, Modifier.animateItem()) }
+  }
+  editing?.let { id ->
+    CustomCardSheet(
+      initial = state.wallet.customCards.firstOrNull { it.id == id },
+      banks = CustomCardDraft.banks,
+      onEvent = onWallet,
+      onDismiss = { editing = null },
+    )
   }
 }
 

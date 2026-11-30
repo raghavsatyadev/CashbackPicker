@@ -86,6 +86,8 @@ data class CardProduct(
   val pointProgramme: String? = null,
   /** Network wordmark on the card art. */
   val network: String = "RuPay",
+  /** True for a card the user built in the app: its numbers are theirs, not a source's. */
+  val custom: Boolean = false,
 )
 
 @Serializable
@@ -138,4 +140,9 @@ data class Catalog(
   fun card(id: String): CardProduct? = cards.firstOrNull { it.id == id }
 
   fun app(id: String): PayApp? = apps.firstOrNull { it.id == id }
+
+  /** This catalogue plus the user's own cards; a catalogue id always wins over a custom one. */
+  fun withCustom(custom: List<CardProduct>): Catalog =
+    if (custom.isEmpty()) this
+    else copy(cards = cards + custom.filter { c -> cards.none { it.id == c.id } })
 }

@@ -83,7 +83,7 @@ class OnboardingViewModel(
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OnboardingState())
 
   init {
-    viewModelScope.launch { catalog.value = catalogs.catalog() }
+    viewModelScope.launch { catalogs.catalogs.collect { catalog.value = it } }
     // Preselect once, as soon as both the catalogue and the installed list are known.
     viewModelScope.launch {
       val c = catalog.filterNotNull().first()

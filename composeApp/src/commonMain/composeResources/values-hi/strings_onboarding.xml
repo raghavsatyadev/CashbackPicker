@@ -7,7 +7,7 @@
   <string name="onboard_redirect_title">हम आपके पैसे को कभी नहीं छूते</string>
   <string name="onboard_redirect_body">हम आपको आपके चुने UPI ऐप पर भेजते हैं। भुगतान वहीं, आपके अपने PIN से होता है।</string>
   <string name="onboard_cards_title">आपके पास कौन-से कार्ड हैं?</string>
-  <string name="onboard_cards_body">अपने वॉलेट वाले कार्ड पर टैप करें। हम कभी कार्ड नंबर नहीं माँगते।</string>
+  <string name="onboard_cards_body">अपने वॉलेट वाले कार्ड पर टैप करें। UPI पर सिर्फ़ RuPay क्रेडिट कार्ड चलते हैं; आपका कार्ड सूची में न हो तो आख़िर में उसे जोड़ें। RuPay कार्ड नहीं है? आगे बढ़ें, बैंक खाते वाले UPI पर भी ऐप कैशबैक मिलता है। हम कभी कार्ड नंबर नहीं माँगते।</string>
   <string name="onboard_cards_search">कार्ड या बैंक खोजें</string>
   <string name="onboard_all_banks">सभी बैंक</string>
   <string name="onboard_apps_title">आपके UPI ऐप</string>

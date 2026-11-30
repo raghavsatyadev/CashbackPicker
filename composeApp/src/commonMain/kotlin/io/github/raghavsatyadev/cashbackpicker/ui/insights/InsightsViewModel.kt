@@ -86,7 +86,7 @@ class InsightsViewModel(
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InsightsUiState(month = currentMonth))
 
   init {
-    viewModelScope.launch { catalog.value = catalogs.catalog() }
+    viewModelScope.launch { catalogs.catalogs.collect { catalog.value = it } }
   }
 
   fun onEvent(event: InsightsEvent) {
