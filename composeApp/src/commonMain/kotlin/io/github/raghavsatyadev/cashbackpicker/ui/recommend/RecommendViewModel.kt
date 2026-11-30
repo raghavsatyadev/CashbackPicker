@@ -164,6 +164,8 @@ class RecommendViewModel(
       val lastTime = MerchantMemory.last(qr.payeeVpa, paymentLog.payments.value.filter { it.atEpochMs < openedAt }, catalog)
       _state.update { it.copy(lastTime = lastTime) }
       combine(walletStore.wallet, paymentLog.payments, amount, installed, askDismissed) { wallet, payments, amt, apps, dismissed ->
+          // Custom cards follow the live wallet, so adding or editing one shows up here at once.
+          val catalog = catalog.copy(cards = catalog.cards.filterNot { it.custom }).withCustom(wallet.customCards)
           val override = wallet.payeeOverrides[qr.payeeVpa.lowercase()]
           val now = Clock.System.now().toEpochMilliseconds()
           val pick = CategoryMemory.effective(qr.mcc, qr.payeeVpa, wallet)
