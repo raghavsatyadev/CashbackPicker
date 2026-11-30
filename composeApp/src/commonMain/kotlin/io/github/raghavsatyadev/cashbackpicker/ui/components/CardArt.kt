@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,6 +49,7 @@ fun CardArt(
   width: Dp = 112.dp,
   sheen: Boolean = false,
   last4: String? = null,
+  peekHeight: Dp? = null,
 ) {
   val base = remember(artColor, issuer) { Color(ArtColors.forCard(artColor, issuer).toInt()) }
   // White text is checked against the base in ArtColorsTest; the gradient only darkens from there.
@@ -56,7 +58,7 @@ fun CardArt(
   Box(
     modifier
       .width(width)
-      .aspectRatio(CARD_ASPECT)
+      .then(if (peekHeight != null) Modifier.height(peekHeight) else Modifier.aspectRatio(CARD_ASPECT))
       .clip(MaterialTheme.shapes.medium)
       .background(Brush.linearGradient(listOf(base, base.darken(0.55f))))
       .then(if (sheen) Modifier.sheen() else Modifier)
@@ -82,6 +84,8 @@ fun CardArt(
         )
       }
     }
+    // A peek strip shows only the top of the card: issuer and name.
+    if (peekHeight != null) return@Box
     if (last4 != null && !compact) {
       Text(
         "•••• $last4",

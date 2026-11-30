@@ -16,7 +16,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.zIndex
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_card_details
 import androidx.compose.foundation.clickable
@@ -59,8 +58,11 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** How much of each card in the stack shows: enough for its issuer and name. */
-private val PEEK = 60.dp
+/** How much of each stacked card shows: issuer plus a two-line name. */
+private val PEEK = 84.dp
+
+/** How far each strip runs under the next one, so the next card's rounded top sits on it. */
+private val TUCK = 20.dp
 
 /**
  * Owned cards as a wallet: the chosen card is shown whole with its progress below it, and the rest
@@ -106,7 +108,7 @@ internal fun CardCarousel(cards: List<CardInsight>, onCard: (String) -> Unit, mo
         }
       }
       if (rest.isNotEmpty()) {
-        Box(Modifier.fillMaxWidth().height(PEEK * rest.size).clipToBounds()) {
+        Box(Modifier.fillMaxWidth().height(PEEK * rest.size)) {
           rest.forEachIndexed { i, card ->
             key(card.cardId) {
               val y by animateDpAsState(PEEK * i, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "stack-y")
@@ -116,7 +118,7 @@ internal fun CardCarousel(cards: List<CardInsight>, onCard: (String) -> Unit, mo
                 card.network,
                 card.artColor,
                 width = artWidth,
-                last4 = card.last4,
+                peekHeight = if (i == rest.lastIndex) PEEK else PEEK + TUCK,
                 modifier =
                   Modifier.offset(y = y).zIndex(i.toFloat()).clickable(role = Role.Button) {
                     haptics.tick()
