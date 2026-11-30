@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "updatedOn": "2026-12-01",
   "cards": [
     {
@@ -424,7 +424,7 @@
     },
     {
       "id": "hdfc_upi_rupay",
-      "name": "HDFC Bank UPI RuPay credit card",
+      "name": "HDFC Bank UPI RuPay Mega Saver credit card",
       "issuer": "HDFC Bank",
       "excluded": [
         "FUEL",
@@ -845,6 +845,168 @@
       "pointProgramme": "IDFC FIRST Rewards"
     },
     {
+      "id": "sbi_simplysave_upi_rupay",
+      "name": "SimplySAVE UPI SBI Card (RuPay)",
+      "issuer": "SBI Card",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "GAMBLING",
+        "FINANCIAL"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 0.1667,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "minAmount": 150.0,
+          "note": "1 reward point per ₹150 on UPI and other spends; 4 points = ₹1 (₹0.25 each) as statement credit, redeemed in multiples of 4,000 points with a ₹99 + tax fee. No points on fuel, rent, government, gaming or wallet loads.",
+          "source": {
+            "url": "https://www.sbicard.com/en/personal/credit-cards/shopping/simplysave-upi-rupay-card.page",
+            "checkedOn": "2026-12-01",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 1.6667,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "categories": [
+            "DINING",
+            "GROCERY",
+            "SHOPPING",
+            "ENTERTAINMENT"
+          ],
+          "minAmount": 150.0,
+          "monthlyCap": 1250.0,
+          "note": "10X: 10 points per ₹150 on dining, grocery, departmental stores and movies, up to 5,000 accelerated points (₹1,250) a month; base points continue after that. No accelerated points on Metro Cash & Carry, Flipkart Wholesale or Walmart. SBI's rewards T&C lists 10X for SimplySAVE and applies caps to its variants; that the UPI card gets 10X on UPI is our reading.",
+          "source": {
+            "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/Shop-Smile-TC-updated.pdf",
+            "checkedOn": "2026-12-01",
+            "verified": false
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.sbicard.com/en/personal/credit-cards/shopping/simplysave-upi-rupay-card.page",
+        "checkedOn": "2026-12-01",
+        "verified": true
+      },
+      "annualFee": 499.0,
+      "milestones": [
+        {
+          "spend": 100000.0,
+          "kind": "FEE_WAIVER",
+          "note": "₹499 renewal fee waived at ₹1 lakh spend in the previous year."
+        }
+      ],
+      "pointValueRupees": 0.25,
+      "pointProgramme": "SBI Card Reward Points"
+    },
+    {
+      "id": "phonepe_sbi_purple",
+      "name": "PhonePe SBI Card PURPLE (RuPay)",
+      "issuer": "SBI Card",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "GAMBLING",
+        "FINANCIAL",
+        "JEWELLERY",
+        "EDUCATION"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 1.0,
+          "viaApps": [
+            "phonepe"
+          ],
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "note": "1% as reward points on Scan & Pay and other spends, 1 point = ₹1. Counted only when paid in the PhonePe app: from 1 Jul 2026 SBI stopped points on UPI from other apps for SELECT BLACK, and we assume PURPLE follows. PURPLE's own revised terms weren't readable.",
+          "source": {
+            "url": "https://www.phonepe.com/credit-cards/phonepe-sbi-card-purple-credit-card/",
+            "checkedOn": "2026-12-01",
+            "verified": false
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
+        "checkedOn": "2026-12-01",
+        "verified": true
+      },
+      "annualFee": 499.0,
+      "milestones": [
+        {
+          "spend": 100000.0,
+          "kind": "FEE_WAIVER",
+          "note": "₹499 renewal fee waived at ₹1 lakh spend in the previous year."
+        }
+      ],
+      "pointValueRupees": 1.0,
+      "pointProgramme": "SBI Card Reward Points",
+      "group": "phonepe_sbi",
+      "variant": "PURPLE"
+    },
+    {
+      "id": "phonepe_sbi_select_black",
+      "name": "PhonePe SBI Card SELECT BLACK (RuPay)",
+      "issuer": "SBI Card",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "GAMBLING",
+        "FINANCIAL",
+        "JEWELLERY",
+        "EDUCATION"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 1.0,
+          "viaApps": [
+            "phonepe"
+          ],
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "note": "1% as reward points on Scan & Pay in the PhonePe app, 1 point = ₹1. From 1 Jul 2026 UPI paid from any other app earns no points, and tolls, jewellery, education, and utilities or insurance paid outside PhonePe are excluded. The 1% rate is from PhonePe's card page; SBI's notice confirms the UPI exclusion.",
+          "source": {
+            "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/ekit-tncs/PhonePe-Black-pdf-27Apr2026.pdf",
+            "checkedOn": "2026-12-01",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/ekit-tncs/PhonePe-Black-pdf-27Apr2026.pdf",
+        "checkedOn": "2026-12-01",
+        "verified": true
+      },
+      "annualFee": 1499.0,
+      "milestones": [
+        {
+          "spend": 300000.0,
+          "kind": "FEE_WAIVER",
+          "note": "₹1,499 renewal fee waived at ₹3 lakh spend in the previous year."
+        }
+      ],
+      "pointValueRupees": 1.0,
+      "pointProgramme": "SBI Card Reward Points",
+      "group": "phonepe_sbi",
+      "variant": "SELECT BLACK"
+    },
+    {
       "id": "other_rupay",
       "name": "Other RuPay credit card",
       "issuer": "Any bank",
@@ -971,6 +1133,11 @@
     {
       "id": "phonepe_hdfc",
       "name": "PhonePe HDFC Bank credit card",
+      "kind": "ONE_OF"
+    },
+    {
+      "id": "phonepe_sbi",
+      "name": "PhonePe SBI Card",
       "kind": "ONE_OF"
     }
   ]
