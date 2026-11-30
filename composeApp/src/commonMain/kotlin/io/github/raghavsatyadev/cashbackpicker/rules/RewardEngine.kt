@@ -89,12 +89,18 @@ object RewardEngine {
     val warnings = mutableListOf<OptionWarning>()
     val spent = input.yearSpend[card.id] ?: 0.0
     val indexed = card.upiRules.withIndex()
-    val match =
+    val candidates =
       indexed
         .filter { (_, r) -> appId?.let { r.viaApps.isEmpty() || it in r.viaApps } ?: r.viaApps.isEmpty() }
         .filter { (_, r) -> mode in r.modes }
         .filter { (_, r) -> r.categories.isEmpty() || input.category in r.categories }
+    // Prefer the best rule whose minimum the amount meets (IDFC: 3X above ₹2,000, else 1X); only
+    // when none is met does the best rule apply and show BELOW_MINIMUM.
+    val match =
+      candidates
+        .filter { (_, r) -> r.minAmount == null || input.amount == null || input.amount >= r.minAmount }
         .maxByOrNull { (_, r) -> Milestones.tierRate(r, spent) }
+        ?: candidates.maxByOrNull { (_, r) -> Milestones.tierRate(r, spent) }
     var rate: Double
     var capKey: String? = null
     var cap: Double? = null
