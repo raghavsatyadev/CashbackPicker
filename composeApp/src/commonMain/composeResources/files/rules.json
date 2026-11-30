@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "updatedOn": "2026-11-30",
   "cards": [
     {
@@ -722,6 +722,63 @@
       ],
       "pointValueRupees": 0.25,
       "pointProgramme": "ICICI Reward Points"
+    },
+    {
+      "id": "idfc_first_digital_rupay",
+      "name": "IDFC FIRST Digital RuPay credit card (with Millennia, Classic, Select, Wealth, Family or WOW!)",
+      "issuer": "IDFC FIRST Bank",
+      "excluded": [
+        "FUEL"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 0.125,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "note": "1 reward point per ₹200 on UPI (1X), worth ₹0.25 each. Insurance, utilities, FASTag and railway always earn 1X. No points on fuel, cash or EMI. No cap stated.",
+          "source": {
+            "url": "https://www.idfcfirst.bank.in/credit-card/rupay-credit-card",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 0.375,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "categories": [
+            "GROCERY",
+            "DINING",
+            "SHOPPING",
+            "ELECTRONICS",
+            "JEWELLERY",
+            "ENTERTAINMENT",
+            "HEALTH",
+            "EDUCATION",
+            "SERVICES",
+            "OTHER"
+          ],
+          "minAmount": 2000.01,
+          "note": "3X (3 points per ₹200) on each UPI payment above ₹2,000. Travel is left at 1X here because railway spends stay at 1X; payees with no known category also get 1X. No cap stated.",
+          "source": {
+            "url": "https://www.idfcfirst.bank.in/credit-card/rupay-credit-card",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.idfcfirst.bank.in/credit-card/rupay-credit-card",
+        "checkedOn": "2026-11-30",
+        "verified": true
+      },
+      "annualFee": 199.0,
+      "pointValueRupees": 0.25,
+      "pointProgramme": "IDFC FIRST Rewards"
     },
     {
       "id": "other_rupay",
