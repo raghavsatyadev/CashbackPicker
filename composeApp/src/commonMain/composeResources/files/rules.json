@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "updatedOn": "2026-11-29",
+  "version": 3,
+  "updatedOn": "2026-11-30",
   "cards": [
     {
       "id": "kiwi_yes_rupay",
@@ -303,6 +303,425 @@
       ],
       "pointValueRupees": 0.25,
       "pointProgramme": "BOBCARD Rewards"
+    },
+    {
+      "id": "hdfc_upi_rupay",
+      "name": "HDFC Bank UPI RuPay credit card",
+      "issuer": "HDFC Bank",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "INSURANCE",
+        "GOVERNMENT",
+        "EDUCATION"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 0.25,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "minAmount": 100.0,
+          "monthlyCap": 125.0,
+          "note": "1% back as CashPoints worth ₹0.25 each, up to 500 CashPoints (₹125) a calendar month. Payments of ₹100 or more only.",
+          "source": {
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/hdfc-bank-upi-rupay-credit-card/Terms-and-Conditions-HDFC-Bank-UPI-RuPay-Credit-Card-27032025.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 0.75,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "categories": [
+            "GROCERY",
+            "DINING"
+          ],
+          "minAmount": 100.0,
+          "monthlyCap": 125.0,
+          "note": "3% as CashPoints on groceries, supermarkets and dining, up to 500 CashPoints (₹125) a month. Till 31 Dec 2026 this also covers PayZapp; from 1 Jan 2027 pharmacies instead.",
+          "source": {
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/hdfc-bank-upi-rupay-credit-card/Terms-and-Conditions-HDFC-Bank-UPI-RuPay-Credit-Card-27032025.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 0.5,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "categories": [
+            "UTILITIES"
+          ],
+          "minAmount": 100.0,
+          "monthlyCap": 125.0,
+          "note": "2% as CashPoints on utilities, up to 500 CashPoints (₹125) a month.",
+          "source": {
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/hdfc-bank-upi-rupay-credit-card/Terms-and-Conditions-HDFC-Bank-UPI-RuPay-Credit-Card-27032025.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/hdfc-bank-upi-rupay-credit-card/Terms-and-Conditions-HDFC-Bank-UPI-RuPay-Credit-Card-27032025.pdf",
+        "checkedOn": "2026-11-30",
+        "verified": true
+      },
+      "annualFee": 99.0,
+      "milestones": [
+        {
+          "spend": 25000.0,
+          "kind": "FEE_WAIVER",
+          "note": "Renewal fee waived at ₹25,000 spend in the year."
+        }
+      ],
+      "pointValueRupees": 0.25,
+      "pointProgramme": "HDFC CashPoints"
+    },
+    {
+      "id": "tata_neu_plus_rupay",
+      "name": "Tata Neu Plus HDFC RuPay credit card",
+      "issuer": "HDFC Bank",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "GAMBLING"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 0.25,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "monthlyCap": 500.0,
+          "note": "0.25% as NeuCoins on any UPI app. All UPI NeuCoins together are capped at 500 a calendar month.",
+          "source": {
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-plus-hdfc-bank-credit-card/pdfs/additional-upi-neucoins-plus-new.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 1.0,
+          "viaApps": [
+            "tataneu"
+          ],
+          "modes": [
+            "SCAN"
+          ],
+          "monthlyCap": 500.0,
+          "note": "0.25% plus 0.75% extra with the Tata Neu UPI ID. All UPI NeuCoins together are capped at 500 a calendar month.",
+          "source": {
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-plus-hdfc-bank-credit-card/pdfs/additional-upi-neucoins-plus-new.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-plus-hdfc-bank-credit-card/pdfs/additional-upi-neucoins-plus-new.pdf",
+        "checkedOn": "2026-11-30",
+        "verified": true
+      },
+      "annualFee": 499.0,
+      "milestones": [
+        {
+          "spend": 100000.0,
+          "kind": "FEE_WAIVER",
+          "note": "Renewal fee waived at ₹1 lakh spend in the year."
+        }
+      ],
+      "pointValueRupees": 1.0,
+      "pointProgramme": "Tata NeuCoins"
+    },
+    {
+      "id": "phonepe_hdfc_uno",
+      "name": "PhonePe HDFC Bank Uno credit card",
+      "issuer": "HDFC Bank",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "EDUCATION",
+        "INSURANCE",
+        "FINANCIAL",
+        "JEWELLERY"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 1.0,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "monthlyCap": 500.0,
+          "note": "1% as reward points on Scan & Pay from any UPI app, up to 500 points a calendar month. 1 point = ₹1 against the statement.",
+          "source": {
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/phonepe-hdfc-bank-uno-credit-card-/phonepe-hdfc-bank-uno-cc-reward-points-tncs.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 2.0,
+          "viaApps": [
+            "phonepe"
+          ],
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "categories": [
+            "UTILITIES",
+            "TELECOM",
+            "TRAVEL"
+          ],
+          "monthlyCap": 500.0,
+          "note": "2% on recharges, bills and travel booked in the PhonePe app, up to 500 points a month.",
+          "source": {
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/phonepe-hdfc-bank-uno-credit-card-/phonepe-hdfc-bank-uno-cc-reward-points-tncs.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/phonepe-hdfc-bank-uno-credit-card-/phonepe-hdfc-bank-uno-cc-reward-points-tncs.pdf",
+        "checkedOn": "2026-11-30",
+        "verified": true
+      },
+      "annualFee": 499.0,
+      "milestones": [
+        {
+          "spend": 100000.0,
+          "kind": "FEE_WAIVER",
+          "note": "Renewal fee waived at ₹1 lakh spend in the previous year."
+        }
+      ],
+      "pointValueRupees": 1.0,
+      "pointProgramme": "HDFC Reward Points"
+    },
+    {
+      "id": "phonepe_hdfc_ultimo",
+      "name": "PhonePe HDFC Bank Ultimo credit card",
+      "issuer": "HDFC Bank",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "EDUCATION",
+        "INSURANCE",
+        "FINANCIAL",
+        "JEWELLERY"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 1.0,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "monthlyCap": 500.0,
+          "note": "1% as reward points on Scan & Pay from any UPI app, up to 500 points a calendar month. 1 point = ₹1 against the statement.",
+          "source": {
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/phonepe-hdfc-bank-ultimo-credit-card/phonepe-hdfc-bank-ultimo-cc-reward-points-tncs.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 10.0,
+          "viaApps": [
+            "phonepe"
+          ],
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "categories": [
+            "UTILITIES",
+            "TELECOM",
+            "TRAVEL"
+          ],
+          "monthlyCap": 1000.0,
+          "note": "10% on recharges, bills and travel booked in the PhonePe app, up to 1,000 points a month.",
+          "source": {
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/phonepe-hdfc-bank-ultimo-credit-card/phonepe-hdfc-bank-ultimo-cc-reward-points-tncs.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/phonepe-hdfc-bank-ultimo-credit-card/phonepe-hdfc-bank-ultimo-cc-reward-points-tncs.pdf",
+        "checkedOn": "2026-11-30",
+        "verified": true
+      },
+      "annualFee": 999.0,
+      "milestones": [
+        {
+          "spend": 200000.0,
+          "kind": "FEE_WAIVER",
+          "note": "Renewal fee waived at ₹2 lakh spend in the previous year."
+        }
+      ],
+      "pointValueRupees": 1.0,
+      "pointProgramme": "HDFC Reward Points"
+    },
+    {
+      "id": "gpay_flex_axis",
+      "name": "Google Pay Flex Axis Bank RuPay credit card",
+      "issuer": "Axis Bank",
+      "capPeriod": "STATEMENT_CYCLE",
+      "excluded": [
+        "RENT",
+        "FINANCIAL",
+        "INSURANCE",
+        "EDUCATION",
+        "GOVERNMENT",
+        "JEWELLERY"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 0.4,
+          "viaApps": [
+            "gpay"
+          ],
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "monthlyCap": 1500.0,
+          "note": "2 Stars (₹1 each) per ₹500 spent in a reward cycle (16th to 15th) when you spent ₹100+ the cycle before; 1 Star otherwise. Past ₹15,000 in a cycle the whole cycle earns 1.6%, or 3.2% for Google One members. At most 1,500 Stars a cycle. Fuel earns too.",
+          "source": {
+            "url": "https://www.axis.bank.in/docs/default-source/default-document-library/credit-card/terms-and-conditions-for-google-pay-flex-axis-bank-credit-card.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.axis.bank.in/docs/default-source/default-document-library/credit-card/terms-and-conditions-for-google-pay-flex-axis-bank-credit-card.pdf",
+        "checkedOn": "2026-11-30",
+        "verified": true
+      },
+      "pointValueRupees": 1.0,
+      "pointProgramme": "Google Pay Stars"
+    },
+    {
+      "id": "scapia_federal_rupay",
+      "name": "Scapia Federal Bank RuPay credit card",
+      "issuer": "Federal Bank",
+      "excluded": [],
+      "upiRules": [
+        {
+          "ratePercent": 1.0,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "minAmount": 500.0,
+          "note": "5% as Scapia coins on UPI payments of ₹500 or more; 5 coins = ₹1, spent only on travel booked in the Scapia app. The issuer's list of ineligible payments wasn't readable.",
+          "source": {
+            "url": "https://scapia.cards/",
+            "checkedOn": "2026-11-30",
+            "verified": false
+          }
+        }
+      ],
+      "source": {
+        "url": "https://scapia.cards/",
+        "checkedOn": "2026-11-30",
+        "verified": false
+      },
+      "pointValueRupees": 0.2,
+      "pointProgramme": "Scapia coins"
+    },
+    {
+      "id": "jupiter_edge_plus_csb",
+      "name": "Jupiter Edge+ CSB Bank RuPay credit card",
+      "issuer": "CSB Bank",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "INSURANCE",
+        "FINANCIAL"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 1.0,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "note": "Jupiter's FAQ says a flat 1% back on eligible UPI spends (its banner says 5% Jewels; 5 Jewels = ₹1). No UPI cap stated.",
+          "source": {
+            "url": "https://jupiter.money/edge-plus-upi-rupay-credit-card/",
+            "checkedOn": "2026-11-30",
+            "verified": false
+          }
+        }
+      ],
+      "source": {
+        "url": "https://jupiter.money/edge-plus-upi-rupay-credit-card/",
+        "checkedOn": "2026-11-30",
+        "verified": false
+      },
+      "pointValueRupees": 0.2,
+      "pointProgramme": "Jupiter Jewels"
+    },
+    {
+      "id": "icici_coral_rupay",
+      "name": "ICICI Bank Coral RuPay credit card",
+      "issuer": "ICICI Bank",
+      "excluded": [
+        "FUEL"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 0.5,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "note": "2 reward points per ₹100 (1 on utilities and insurance); ICICI doesn't state a point value, ₹0.25 assumed. UPI earns as per the card's normal structure.",
+          "source": {
+            "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+            "checkedOn": "2026-11-30",
+            "verified": false
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/coral-credit-card",
+        "checkedOn": "2026-11-30",
+        "verified": false
+      },
+      "annualFee": 500.0,
+      "milestones": [
+        {
+          "spend": 150000.0,
+          "kind": "FEE_WAIVER",
+          "note": "Next year's fee waived at ₹1.5 lakh spend."
+        },
+        {
+          "spend": 200000.0,
+          "kind": "BONUS",
+          "valueRupees": 500.0,
+          "note": "2,000 bonus points at ₹2 lakh spend in the anniversary year."
+        }
+      ],
+      "pointValueRupees": 0.25,
+      "pointProgramme": "ICICI Reward Points"
     },
     {
       "id": "other_rupay",
