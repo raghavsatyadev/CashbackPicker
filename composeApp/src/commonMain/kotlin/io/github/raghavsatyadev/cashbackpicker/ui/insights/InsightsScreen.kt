@@ -100,12 +100,14 @@ fun InsightsContent(
     },
   ) { padding ->
     LazyColumn(
+      // The list ends above the navigation bar, so the gesture handle can't strike through a card.
+      modifier = Modifier.padding(bottom = padding.calculateBottomPadding()),
       contentPadding =
         PaddingValues(
           start = 16.dp,
           end = 16.dp,
           top = padding.calculateTopPadding(),
-          bottom = padding.calculateBottomPadding() + 24.dp,
+          bottom = 24.dp,
         ),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

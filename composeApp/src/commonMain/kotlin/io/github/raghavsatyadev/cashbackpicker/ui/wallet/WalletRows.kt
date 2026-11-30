@@ -22,23 +22,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.wallet_due_day
-import io.github.raghavsatyadev.cashbackpicker.resources.wallet_statement_day
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_open_in_new
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_open
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_open_in_new
 import io.github.raghavsatyadev.cashbackpicker.resources.option_source
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_auto_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_auto_rate_up_to
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_bank_rate
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_due_day
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_installed
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_own_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_people_too
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_statement_day
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_unverified
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_use_item
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_verified
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
@@ -178,7 +181,12 @@ private fun ToggleTile(
             Icon(painterResource(Res.drawable.ic_info_outline), stringResource(Res.string.detail_open))
           }
         }
-        Switch(checked = checked, onCheckedChange = { onToggle() })
+        val switchLabel = stringResource(Res.string.wallet_use_item, title)
+        Switch(
+          checked = checked,
+          onCheckedChange = { onToggle() },
+          modifier = Modifier.semantics { contentDescription = switchLabel },
+        )
       }
       if (source != null) SourceLine(source, onSource)
       extra()

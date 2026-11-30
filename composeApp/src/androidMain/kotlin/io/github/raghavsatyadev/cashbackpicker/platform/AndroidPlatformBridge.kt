@@ -159,6 +159,11 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
 
   override fun pay(uri: String, packageName: String?) {
     val view = Intent(Intent.ACTION_VIEW, Uri.parse(uri))
+    // A chooser with nothing to choose never throws; it only shows "No apps can perform this action".
+    if (packageName == null && context.packageManager.resolveActivity(view, 0) == null) {
+      _events.tryEmit(BridgeEvent.PaymentReturned(PaymentResult.CouldNotOpen))
+      return
+    }
     val intent =
       if (packageName != null) view.setPackage(packageName) else Intent.createChooser(view, null)
     try {

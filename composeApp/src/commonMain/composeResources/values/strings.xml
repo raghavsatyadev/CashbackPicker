@@ -158,6 +158,7 @@
   <string name="wallet_auto_rate">%1$s% on UPI</string>
   <string name="wallet_auto_rate_up_to">up to %1$s%</string>
   <string name="wallet_spent_year">%1$s spent this card year</string>
+  <string name="wallet_use_item">Use %1$s</string>
   <string name="wallet_all_reached">Every milestone reached this year</string>
   <string name="wallet_year_start">Card year starts: %1$s</string>
   <string name="wallet_spent_elsewhere">Spent outside this app this card year</string>
