@@ -297,7 +297,7 @@ private fun RecommendInvalidQrPreview() {
   }
 }
 
-private fun sampleRecommendState() =
+fun sampleRecommendState() =
   RecommendUiState(
     qr = PreviewFixtures.sampleQr,
     amountText = "1250",

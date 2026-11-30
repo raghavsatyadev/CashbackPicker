@@ -177,7 +177,7 @@ private fun OnboardingCardsStepPreview() {
   }
 }
 
-private fun sampleOnboardingState() =
+fun sampleOnboardingState() =
   OnboardingState(
     loaded = true,
     wallet = PreviewFixtures.wallet,
