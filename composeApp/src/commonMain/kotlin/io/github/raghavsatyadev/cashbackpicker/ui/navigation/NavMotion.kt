@@ -6,7 +6,6 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -16,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.IntOffset
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
-import androidx.navigationevent.NavigationEvent
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 
 typealias NavSpec = AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform
@@ -35,11 +33,9 @@ typealias PredictiveNavSpec =
  * NavDisplay seeks predictive back linearly by duration. With animations off every change is a
  * plain cut.
  *
- * Predictive back is edge-aware. An edge swipe (EDGE_LEFT / EDGE_RIGHT) seeks a linear slide so the
- * screen tracks the finger. EDGE_NONE is the hardware / 3-button Back key: from Android 16 the
- * platform starts a predictive back on key-down with progress 0, NavDisplay picks this spec, and
- * AnimatedContent keeps it for the committed pop. So EDGE_NONE returns exactly [pop] (same builder)
- * and the key plays the same emphasized reverse as the in-app back arrow.
+ * Predictive back (edge swipe, and from Android 16 the Back key too) uses exactly [pop]. NavDisplay
+ * seeks this spec during the gesture and AnimatedContent keeps it for the committed pop, so any
+ * other curve (a linear one, say) makes a system back look different from the in-app back arrow.
  */
 class NavMotion(
   val push: NavSpec,
@@ -65,7 +61,6 @@ private fun noMotion(): NavMotion {
 
 private fun slideMotion(): NavMotion {
   val slide = tween<IntOffset>(DURATION, easing = Emphasized)
-  val linearSlide = tween<IntOffset>(DURATION, easing = LinearEasing)
   // Top screen slides off to the right, the one below drifts back from -1/4.
   fun reverse(spec: FiniteAnimationSpec<IntOffset>): ContentTransform =
     slideInHorizontally(spec) { -it / 4 } togetherWith slideOutHorizontally(spec) { it }
@@ -74,8 +69,6 @@ private fun slideMotion(): NavMotion {
       slideInHorizontally(slide) { it } togetherWith slideOutHorizontally(slide) { -it / 4 }
     },
     pop = { reverse(slide) },
-    predictivePop = { edge ->
-      if (edge == NavigationEvent.EDGE_NONE) reverse(slide) else reverse(linearSlide)
-    },
+    predictivePop = { reverse(slide) },
   )
 }
