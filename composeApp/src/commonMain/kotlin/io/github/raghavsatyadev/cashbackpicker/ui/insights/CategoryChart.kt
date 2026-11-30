@@ -54,8 +54,9 @@ internal fun CategoryChart(rows: List<Pair<Category, Double>>, modifier: Modifie
   val valueStyle = MaterialTheme.typography.labelLarge.copy(color = scheme.onSurfaceVariant)
   val barColor = scheme.primary
   val track = scheme.surfaceContainerHighest
-  val grow = remember(rows) { Animatable(0f) }
   val animate = LocalAnimationsEnabled.current
+  // Start full when motion is off so the first frame (and screenshot goldens) shows the real bars.
+  val grow = remember(rows) { Animatable(if (animate) 0f else 1f) }
   val growSpec = AppMotion.spatial<Float>()
   LaunchedEffect(rows, animate) { if (animate) grow.animateTo(1f, growSpec) else grow.snapTo(1f) }
   val description = names.zip(values).joinToString(", ") { (n, v) -> "$n ${speech.speakIn(v)}" }
