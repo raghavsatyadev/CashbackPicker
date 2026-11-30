@@ -33,6 +33,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.wallet.AppRow
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CustomCardDraft
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CustomCardSheet
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CardRow
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.GroupedCardRow
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.WalletEvent
 import org.jetbrains.compose.resources.stringResource
 
@@ -66,16 +67,29 @@ internal fun SetupCards(state: OnboardingState, onEvent: (OnboardingEvent) -> Un
         }
       }
     }
-    items(state.cards, key = { "card-${it.id}" }) { card ->
+    val catalog = state.catalog
+    items(state.cards, key = { "card-${it.group ?: it.id}" }) { card ->
       Box(Modifier.animateItem()) {
-        CardRow(
-          card = card,
-          owned = state.wallet.cards.firstOrNull { it.cardId == card.id },
-          spent = 0.0,
-          onEvent = onWallet,
-          onSource = onSource,
-          onEdit = { editing = it },
-        )
+        if (catalog != null) {
+          GroupedCardRow(
+            shown = card,
+            catalog = catalog,
+            wallet = state.wallet,
+            spent = { 0.0 },
+            onEvent = onWallet,
+            onSource = onSource,
+            onEdit = { editing = it },
+          )
+        } else {
+          CardRow(
+            card = card,
+            owned = state.wallet.cards.firstOrNull { it.cardId == card.id },
+            spent = 0.0,
+            onEvent = onWallet,
+            onSource = onSource,
+            onEdit = { editing = it },
+          )
+        }
       }
     }
     item(key = "add-card") { AddCardTile(onAdd = { editing = CustomCardDraft.NEW }, Modifier.animateItem()) }

@@ -134,12 +134,13 @@ fun WalletContent(
       if (state.cards.isNotEmpty()) {
         item(key = "cards-title") { SectionTitle(Res.string.wallet_cards) }
       }
-      items(state.cards, key = { "card-${it.id}" }) { card ->
+      items(state.cards, key = { "card-${it.group ?: it.id}" }) { card ->
         Box(Modifier.animateItem()) {
-          CardRow(
-            card = card,
-            owned = state.wallet.cards.firstOrNull { it.cardId == card.id },
-            spent = state.yearSpend[card.id] ?: 0.0,
+          GroupedCardRow(
+            shown = card,
+            catalog = catalog,
+            wallet = state.wallet,
+            spent = { state.yearSpend[it] ?: 0.0 },
             onEvent = onEvent,
             onSource = onSource,
             onDetails = onCard,

@@ -70,10 +70,12 @@ internal fun CardRow(
   onSource: (String) -> Unit,
   onDetails: (String) -> Unit = {},
   onEdit: (String) -> Unit = {},
+  title: String = card.name,
+  variants: @Composable () -> Unit = {},
 ) {
   val badge = if (card.custom) stringResource(Res.string.custom_badge) else null
   ToggleTile(
-    title = card.name,
+    title = title,
     subtitle = listOfNotNull(card.issuer, badge, rateSummary(card, spent)).joinToString(" · "),
     checked = owned != null,
     onToggle = { onEvent(WalletEvent.ToggleCard(card.id)) },
@@ -91,6 +93,7 @@ internal fun CardRow(
       )
     },
   ) {
+    variants()
     if (card.custom) {
       TextButton(onClick = { onEdit(card.id) }) {
         Icon(painterResource(Res.drawable.ic_edit), null, Modifier.padding(end = 8.dp))

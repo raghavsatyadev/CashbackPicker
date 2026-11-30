@@ -3,6 +3,8 @@ package io.github.raghavsatyadev.cashbackpicker.ui.filter
 import androidx.compose.runtime.Immutable
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
+import io.github.raghavsatyadev.cashbackpicker.rules.CardGroup
+import io.github.raghavsatyadev.cashbackpicker.rules.CardGroups
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
@@ -78,18 +80,22 @@ data class WalletQuery(
     get() = text.isNotBlank() || mineOnly || installedOnly || verifiedOnly
 
   /** Installed-only applies to apps; cards are never installed, so it leaves them alone. */
-  fun cards(cards: List<CardProduct>, wallet: Wallet): List<CardProduct> {
+  fun cards(cards: List<CardProduct>, wallet: Wallet, groups: List<CardGroup> = emptyList()): List<CardProduct> {
+    // Versions of one card stand or fall together, so "mine" and search see the whole group.
+    val ownedGroups = cards.filter { it.group != null && wallet.ownsCard(it.id) }.mapNotNull { it.group }.toSet()
     val kept =
       cards.filter { c ->
-        matches(text, c.name, c.issuer) &&
+        matches(text, c.name, c.issuer, c.variant, CardGroups.title(c, groups).takeIf { c.group != null }) &&
           (c.id != LEGACY_OTHER_CARD || wallet.ownsCard(c.id)) &&
-          (!mineOnly || wallet.ownsCard(c.id)) &&
+          (!mineOnly || wallet.ownsCard(c.id) || c.group in ownedGroups) &&
           (!verifiedOnly || c.source?.verified == true)
       }
-    return when (sort) {
-      WalletSort.NAME -> kept.sortedBy { it.name.lowercase() }
-      WalletSort.RATE -> kept.sortedByDescending { c -> c.upiRules.maxOfOrNull { r -> r.tiers.maxOfOrNull { it.ratePercent } ?: r.ratePercent } ?: 0.0 }
-    }
+    val sorted =
+      when (sort) {
+        WalletSort.NAME -> kept.sortedBy { CardGroups.title(it, groups).lowercase() }
+        WalletSort.RATE -> kept.sortedByDescending { c -> c.upiRules.maxOfOrNull { r -> r.tiers.maxOfOrNull { it.ratePercent } ?: r.ratePercent } ?: 0.0 }
+      }
+    return CardGroups.collapse(sorted, cards, wallet)
   }
 
   fun apps(apps: List<PayApp>, wallet: Wallet, installed: Set<String>): List<PayApp> {

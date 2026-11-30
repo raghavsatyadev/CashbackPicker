@@ -42,7 +42,7 @@ object Milestones {
   fun yearSpend(cards: List<OwnedCard>, payments: List<LoggedPayment>, nowMs: Long): Map<String, Double> =
     cards.associate { owned ->
       val start = cardYearStart(nowMs, owned.yearStartMonth)
-      val logged = payments.filter { it.cardId == owned.cardId && it.month >= start }.sumOf { it.amount }
+      val logged = payments.filter { (it.cardId == owned.cardId || it.cardId in owned.formerIds) && it.month >= start }.sumOf { it.amount }
       val elsewhere = if (owned.spentElsewhereYear == start) owned.spentElsewhere ?: 0.0 else 0.0
       owned.cardId to logged + elsewhere
     }

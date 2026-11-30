@@ -39,6 +39,8 @@ data class OnboardingState(
   val cards: ImmutableList<CardProduct> = persistentListOf(),
   val apps: ImmutableList<PayApp> = persistentListOf(),
   val installedIds: ImmutableSet<String> = persistentSetOf(),
+  /** For card groups: each group's name and versions. */
+  val catalog: Catalog? = null,
 )
 
 sealed interface OnboardingEvent {
@@ -74,10 +76,11 @@ class OnboardingViewModel(
           search = text,
           issuer = iss,
           issuers = Setup.issuers(c.cards).toImmutableList(),
-          cards = Setup.filterCards(c.cards, text, iss, w).toImmutableList(),
+          cards = Setup.filterCards(c.cards, text, iss, w, c.groups).toImmutableList(),
           // Installed apps first so the preselected ones sit at the top.
           apps = c.apps.sortedByDescending { it.id in ids }.toImmutableList(),
           installedIds = ids.toImmutableSet(),
+          catalog = c,
         )
       }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OnboardingState())
