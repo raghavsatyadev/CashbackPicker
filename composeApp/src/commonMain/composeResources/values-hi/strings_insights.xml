@@ -35,4 +35,5 @@
   <string name="insights_exported">भुगतान CSV में सहेजे गए</string>
   <string name="insights_export_failed">फ़ाइल सहेजी नहीं जा सकी</string>
   <string name="insights_empty_month_title">इस महीने कुछ नहीं</string>
+  <string name="insights_card_details">कार्ड का विवरण</string>
 </resources>

@@ -1,6 +1,24 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.insights
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.zIndex
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_card_details
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,18 +34,14 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.carousel.HorizontalUncontainedCarousel
-import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.insights.CardInsight
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -45,65 +59,85 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val ITEM_WIDTH = 248.dp
+/** How much of each card in the stack shows: enough for its issuer and name. */
+private val PEEK = 60.dp
 
 /**
- * The carousel needs one fixed item height. The card art is fixed; the text below it grows with the
- * font scale, plus room for taller Devanagari lines, so Hindi or 1.5x text doesn't clip.
- */
-@Composable
-private fun panelHeight(): Dp = ART_HEIGHT + TEXT_HEIGHT * LocalDensity.current.fontScale.coerceAtLeast(1f)
-
-private val ART_HEIGHT = 150.dp
-private val TEXT_HEIGHT = 170.dp
-private val ART_WIDTH = 216.dp
-
-/**
- * At least [ITEM_WIDTH] wide and pinned to the start edge: a squeezed item masks its end, so text
- * always reads from its first letter, and a wide item (large windows) fills its slot.
- */
-private fun Modifier.startAlignedPanel() = layout { measurable, constraints ->
-  val slot = if (constraints.hasBoundedWidth) constraints.maxWidth else ITEM_WIDTH.roundToPx()
-  val width = maxOf(slot, ITEM_WIDTH.roundToPx())
-  val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
-  layout(slot, placeable.height) { placeable.placeRelative(0, 0) }
-}
-
-/**
- * Owned cards as a multi-browse carousel. Each item is drawn at full width and masked, so a card
- * squeezed to the side shows a slice of its art rather than reflowing.
+ * Owned cards as a wallet: the chosen card is shown whole with its progress below it, and the rest
+ * sit stacked underneath, each showing its top edge. Tapping a stacked card brings it to the front.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CardCarousel(cards: List<CardInsight>, onCard: (String) -> Unit, modifier: Modifier = Modifier) {
+  if (cards.isEmpty()) return
   val haptics = rememberAppHaptics()
-  val panelHeight = panelHeight()
-  val state = rememberCarouselState { cards.size }
-  HorizontalUncontainedCarousel(
-    state = state,
-    itemWidth = ITEM_WIDTH,
-    itemSpacing = 8.dp,
-    modifier = modifier.fillMaxWidth().height(panelHeight),
-  ) { i ->
-    val card = cards[i]
-    Box(
-      Modifier.maskClip(MaterialTheme.shapes.extraLarge).clickable(role = Role.Button) {
-        haptics.tick()
-        onCard(card.cardId)
+  var frontId by rememberSaveable { mutableStateOf(cards.first().cardId) }
+  val front = cards.firstOrNull { it.cardId == frontId } ?: cards.first()
+  val rest = cards.filter { it.cardId != front.cardId }
+  val slide = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+  val fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+  val fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+  BoxWithConstraints(modifier.fillMaxWidth()) {
+    val artWidth = maxWidth
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      AnimatedContent(
+        targetState = front,
+        contentKey = { it.cardId },
+        transitionSpec = {
+          (slideInVertically(slide) { it / 3 } +
+            fadeIn(fadeInSpec)) togetherWith
+            fadeOut(fadeOutSpec) using SizeTransform(clip = false)
+        },
+        label = "wallet-front",
+      ) { card ->
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+          CardArt(card.name, card.issuer, card.network, card.artColor, width = artWidth, sheen = true, last4 = card.last4)
+          CardStats(card)
+          FilledTonalButton(
+            onClick = {
+              haptics.tick()
+              onCard(card.cardId)
+            },
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+          ) {
+            Text(stringResource(Res.string.insights_card_details))
+          }
+        }
       }
-    ) {
-      CardPanel(card)
+      if (rest.isNotEmpty()) {
+        Box(Modifier.fillMaxWidth().height(PEEK * rest.size).clipToBounds()) {
+          rest.forEachIndexed { i, card ->
+            key(card.cardId) {
+              val y by animateDpAsState(PEEK * i, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "stack-y")
+              CardArt(
+                card.name,
+                card.issuer,
+                card.network,
+                card.artColor,
+                width = artWidth,
+                last4 = card.last4,
+                modifier =
+                  Modifier.offset(y = y).zIndex(i.toFloat()).clickable(role = Role.Button) {
+                    haptics.tick()
+                    frontId = card.cardId
+                  },
+              )
+            }
+          }
+        }
+      }
     }
   }
 }
 
+/** Cap, next milestone and fee waiver for the card at the front of the wallet. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun CardPanel(card: CardInsight) {
+private fun CardStats(card: CardInsight) {
   val spatial = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
-  Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.startAlignedPanel().height(panelHeight())) {
+  Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-      CardArt(card.name, card.issuer, card.network, card.artColor, width = ART_WIDTH, last4 = card.last4)
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         val capFraction =
           if (card.capTotal == null || card.capTotal <= 0.0) 0f
@@ -129,7 +163,6 @@ private fun CardPanel(card: CardInsight) {
           card.next?.text() ?: stringResource(Res.string.insights_all_reached),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 2,
         )
       }
       val w = card.feeWaiver
@@ -143,7 +176,6 @@ private fun CardPanel(card: CardInsight) {
         },
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 2,
       )
     }
   }

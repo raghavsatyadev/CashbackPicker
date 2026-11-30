@@ -35,4 +35,5 @@
   <string name="insights_exported">Payments saved as CSV</string>
   <string name="insights_export_failed">Couldn't save the file</string>
   <string name="insights_empty_month_title">Nothing in this month</string>
+  <string name="insights_card_details">Card details</string>
 </resources>
