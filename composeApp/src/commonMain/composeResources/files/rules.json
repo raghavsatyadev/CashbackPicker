@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updatedOn": "2026-11-30",
   "cards": [
     {
@@ -10,7 +10,13 @@
         "FUEL",
         "RENT",
         "GOVERNMENT",
-        "GAMBLING"
+        "GAMBLING",
+        "FINANCIAL",
+        "INSURANCE",
+        "JEWELLERY",
+        "EDUCATION",
+        "UTILITIES",
+        "TELECOM"
       ],
       "upiRules": [
         {
@@ -21,12 +27,13 @@
           "modes": [
             "SCAN"
           ],
-          "note": "Scan & Pay inside the Kiwi app.",
+          "note": "1.5% as Kiwis on Scan & Pay (cards issued since 4 Jul 2024; older cards 1%). Kiwis count per full ₹100, so ₹150 earns like ₹100. Monthly Kiwis are capped at 1% of your credit limit.",
           "source": {
-            "url": "https://gokiwi.in/blog/cashback-on-every-upi-payment",
-            "checkedOn": "2026-11-28",
-            "verified": false
-          }
+            "url": "https://gokiwi.in/rewards-policy_v2/",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          },
+          "minAmount": 100.0
         },
         {
           "ratePercent": 0.5,
@@ -36,19 +43,23 @@
           "modes": [
             "HANDOFF"
           ],
-          "note": "Payments opened from another app count as online spends.",
+          "note": "Payments opened from another app count as online spends: 0.5%, or 1% with a Kiwi Boost membership (₹49 per 3 months). Kiwis count per full ₹100.",
           "source": {
-            "url": "https://www.bankbazaar.com/credit-card/kiwi-credit-card.html",
-            "checkedOn": "2026-11-28",
-            "verified": false
-          }
+            "url": "https://gokiwi.in/rewards-policy_v2/",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          },
+          "minAmount": 100.0
         }
       ],
       "source": {
-        "url": "https://github.com/GamerJagdish/UPI-MCC-Checker",
-        "checkedOn": "2026-11-28",
-        "verified": false
-      }
+        "url": "https://gokiwi.in/rewards-policy_v2/",
+        "checkedOn": "2026-11-30",
+        "verified": true
+      },
+      "annualFee": 0.0,
+      "pointValueRupees": 0.25,
+      "pointProgramme": "Kiwis"
     },
     {
       "id": "axis_supermoney_rupay",
@@ -111,7 +122,9 @@
         "FUEL",
         "RENT",
         "GOVERNMENT",
-        "GAMBLING"
+        "GAMBLING",
+        "FINANCIAL",
+        "EDUCATION"
       ],
       "upiRules": [
         {
@@ -122,14 +135,44 @@
           "modes": [
             "SCAN"
           ],
-          "note": "Paid as NeuCoins.",
+          "monthlyCap": 500.0,
+          "note": "0.5% plus 1% extra with the Tata Neu UPI ID. All UPI NeuCoins together are capped at 500 a calendar month.",
           "source": {
-            "url": "https://www.thenewsminute.com/partner/credit-cards-and-upi-cashback-how-to-maximise-your-earnings-in-2026",
-            "checkedOn": "2026-11-28",
-            "verified": false
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/additional-upi-neucoins-infinity.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 0.5,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "monthlyCap": 500.0,
+          "note": "0.5% as NeuCoins on any UPI app. All UPI NeuCoins together are capped at 500 a calendar month. No NeuCoins on education paid through apps.",
+          "source": {
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/additional-upi-neucoins-infinity.pdf",
+            "checkedOn": "2026-11-30",
+            "verified": true
           }
         }
-      ]
+      ],
+      "source": {
+        "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
+        "checkedOn": "2026-11-30",
+        "verified": true
+      },
+      "annualFee": 1499.0,
+      "milestones": [
+        {
+          "spend": 300000.0,
+          "kind": "FEE_WAIVER",
+          "note": "Renewal fee waived at ₹3 lakh spend in the anniversary year."
+        }
+      ],
+      "pointValueRupees": 1.0,
+      "pointProgramme": "Tata NeuCoins"
     },
     {
       "id": "kiwi_neon_rupay",
@@ -139,7 +182,13 @@
         "FUEL",
         "RENT",
         "GOVERNMENT",
-        "GAMBLING"
+        "GAMBLING",
+        "FINANCIAL",
+        "INSURANCE",
+        "JEWELLERY",
+        "EDUCATION",
+        "UTILITIES",
+        "TELECOM"
       ],
       "upiRules": [
         {
@@ -150,10 +199,10 @@
           "modes": [
             "SCAN"
           ],
-          "note": "Neon pays 2% on Scan & Pay, rising to 3% at ₹50k, 4% at ₹1L and 5% at ₹1.5L spend in the membership year. Each step tops up earlier spend to the new rate. Monthly cashback is capped at 1% of the credit limit; milestone top-ups don't count toward it.",
+          "note": "Neon pays 2% on Scan & Pay. At ₹50k, ₹1L and ₹1.5L of spend in the membership year a milestone tops the year's spend up to 3%, 4% and 5%. Monthly cashback is capped at 1% of the credit limit (resets on the 1st); milestone top-ups don't count toward it. Kiwis count per full ₹100.",
           "source": {
             "url": "https://gokiwi.in/neon/neon2",
-            "checkedOn": "2026-11-29",
+            "checkedOn": "2026-11-30",
             "verified": true
           },
           "tiers": [
@@ -170,7 +219,8 @@
               "ratePercent": 5.0
             }
           ],
-          "tiersRetroactive": true
+          "tiersRetroactive": true,
+          "minAmount": 100.0
         },
         {
           "ratePercent": 0.5,
@@ -180,17 +230,18 @@
           "modes": [
             "HANDOFF"
           ],
-          "note": "Payments opened from another app count as online spends.",
+          "note": "Payments opened from another app count as online spends. Kiwis count per full ₹100.",
           "source": {
             "url": "https://gokiwi.in/neon/neon2",
-            "checkedOn": "2026-11-29",
+            "checkedOn": "2026-11-30",
             "verified": true
-          }
+          },
+          "minAmount": 100.0
         }
       ],
       "source": {
         "url": "https://gokiwi.in/neon/neon2",
-        "checkedOn": "2026-11-29",
+        "checkedOn": "2026-11-30",
         "verified": true
       },
       "annualFee": 999.0
@@ -218,7 +269,7 @@
           "note": "3 reward points per ₹150 on UPI, worth ₹0.25 each. No UPI rewards on fuel, insurance or EMI.",
           "source": {
             "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/FIRST-Power-plus-Product-Guide-26th-Sept.pdf",
-            "checkedOn": "2026-11-29",
+            "checkedOn": "2026-11-30",
             "verified": true
           }
         },
@@ -234,17 +285,17 @@
           ],
           "minAmount": 150.0,
           "monthlyCap": 100.0,
-          "note": "30X points on grocery and utility shops by MCC, up to 400 points (₹100) a month. The guide lists this by shop type; that it applies to UPI is our reading.",
+          "note": "30X points on grocery and utility shops by MCC, up to 400 points (₹100) a month for grocery and utility together. The guide lists this by shop type; that it applies to UPI is our reading.",
           "source": {
             "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/FIRST-Power-plus-Product-Guide-26th-Sept.pdf",
-            "checkedOn": "2026-11-29",
+            "checkedOn": "2026-11-30",
             "verified": false
           }
         }
       ],
       "source": {
         "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/FIRST-Power-plus-Product-Guide-26th-Sept.pdf",
-        "checkedOn": "2026-11-29",
+        "checkedOn": "2026-11-30",
         "verified": true
       },
       "annualFee": 499.0,
@@ -275,24 +326,24 @@
             "SCAN",
             "HANDOFF"
           ],
-          "note": "UPI earns core points only: 3 per ₹100, valued here at ₹0.25 each. The point value isn't confirmed.",
+          "note": "UPI earns core points: 3 per ₹100, redeemable as cashback at ₹0.25 each. The 5X dining, travel and online categories (5,000 points a statement cycle) aren't confirmed for UPI, so they aren't counted.",
           "source": {
-            "url": "https://cardinsider.com/bob-eterna-credit-card-now-rupay/",
-            "checkedOn": "2026-11-29",
-            "verified": false
+            "url": "https://www.bobcard.co.in/credit-card-types/eterna",
+            "checkedOn": "2026-11-30",
+            "verified": true
           }
         }
       ],
       "source": {
-        "url": "https://cardinsider.com/bob-eterna-credit-card-now-rupay/",
-        "checkedOn": "2026-11-28",
-        "verified": false
+        "url": "https://www.bobcard.co.in/credit-card-types/eterna",
+        "checkedOn": "2026-11-30",
+        "verified": true
       },
       "milestones": [
         {
           "spend": 250000.0,
           "kind": "FEE_WAIVER",
-          "note": "Fee reversed at ₹2.5L spend in the card year."
+          "note": "₹0 first-year fee from 1 Sep 2026; the ₹2,499 fee is waived at ₹2.5L spend in the previous card year."
         },
         {
           "spend": 500000.0,
@@ -302,7 +353,8 @@
         }
       ],
       "pointValueRupees": 0.25,
-      "pointProgramme": "BOBCARD Rewards"
+      "pointProgramme": "BOBCARD Rewards",
+      "annualFee": 2499.0
     },
     {
       "id": "hdfc_upi_rupay",
