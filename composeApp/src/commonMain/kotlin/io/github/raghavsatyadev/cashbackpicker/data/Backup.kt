@@ -64,7 +64,8 @@ class BackupService(
         wallet = wallet.wallet.value,
         payments = payments.payments.value,
         settings = settings.settings.value,
-        pending = pending.pending.value,
+        // Alert text stays on this phone; the file carries only the parsed fields.
+        pending = pending.pending.value.map { it.copy(text = null) },
       )
     )
 

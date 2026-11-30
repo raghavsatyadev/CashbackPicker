@@ -81,7 +81,7 @@ class HomeViewModel(
           paymentsThisMonth = thisMonth.size,
           recent = payments.take(RECENT).toImmutableList(),
           walletEmpty = wallet.cards.isEmpty() && wallet.apps.isEmpty(),
-          pending = pending.toImmutableList(),
+          pending = pending.sortedByDescending { it.atEpochMs }.toImmutableList(),
           cards =
             wallet.cards
               .mapNotNull { owned ->

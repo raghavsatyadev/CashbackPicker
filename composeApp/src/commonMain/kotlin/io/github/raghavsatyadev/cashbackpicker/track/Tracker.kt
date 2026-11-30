@@ -16,17 +16,20 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.builtins.ListSerializer
 
-/** Alerts waiting for "Is this yours?". Only parsed fields are kept, never the alert text. */
+/**
+ * Alerts waiting for "Is this yours?", newest first. Each keeps its alert text only until it is
+ * logged or dismissed (see [PendingTxn.text]).
+ */
 class PendingStore(settings: Settings) {
   private val slot = JsonSlot(settings, "pending.v1", ListSerializer(PendingTxn.serializer()), emptyList())
   val pending: StateFlow<List<PendingTxn>> = slot.flow
 
-  fun add(t: PendingTxn) = slot.update { (listOf(t) + it).take(MAX_KEPT) }
+  fun add(t: PendingTxn) = slot.update { (listOf(t) + it).sortedByDescending { p -> p.atEpochMs }.take(MAX_KEPT) }
 
   fun remove(id: String) = slot.update { list -> list.filterNot { it.id == id } }
 
   /** Restore: swaps the whole review queue. */
-  fun replaceAll(list: List<PendingTxn>) = slot.update { list.take(MAX_KEPT) }
+  fun replaceAll(list: List<PendingTxn>) = slot.update { list.sortedByDescending { it.atEpochMs }.take(MAX_KEPT) }
 
   private companion object {
     const val MAX_KEPT = 200
@@ -80,7 +83,7 @@ class Tracker(
           IngestResult.LOGGED
         }
         is Decision.Review -> {
-          pendingStore.add(Tracking.toPending(parsed, decision.suggestedCardId, newId(parsed.atEpochMs)))
+          pendingStore.add(Tracking.toPending(parsed, decision.suggestedCardId, newId(parsed.atEpochMs), alert.sender, alert.text))
           IngestResult.REVIEW
         }
         Decision.Duplicate -> IngestResult.DUPLICATE

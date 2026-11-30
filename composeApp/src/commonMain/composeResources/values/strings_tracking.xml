@@ -13,6 +13,13 @@
   <string name="track_review_confirm">Log on this card</string>
   <string name="track_review_dismiss">Not mine</string>
   <string name="track_review_learn">We'll remember the last four digits and log the next ones on their own.</string>
+  <string name="track_review_today">Today, %1$s</string>
+  <string name="track_review_yesterday">Yesterday, %1$s</string>
+  <string name="track_review_days_ago">%1$s days ago · %2$s</string>
+  <string name="track_review_position">%1$s of %2$s, newest first</string>
+  <string name="track_review_alert_from">Alert from %1$s</string>
+  <string name="track_review_alert">Alert</string>
+  <string name="track_review_no_text">Alert text wasn't kept for this one.</string>
   <string name="track_paid_elsewhere">Paid elsewhere</string>
   <string name="track_manual_title">Add a card payment</string>
   <string name="track_manual_body">Paid with a card outside CashbackPicker? Add it so caps and milestones stay right.</string>

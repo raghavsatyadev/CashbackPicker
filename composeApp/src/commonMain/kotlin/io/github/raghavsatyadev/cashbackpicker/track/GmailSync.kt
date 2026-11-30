@@ -12,7 +12,7 @@ data class MailConfig(val baseUrl: String) {
   val enabled: Boolean get() = baseUrl.isNotBlank()
 }
 
-/** One mail as the client hands it over. Only parsed fields outlive [GmailSync.run]. */
+/** One mail as the client hands it over. Only parsed fields outlive [GmailSync.run], plus the text of a mail left for review (dropped once reviewed). */
 data class MailItem(val from: String, val subject: String, val body: String, val atEpochMs: Long)
 
 /** `gmail.readonly`: sign in, list message ids newer than a time, read one message. */

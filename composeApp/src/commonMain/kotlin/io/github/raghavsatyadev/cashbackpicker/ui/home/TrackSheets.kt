@@ -57,11 +57,15 @@ import io.github.raghavsatyadev.cashbackpicker.resources.track_paid_elsewhere
 import io.github.raghavsatyadev.cashbackpicker.resources.track_pending_body
 import io.github.raghavsatyadev.cashbackpicker.resources.track_pending_review
 import io.github.raghavsatyadev.cashbackpicker.resources.track_pending_title
+import io.github.raghavsatyadev.cashbackpicker.resources.track_review_alert
+import io.github.raghavsatyadev.cashbackpicker.resources.track_review_alert_from
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_card
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_confirm
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_dismiss
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_ending
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_learn
+import io.github.raghavsatyadev.cashbackpicker.resources.track_review_no_text
+import io.github.raghavsatyadev.cashbackpicker.resources.track_review_position
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_title
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_unknown_card
 import io.github.raghavsatyadev.cashbackpicker.resources.track_source_email
@@ -72,6 +76,7 @@ import io.github.raghavsatyadev.cashbackpicker.track.PendingTxn
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.RupeeText
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import kotlin.time.Clock
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -95,7 +100,13 @@ internal fun TrackRow(pendingCount: Int, onReview: () -> Unit, onManual: () -> U
         Text(stringResource(Res.string.track_pending_body), style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           Button(onClick = onReview, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.track_pending_review)) }
-          TextButton(onClick = onManual, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.track_paid_elsewhere)) }
+          TextButton(
+            onClick = onManual,
+            shapes = ButtonDefaults.shapes(),
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onTertiaryContainer),
+          ) {
+            Text(stringResource(Res.string.track_paid_elsewhere))
+          }
         }
       }
     }
@@ -121,6 +132,8 @@ internal fun ReviewSheet(
     return
   }
   val haptics = rememberAppHaptics()
+  val now = remember { Clock.System.now().toEpochMilliseconds() }
+  val total = pending.size
   val slide = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
   val enter = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
   val exit = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
@@ -139,12 +152,21 @@ internal fun ReviewSheet(
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         Text(stringResource(Res.string.track_review_title), style = MaterialTheme.typography.headlineSmall)
+        if (total > 1) {
+          Text(
+            stringResource(Res.string.track_review_position, "1", total.toString()),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
         RupeeText(txn.amount, style = MaterialTheme.typography.displaySmall)
+        Text(alertWhen(txn.atEpochMs, now), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(
           listOfNotNull(txn.merchant ?: txn.vpa, stringResource(txn.source.label())).joinToString(" · "),
           style = MaterialTheme.typography.bodyLarge,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        AlertTextBox(txn)
         Text(
           txn.last4?.let { stringResource(Res.string.track_review_ending, it) } ?: stringResource(Res.string.track_review_unknown_card),
           style = MaterialTheme.typography.bodyMedium,
@@ -180,6 +202,29 @@ internal fun ReviewSheet(
           }
         }
       }
+    }
+  }
+}
+
+/** The alert as it arrived, so the user can tell what it was. */
+@Composable
+private fun AlertTextBox(txn: PendingTxn) {
+  Surface(
+    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    shape = MaterialTheme.shapes.medium,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Text(
+        txn.sender?.let { stringResource(Res.string.track_review_alert_from, it) } ?: stringResource(Res.string.track_review_alert),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Text(
+        txn.text ?: stringResource(Res.string.track_review_no_text),
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (txn.text == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+      )
     }
   }
 }

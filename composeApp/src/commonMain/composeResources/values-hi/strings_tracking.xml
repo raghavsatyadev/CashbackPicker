@@ -13,6 +13,13 @@
   <string name="track_review_confirm">इस कार्ड पर दर्ज करें</string>
   <string name="track_review_dismiss">मेरा नहीं</string>
   <string name="track_review_learn">हम आख़िरी चार अंक याद रखेंगे और अगले भुगतान खुद दर्ज करेंगे।</string>
+  <string name="track_review_today">आज, %1$s</string>
+  <string name="track_review_yesterday">कल, %1$s</string>
+  <string name="track_review_days_ago">%1$s दिन पहले · %2$s</string>
+  <string name="track_review_position">%2$s में से %1$s, नए पहले</string>
+  <string name="track_review_alert_from">%1$s से अलर्ट</string>
+  <string name="track_review_alert">अलर्ट</string>
+  <string name="track_review_no_text">इस अलर्ट का टेक्स्ट नहीं रखा गया।</string>
   <string name="track_paid_elsewhere">कहीं और भुगतान किया</string>
   <string name="track_manual_title">कार्ड भुगतान जोड़ें</string>
   <string name="track_manual_body">CashbackPicker के बाहर कार्ड से भुगतान किया? इसे जोड़ें ताकि सीमाएँ और माइलस्टोन सही रहें।</string>

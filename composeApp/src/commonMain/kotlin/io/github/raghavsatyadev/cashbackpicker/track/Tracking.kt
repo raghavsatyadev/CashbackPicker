@@ -22,6 +22,13 @@ data class PendingTxn(
   val source: PaymentSource,
   val confidence: Double,
   val suggestedCardId: String? = null,
+  /** SMS sender ID or notification package, shown with [text]. */
+  val sender: String? = null,
+  /**
+   * The alert as received, so the user can read it while deciding. Kept on the device only while
+   * the alert waits for review; dropped on log or dismiss, and never written to backups.
+   */
+  val text: String? = null,
 )
 
 sealed interface Decision {
@@ -94,8 +101,15 @@ object Tracking {
       dedupeKey = dedupeKey(p),
     )
 
-  fun toPending(p: ParsedTxn, suggested: String?, id: String): PendingTxn =
-    PendingTxn(id, p.atEpochMs, p.amount, p.last4, p.bank, p.merchant, p.vpa, p.source, p.confidence, suggested)
+  fun toPending(p: ParsedTxn, suggested: String?, id: String, sender: String? = null, text: String? = null): PendingTxn =
+    PendingTxn(
+      id, p.atEpochMs, p.amount, p.last4, p.bank, p.merchant, p.vpa, p.source, p.confidence, suggested,
+      sender = sender,
+      text = text?.trim()?.take(MAX_TEXT),
+    )
+
+  /** Longest alert text kept for review; SMS fit easily, long mails are cut. */
+  const val MAX_TEXT = 1_000
 
   /** A confirmed review: logged on [cardId], with the alert's last four remembered for next time. */
   fun confirm(t: PendingTxn, cardId: String): LoggedPayment =
