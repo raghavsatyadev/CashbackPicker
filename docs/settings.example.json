@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/raghavsatyadev/CashbackPicker/master/docs/settings.schema.json",
+  "schemaVersion": 1,
+  "app": "cashbackpicker",
+  "settings": {
+    "hapticsOn": true,
+    "reminders": {
+      "billDue": true,
+      "capUsedUp": true
+    }
+  },
+  "wallet": {
+    "apps": [
+      {
+        "appId": "gpay",
+        "bankRatePercent": null,
+        "peopleToo": false
+      }
+    ]
+  }
+}

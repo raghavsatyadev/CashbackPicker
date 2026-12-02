@@ -37,6 +37,7 @@ val appModule = module {
   // MailConfig comes from the app module (BuildConfig GMAIL_API_URL; blank in release).
   single { io.github.raghavsatyadev.cashbackpicker.track.GmailSync(get(), io.github.raghavsatyadev.cashbackpicker.track.createMailClient(get(), get()), get(), get()) }
   single { io.github.raghavsatyadev.cashbackpicker.data.BackupService(get(), get(), get(), get()) }
+  single { io.github.raghavsatyadev.cashbackpicker.data.SettingsTransfer(get(), get()) }
   viewModel { params -> RecommendViewModel(params.get(), get(), get(), get()) }
   viewModel { HomeViewModel(get(), get(), get(), get(), get()) }
   viewModel { WalletViewModel(get(), get(), get()) }

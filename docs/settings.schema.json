@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/raghavsatyadev/CashbackPicker/master/docs/settings.schema.json",
+  "title": "CashbackPicker settings and wallet",
+  "description": "Every CashbackPicker setting plus the user's wallet (cards, UPI apps, overrides). Import is a patch: settings, settings.reminders and settings.tracking merge field by field; each wallet field present replaces that whole list or map. Unknown keys are reported in settings-import.result.json and ignored. Payment history and pending transactions are not part of this file; use the in-app Backup for those.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "app": {
+      "const": "cashbackpicker"
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "onboardingDone": {
+          "type": "boolean"
+        },
+        "useWallpaperColours": {
+          "type": "boolean"
+        },
+        "hapticsOn": {
+          "type": "boolean"
+        },
+        "scanExplained": {
+          "type": "boolean",
+          "description": "The camera explainer was shown before the first scan."
+        },
+        "reminders": {
+          "type": "object",
+          "description": "Opt-in reminders, all off by default.",
+          "properties": {
+            "billDue": {
+              "type": "boolean"
+            },
+            "nearMilestone": {
+              "type": "boolean"
+            },
+            "feeWaiverAtRisk": {
+              "type": "boolean"
+            },
+            "capUsedUp": {
+              "type": "boolean"
+            },
+            "spentNudge": {
+              "type": "boolean"
+            }
+          }
+        },
+        "tracking": {
+          "type": "object",
+          "description": "Outside-spend sources. Turning one on still needs its Android permission (SMS, notification access) granted.",
+          "properties": {
+            "sms": {
+              "type": "boolean"
+            },
+            "notifications": {
+              "type": "boolean"
+            },
+            "gmail": {
+              "type": "boolean"
+            },
+            "smsBackfilledAt": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "gmailSyncedAt": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "scanCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tilePrompted": {
+          "type": "boolean"
+        },
+        "streakCelebrated": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "wallet": {
+      "type": "object",
+      "properties": {
+        "cards": {
+          "type": "array",
+          "description": "Cards the user owns, by catalogue id (or a custom_ id from customCards).",
+          "items": {
+            "type": "object",
+            "required": [
+              "cardId"
+            ],
+            "properties": {
+              "cardId": {
+                "type": "string"
+              },
+              "userRatePercent": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "yearStartMonth": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 12
+              },
+              "spentElsewhere": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "spentElsewhereYear": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}$"
+              },
+              "statementDay": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 28
+              },
+              "dueDay": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 28
+              },
+              "pointValueOverride": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "nickname": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "last4": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}$"
+              },
+              "formerIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "apps": {
+          "type": "array",
+          "description": "UPI apps the user uses.",
+          "items": {
+            "type": "object",
+            "required": [
+              "appId"
+            ],
+            "properties": {
+              "appId": {
+                "type": "string"
+              },
+              "bankRatePercent": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "peopleToo": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "payeeOverrides": {
+          "type": "object",
+          "description": "Lower-case VPA to SHOP or PERSON.",
+          "additionalProperties": {
+            "enum": [
+              "SHOP",
+              "PERSON"
+            ]
+          }
+        },
+        "categoryOverrides": {
+          "type": "object",
+          "description": "Lower-case VPA to category.",
+          "additionalProperties": {
+            "enum": [
+              "TRAVEL",
+              "FUEL",
+              "GROCERY",
+              "DINING",
+              "UTILITIES",
+              "TELECOM",
+              "INSURANCE",
+              "GOVERNMENT",
+              "EDUCATION",
+              "RENT",
+              "FINANCIAL",
+              "GAMBLING",
+              "HEALTH",
+              "SHOPPING",
+              "ELECTRONICS",
+              "JEWELLERY",
+              "ENTERTAINMENT",
+              "SERVICES",
+              "OTHER"
+            ]
+          }
+        },
+        "customCards": {
+          "type": "array",
+          "description": "Cards built by the user; same shape as a catalogue card (id must start with custom_). Export one from the app to see the full shape.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "issuer"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -3,10 +3,13 @@ package io.github.raghavsatyadev.cashbackpicker
 import android.app.Application
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogConfig
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncWorker
+import io.github.raghavsatyadev.cashbackpicker.data.SettingsTransfer
 import io.github.raghavsatyadev.cashbackpicker.di.appModule
 import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderWorker
 import io.github.raghavsatyadev.cashbackpicker.widget.WidgetRefresher
+import kotlinx.coroutines.MainScope
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 
@@ -21,6 +24,10 @@ class CashbackApp : Application() {
       androidContext(this@CashbackApp)
       modules(appModule, buildModule)
     }
+    val transfer = GlobalContext.get().get<SettingsTransfer>()
+    registerActivityLifecycleCallbacks(
+      AgentSettingsDrop(this, MainScope(), { transfer.exportJson() }, { transfer.importJson(it) })
+    )
     CatalogSyncWorker.schedule(this)
     ReminderWorker.schedule(this)
     WidgetRefresher.start(this)
