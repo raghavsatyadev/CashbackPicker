@@ -6,7 +6,6 @@
     "onboardingDone": false,
     "useWallpaperColours": false,
     "hapticsOn": true,
-    "scanExplained": false,
     "reminders": {
       "billDue": false,
       "nearMilestone": false,
@@ -17,13 +16,8 @@
     "tracking": {
       "sms": false,
       "notifications": false,
-      "gmail": false,
-      "smsBackfilledAt": null,
-      "gmailSyncedAt": null
-    },
-    "scanCount": 0,
-    "tilePrompted": false,
-    "streakCelebrated": 0
+      "gmail": false
+    }
   },
   "wallet": {
     "cards": [],
