@@ -202,7 +202,7 @@ private fun Hero(card: CardProduct, state: CardDetailUiState, onPointValue: (Dou
       Text(card.issuer, style = MaterialTheme.typography.titleMedium)
       Text(
         listOf(
-            card.annualFee?.let { stringResource(Res.string.detail_fee, formatRupees(it, paise = false)) }
+            card.feeWithGst?.let { stringResource(Res.string.detail_fee, formatRupees(it, paise = false)) }
               ?: stringResource(Res.string.detail_fee_free),
             card.pointProgramme?.let { stringResource(Res.string.detail_points, it) }
               ?: stringResource(Res.string.detail_points_cashback),

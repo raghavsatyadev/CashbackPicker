@@ -2,7 +2,7 @@
 <resources>
   <!-- Card detail -->
   <string name="detail_open">कार्ड की जानकारी</string>
-  <string name="detail_fee">सालाना फ़ीस %1$s</string>
+  <string name="detail_fee">सालाना फ़ीस %1$s (GST सहित)</string>
   <string name="detail_fee_free">लाइफ़टाइम फ़्री</string>
   <string name="detail_points">%1$s कमाता है</string>
   <string name="detail_points_cashback">सीधा कैशबैक</string>

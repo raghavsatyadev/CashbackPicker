@@ -28,7 +28,7 @@ data class WhatIfCard(
   val artColor: String?,
   /** Cashback the card would have paid, caps and tiers included. */
   val wouldEarn: Double,
-  /** Yearly fee before GST; null for lifetime free. */
+  /** Yearly fee with 18% GST; null for lifetime free. */
   val annualFee: Double?,
   /** The fee's share of the period, so a ₹500 card isn't compared as if free. */
   val feeForPeriod: Double,
@@ -152,8 +152,8 @@ object WhatIf {
       network = card.network,
       artColor = card.artColor,
       wouldEarn = earned,
-      annualFee = card.annualFee,
-      feeForPeriod = (card.annualFee ?: 0.0) * days / 365.0,
+      annualFee = card.feeWithGst,
+      feeForPeriod = (card.feeWithGst ?: 0.0) * days / 365.0,
       paymentsEarning = earning,
       approx = approx,
     )

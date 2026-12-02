@@ -2,7 +2,7 @@
 <resources>
   <!-- Card detail -->
   <string name="detail_open">Card details</string>
-  <string name="detail_fee">Annual fee %1$s</string>
+  <string name="detail_fee">Annual fee %1$s incl. GST</string>
   <string name="detail_fee_free">Lifetime free</string>
   <string name="detail_points">Earns %1$s</string>
   <string name="detail_points_cashback">Straight cashback</string>

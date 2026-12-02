@@ -17,7 +17,7 @@
   <string name="smart_net_title">Net this card year</string>
   <string name="smart_net_rewards">Rewards logged: %1$s</string>
   <string name="smart_net_bonuses">Milestone bonuses: %1$s</string>
-  <string name="smart_net_fee">Annual fee (before GST): −%1$s</string>
+  <string name="smart_net_fee">Annual fee (incl. 18% GST): −%1$s</string>
   <string name="smart_net_waived">Fee waived: +%1$s</string>
   <string name="smart_net_waiver_left">Spend %1$s more this card year to get the fee back.</string>
   <string name="smart_net_formula">Net = rewards − fee (+ fee back when waived)</string>
@@ -28,7 +28,7 @@
   <string name="whatif_header">Cards you don't have would have earned up to %1$s on your last %2$s days</string>
   <string name="whatif_actual">You earned %1$s on %2$s shop payments (%3$s spent).</string>
   <string name="whatif_row_earned">%1$s back on %2$s payments</string>
-  <string name="whatif_row_fee">Fee share %1$s of %2$s a year (before GST)</string>
+  <string name="whatif_row_fee">Fee share %1$s of %2$s a year (incl. 18% GST)</string>
   <string name="whatif_row_free">Lifetime free</string>
   <string name="whatif_row_net">Net %1$s</string>
   <string name="whatif_neutral">Neutral ranking: net of each card's fee share, then name. No affiliate links, no sponsored cards. Tap a card to see the rules behind its figure.</string>

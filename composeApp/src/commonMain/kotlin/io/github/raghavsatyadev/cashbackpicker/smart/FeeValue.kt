@@ -7,7 +7,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.MilestoneKind
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 
-/** What an owned card is worth this card year once its fee is counted. Fee is before GST. */
+/** What an owned card is worth this card year once its fee is counted. Fee includes 18% GST. */
 @Immutable
 data class FeeValue(
   /** Cashback logged on the card this card year. */
@@ -31,7 +31,7 @@ object FeeValues {
     val rewards = payments.filter { it.cardId == card.id && it.month >= start && it.atEpochMs <= nowMs }.sumOf { it.earned }
     val spent = Milestones.yearSpend(listOf(owned), payments, nowMs)[card.id] ?: 0.0
     val bonuses = card.milestones.filter { it.kind == MilestoneKind.BONUS && spent >= it.spend }.sumOf { it.valueRupees ?: 0.0 }
-    val fee = card.annualFee ?: 0.0
+    val fee = card.feeWithGst ?: 0.0
     val waiver = card.milestones.filter { it.kind == MilestoneKind.FEE_WAIVER }.minByOrNull { it.spend }
     val waived = fee > 0.0 && waiver != null && spent >= waiver.spend
     val left = if (fee > 0.0 && waiver != null && !waived) waiver.spend - spent else null
