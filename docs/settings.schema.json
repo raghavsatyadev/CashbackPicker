@@ -6,71 +6,88 @@
   "type": "object",
   "properties": {
     "$schema": {
+      "description": "Optional link to this schema; the app ignores it.",
       "type": "string"
     },
     "schemaVersion": {
+      "description": "Format version of this file; 1.",
       "const": 1
     },
     "app": {
+      "description": "Which app the file is for; must be \"cashbackpicker\" when present.",
       "const": "cashbackpicker"
     },
     "settings": {
+      "description": "App preferences. Merges field by field; reminders and tracking merge per sub-field.",
       "type": "object",
       "properties": {
         "onboardingDone": {
+          "description": "First-run setup is finished; false shows it again on next start. Default false.",
           "type": "boolean"
         },
         "useWallpaperColours": {
+          "description": "Colour the app from the phone wallpaper (Android 12+) instead of the app's own colours. Default false.",
           "type": "boolean"
         },
         "hapticsOn": {
+          "description": "Vibrate lightly on taps and picks. Default true.",
           "type": "boolean"
         },
         "scanExplained": {
-          "type": "boolean",
-          "description": "The camera explainer was shown before the first scan."
+          "description": "Set by the app: the camera explainer was shown before the first scan. Default false.",
+          "type": "boolean"
         },
         "reminders": {
+          "description": "Opt-in reminder notifications; each is off until turned on.",
           "type": "object",
-          "description": "Opt-in reminders, all off by default.",
           "properties": {
             "billDue": {
+              "description": "Remind before a card's bill due date (set dueDay on the card). Default false.",
               "type": "boolean"
             },
             "nearMilestone": {
+              "description": "Tell when a card is close to a spend milestone bonus. Default false.",
               "type": "boolean"
             },
             "feeWaiverAtRisk": {
+              "description": "Warn when a card may miss the spend needed to waive its annual fee. Default false.",
               "type": "boolean"
             },
             "capUsedUp": {
+              "description": "Tell when a card's cashback cap for the period is used up. Default false.",
               "type": "boolean"
             },
             "spentNudge": {
+              "description": "Monthly nudge to update 'spent elsewhere' on each card. Default false.",
               "type": "boolean"
             }
           }
         },
         "tracking": {
+          "description": "Sources the app reads card spends from, all parsed on the phone only. Each needs its Android permission or sign-in, granted in the app.",
           "type": "object",
-          "description": "Outside-spend sources. Turning one on still needs its Android permission (SMS, notification access) granted.",
           "properties": {
             "sms": {
+              "description": "Read bank SMS alerts to log card spends. Needs the SMS permission. Default false.",
               "type": "boolean"
             },
             "notifications": {
+              "description": "Read bank app notifications to log card spends. Needs notification access. Default false.",
               "type": "boolean"
             },
             "gmail": {
+              "description": "Read bank alert emails in Gmail to log card spends. Needs a Gmail sign-in in the app. Default false.",
               "type": "boolean"
             },
             "smsBackfilledAt": {
+              "description": "Set by the app: epoch ms of the last SMS backfill. Leave out. Default null.",
               "type": [
                 "integer",
                 "null"
               ]
             },
             "gmailSyncedAt": {
+              "description": "Set by the app: epoch ms of the last Gmail sync. Leave out. Default null.",
               "type": [
                 "integer",
                 "null"
@@ -79,19 +96,23 @@
           }
         },
         "scanCount": {
+          "description": "Set by the app: successful scans, used to offer the Quick Settings tile once. Leave out. Default 0.",
           "type": "integer",
           "minimum": 0
         },
         "tilePrompted": {
+          "description": "Set by the app: the Quick Settings tile was already offered. Default false.",
           "type": "boolean"
         },
         "streakCelebrated": {
+          "description": "Set by the app: highest best-pick streak already celebrated. Leave out. Default 0.",
           "type": "integer",
           "minimum": 0
         }
       }
     },
     "wallet": {
+      "description": "The cards and UPI apps the user has. Each field present replaces that whole list or map.",
       "type": "object",
       "properties": {
         "cards": {
@@ -104,15 +125,18 @@
             ],
             "properties": {
               "cardId": {
+                "description": "Card id from the app's card catalogue (or a customCards id starting custom_). Export from the app to see ids.",
                 "type": "string"
               },
               "userRatePercent": {
+                "description": "The user's own cashback rate in percent, used when no catalogue rule matches. null = none.",
                 "type": [
                   "number",
                   "null"
                 ]
               },
               "yearStartMonth": {
+                "description": "Month (1-12) the card year starts, i.e. the card's anniversary month. null = January.",
                 "type": [
                   "integer",
                   "null"
@@ -121,12 +145,14 @@
                 "maximum": 12
               },
               "spentElsewhere": {
+                "description": "Rupees spent on this card this card year outside the app, as the user entered it. null = none.",
                 "type": [
                   "number",
                   "null"
                 ]
               },
               "spentElsewhereYear": {
+                "description": "Card year (yyyy-MM of its start) that spentElsewhere belongs to; a stale figure is ignored.",
                 "type": [
                   "string",
                   "null"
@@ -134,6 +160,7 @@
                 "pattern": "^\\d{4}-\\d{2}$"
               },
               "statementDay": {
+                "description": "Day of month (1-28) the statement is generated. null = calendar months.",
                 "type": [
                   "integer",
                   "null"
@@ -142,6 +169,7 @@
                 "maximum": 28
               },
               "dueDay": {
+                "description": "Day of month (1-28) the bill is due, for the billDue reminder. null = unknown.",
                 "type": [
                   "integer",
                   "null"
@@ -150,18 +178,21 @@
                 "maximum": 28
               },
               "pointValueOverride": {
+                "description": "The user's own rupee value per reward point, instead of the catalogue's. null = catalogue value.",
                 "type": [
                   "number",
                   "null"
                 ]
               },
               "nickname": {
+                "description": "Name shown instead of the card's catalogue name. null = catalogue name.",
                 "type": [
                   "string",
                   "null"
                 ]
               },
               "last4": {
+                "description": "Last four digits on the card, only to match bank alerts. Never the full number. null = unknown.",
                 "type": [
                   "string",
                   "null"
@@ -169,6 +200,7 @@
                 "pattern": "^\\d{4}$"
               },
               "formerIds": {
+                "description": "Card ids the user switched from; their logged spend still counts this card year. Default [].",
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -187,15 +219,18 @@
             ],
             "properties": {
               "appId": {
+                "description": "UPI app id: gpay, phonepe, paytm, bhim, cred, amazonpay, mobikwik, tataneu, kiwi or supermoney.",
                 "type": "string"
               },
               "bankRatePercent": {
+                "description": "Cashback in percent this app pays on bank-account UPI, as the user sees it. null = none.",
                 "type": [
                   "number",
                   "null"
                 ]
               },
               "peopleToo": {
+                "description": "That cashback also applies to payments to people, not only shops. Default false.",
                 "type": "boolean"
               }
             }

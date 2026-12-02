@@ -1,0 +1,51 @@
+{
+  "$schema": "https://raw.githubusercontent.com/raghavsatyadev/CashbackPicker/master/docs/settings.schema.json",
+  "schemaVersion": 1,
+  "app": "cashbackpicker",
+  "settings": {
+    "onboardingDone": false,
+    "useWallpaperColours": false,
+    "hapticsOn": true,
+    "scanExplained": false,
+    "reminders": {
+      "billDue": false,
+      "nearMilestone": false,
+      "feeWaiverAtRisk": false,
+      "capUsedUp": false,
+      "spentNudge": false
+    },
+    "tracking": {
+      "sms": false,
+      "notifications": false,
+      "gmail": false,
+      "smsBackfilledAt": null,
+      "gmailSyncedAt": null
+    },
+    "scanCount": 0,
+    "tilePrompted": false,
+    "streakCelebrated": 0
+  },
+  "wallet": {
+    "cards": [],
+    "apps": [
+      {
+        "appId": "cred",
+        "bankRatePercent": null,
+        "peopleToo": false
+      },
+      {
+        "appId": "amazonpay",
+        "bankRatePercent": null,
+        "peopleToo": false
+      },
+      {
+        "appId": "kiwi",
+        "bankRatePercent": null,
+        "peopleToo": false
+      }
+    ],
+    "payeeOverrides": {},
+    "categoryOverrides": {},
+    "customCards": []
+  }
+}

@@ -1,8 +1,15 @@
 # Settings for AI agents
 
 Every CashbackPicker setting lives in one JSON file. The format is
-[settings.schema.json](settings.schema.json); [settings.example.json](settings.example.json) is a
-full example. CashbackPicker is offline and has no account, so this file is the whole configuration.
+[settings.schema.json](settings.schema.json); [settings.example.json](settings.example.json) is an
+example. CashbackPicker is offline and has no account, so this file is the whole configuration.
+
+The schema describes every setting: what it does, its allowed values and its default.
+[settings.defaults.json](settings.defaults.json) has the settings at their fresh-install values, a
+starting point to fill in. Importing a file overwrites every setting it lists, so use the defaults
+file whole only on a fresh install; on an install already in use, start from `settings.current.json`
+or send only the settings to change. On a fresh install, open the app once first so its settings
+folder exists.
 
 Besides settings, the file carries the wallet (owned cards, UPI apps, payee and category
 overrides, custom cards), so an agent can set up the whole app. Payment history stays out; use the
