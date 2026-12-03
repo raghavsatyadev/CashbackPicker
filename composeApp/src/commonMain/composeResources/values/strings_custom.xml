@@ -22,7 +22,7 @@
   <string name="custom_period_cycle">Statement cycle</string>
   <string name="custom_period_year">Card year</string>
   <string name="custom_excluded">No reward on</string>
-  <string name="custom_fee">Annual fee (optional)</string>
+  <string name="custom_fee">Annual fee before GST (optional)</string>
   <string name="custom_save">Save card</string>
   <string name="custom_delete">Delete card</string>
 </resources>

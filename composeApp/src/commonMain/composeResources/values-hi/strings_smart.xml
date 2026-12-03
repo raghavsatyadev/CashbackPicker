@@ -17,7 +17,7 @@
   <string name="smart_net_title">इस कार्ड-वर्ष का शुद्ध लाभ</string>
   <string name="smart_net_rewards">दर्ज इनाम: %1$s</string>
   <string name="smart_net_bonuses">माइलस्टोन बोनस: %1$s</string>
-  <string name="smart_net_fee">सालाना फ़ीस (GST से पहले): −%1$s</string>
+  <string name="smart_net_fee">सालाना फ़ीस (18% GST सहित): −%1$s</string>
   <string name="smart_net_waived">फ़ीस माफ़: +%1$s</string>
   <string name="smart_net_waiver_left">फ़ीस वापस पाने के लिए इस कार्ड-वर्ष %1$s और खर्च करें।</string>
   <string name="smart_net_formula">शुद्ध = इनाम − फ़ीस (+ माफ़ होने पर फ़ीस वापस)</string>
@@ -28,7 +28,7 @@
   <string name="whatif_header">जो कार्ड आपके पास नहीं हैं, वे पिछले %2$s दिनों में %1$s तक कमा सकते थे</string>
   <string name="whatif_actual">आपने %2$s दुकान भुगतानों पर %1$s कमाए (%3$s खर्च)।</string>
   <string name="whatif_row_earned">%2$s भुगतानों पर %1$s वापस</string>
-  <string name="whatif_row_fee">फ़ीस का हिस्सा %1$s, सालाना %2$s में से (GST से पहले)</string>
+  <string name="whatif_row_fee">फ़ीस का हिस्सा %1$s, सालाना %2$s में से (18% GST सहित)</string>
   <string name="whatif_row_free">लाइफ़टाइम फ़्री</string>
   <string name="whatif_row_net">शुद्ध %1$s</string>
   <string name="whatif_neutral">निष्पक्ष क्रम: हर कार्ड के फ़ीस हिस्से के बाद का शुद्ध लाभ, फिर नाम। कोई affiliate लिंक नहीं, कोई प्रायोजित कार्ड नहीं। किसी आँकड़े के पीछे के नियम देखने के लिए कार्ड पर टैप करें।</string>

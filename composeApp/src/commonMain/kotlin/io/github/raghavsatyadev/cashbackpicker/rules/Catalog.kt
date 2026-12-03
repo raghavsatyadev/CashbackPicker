@@ -92,7 +92,16 @@ data class CardProduct(
   val group: String? = null,
   /** Short name of this version inside its group, e.g. "Infinity" or "Neon membership". */
   val variant: String? = null,
-)
+) {
+  /** What the user actually pays a year: [annualFee] plus 18% GST. Null for lifetime free. */
+  val feeWithGst: Double?
+    get() = annualFee?.let { it * (1 + GST_RATE) }
+
+  companion object {
+    /** GST on Indian card fees. */
+    const val GST_RATE = 0.18
+  }
+}
 
 /** How a group's versions relate: pick one, or a base card with an optional paid add-on. */
 @Serializable

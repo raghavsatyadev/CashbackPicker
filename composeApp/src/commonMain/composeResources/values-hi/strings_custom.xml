@@ -21,7 +21,7 @@
   <string name="custom_period_cycle">स्टेटमेंट साइकिल</string>
   <string name="custom_period_year">कार्ड वर्ष</string>
   <string name="custom_excluded">इन पर रिवॉर्ड नहीं</string>
-  <string name="custom_fee">सालाना फ़ीस (वैकल्पिक)</string>
+  <string name="custom_fee">सालाना फ़ीस, GST से पहले (वैकल्पिक)</string>
   <string name="custom_save">कार्ड सेव करें</string>
   <string name="custom_delete">कार्ड हटाएँ</string>
 </resources>
