@@ -133,9 +133,11 @@ fun App(bridge: PlatformBridge) {
       // A rail root has no back arrow: the rail is how you leave it.
       @Composable
       fun RailRoot(route: NavKey, content: @Composable () -> Unit) {
-        val i = backStack.indexOf(route)
-        // -1: the tab was just swapped out and is animating away; it was a root, so no back arrow.
-        CompositionLocalProvider(LocalShowBack provides !(railNow.value && (i == 1 || i == -1)), content)
+        // Latch the last in-stack index: a route leaving the stack reads -1 while it animates out,
+        // and must keep the arrow it had (a tab swapped out had none; Settings -> Wallet popping had one).
+        val last = remember { IntArray(1) { backStack.indexOf(route) } }
+        backStack.indexOf(route).let { if (it >= 0) last[0] = it }
+        CompositionLocalProvider(LocalShowBack provides !(railNow.value && last[0] == 1), content)
       }
       Row(
         Modifier.fillMaxSize().appShortcuts(
