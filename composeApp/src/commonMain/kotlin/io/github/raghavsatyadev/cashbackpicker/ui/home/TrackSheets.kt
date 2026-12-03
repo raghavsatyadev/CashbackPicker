@@ -308,7 +308,7 @@ private fun CardPicker(cards: ImmutableList<CardChoice>, picked: String?, title:
             },
         ) {
           Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            CardArt(c.name, c.issuer, c.network, c.artColor, width = 104.dp, last4 = c.last4)
+            CardArt(c.name, c.issuer, c.network, c.artColor, width = 104.dp, last4 = c.last4, cardId = c.id)
             Text(c.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
           }
         }

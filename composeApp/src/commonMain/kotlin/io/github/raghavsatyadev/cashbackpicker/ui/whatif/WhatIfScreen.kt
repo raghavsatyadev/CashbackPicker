@@ -186,7 +186,7 @@ private fun WhatIfRow(card: WhatIfCard, rank: Int, onClick: () -> Unit, modifier
       horizontalArrangement = Arrangement.spacedBy(16.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      CardArt(card.name, card.issuer, card.network, card.artColor, width = 84.dp)
+      CardArt(card.name, card.issuer, card.network, card.artColor, width = 84.dp, cardId = card.cardId)
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text("$rank. ${card.name}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(

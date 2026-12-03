@@ -84,7 +84,7 @@ object PreviewFixtures {
 
   val tataNeuCard =
     CardProduct(
-      id = "hdfc-tata-neu-infinity",
+      id = "tata_neu_infinity",
       name = "Tata Neu Infinity",
       issuer = "HDFC Bank",
       upiRules =
@@ -248,7 +248,7 @@ object PreviewFixtures {
             cardNetwork = kiwiCard.network,
           ),
           PayOption(
-            key = "rupay:hdfc-tata-neu-infinity:tata-neu:handoff",
+            key = "rupay:tata_neu_infinity:tata-neu:handoff",
             funding = Funding.RUPAY_CREDIT,
             cardId = tataNeuCard.id,
             cardName = tataNeuCard.name,

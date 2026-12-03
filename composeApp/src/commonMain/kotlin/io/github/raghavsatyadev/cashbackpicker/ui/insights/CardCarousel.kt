@@ -93,7 +93,7 @@ internal fun CardCarousel(cards: List<CardInsight>, onCard: (String) -> Unit, mo
         label = "wallet-front",
       ) { card ->
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-          CardArt(card.name, card.issuer, card.network, card.artColor, width = artWidth, sheen = true, last4 = card.last4)
+          CardArt(card.name, card.issuer, card.network, card.artColor, width = artWidth, sheen = true, last4 = card.last4, cardId = card.cardId)
           CardStats(card)
           FilledTonalButton(
             onClick = {
@@ -119,6 +119,7 @@ internal fun CardCarousel(cards: List<CardInsight>, onCard: (String) -> Unit, mo
                 card.artColor,
                 width = artWidth,
                 peekHeight = if (i == rest.lastIndex) PEEK else PEEK + TUCK,
+                cardId = card.cardId,
                 modifier =
                   Modifier.offset(y = y).zIndex(i.toFloat()).clickable(role = Role.Button) {
                     haptics.tick()

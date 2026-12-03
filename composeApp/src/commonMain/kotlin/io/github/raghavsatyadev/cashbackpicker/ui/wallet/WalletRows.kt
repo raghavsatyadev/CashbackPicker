@@ -90,6 +90,7 @@ internal fun CardRow(
         card.artColor,
         width = 72.dp,
         sheen = owned != null,
+        cardId = card.id,
       )
     },
   ) {
