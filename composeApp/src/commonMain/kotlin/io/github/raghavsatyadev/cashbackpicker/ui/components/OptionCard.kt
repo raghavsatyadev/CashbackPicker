@@ -111,6 +111,7 @@ fun OptionCard(
             option.cardArtColor,
             width = if (hero) 84.dp else 64.dp,
             sheen = hero,
+            cardId = option.cardId,
           )
           Spacer(Modifier.width(12.dp))
         }

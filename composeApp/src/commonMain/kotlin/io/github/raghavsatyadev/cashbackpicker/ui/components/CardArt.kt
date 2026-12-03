@@ -40,9 +40,10 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 const val CARD_ASPECT = 1.586f
 
 /**
- * A drawn card face: the catalogue colour (or one derived from the issuer) as a gradient, the issuer
- * and card name, and the network. Never shows a card number. [sheen] sweeps a slow highlight across
- * owned cards; it stops when animations are off.
+ * A card face. Catalogue cards with bundled art ([CardImages]) show the real card, upright; others
+ * get a drawn face: the catalogue colour (or one derived from the issuer) as a gradient, the issuer
+ * and card name, and the network. Never shows a full card number. [sheen] sweeps a slow highlight
+ * across owned cards; it stops when animations are off.
  */
 @Composable
 fun CardArt(
@@ -55,7 +56,13 @@ fun CardArt(
   sheen: Boolean = false,
   last4: String? = null,
   peekHeight: Dp? = null,
+  cardId: String? = null,
 ) {
+  val image = CardImages.forId(cardId)
+  if (image != null) {
+    CardImage(image, name, modifier, width, sheen, last4, peekHeight)
+    return
+  }
   val base = remember(artColor, issuer) { Color(ArtColors.forCard(artColor, issuer).toInt()) }
   // White text is checked against the base in ArtColorsTest; the gradient only darkens from there.
   val ink = Color.White
@@ -121,7 +128,9 @@ fun CardArt(
 private fun CardArtLightPreview() {
   PreviewHost {
     Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      PreviewFixtures.cards.forEach { CardArt(it.name, it.issuer, it.network, it.artColor) }
+      PreviewFixtures.cards.forEach { CardArt(it.name, it.issuer, it.network, it.artColor, cardId = it.id) }
+      // Bundled art in both orientations.
+      CardArt("SUPERMONEY", "Axis Bank", "RuPay", null, cardId = "axis_supermoney_rupay")
     }
   }
 }
@@ -131,7 +140,10 @@ private fun CardArtLightPreview() {
 private fun CardArtDarkLargePreview() {
   PreviewHost(dark = true) {
     val kiwi = PreviewFixtures.kiwiCard
-    CardArt(kiwi.name, kiwi.issuer, kiwi.network, kiwi.artColor, Modifier.padding(16.dp), width = 300.dp, last4 = "4821")
+    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+      CardArt(kiwi.name, kiwi.issuer, kiwi.network, kiwi.artColor, width = 240.dp, last4 = "4821", cardId = kiwi.id)
+      CardArt("Power+", "IDFC FIRST Bank", "RuPay", null, width = 240.dp, last4 = "1234", cardId = "idfc_power_plus_rupay")
+    }
   }
 }
 
@@ -147,7 +159,7 @@ private fun Color.darken(f: Float) = Color(red * f, green * f, blue * f, alpha)
 
 /** A diagonal highlight that sweeps across the card once when it appears (one-shot, linear). */
 @Composable
-private fun Modifier.sheen(): Modifier {
+internal fun Modifier.sheen(): Modifier {
   if (!LocalAnimationsEnabled.current) return this
   val sweep = remember { Animatable(-1f) }
   LaunchedEffect(Unit) { sweep.animateTo(2.5f, tween(1400, delayMillis = 250, easing = LinearEasing)) }

@@ -23,6 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -43,6 +45,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.detail_points_cashback
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.MilestoneKind
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
+import io.github.raghavsatyadev.cashbackpicker.ui.components.ArtColors
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
@@ -184,7 +187,10 @@ fun sampleCardDetailState() =
 @Composable
 private fun Hero(card: CardProduct, state: CardDetailUiState, onPointValue: (Double?) -> Unit) {
   val s = MaterialTheme.colorScheme
-  Surface(shape = MaterialTheme.shapes.extraLarge, color = s.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+  // Tinted with the card's own colour, like a sleeve the card sits in.
+  val base = remember(card.artColor, card.issuer) { Color(ArtColors.forCard(card.artColor, card.issuer).toInt()) }
+  val tint = lerp(s.surfaceContainerLow, base, 0.14f)
+  Surface(shape = MaterialTheme.shapes.extraLarge, color = tint, modifier = Modifier.fillMaxWidth()) {
     Column(
       Modifier.padding(20.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -198,6 +204,7 @@ private fun Hero(card: CardProduct, state: CardDetailUiState, onPointValue: (Dou
         width = 240.dp,
         sheen = state.owned != null,
         last4 = state.owned?.last4,
+        cardId = card.id,
       )
       Text(card.issuer, style = MaterialTheme.typography.titleMedium)
       Text(
@@ -209,7 +216,7 @@ private fun Hero(card: CardProduct, state: CardDetailUiState, onPointValue: (Dou
           )
           .joinToString(" · "),
         style = MaterialTheme.typography.bodyMedium,
-        color = s.onSecondaryContainer,
+        color = s.onSurfaceVariant,
       )
       val catalogValue = card.pointValueRupees
       if (catalogValue != null && state.owned != null) {
