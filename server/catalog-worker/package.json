@@ -10,7 +10,7 @@
     "keys": "node scripts/gen-dev-keys.ts"
   },
   "devDependencies": {
-    "wrangler": "^4.169.1"
+    "wrangler": "^4.171.0"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
