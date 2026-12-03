@@ -73,7 +73,7 @@ fun SettingsContent(
       )
     }
   ) { padding ->
-    LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 32.dp)) {
+    LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 32.dp)) {
       item { Header(stringResource(Res.string.settings_look)) }
       if (wallpaperColorsSupported) {
         item {

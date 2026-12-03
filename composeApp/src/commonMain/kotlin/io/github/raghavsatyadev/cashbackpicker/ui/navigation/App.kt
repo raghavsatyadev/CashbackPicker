@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LocalShowBack
 import androidx.compose.runtime.CompositionLocalProvider
@@ -131,8 +132,11 @@ fun App(bridge: PlatformBridge) {
       val strategies = remember(twoPane) { listOf(ListDetailStrategy(twoPane)) }
       // A rail root has no back arrow: the rail is how you leave it.
       @Composable
-      fun RailRoot(route: NavKey, content: @Composable () -> Unit) =
-        CompositionLocalProvider(LocalShowBack provides !(railNow.value && backStack.indexOf(route) == 1), content)
+      fun RailRoot(route: NavKey, content: @Composable () -> Unit) {
+        val i = backStack.indexOf(route)
+        // -1: the tab was just swapped out and is animating away; it was a root, so no back arrow.
+        CompositionLocalProvider(LocalShowBack provides !(railNow.value && (i == 1 || i == -1)), content)
+      }
       Row(
         Modifier.fillMaxSize().appShortcuts(
           enabled = !onboarding,
@@ -145,7 +149,8 @@ fun App(bridge: PlatformBridge) {
         )
       ) {
       if (rail) AdaptiveRail(RailTab.of(backStack), expanded = width >= 1200.dp, onSelect = ::selectTab)
-      Box(Modifier.weight(1f).fillMaxSize()) {
+      // Clip so the outgoing screen slides under, not over, the rail.
+      Box(Modifier.weight(1f).fillMaxSize().clipToBounds()) {
       NavDisplay(
         backStack = backStack,
         onBack = ::back,

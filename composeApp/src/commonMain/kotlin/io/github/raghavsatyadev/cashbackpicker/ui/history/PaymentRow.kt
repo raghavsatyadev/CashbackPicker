@@ -100,7 +100,7 @@ private fun PaymentRow(p: LoggedPayment, names: Map<String, String>) {
   val speech = rememberRupeeSpeech()
   ListItem(
     headlineContent = { Text(p.payeeName ?: p.payeeVpa, maxLines = 1) },
-    supportingContent = { Text("${IndiaTime.dayKey(p.atEpochMs)} · ${formatRupees(p.amount)}\n$via", maxLines = 2) },
+    supportingContent = { Text("${IndiaTime.dayKey(p.atEpochMs)} · ${formatRupees(p.amount)}\n$via", maxLines = 3) },
     trailingContent = {
       Text(
         "+" + formatRupees(p.earned),

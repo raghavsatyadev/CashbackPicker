@@ -437,7 +437,7 @@ private fun RecentRow(p: LoggedPayment, modifier: Modifier) {
       Text(
         "+" + formatRupees(p.earned),
         Modifier.spokenAs("+" + speech.speak(p.earned)),
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.tertiary,
         fontWeight = FontWeight.SemiBold,
       )
     },

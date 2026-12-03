@@ -226,7 +226,8 @@ class PaymentLog(settings: Settings) {
     if (list.any { it.id == payment.id }) list else (list + payment).sortedByDescending { it.atEpochMs }.take(MAX_KEPT)
   }
 
-  fun replaceAll(list: List<LoggedPayment>) = slot.update { list.take(MAX_KEPT) }
+  // Newest first, like add(): a hand-made or reordered file must not show old payments as recent.
+  fun replaceAll(list: List<LoggedPayment>) = slot.update { list.sortedByDescending { it.atEpochMs }.take(MAX_KEPT) }
 
   private companion object {
     /** About two years of daily payments; an SMS backfill can add a cycle at once. */
