@@ -25,6 +25,12 @@ android {
   }
 
   targetProjectPath = ":androidCMP"
+
+  flavorDimensions += "isPlayStoreVersion"
+  productFlavors {
+    create("Prod") { dimension = "isPlayStoreVersion" }
+    create("Dev") { dimension = "isPlayStoreVersion" }
+  }
 }
 
 // Uses whatever device ANDROID_SERIAL points at; no managed devices.
