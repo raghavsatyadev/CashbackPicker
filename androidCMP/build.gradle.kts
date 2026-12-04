@@ -4,9 +4,14 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.multiplatform)
   alias(libs.plugins.compose.compiler)
-  alias(libs.plugins.hotswan.compiler)
   alias(libs.plugins.baselineprofile)
   alias(libs.plugins.screenshot)
+}
+
+// Compose HotSwan hot reload is opt-in (-Photswan=true): its interpreter crashes on API 37
+// (unsupported SwitchBootstraps.typeSwitch invokedynamic), so normal debug builds leave it out.
+if (providers.gradleProperty("hotswan").orNull == "true") {
+  apply(plugin = "com.github.skydoves.compose.hotswan.compiler")
 }
 
 kotlin { jvmToolchain(21) }

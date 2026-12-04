@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.WideNavigationRail
@@ -15,7 +13,6 @@ import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -97,32 +94,4 @@ private fun AdaptiveRailLightPreview() {
 @Composable
 private fun AdaptiveRailDarkExpandedPreview() {
   PreviewHost(dark = true) { Surface { Row { AdaptiveRail(RailTab.INSIGHTS, expanded = true, onSelect = {}) } } }
-}
-
-/** M3 Expressive compact bottom bar for phone widths (< 600.dp), paired with [AdaptiveRail]. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun AdaptiveBottomBar(selected: RailTab, onSelect: (RailTab) -> Unit, modifier: Modifier = Modifier) {
-  ShortNavigationBar(modifier = modifier) {
-    RailTab.entries.forEach { tab ->
-      ShortNavigationBarItem(
-        selected = tab == selected,
-        onClick = { onSelect(tab) },
-        icon = { tab.TabIcon(selected = tab == selected) },
-        label = { Text(stringResource(tab.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-      )
-    }
-  }
-}
-
-@Preview(showBackground = true, widthDp = 412)
-@Composable
-private fun AdaptiveBottomBarLightPreview() {
-  PreviewHost(dark = false) { AdaptiveBottomBar(RailTab.HOME, onSelect = {}) }
-}
-
-@Preview(showBackground = true, widthDp = 412)
-@Composable
-private fun AdaptiveBottomBarDarkPreview() {
-  PreviewHost(dark = true) { AdaptiveBottomBar(RailTab.WALLET, onSelect = {}) }
 }

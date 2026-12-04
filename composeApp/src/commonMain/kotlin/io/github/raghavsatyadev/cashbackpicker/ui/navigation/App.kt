@@ -264,7 +264,7 @@ fun App(bridge: PlatformBridge) {
       )
       }
       }
-      if (bottomBar) AdaptiveBottomBar(RailTab.of(backStack), onSelect = ::selectTab)
+      if (bottomBar) FloatingTabBar(RailTab.of(backStack), onSelect = ::selectTab)
       }
       }
     }

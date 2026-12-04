@@ -1,0 +1,117 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.navigation
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * M3 Expressive floating tab bar for phone widths (< 600.dp), paired with [AdaptiveRail].
+ * A vibrant [HorizontalFloatingToolbar] pill: the active tab grows into a labelled pill,
+ * the rest stay icon-only, all springing with the theme's expressive motion scheme.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun FloatingTabBar(selected: RailTab, onSelect: (RailTab) -> Unit, modifier: Modifier = Modifier) {
+  Box(
+    // Paint the screen colour behind the pill so it reads as floating over the page, not a white strip.
+    modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).navigationBarsPadding()
+      .padding(top = 8.dp, bottom = 12.dp),
+    contentAlignment = Alignment.Center,
+  ) {
+    HorizontalFloatingToolbar(
+      expanded = true,
+      colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+      expandedShadowElevation = 6.dp,
+      modifier = Modifier.selectableGroup(),
+    ) {
+      RailTab.entries.forEach { tab -> FloatingTab(tab, tab == selected, onClick = { onSelect(tab) }) }
+    }
+  }
+}
+
+@Composable
+private fun FloatingTab(tab: RailTab, selected: Boolean, onClick: () -> Unit) {
+  val motion = MaterialTheme.motionScheme
+  val label = stringResource(tab.label)
+  val colors = MaterialTheme.colorScheme
+  val container by animateColorAsState(if (selected) colors.primary else Color.Transparent, motion.fastEffectsSpec())
+  val content by animateColorAsState(
+    if (selected) colors.onPrimary else colors.onPrimaryContainer,
+    motion.fastEffectsSpec(),
+  )
+  CompositionLocalProvider(LocalContentColor provides content) {
+    Row(
+      Modifier.heightIn(min = 48.dp)
+        .clip(CircleShape)
+        .background(container)
+        .selectable(selected = selected, onClick = onClick, role = Role.Tab, indication = ripple(), interactionSource = null)
+        .semantics { contentDescription = label }
+        .padding(horizontal = 12.dp, vertical = 12.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.Center,
+    ) {
+      tab.TabIcon(selected)
+      AnimatedVisibility(
+        visible = selected,
+        enter = expandHorizontally(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+        exit = shrinkHorizontally(motion.defaultSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+      ) {
+        Text(
+          label,
+          style = MaterialTheme.typography.labelLarge,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.padding(start = 8.dp, end = 4.dp),
+        )
+      }
+    }
+  }
+}
+
+@Preview(showBackground = true, widthDp = 412)
+@Composable
+private fun FloatingTabBarLightPreview() {
+  PreviewHost(dark = false) { FloatingTabBar(RailTab.HOME, onSelect = {}) }
+}
+
+@Preview(showBackground = true, widthDp = 412)
+@Composable
+private fun FloatingTabBarDarkPreview() {
+  PreviewHost(dark = true) { FloatingTabBar(RailTab.HISTORY, onSelect = {}) }
+}
