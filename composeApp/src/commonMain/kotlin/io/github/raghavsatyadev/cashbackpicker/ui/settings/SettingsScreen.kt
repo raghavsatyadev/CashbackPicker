@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
@@ -73,7 +74,7 @@ fun SettingsContent(
       )
     }
   ) { padding ->
-    LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 32.dp)) {
+    LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 32.dp + LocalTabBarInset.current)) {
       item { Header(stringResource(Res.string.settings_look)) }
       if (wallpaperColorsSupported) {
         item {

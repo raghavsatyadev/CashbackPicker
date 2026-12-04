@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_empty_title
@@ -100,7 +101,7 @@ fun WalletContent(
           start = 16.dp,
           end = 16.dp,
           top = padding.calculateTopPadding(),
-          bottom = padding.calculateBottomPadding() + 24.dp,
+          bottom = padding.calculateBottomPadding() + 24.dp + LocalTabBarInset.current,
         ),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {

@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.history
 
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -105,7 +106,7 @@ fun HistoryContent(
           start = 16.dp,
           end = 16.dp,
           top = padding.calculateTopPadding(),
-          bottom = padding.calculateBottomPadding() + 24.dp,
+          bottom = padding.calculateBottomPadding() + 24.dp + LocalTabBarInset.current,
         ),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

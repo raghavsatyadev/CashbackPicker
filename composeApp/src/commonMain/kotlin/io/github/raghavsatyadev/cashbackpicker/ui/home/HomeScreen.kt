@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.home
 
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -195,7 +196,7 @@ fun HomeContent(
           start = 20.dp,
           end = 20.dp,
           top = padding.calculateTopPadding(),
-          bottom = padding.calculateBottomPadding() + 24.dp,
+          bottom = padding.calculateBottomPadding() + 24.dp + LocalTabBarInset.current,
         ),
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

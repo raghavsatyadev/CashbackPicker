@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.insights
 
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -107,7 +108,7 @@ fun InsightsContent(
           start = 16.dp,
           end = 16.dp,
           top = padding.calculateTopPadding(),
-          bottom = 24.dp,
+          bottom = 24.dp + LocalTabBarInset.current,
         ),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

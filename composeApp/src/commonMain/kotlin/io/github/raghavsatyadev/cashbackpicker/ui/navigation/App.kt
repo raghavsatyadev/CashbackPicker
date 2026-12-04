@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
@@ -14,6 +12,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.FloatingToolbarExitDirection
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LocalShowBack
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -163,10 +166,15 @@ fun App(bridge: PlatformBridge) {
       Row(Modifier.weight(1f).fillMaxWidth()) {
       if (rail) AdaptiveRail(RailTab.of(backStack), expanded = width >= 1200.dp, onSelect = ::selectTab)
       // Clip so the outgoing screen slides under, not over, the rail.
+      // On phones the floating tab bar overlays the page and slides away while a list scrolls down.
+      val tabBarScroll = FloatingToolbarDefaults.exitAlwaysScrollBehavior(FloatingToolbarExitDirection.Bottom)
+      val tabNow = RailTab.of(backStack)
+      LaunchedEffect(tabNow, bottomBar) { tabBarScroll.state.offset = 0f }
       val contentModifier =
-        if (bottomBar) Modifier.weight(1f).fillMaxSize().clipToBounds().consumeWindowInsets(WindowInsets.navigationBars)
+        if (bottomBar) Modifier.weight(1f).fillMaxSize().clipToBounds().nestedScroll(tabBarScroll)
         else Modifier.weight(1f).fillMaxSize().clipToBounds()
       Box(contentModifier) {
+      CompositionLocalProvider(LocalTabBarInset provides if (bottomBar) TabBarInset else 0.dp) {
       val decoratedEntries =
         rememberDecoratedNavEntries(
           backStack = backStack,
@@ -263,8 +271,11 @@ fun App(bridge: PlatformBridge) {
         predictivePopTransitionSpec = motion.predictivePop,
       )
       }
+      if (bottomBar) {
+        FloatingTabBar(tabNow, onSelect = ::selectTab, Modifier.align(Alignment.BottomCenter), tabBarScroll)
       }
-      if (bottomBar) FloatingTabBar(RailTab.of(backStack), onSelect = ::selectTab)
+      }
+      }
       }
       }
     }

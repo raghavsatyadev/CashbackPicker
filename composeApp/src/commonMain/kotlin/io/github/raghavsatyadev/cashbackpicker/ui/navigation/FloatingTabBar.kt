@@ -19,6 +19,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.FloatingToolbarScrollBehavior
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +28,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
@@ -47,23 +50,36 @@ import org.jetbrains.compose.resources.stringResource
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun FloatingTabBar(selected: RailTab, onSelect: (RailTab) -> Unit, modifier: Modifier = Modifier) {
-  Box(
-    // Paint the screen colour behind the pill so it reads as floating over the page, not a white strip.
-    modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).navigationBarsPadding()
-      .padding(top = 8.dp, bottom = 12.dp),
-    contentAlignment = Alignment.Center,
-  ) {
+fun FloatingTabBar(
+  selected: RailTab,
+  onSelect: (RailTab) -> Unit,
+  modifier: Modifier = Modifier,
+  scrollBehavior: FloatingToolbarScrollBehavior? = null,
+) {
+  // Floats over the page (no backdrop); tab screens pad their lists by [TabBarInset] so the last item clears it.
+  // The insets sit on the toolbar, not the Box: the scroll behavior hides it by the distance to its
+  // parent's bottom, so padding on the Box would leave the bar peeking above the navigation bar.
+  Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
     HorizontalFloatingToolbar(
       expanded = true,
       colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+      scrollBehavior = scrollBehavior,
       expandedShadowElevation = 6.dp,
-      modifier = Modifier.selectableGroup(),
+      modifier = Modifier.navigationBarsPadding().padding(bottom = TabBarBottomGap).selectableGroup(),
     ) {
       RailTab.entries.forEach { tab -> FloatingTab(tab, tab == selected, onClick = { onSelect(tab) }) }
     }
   }
 }
+
+private val TabBarBottomGap = 12.dp
+
+/** Space the floating bar covers above the navigation bar: toolbar height, its gap, and breathing room. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+val TabBarInset: Dp = FloatingToolbarDefaults.ContainerSize + TabBarBottomGap + 8.dp
+
+/** Extra bottom list padding for screens under the floating bar; 0 where no bar is shown. */
+val LocalTabBarInset = staticCompositionLocalOf { 0.dp }
 
 @Composable
 private fun FloatingTab(tab: RailTab, selected: Boolean, onClick: () -> Unit) {
