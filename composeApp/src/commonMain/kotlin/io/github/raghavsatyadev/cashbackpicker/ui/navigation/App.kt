@@ -27,8 +27,12 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.scene.NavigationBackHandler
+import androidx.navigation3.scene.rememberNavigationEventState
+import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.NavDisplay
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
@@ -164,83 +168,95 @@ fun App(bridge: PlatformBridge) {
         if (bottomBar) Modifier.weight(1f).fillMaxSize().clipToBounds().consumeWindowInsets(WindowInsets.navigationBars)
         else Modifier.weight(1f).fillMaxSize().clipToBounds()
       Box(contentModifier) {
-      NavDisplay(
-        backStack = backStack,
-        onBack = ::back,
-        sceneStrategies = strategies,
-        entryDecorators =
-          listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
-        transitionSpec = motion.push,
-        popTransitionSpec = motion.pop,
-        predictivePopTransitionSpec = motion.predictivePop,
-        entryProvider =
-          entryProvider<NavKey> {
-            entry<HomeRoute> { HomeScreen(koinViewModel(), onQrText = ::open, onWallet = ::openWallet, onHistory = ::openHistory, onInsights = ::openInsights, onSettings = ::openSettings, entry = entry, onEntryHandled = { entry = null }) }
-            entry<RecommendRoute> { route ->
-              RecommendScreen(
-                viewModel = koinViewModel(key = route.raw) { parametersOf(route.raw) },
-                onBack = { backStack.remove(route) },
-                onWallet = ::openWallet,
-              )
-            }
-            entry<WalletRoute>(metadata = listPane) {
-              RailRoot(WalletRoute) {
-                WalletScreen(koinViewModel(), onBack = { backStack.remove(WalletRoute) }, onCard = ::openCard)
-              }
-            }
-            entry<CardDetailRoute>(metadata = detailPane) { route ->
-              CardDetailScreen(
-                koinViewModel(key = route.cardId) { parametersOf(route.cardId) },
-                onBack = { backStack.remove(route) },
-              )
-            }
-            entry<HistoryRoute> {
-              RailRoot(HistoryRoute) { HistoryScreen(koinViewModel(), onBack = { backStack.remove(HistoryRoute) }) }
-            }
-            entry<InsightsRoute> {
-              RailRoot(InsightsRoute) {
-                InsightsScreen(
-                  koinViewModel(),
-                  onBack = { backStack.remove(InsightsRoute) },
-                  onWhatIf = { if (backStack.lastOrNull() != WhatIfRoute) backStack.add(WhatIfRoute) },
-                  onCard = ::openCard,
+      val decoratedEntries =
+        rememberDecoratedNavEntries(
+          backStack = backStack,
+          entryDecorators =
+            listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+          entryProvider =
+            entryProvider<NavKey> {
+              entry<HomeRoute> { HomeScreen(koinViewModel(), onQrText = ::open, onWallet = ::openWallet, onHistory = ::openHistory, onInsights = ::openInsights, onSettings = ::openSettings, entry = entry, onEntryHandled = { entry = null }) }
+              entry<RecommendRoute> { route ->
+                RecommendScreen(
+                  viewModel = koinViewModel(key = route.raw) { parametersOf(route.raw) },
+                  onBack = { backStack.remove(route) },
+                  onWallet = ::openWallet,
                 )
               }
-            }
-            entry<WhatIfRoute>(metadata = listPane) {
-              WhatIfScreen(koinViewModel(), onBack = { backStack.remove(WhatIfRoute) }, onCard = ::openCard)
-            }
-            entry<SettingsRoute> {
-              RailRoot(SettingsRoute) {
-              BackupSettings { backup ->
-              PayeeMemorySettings { payees ->
-              SurfaceSettings { surfaces ->
-              ReminderSettings { reminders ->
-                TrackingSettings { tracking ->
-                  SettingsScreen(
+              entry<WalletRoute>(metadata = listPane) {
+                RailRoot(WalletRoute) {
+                  WalletScreen(koinViewModel(), onBack = { backStack.remove(WalletRoute) }, onCard = ::openCard)
+                }
+              }
+              entry<CardDetailRoute>(metadata = detailPane) { route ->
+                CardDetailScreen(
+                  koinViewModel(key = route.cardId) { parametersOf(route.cardId) },
+                  onBack = { backStack.remove(route) },
+                )
+              }
+              entry<HistoryRoute> {
+                RailRoot(HistoryRoute) { HistoryScreen(koinViewModel(), onBack = { backStack.remove(HistoryRoute) }) }
+              }
+              entry<InsightsRoute> {
+                RailRoot(InsightsRoute) {
+                  InsightsScreen(
                     koinViewModel(),
-                    onBack = { backStack.remove(SettingsRoute) },
-                    onEditWallet = ::openWallet,
-                    onRedoSetup = ::openOnboarding,
-                    extra = {
-                      tracking()
-                      reminders()
-                      surfaces()
-                      payees()
-                      backup()
-                    },
+                    onBack = { backStack.remove(InsightsRoute) },
+                    onWhatIf = { if (backStack.lastOrNull() != WhatIfRoute) backStack.add(WhatIfRoute) },
+                    onCard = ::openCard,
                   )
                 }
               }
+              entry<WhatIfRoute>(metadata = listPane) {
+                WhatIfScreen(koinViewModel(), onBack = { backStack.remove(WhatIfRoute) }, onCard = ::openCard)
               }
+              entry<SettingsRoute> {
+                RailRoot(SettingsRoute) {
+                BackupSettings { backup ->
+                PayeeMemorySettings { payees ->
+                SurfaceSettings { surfaces ->
+                ReminderSettings { reminders ->
+                  TrackingSettings { tracking ->
+                    SettingsScreen(
+                      koinViewModel(),
+                      onBack = { backStack.remove(SettingsRoute) },
+                      onEditWallet = ::openWallet,
+                      onRedoSetup = ::openOnboarding,
+                      extra = {
+                        tracking()
+                        reminders()
+                        surfaces()
+                        payees()
+                        backup()
+                      },
+                    )
+                  }
+                }
+                }
+                }
+                }
+                }
               }
+              entry<OnboardingRoute> {
+                OnboardingScreen(koinViewModel(), onDone = { backStack.remove(OnboardingRoute) })
               }
-              }
-            }
-            entry<OnboardingRoute> {
-              OnboardingScreen(koinViewModel(), onDone = { backStack.remove(OnboardingRoute) })
-            }
-          },
+            },
+        )
+      val sceneState =
+        rememberSceneState(
+          entries = decoratedEntries,
+          sceneStrategies = strategies,
+          onBack = ::back,
+        )
+      val backEventState = rememberNavigationEventState(sceneState)
+      val idleNavEventState = rememberNavigationEventState(sceneState)
+      NavigationBackHandler(sceneState, backEventState, onBackCompleted = ::back)
+      NavDisplay(
+        sceneState = sceneState,
+        navigationEventState = idleNavEventState,
+        transitionSpec = motion.push,
+        popTransitionSpec = motion.pop,
+        predictivePopTransitionSpec = motion.predictivePop,
       )
       }
       }
