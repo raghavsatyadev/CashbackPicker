@@ -23,6 +23,7 @@ versionName = "0.1.0"
 # Plugins
 agp = "9.6.0-alpha07"
 kotlin = "2.5.0-RC2"
+hotswan = "2.4.0"
 foojay = "1.0.0"
 
 # Compose / AndroidX
@@ -118,6 +119,7 @@ kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library"
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
+hotswan-compiler = { id = "com.github.skydoves.compose.hotswan.compiler", version.ref = "hotswan" }
 
 [bundles]
 compose-mp = [
