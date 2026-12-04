@@ -2,8 +2,13 @@ package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -127,19 +132,21 @@ fun App(bridge: PlatformBridge) {
       val width = this.maxWidth
       val onboarding = backStack.lastOrNull() == OnboardingRoute
       val rail = width >= 600.dp && !onboarding
-      val railNow = rememberUpdatedState(rail)
+      val onTopTab = backStack.lastOrNull()?.let { key -> RailTab.entries.any { it.route == key } } == true
+      val bottomBar = !rail && !onboarding && onTopTab
+      val navChromeNow = rememberUpdatedState(rail || !onboarding)
       val twoPane = width >= 840.dp
       val strategies = remember(twoPane) { listOf(ListDetailStrategy(twoPane)) }
-      // A rail root has no back arrow: the rail is how you leave it.
+      // A top-level tab root has no back arrow: the rail or bottom bar switches tabs directly.
       @Composable
       fun RailRoot(route: NavKey, content: @Composable () -> Unit) {
         // Latch the last in-stack index: a route leaving the stack reads -1 while it animates out,
         // and must keep the arrow it had (a tab swapped out had none; Settings -> Wallet popping had one).
         val last = remember { IntArray(1) { backStack.indexOf(route) } }
         backStack.indexOf(route).let { if (it >= 0) last[0] = it }
-        CompositionLocalProvider(LocalShowBack provides !(railNow.value && last[0] == 1), content)
+        CompositionLocalProvider(LocalShowBack provides !(navChromeNow.value && last[0] == 1), content)
       }
-      Row(
+      Column(
         Modifier.fillMaxSize().appShortcuts(
           enabled = !onboarding,
           onEntry = {
@@ -150,9 +157,13 @@ fun App(bridge: PlatformBridge) {
           onBack = ::back,
         )
       ) {
+      Row(Modifier.weight(1f).fillMaxWidth()) {
       if (rail) AdaptiveRail(RailTab.of(backStack), expanded = width >= 1200.dp, onSelect = ::selectTab)
       // Clip so the outgoing screen slides under, not over, the rail.
-      Box(Modifier.weight(1f).fillMaxSize().clipToBounds()) {
+      val contentModifier =
+        if (bottomBar) Modifier.weight(1f).fillMaxSize().clipToBounds().consumeWindowInsets(WindowInsets.navigationBars)
+        else Modifier.weight(1f).fillMaxSize().clipToBounds()
+      Box(contentModifier) {
       NavDisplay(
         backStack = backStack,
         onBack = ::back,
@@ -232,6 +243,8 @@ fun App(bridge: PlatformBridge) {
           },
       )
       }
+      }
+      if (bottomBar) AdaptiveBottomBar(RailTab.of(backStack), onSelect = ::selectTab)
       }
       }
     }

@@ -1,0 +1,11 @@
+# First-screen release smoke test (R8 ProdRelease / ProdBenchmark).
+# Run with: maestro --device <serial> --no-reinstall-driver test .maestro/release_smoke.yaml
+appId: io.github.raghavsatyadev.cashbackpicker
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "Home|CashbackPicker|Scan|Wallet|Pick your cards"
+    timeout: 15000
+- scroll
+- assertVisible: "Home|CashbackPicker|Scan|Wallet|Pick your cards"
