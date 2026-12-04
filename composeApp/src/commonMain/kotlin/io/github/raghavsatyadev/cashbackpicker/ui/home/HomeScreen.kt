@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -43,12 +41,6 @@ import io.github.raghavsatyadev.cashbackpicker.resources.home_qr_not_found
 import io.github.raghavsatyadev.cashbackpicker.resources.home_recent
 import io.github.raghavsatyadev.cashbackpicker.resources.home_see_all
 import io.github.raghavsatyadev.cashbackpicker.resources.home_tagline
-import io.github.raghavsatyadev.cashbackpicker.resources.home_wallet
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_settings_filled
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_trending_up
-import io.github.raghavsatyadev.cashbackpicker.resources.insights_open
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_open
 import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction
 import io.github.raghavsatyadev.cashbackpicker.surfaces.PasteCheck
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ScanHero
@@ -58,7 +50,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -70,7 +61,6 @@ fun HomeScreen(
   onWallet: () -> Unit,
   onHistory: () -> Unit,
   onInsights: () -> Unit,
-  onSettings: () -> Unit,
   entry: EntryAction? = null,
   onEntryHandled: () -> Unit = {},
 ) {
@@ -123,7 +113,6 @@ fun HomeScreen(
     onWallet = onWallet,
     onHistory = onHistory,
     onInsights = onInsights,
-    onSettings = onSettings,
     onReview = { reviewing = true },
     onManual = { addingManual = true },
     onDiff = { seeingDiff = true },
@@ -188,7 +177,6 @@ fun HomeContent(
   onWallet: () -> Unit,
   onHistory: () -> Unit,
   onInsights: () -> Unit = {},
-  onSettings: () -> Unit = {},
   onReview: () -> Unit = {},
   onManual: () -> Unit = {},
   onDiff: () -> Unit = {},
@@ -197,23 +185,6 @@ fun HomeContent(
     topBar = {
       TopAppBar(
         title = { Text(stringResource(Res.string.app_name), fontWeight = FontWeight.SemiBold) },
-        actions = {
-          IconButton(onClick = onInsights) {
-            Icon(
-              painterResource(Res.drawable.ic_trending_up),
-              stringResource(Res.string.insights_open),
-            )
-          }
-          IconButton(onClick = onWallet) {
-            Icon(painterResource(Res.drawable.ic_edit), stringResource(Res.string.home_wallet))
-          }
-          IconButton(onClick = onSettings) {
-            Icon(
-              painterResource(Res.drawable.ic_settings_filled),
-              stringResource(Res.string.settings_open),
-            )
-          }
-        },
       )
     },
     snackbarHost = { SnackbarHost(snackbar) },

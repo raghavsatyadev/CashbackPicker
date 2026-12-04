@@ -94,9 +94,6 @@ fun App(bridge: PlatformBridge) {
       fun openInsights() {
         if (backStack.lastOrNull() != InsightsRoute) backStack.add(InsightsRoute)
       }
-      fun openSettings() {
-        if (backStack.lastOrNull() != SettingsRoute) backStack.add(SettingsRoute)
-      }
       // Another card replaces the one on top, so a list-detail pair stays a pair.
       fun openCard(id: String) {
         if (backStack.lastOrNull() is CardDetailRoute) backStack.removeAt(backStack.lastIndex)
@@ -177,7 +174,7 @@ fun App(bridge: PlatformBridge) {
             listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
           entryProvider =
             entryProvider<NavKey> {
-              entry<HomeRoute> { HomeScreen(koinViewModel(), onQrText = ::open, onWallet = ::openWallet, onHistory = ::openHistory, onInsights = ::openInsights, onSettings = ::openSettings, entry = entry, onEntryHandled = { entry = null }) }
+              entry<HomeRoute> { HomeScreen(koinViewModel(), onQrText = ::open, onWallet = ::openWallet, onHistory = ::openHistory, onInsights = ::openInsights, entry = entry, onEntryHandled = { entry = null }) }
               entry<RecommendRoute> { route ->
                 RecommendScreen(
                   viewModel = koinViewModel(key = route.raw) { parametersOf(route.raw) },
