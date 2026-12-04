@@ -1,20 +1,32 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.components
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -54,7 +66,7 @@ private val LottieRoles = listOf("primary", "reward", "surface", "outline", "onp
 /**
  * Plays a bundled animation from `tools/lottie/scenes.py`, recoloured from the scheme by layer
  * role. [loop] animations pause while the app is in the background; one-shots call [onEnd]. With
- * animations off it shows the last frame (a still that makes sense on its own).
+ * animations off or before composition hydration it renders a meaningful static pose.
  */
 @Composable
 fun ThemedLottie(
@@ -65,10 +77,14 @@ fun ThemedLottie(
   onEnd: () -> Unit = {},
 ) {
   if (LocalInspectionMode.current) {
-    Box(modifier.clip(MaterialTheme.shapes.extraLarge).background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)))
+    StaticEmblemBadge(modifier)
     return
   }
   val composition = rememberBundledLottie(path)
+  if (composition == null) {
+    StaticEmblemBadge(modifier)
+    return
+  }
   val enabled = LocalAnimationsEnabled.current
   val animatable = rememberLottieAnimatable()
   var resumed by remember { mutableStateOf(true) }
@@ -77,16 +93,20 @@ fun ThemedLottie(
     onPauseOrDispose { resumed = false }
   }
   LaunchedEffect(composition, enabled, resumed) {
-    val c = composition ?: return@LaunchedEffect
     when {
       !enabled -> {
-        animatable.snapTo(c, progress = if (loop) 0.5f else 1f)
+        animatable.snapTo(composition, progress = if (loop) 0.5f else 1f)
         if (!loop) onEnd()
       }
       !resumed -> Unit
-      loop -> animatable.animate(c, iterations = Compottie.IterateForever, continueFromPreviousAnimate = true)
+      loop ->
+        animatable.animate(
+          composition,
+          iterations = Compottie.IterateForever,
+          continueFromPreviousAnimate = true,
+        )
       animatable.progress < 1f -> {
-        animatable.animate(c, continueFromPreviousAnimate = true)
+        animatable.animate(composition, continueFromPreviousAnimate = true)
         onEnd()
       }
     }
@@ -104,10 +124,14 @@ fun ThemedLottie(
         }
       }
     }
+  val restProgress = if (loop) 0.5f else 1f
   val painter =
     rememberLottiePainter(
       composition = composition,
-      progress = { animatable.progress },
+      progress = {
+        val p = animatable.progress
+        if (!enabled || (p <= 0.01f && !animatable.isPlaying)) restProgress else p
+      },
       dynamicProperties = props,
     )
   Image(painter = painter, contentDescription = contentDescription, modifier = modifier)
@@ -122,52 +146,227 @@ fun rememberBundledLottie(path: String): LottieComposition? =
     .value
 
 /**
- * The looping scan illustration on Home, recoloured from the scheme. With animations off it rests
- * on a still frame with the scan line mid-way.
+ * The looping scan illustration on Home, backed by an M3 Expressive `Cookie9Sided` / `Sunny` tonal
+ * halo so frame-0, reduced-motion, and static screenshot previews always show a complete QR emblem
+ * instead of an empty box.
  */
 @Composable
 fun ScanHero(modifier: Modifier = Modifier) {
-  if (LocalInspectionMode.current) {
-    Box(modifier.clip(MaterialTheme.shapes.extraLarge).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)))
-    return
-  }
-  val composition = rememberBundledLottie(LottieFiles.SCAN_HERO)
+  val inspection = LocalInspectionMode.current
+  val composition = if (inspection) null else rememberBundledLottie(LottieFiles.SCAN_HERO)
   val enabled = LocalAnimationsEnabled.current
-  val animatable = rememberLottieAnimatable()
-  // Stops looping while the app is in the background, then picks up where it left off.
-  var resumed by remember { mutableStateOf(true) }
-  LifecycleResumeEffect(Unit) {
-    resumed = true
-    onPauseOrDispose { resumed = false }
-  }
-  LaunchedEffect(composition, enabled, resumed) {
-    val c = composition ?: return@LaunchedEffect
-    when {
-      !enabled -> animatable.snapTo(c, progress = 0.25f)
-      resumed -> animatable.animate(c, iterations = Compottie.IterateForever, continueFromPreviousAnimate = true)
-    }
-  }
-  val primary = MaterialTheme.colorScheme.primary
-  val accent = MaterialTheme.colorScheme.tertiary
-  val props =
-    rememberLottieDynamicProperties(primary, accent) {
-      shapeLayer("line") { fill("line", "fill") { color { primary } } }
-      shapeLayer("frame") { stroke("corners", "stroke") { color { primary } } }
-      shapeLayer("dots") {
-        fill("code", "module", "fill") { color { accent } }
-        fill("code", "finder", "fill") { color { accent } }
-        stroke("code", "finder", "stroke") { color { accent } }
+
+  Box(modifier = modifier, contentAlignment = Alignment.Center) {
+    ScanHeroHalo(showStaticEmblem = inspection || composition == null)
+    if (composition != null) {
+      val animatable = rememberLottieAnimatable()
+      var resumed by remember { mutableStateOf(true) }
+      LifecycleResumeEffect(Unit) {
+        resumed = true
+        onPauseOrDispose { resumed = false }
       }
+      LaunchedEffect(composition, enabled, resumed) {
+        when {
+          !enabled -> animatable.snapTo(composition, progress = STATIC_HERO_PROGRESS)
+          resumed ->
+            animatable.animate(
+              composition,
+              iterations = Compottie.IterateForever,
+              continueFromPreviousAnimate = true,
+            )
+        }
+      }
+      val primary = MaterialTheme.colorScheme.primary
+      val accent = MaterialTheme.colorScheme.tertiary
+      val props =
+        rememberLottieDynamicProperties(primary, accent) {
+          shapeLayer("line") { fill("line", "fill") { color { primary } } }
+          shapeLayer("frame") { stroke("corners", "stroke") { color { primary } } }
+          shapeLayer("dots") {
+            fill("code", "module", "fill") { color { accent } }
+            fill("code", "finder", "fill") { color { accent } }
+            stroke("code", "finder", "stroke") { color { accent } }
+          }
+        }
+      val painter =
+        rememberLottiePainter(
+          composition = composition,
+          progress = {
+            val p = animatable.progress
+            if (!enabled || (p <= 0.01f && !animatable.isPlaying)) STATIC_HERO_PROGRESS else p
+          },
+          dynamicProperties = props,
+        )
+      Image(
+        painter = painter,
+        contentDescription = null,
+        modifier = Modifier.fillMaxSize(0.76f),
+      )
     }
-  val painter =
-    rememberLottiePainter(
-      composition = composition,
-      progress = { animatable.progress },
-      dynamicProperties = props,
-    )
-  Image(painter = painter, contentDescription = null, modifier = modifier)
+  }
 }
 
+private const val STATIC_HERO_PROGRESS = 0.42f
+
+@Composable
+private fun ScanHeroHalo(showStaticEmblem: Boolean) {
+  val s = MaterialTheme.colorScheme
+  Box(
+    modifier =
+      Modifier.fillMaxSize(0.92f)
+        .clip(MaterialShapes.Cookie9Sided.toShape())
+        .background(s.primaryContainer.copy(alpha = 0.48f)),
+    contentAlignment = Alignment.Center,
+  ) {
+    Box(
+      modifier =
+        Modifier.fillMaxSize(0.74f)
+          .clip(MaterialShapes.Sunny.toShape())
+          .background(s.secondaryContainer.copy(alpha = 0.62f)),
+      contentAlignment = Alignment.Center,
+    ) {
+      if (showStaticEmblem) {
+        StaticQrEmblem(
+          primary = s.primary,
+          accent = s.tertiary,
+          ink = s.onPrimaryContainer,
+          modifier = Modifier.fillMaxSize(0.66f),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun StaticQrEmblem(
+  primary: Color,
+  accent: Color,
+  ink: Color,
+  modifier: Modifier = Modifier,
+) {
+  Canvas(modifier = modifier) {
+    val w = size.width
+    val h = size.height
+    val strokeW = (w * 0.055f).coerceAtLeast(2.5f)
+    val bracketLen = w * 0.22f
+    val inset = strokeW / 2f
+
+    // Four rounded viewfinder corner brackets
+    drawBracket(Offset(inset, inset), bracketLen, 1f, 1f, primary, strokeW)
+    drawBracket(Offset(w - inset, inset), bracketLen, -1f, 1f, primary, strokeW)
+    drawBracket(Offset(inset, h - inset), bracketLen, 1f, -1f, primary, strokeW)
+    drawBracket(Offset(w - inset, h - inset), bracketLen, -1f, -1f, primary, strokeW)
+
+    // Three QR finder eyes (top-left, top-right, bottom-left) + marigold data dots
+    val pad = w * 0.17f
+    val eye = w * 0.24f
+    drawFinderEye(Offset(pad, pad), eye, accent, strokeW * 0.72f)
+    drawFinderEye(Offset(w - pad - eye, pad), eye, accent, strokeW * 0.72f)
+    drawFinderEye(Offset(pad, h - pad - eye), eye, accent, strokeW * 0.72f)
+
+    // Bottom-right data matrix modules
+    val dot = w * 0.075f
+    val gap = w * 0.105f
+    val bx = w - pad - eye
+    val by = h - pad - eye
+    val coords = listOf(0 to 0, 1 to 0, 0 to 1, 2 to 1, 1 to 2, 2 to 2)
+    coords.forEachIndexed { idx, (cx, cy) ->
+      drawRoundRect(
+        color = if (idx % 2 == 0) accent else ink.copy(alpha = 0.75f),
+        topLeft = Offset(bx + cx * gap, by + cy * gap),
+        size = Size(dot, dot),
+        cornerRadius = CornerRadius(dot * 0.35f, dot * 0.35f),
+      )
+    }
+
+    // Mid-frame scan beam + soft glow
+    val beamY = h * 0.48f
+    drawRect(
+      brush =
+        Brush.verticalGradient(
+          colors = listOf(Color.Transparent, primary.copy(alpha = 0.24f), Color.Transparent),
+          startY = beamY - h * 0.12f,
+          endY = beamY + h * 0.12f,
+        ),
+      topLeft = Offset(w * 0.08f, beamY - h * 0.12f),
+      size = Size(w * 0.84f, h * 0.24f),
+    )
+    drawLine(
+      color = primary,
+      start = Offset(w * 0.07f, beamY),
+      end = Offset(w * 0.93f, beamY),
+      strokeWidth = strokeW * 0.75f,
+      cap = StrokeCap.Round,
+    )
+  }
+}
+
+private fun DrawScope.drawBracket(
+  corner: Offset,
+  len: Float,
+  dx: Float,
+  dy: Float,
+  color: Color,
+  strokeWidth: Float,
+) {
+  drawLine(
+    color = color,
+    start = corner,
+    end = Offset(corner.x + dx * len, corner.y),
+    strokeWidth = strokeWidth,
+    cap = StrokeCap.Round,
+  )
+  drawLine(
+    color = color,
+    start = corner,
+    end = Offset(corner.x, corner.y + dy * len),
+    strokeWidth = strokeWidth,
+    cap = StrokeCap.Round,
+  )
+}
+
+private fun DrawScope.drawFinderEye(
+  topLeft: Offset,
+  eyeSize: Float,
+  color: Color,
+  strokeWidth: Float,
+) {
+  val r = eyeSize * 0.26f
+  drawRoundRect(
+    color = color,
+    topLeft = topLeft,
+    size = Size(eyeSize, eyeSize),
+    cornerRadius = CornerRadius(r, r),
+    style = Stroke(width = strokeWidth),
+  )
+  val inner = eyeSize * 0.42f
+  val offset = (eyeSize - inner) / 2f
+  drawRoundRect(
+    color = color,
+    topLeft = Offset(topLeft.x + offset, topLeft.y + offset),
+    size = Size(inner, inner),
+    cornerRadius = CornerRadius(inner * 0.3f, inner * 0.3f),
+  )
+}
+
+@Composable
+private fun StaticEmblemBadge(modifier: Modifier = Modifier) {
+  val s = MaterialTheme.colorScheme
+  Box(
+    modifier =
+      modifier
+        .clip(MaterialShapes.Cookie9Sided.toShape())
+        .background(s.secondaryContainer.copy(alpha = 0.72f)),
+    contentAlignment = Alignment.Center,
+  ) {
+    Box(
+      modifier =
+        Modifier.fillMaxSize(0.54f)
+          .clip(MaterialShapes.Sunny.toShape())
+          .background(s.tertiaryContainer)
+    )
+  }
+}
 
 @Preview(showBackground = true)
 @Composable

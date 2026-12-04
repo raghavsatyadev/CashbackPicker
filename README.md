@@ -1,0 +1,98 @@
+<div align="center">
+
+# CashbackPicker
+
+**Scan any UPI QR code or pick a merchant to see which RuPay credit card and UPI app pays the highest cashback.**
+
+Tracks monthly reward caps, spend milestones, and annual fee waivers locally on your Android phone with zero cloud uploads.
+
+[![Latest Release](https://img.shields.io/github/v/release/raghavsatyadev/CashbackPicker?style=flat-square&label=Release&color=3b4cca)](https://github.com/raghavsatyadev/CashbackPicker/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-1b6b46?style=flat-square)](#install)
+[![Offline](https://img.shields.io/badge/Data-On--Device%20Only-d97706?style=flat-square)](#privacy--permissions)
+
+[Download APK](../../releases) · [What It Does](#what-it-does) · [Privacy & Permissions](#privacy--permissions)
+
+</div>
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="23%" alt="CashbackPicker home screen with QR scan and monthly earnings">
+  <img src="docs/screenshots/insights.png" width="23%" alt="Monthly cashback breakdown and spend streak">
+  <img src="docs/screenshots/card-detail.png" width="23%" alt="RuPay credit card cap progress and milestone tracker">
+  <img src="docs/screenshots/history.png" width="23%" alt="Logged UPI payments and earned cashback history">
+</p>
+
+---
+
+## What It Does
+
+- **Instant UPI QR & link check:** Scan a merchant QR with the camera, pick a screenshot from your gallery, or paste/share a `upi://` link. CashbackPicker parses the payee VPA and merchant category code (MCC) and ranks every card and UPI app in your wallet by actual rupee return.
+- **Cap & milestone awareness:** Accounts for monthly statement caps, minimum transaction thresholds, excluded MCCs (fuel, rent, utilities, wallet loads), spend milestones, and annual fee waivers before recommending a card.
+- **Direct UPI handoff:** Opens your chosen UPI app (Kiwi, super.money, Google Pay, PhonePe, Paytm, BHIM, CRED, Amazon Pay, Tata Neu, MobiKwik) with the scanned payment details pre-filled.
+- **What-If simulator & insights:** Compare how much extra cashback another RuPay card would have earned on your real payment history, and export monthly logs to CSV.
+- **Quick launch surfaces:** Includes a Quick Settings tile, app-icon long-press shortcuts, an Android home screen widget, and system Share Sheet targets for text and QR images.
+
+---
+
+## Install
+
+1. Open **[Releases](../../releases)** on your Android phone (Android 8.0 or newer) and download the latest `.apk` (`arm64-v8a` fits almost all modern phones).
+2. Install the APK, open **CashbackPicker**, and pick the RuPay credit cards and UPI apps you already use. No card numbers, CVVs, or UPI PINs are ever asked for; optional last-4 digits are only used to tell your own cards apart.
+3. Before paying at a shop, tap **Scan QR** (or pull down the Quick Settings tile) and tap the top recommendation to pay in that UPI app.
+
+---
+
+## Privacy & Permissions
+
+CashbackPicker has no user accounts, no analytics SDKs, and no cloud sync. Your wallet, payee memory, and payment history stay in local storage on your phone.
+
+- **QR scanning (no camera permission needed):** Uses the Google Play services code scanner, which reads the QR in a system sheet and hands only the decoded `upi://` text to the app.
+- **Internet:** Downloads the weekly Ed25519-signed card reward catalogue (rates and caps only). Never sends your wallet or payment history over the network.
+- **SMS & Notifications (optional, off by default):** If you turn on automatic spend tracking in Settings, bank alert messages are parsed on-device to update your monthly cap totals. Nothing leaves the phone.
+
+<details>
+<summary>Build from source &amp; developer notes</summary>
+
+Built with Kotlin Multiplatform and Material 3 Expressive (`:composeApp` shared UI + reward engine, `:androidCMP` Android app shell). Requires JDK 21 and Android SDK 37.
+
+```bash
+# Assemble debug APK (dev flavour)
+./gradlew :androidCMP:assembleDevDebug
+
+# Run Compose preview screenshot checks
+./gradlew :androidCMP:validateDevDebugScreenshotTest
+```
+
+See [docs/agent-settings.md](docs/agent-settings.md) for pre-seeding wallet and history state during automated device testing.
+
+</details>
+
+---
+
+## Support
+
+<div align="center">
+
+<a href="https://raghavsatyadev.github.io/donate/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raghavsatyadev.github.io/donate/card-dark.png">
+    <img src="https://raghavsatyadev.github.io/donate/card-light.png" width="720" alt="Support my work: scan the QR or copy the UPI ID satyadev@goaxb">
+  </picture>
+</a>
+
+</div>
+
+```text
+satyadev@goaxb
+```
+
+<div align="center">
+
+Outside India:
+
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor_on-GitHub-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/raghavsatyadev)
+
+</div>
+
+## License
+
+Copyright Raghav Satyadev. Released under the MIT License.

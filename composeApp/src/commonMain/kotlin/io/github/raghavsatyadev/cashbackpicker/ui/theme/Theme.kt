@@ -2,17 +2,14 @@ package io.github.raghavsatyadev.cashbackpicker.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
@@ -20,11 +17,16 @@ import com.materialkolor.material3.dynamicColorScheme
 import com.materialkolor.material3.rememberDynamicColorScheme
 
 /**
- * "Charcoal Dust": a near-black seed (hue 280). The Expressive style keeps only its hue, so primary
- * comes out a periwinkle blue, distinct from every UPI app's brand colour. Matches the MaterialKolor
- * theme https://materialkolor.com/t/ARsbHxMEABEE4KEADEQgSW5rICsgR29sZJA
+ * "Charcoal Dust": a near-black seed (hue 280). The Expressive style keeps its indigo-periwinkle
+ * hue, distinct from every UPI app's brand colour.
  */
 private val Seed = Color(0xFF1B1B1F)
+
+/**
+ * Explicit warm slate-violet secondary seed so `PaletteStyle.Expressive` never auto-rotates 120°
+ * into muddy swamp-olive (`#262F13`) next to indigo-periwinkle.
+ */
+private val SecondarySeed = Color(0xFF5E5B7D)
 
 /** Marigold, kept for rewards so earned money always reads the same. */
 private val RewardGold = Color(0xFFE0A100)
@@ -38,32 +40,18 @@ private val AppShapes =
     extraLarge = RoundedCornerShape(32.dp),
   )
 
-/** Tabular figures on the styles that show amounts, so digits don't jitter while counting up. */
-private fun TextStyle.tnum() = copy(fontFeatureSettings = "tnum")
-
-private fun appTypography(): Typography {
-  val base = Typography()
-  return base.copy(
-    displayLarge = base.displayLarge.tnum(),
-    displayMedium = base.displayMedium.tnum(),
-    displaySmall = base.displaySmall.tnum(),
-    headlineLarge = base.headlineLarge.tnum(),
-    headlineMedium = base.headlineMedium.tnum(),
-    headlineSmall = base.headlineSmall.tnum(),
-    titleLarge = base.titleLarge.tnum(),
-    labelLarge = base.labelLarge.tnum(),
-  )
-}
-
 /** The brand scheme outside composition: the widget's colours below Android 12. */
-fun brandColorScheme(dark: Boolean): ColorScheme =
+fun brandColorScheme(dark: Boolean, amoled: Boolean = false): ColorScheme =
   dynamicColorScheme(
-    seedColor = Seed,
-    isDark = dark,
-    style = PaletteStyle.Expressive,
-    tertiary = RewardGold,
-    specVersion = ColorSpec.SpecVersion.SPEC_2025,
-  )
+      seedColor = Seed,
+      isDark = dark,
+      isAmoled = amoled,
+      secondary = SecondarySeed,
+      tertiary = RewardGold,
+      style = PaletteStyle.Expressive,
+      specVersion = ColorSpec.SpecVersion.SPEC_2025,
+    )
+    .harmonizeSurfaces(dark = dark, amoled = amoled)
 
 @Composable
 fun CashbackTheme(
@@ -71,17 +59,21 @@ fun CashbackTheme(
   animationsEnabled: Boolean = true,
   wallpaperColours: Boolean = false,
   hapticsOn: Boolean = true,
+  amoled: Boolean = false,
   content: @Composable () -> Unit,
 ) {
   val wallpaper = if (wallpaperColours) wallpaperColorScheme(dark) else null
-  val brand =
+  val rawBrand =
     rememberDynamicColorScheme(
       seedColor = Seed,
       isDark = dark,
-      style = PaletteStyle.Expressive,
+      isAmoled = amoled,
+      secondary = SecondarySeed,
       tertiary = RewardGold,
+      style = PaletteStyle.Expressive,
       specVersion = ColorSpec.SpecVersion.SPEC_2025,
     )
+  val brand = rawBrand.harmonizeSurfaces(dark = dark, amoled = amoled)
   // Rewards keep the marigold even on wallpaper colours, so earned money always reads the same.
   val scheme =
     wallpaper?.copy(
@@ -90,7 +82,7 @@ fun CashbackTheme(
       tertiaryContainer = brand.tertiaryContainer,
       onTertiaryContainer = brand.onTertiaryContainer,
     ) ?: brand
-  val typography = remember { appTypography() }
+  val typography = rememberAppTypography(dark = dark)
   CompositionLocalProvider(
     LocalAnimationsEnabled provides animationsEnabled,
     LocalHapticsOn provides hapticsOn,
@@ -104,6 +96,56 @@ fun CashbackTheme(
     )
   }
 }
+
+/**
+ * Tames MaterialKolor `PaletteStyle.Expressive` pitfalls:
+ * - Clamps light canvas to calm warm ivory (`#FAF9F6`) instead of clinical cool tint.
+ * - Steps dark dusk surfaces smoothly (`#13141D`, lowest `#0E0F17` instead of `#000000` pits unless
+ *   [amoled] is enabled).
+ * - Guarantees non-olive slate-violet secondary containers and high-contrast marigold reward ink.
+ */
+private fun ColorScheme.harmonizeSurfaces(dark: Boolean, amoled: Boolean): ColorScheme =
+  if (dark) {
+    copy(
+      secondary = Color(0xFFCAC4E8),
+      onSecondary = Color(0xFF312E4B),
+      secondaryContainer = Color(0xFF3B3857),
+      onSecondaryContainer = Color(0xFFE6E1FF),
+      tertiary = Color(0xFFFFCA4B),
+      onTertiary = Color(0xFF3F2A00),
+      tertiaryContainer = Color(0xFF4F3800),
+      onTertiaryContainer = Color(0xFFFFE094),
+      background = if (amoled) Color(0xFF000000) else Color(0xFF13141D),
+      surface = if (amoled) Color(0xFF000000) else Color(0xFF13141D),
+      surfaceDim = if (amoled) Color(0xFF000000) else Color(0xFF13141D),
+      surfaceContainerLowest = if (amoled) Color(0xFF000000) else Color(0xFF0E0F17),
+      surfaceContainerLow = Color(0xFF191B26),
+      surfaceContainer = Color(0xFF1E202D),
+      surfaceContainerHigh = Color(0xFF252837),
+      surfaceContainerHighest = Color(0xFF2C3042),
+      surfaceBright = Color(0xFF373B50),
+    )
+  } else {
+    copy(
+      secondary = Color(0xFF5E5B7D),
+      onSecondary = Color(0xFFFFFFFF),
+      secondaryContainer = Color(0xFFE5E1F8),
+      onSecondaryContainer = Color(0xFF211E3A),
+      tertiary = Color(0xFF825B00),
+      onTertiary = Color(0xFFFFFFFF),
+      tertiaryContainer = Color(0xFFFFE094),
+      onTertiaryContainer = Color(0xFF2A1B00),
+      background = Color(0xFFFAF9F6),
+      surface = Color(0xFFFAF9F6),
+      surfaceBright = Color(0xFFFAF9F6),
+      surfaceContainerLowest = Color(0xFFFFFFFF),
+      surfaceContainerLow = Color(0xFFF4F2ED),
+      surfaceContainer = Color(0xFFEEECE6),
+      surfaceContainerHigh = Color(0xFFE8E6DF),
+      surfaceContainerHighest = Color(0xFFE2DFD8),
+      surfaceDim = Color(0xFFDAD7CF),
+    )
+  }
 
 /** Shorthand for the theme's colour roles. */
 val colors
