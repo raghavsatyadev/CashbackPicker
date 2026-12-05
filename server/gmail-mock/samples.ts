@@ -60,6 +60,14 @@ export const samples: Sample[] = [
     authResults: "mx.google.com; dkim=fail header.i=@mail.example header.d=mail.example; spf=softfail smtp.mailfrom=bounce@mail.example; dmarc=fail header.from=sbicard.com",
   },
   {
+    // Lookalike: DKIM really passes, but for sbicard.com.alerts-mail.example, which only contains the bank's domain.
+    from: "SBI Card <alerts@sbicard.com.alerts-mail.example>",
+    subject: "Transaction alert on your SBI Card",
+    body: `INR 7,450.00 spent on SBI Card ending 5521 at GADGET WORLD on 26-11-2026 11:02:19 IST.` + footer("SBI Card"),
+    hoursAgo: 38,
+    authResults: "mx.google.com; dkim=pass header.i=@sbicard.com.alerts-mail.example header.d=sbicard.com.alerts-mail.example; spf=pass smtp.mailfrom=alerts@sbicard.com.alerts-mail.example; dmarc=pass header.from=sbicard.com.alerts-mail.example",
+  },
+  {
     from: "Newsletter <offers@shop.example>",
     subject: "This week's deals",
     body: `Big savings on electronics this weekend. Shop now and save up to 40%.`,

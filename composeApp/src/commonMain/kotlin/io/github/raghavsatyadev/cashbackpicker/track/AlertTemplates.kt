@@ -43,6 +43,18 @@ data class AlertTemplates(
     return senders.firstOrNull { r -> sender in r.packages || r.senderCodes.any { it in up } }
   }
 
+  /**
+   * The rule whose mail domain owns this From address: equal to it or a subdomain of it, never a
+   * substring, so `hdfcbank.net.evil.io` or `nothdfcbank.net` match nothing. Only codes with a dot
+   * count as mail domains.
+   */
+  fun mailRuleFor(from: String): SenderRule? {
+    val domain = MailAuth.fromDomain(from) ?: return null
+    return senders.firstOrNull { r ->
+      r.senderCodes.any { c -> c.contains('.') && c.lowercase().let { domain == it || domain.endsWith(".$it") } }
+    }
+  }
+
   fun bankInText(text: String): SenderRule? {
     val up = text.uppercase()
     return senders.firstOrNull { r -> r.issuerWords.any { Regex("\\b${Regex.escape(it)}\\b").containsMatchIn(up) } }

@@ -79,8 +79,11 @@ class Tracker(
           pendingStore.pending.value,
           templates,
         )
-      // An unauthenticated mail may still name a card, but a person confirms it instead of auto-logging.
-      val decision = if (!alert.senderVerified && decided is Decision.Log) Decision.Review(decided.cardId) else decided
+      // A mail auto-logs only when its sender authenticates AND its From domain is a known bank mail
+      // domain; anything else may still name a card, but a person confirms it instead.
+      val trusted =
+        alert.senderVerified && (alert.source != PaymentSource.EMAIL || templates.mailRuleFor(alert.sender) != null)
+      val decision = if (!trusted && decided is Decision.Log) Decision.Review(decided.cardId) else decided
       when (decision) {
         is Decision.Log -> {
           log(Tracking.toPayment(parsed, decision.cardId, newId(parsed.atEpochMs)))
