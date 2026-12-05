@@ -17,6 +17,7 @@
   <string name="detail_all_categories">नीचे दी गई श्रेणियों को छोड़कर हर श्रेणी</string>
   <string name="detail_min">%1$s या उससे ज़्यादा के भुगतान</string>
   <string name="detail_cap_month">एक कैलेंडर महीने में %1$s तक वापस</string>
+  <string name="detail_cap_percent">एक कैलेंडर महीने में आपकी क्रेडिट लिमिट के %1$s तक वापस। रुपये की कैप देखने के लिए कार्ड पर लिमिट सेट करें।</string>
   <string name="detail_cap_statement">एक स्टेटमेंट साइकिल में %1$s तक वापस</string>
   <string name="detail_tier">कार्ड-वर्ष में %1$s खर्च से: %2$s</string>
   <string name="detail_tier_retro">टियर पूरा होने पर पूरे साल का खर्च नई दर पर टॉप-अप होता है</string>

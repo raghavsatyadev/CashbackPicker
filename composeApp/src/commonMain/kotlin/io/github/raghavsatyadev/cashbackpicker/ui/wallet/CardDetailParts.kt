@@ -31,6 +31,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_all_categories
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_any_app
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_month
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_percent
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_statement
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_checked
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_handoff_only
@@ -107,6 +108,7 @@ internal fun RuleSection(
         val res = if (card.capPeriod == CapPeriod.MONTH) Res.string.detail_cap_month else Res.string.detail_cap_statement
         Fact(stringResource(res, formatRupees(it, paise = false)))
       }
+      rule.monthlyCapPercentOfLimit?.let { Fact(stringResource(Res.string.detail_cap_percent, formatRate(it) + "%")) }
       rule.tiers.forEach { t ->
         Fact(stringResource(Res.string.detail_tier, formatRupees(t.fromSpend, paise = false), formatRate(t.ratePercent) + "%"))
       }

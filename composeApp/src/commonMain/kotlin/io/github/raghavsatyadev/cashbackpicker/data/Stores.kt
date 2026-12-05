@@ -147,6 +147,11 @@ class WalletStore(settings: Settings) {
     w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(dueDay = day?.coerceIn(1, 28)) else it })
   }
 
+  /** The card's credit limit in rupees; null or zero clears it, so limit-based caps stop applying. */
+  fun setCreditLimit(cardId: String, limit: Double?) = slot.update { w ->
+    w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(creditLimit = limit?.takeIf { l -> l > 0.0 }) else it })
+  }
+
   /** The user's own rupee value per reward point; null goes back to the catalogue's. */
   fun setPointValue(cardId: String, value: Double?) = slot.update { w ->
     w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(pointValueOverride = value?.takeIf { v -> v > 0.0 }) else it })

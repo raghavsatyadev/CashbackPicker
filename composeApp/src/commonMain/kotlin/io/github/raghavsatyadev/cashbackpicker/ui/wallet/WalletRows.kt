@@ -39,6 +39,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.option_source
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_auto_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_auto_rate_up_to
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_bank_rate
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_credit_limit
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_credit_limit_hint
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_due_day
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_installed
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_own_rate
@@ -114,6 +116,11 @@ internal fun CardRow(
       }
       AmountField(Res.string.wallet_due_day, owned.dueDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
         onEvent(WalletEvent.DueDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
+      }
+    }
+    if (card.upiRules.any { it.monthlyCapPercentOfLimit != null }) {
+      AmountField(Res.string.wallet_credit_limit, owned.creditLimit, supporting = Res.string.wallet_credit_limit_hint) {
+        onEvent(WalletEvent.CreditLimit(card.id, it))
       }
     }
   }
@@ -258,6 +265,7 @@ internal fun AmountField(
   amount: Double?,
   rupees: Boolean = true,
   modifier: Modifier = Modifier.fillMaxWidth(),
+  supporting: StringResource? = null,
   onAmount: (Double?) -> Unit,
 ) {
   var text by rememberSaveable { mutableStateOf(amount?.toLong()?.toString().orEmpty()) }
@@ -273,6 +281,7 @@ internal fun AmountField(
     singleLine = true,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
     shape = MaterialTheme.shapes.medium,
+    supportingText = if (supporting == null) null else ({ Text(stringResource(supporting)) }),
     modifier = modifier,
   )
 }

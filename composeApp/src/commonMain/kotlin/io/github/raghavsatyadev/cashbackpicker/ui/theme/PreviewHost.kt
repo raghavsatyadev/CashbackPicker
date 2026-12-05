@@ -66,7 +66,7 @@ object PreviewFixtures {
             viaApps = listOf("kiwi"),
             modes = listOf(PayMode.SCAN),
             minAmount = 50.0,
-            monthlyCap = 1500.0,
+            monthlyCapPercentOfLimit = 1.0,
             note = "Scan & Pay inside Kiwi app",
             source = verifiedSource,
             lastVerified = "2026-11-28",
@@ -146,7 +146,7 @@ object PreviewFixtures {
     Wallet(
       cards =
         listOf(
-          OwnedCard(cardId = kiwiCard.id, yearStartMonth = 4, spentElsewhere = 42_000.0, spentElsewhereYear = "2026-04", last4 = "4821"),
+          OwnedCard(cardId = kiwiCard.id, yearStartMonth = 4, spentElsewhere = 42_000.0, spentElsewhereYear = "2026-04", last4 = "4821", creditLimit = 100_000.0),
           OwnedCard(cardId = tataNeuCard.id, yearStartMonth = 1, spentElsewhere = 85_000.0, spentElsewhereYear = "2026-01", last4 = "9104"),
         ),
       apps = listOf(OwnedApp(kiwiApp.id), OwnedApp(phonePeApp.id)),

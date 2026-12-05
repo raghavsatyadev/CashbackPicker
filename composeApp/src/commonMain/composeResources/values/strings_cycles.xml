@@ -2,6 +2,8 @@
 <resources>
   <!-- Phase 4: statement cycles, caps and reminders -->
   <string name="wallet_due_day">Bill due day (1–28)</string>
+  <string name="wallet_credit_limit">Credit limit</string>
+  <string name="wallet_credit_limit_hint">Caps like Kiwi's 1% are a share of this limit. Leave it blank and that cap isn't applied.</string>
 
   <string name="cap_advice_line">%1$s cap left on %2$s. That covers %3$s of this payment.</string>
   <string name="cap_advice_spill">Above %1$s, %2$s earns more.</string>

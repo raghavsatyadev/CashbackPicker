@@ -17,6 +17,7 @@
   <string name="detail_all_categories">Every category except the ones below</string>
   <string name="detail_min">Payments of %1$s or more</string>
   <string name="detail_cap_month">Up to %1$s back a calendar month</string>
+  <string name="detail_cap_percent">Up to %1$s of your credit limit back a calendar month. Set your limit on the card to see the rupee cap.</string>
   <string name="detail_cap_statement">Up to %1$s back a statement cycle</string>
   <string name="detail_tier">From %1$s spent in the card year: %2$s</string>
   <string name="detail_tier_retro">Reaching a tier tops up the whole year to the new rate</string>

@@ -2,6 +2,8 @@
 <resources>
   <!-- Phase 4: statement cycles, caps and reminders -->
   <string name="wallet_due_day">बिल की आख़िरी तारीख (1–28)</string>
+  <string name="wallet_credit_limit">क्रेडिट लिमिट</string>
+  <string name="wallet_credit_limit_hint">Kiwi के 1% जैसी कैप इस लिमिट के हिस्से पर तय होती हैं। खाली छोड़ने पर वह कैप लागू नहीं होगी।</string>
 
   <string name="cap_advice_line">%2$s पर %1$s की सीमा बाकी है। यह इस भुगतान के %3$s को कवर करती है।</string>
   <string name="cap_advice_spill">%1$s से ऊपर, %2$s ज़्यादा कमाता है।</string>

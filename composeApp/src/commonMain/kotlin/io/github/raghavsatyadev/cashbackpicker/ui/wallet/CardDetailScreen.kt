@@ -106,13 +106,14 @@ fun CardDetailContent(
       itemsIndexed(card.upiRules, key = { i, _ -> "rule-$i" }) { i, rule ->
         Box(Modifier.animateItem()) { RuleSection(i, rule, card, state.appNames, onSource, onReport) }
       }
-      if (card.excluded.isNotEmpty()) {
+      val excludedAll = (card.excluded + card.excludedWhenMccUnknown).distinct()
+      if (excludedAll.isNotEmpty()) {
         item(key = "excluded") {
           Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Title(stringResource(Res.string.detail_excluded))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
               // Plain pills: these are facts, not actions, so TalkBack shouldn't announce a button.
-              card.excluded.forEach { ExcludedPill(stringResource(it.label())) }
+              excludedAll.forEach { ExcludedPill(stringResource(it.label())) }
             }
           }
         }
