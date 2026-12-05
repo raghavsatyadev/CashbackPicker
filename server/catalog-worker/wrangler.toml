@@ -7,8 +7,8 @@ compatibility_date = "2026-11-01"
 
 [vars]
 ALLOWED_PACKAGE = "io.github.raghavsatyadev.cashbackpicker"
-# Lowercase hex SHA-256 of the release signing cert, comma-separated. Empty until the release keystore exists (D8).
-RELEASE_SIGNERS = ""
+# Lowercase hex SHA-256 of the release signing cert (keystore alias cashbackpicker), comma-separated.
+RELEASE_SIGNERS = "2ad7f2f2959ccce368e08365a810dcb66cc295a70510e425aae2f9084dafe7eb"
 # Debug keystore digest so emulator builds can attest. Clear this before a public release.
 ALLOW_DEBUG_SIGNERS = "114355f515f3d86bd17ff0bc56a36cd6b27e9f1b13e262909eee3eea4379b687"
 
