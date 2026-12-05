@@ -1,6 +1,6 @@
 {
-  "version": 7,
-  "updatedOn": "2026-12-01",
+  "version": 8,
+  "updatedOn": "2026-12-05",
   "cards": [
     {
       "id": "kiwi_yes_rupay",
@@ -27,10 +27,10 @@
           "modes": [
             "SCAN"
           ],
-          "note": "1.5% as Kiwis on Scan & Pay (cards issued since 4 Jul 2024; older cards 1%). Kiwis count per full ₹100, so ₹150 earns like ₹100. Monthly Kiwis are capped at 1% of your credit limit.",
+          "note": "1.5% as Kiwis on Scan & Pay (cards issued since 4 Jul 2024; older cards 1%). Kiwis count per full ₹100, so ₹150 earns like ₹100. All Kiwis in a month are capped at 1% of your credit limit (resets on the 1st).",
           "source": {
             "url": "https://gokiwi.in/rewards-policy_v2/",
-            "checkedOn": "2026-11-30",
+            "checkedOn": "2026-12-05",
             "verified": true
           },
           "minAmount": 100.0
@@ -46,7 +46,7 @@
           "note": "Payments opened from another app count as online spends: 0.5%, or 1% with a Kiwi Boost membership (₹49 per 3 months). Kiwis count per full ₹100.",
           "source": {
             "url": "https://gokiwi.in/rewards-policy_v2/",
-            "checkedOn": "2026-11-30",
+            "checkedOn": "2026-12-05",
             "verified": true
           },
           "minAmount": 100.0
@@ -54,7 +54,7 @@
       ],
       "source": {
         "url": "https://gokiwi.in/rewards-policy_v2/",
-        "checkedOn": "2026-11-30",
+        "checkedOn": "2026-12-05",
         "verified": true
       },
       "annualFee": 0.0,
@@ -222,7 +222,7 @@
       ],
       "source": {
         "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/tata_neu_infinity_card_tnc.pdf",
-        "checkedOn": "2026-11-30",
+        "checkedOn": "2026-12-05",
         "verified": true
       },
       "annualFee": 1499.0,
@@ -383,7 +383,10 @@
         "FUEL",
         "RENT",
         "GOVERNMENT",
-        "GAMBLING"
+        "GAMBLING",
+        "GROCERY",
+        "INSURANCE",
+        "EDUCATION"
       ],
       "upiRules": [
         {
@@ -392,12 +395,13 @@
             "SCAN",
             "HANDOFF"
           ],
-          "note": "UPI earns core points: 3 per ₹100, redeemable as cashback at ₹0.25 each. The 5X dining, travel and online categories (5,000 points a statement cycle) aren't confirmed for UPI, so they aren't counted.",
+          "note": "UPI earns core points only: 3 per ₹100, redeemable as cashback at ₹0.25 each, nothing below ₹100. BOBCARD's terms say UPI never earns the 5X points. No points at supermarkets (MCC 5411), convenience stores (5499), fast food (5814), insurance, education, telecom (4814), tolls or local transport. Other grocery shops do earn, but the app can't tell them apart, so groceries are skipped.",
           "source": {
-            "url": "https://www.bobcard.co.in/credit-card-types/eterna",
-            "checkedOn": "2026-11-30",
+            "url": "https://media.bobcard.co.in/media/ioxnz3mm/product-feature-reward-mitc.pdf",
+            "checkedOn": "2026-12-05",
             "verified": true
-          }
+          },
+          "minAmount": 100.0
         }
       ],
       "source": {
@@ -863,10 +867,10 @@
             "HANDOFF"
           ],
           "minAmount": 150.0,
-          "note": "1 reward point per ₹150 on UPI and other spends; 4 points = ₹1 (₹0.25 each) as statement credit, redeemed in multiples of 4,000 points with a ₹99 + tax fee. No points on fuel, rent, government, gaming or wallet loads.",
+          "note": "1 reward point per ₹150 on UPI and other spends; 4 points = ₹1 (₹0.25 each) off your bill, redeemed from 2,000 points (2,000 = ₹500, redemption fee applies). No points on fuel, rent, government, gaming or wallet loads.",
           "source": {
-            "url": "https://www.sbicard.com/en/personal/credit-cards/shopping/simplysave-upi-rupay-card.page",
-            "checkedOn": "2026-12-01",
+            "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/ekit-tncs/simplysave-upi-digi-tnc.pdf",
+            "checkedOn": "2026-12-05",
             "verified": true
           }
         },
@@ -878,23 +882,21 @@
           ],
           "categories": [
             "DINING",
-            "GROCERY",
-            "SHOPPING",
-            "ENTERTAINMENT"
+            "GROCERY"
           ],
           "minAmount": 150.0,
           "monthlyCap": 1250.0,
-          "note": "10X: 10 points per ₹150 on dining, grocery, departmental stores and movies, up to 5,000 accelerated points (₹1,250) a month; base points continue after that. No accelerated points on Metro Cash & Carry, Flipkart Wholesale or Walmart. SBI's rewards T&C lists 10X for SimplySAVE and applies caps to its variants; that the UPI card gets 10X on UPI is our reading.",
+          "note": "10X: 10 points per ₹150 at restaurants, bars and fast food (MCC 5812-5814) and supermarkets (5411), up to 5,000 accelerated points (₹1,250) a month; base points continue after that. SBI also pays 10X at department stores (5311) and cinemas (7832), but the app's shopping and entertainment groups are much wider, so those aren't counted. No 10X at Metro Cash & Carry, Flipkart Wholesale or Walmart.",
           "source": {
-            "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/Shop-Smile-TC-updated.pdf",
-            "checkedOn": "2026-12-01",
-            "verified": false
+            "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/ekit-tncs/simplysave-upi-digi-tnc.pdf",
+            "checkedOn": "2026-12-05",
+            "verified": true
           }
         }
       ],
       "source": {
-        "url": "https://www.sbicard.com/en/personal/credit-cards/shopping/simplysave-upi-rupay-card.page",
-        "checkedOn": "2026-12-01",
+        "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/ekit-tncs/simplysave-upi-digi-tnc.pdf",
+        "checkedOn": "2026-12-05",
         "verified": true
       },
       "annualFee": 499.0,
@@ -931,17 +933,19 @@
             "SCAN",
             "HANDOFF"
           ],
-          "note": "1% as reward points on Scan & Pay and other spends, 1 point = ₹1. Counted only when paid in the PhonePe app: from 1 Jul 2026 SBI stopped points on UPI from other apps for SELECT BLACK, and we assume PURPLE follows. PURPLE's own revised terms weren't readable.",
+          "note": "1% as reward points on Scan & Pay in the PhonePe app, 1 point = ₹1, nothing below ₹100. From 1 Jul 2026 UPI paid from any other app earns no points. We read Scan & Pay as 'other spends', capped at 1,000 points a calendar month. Online UPI paid in PhonePe may earn the 2% online rate if the merchant flags it as online; we count 1%.",
           "source": {
-            "url": "https://www.phonepe.com/credit-cards/phonepe-sbi-card-purple-credit-card/",
-            "checkedOn": "2026-12-01",
-            "verified": false
-          }
+            "url": "https://www.sbicard.com/sbi-card-en/assets/media/images/personal/credit-cards/rewards/phonepe/tnc/PhonePe-SBI-Card-PURPLE-Reward-Program-TnC.pdf",
+            "checkedOn": "2026-12-05",
+            "verified": true
+          },
+          "minAmount": 100.0,
+          "monthlyCap": 1000.0
         }
       ],
       "source": {
-        "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
-        "checkedOn": "2026-12-01",
+        "url": "https://www.sbicard.com/sbi-card-en/assets/media/images/personal/credit-cards/rewards/phonepe/tnc/PhonePe-SBI-Card-PURPLE-Reward-Program-TnC.pdf",
+        "checkedOn": "2026-12-05",
         "verified": true
       },
       "annualFee": 499.0,
@@ -980,17 +984,19 @@
             "SCAN",
             "HANDOFF"
           ],
-          "note": "1% as reward points on Scan & Pay in the PhonePe app, 1 point = ₹1. From 1 Jul 2026 UPI paid from any other app earns no points, and tolls, jewellery, education, and utilities or insurance paid outside PhonePe are excluded. The 1% rate is from PhonePe's card page (SBI's notice gives the exclusions and caps, not the rate), so it is unverified.",
+          "note": "1% as reward points on Scan & Pay in the PhonePe app, 1 point = ₹1, nothing below ₹100. From 1 Jul 2026 UPI paid from any other app earns no points. We read Scan & Pay as 'other spends', capped at 2,000 points a calendar month. Online UPI paid in PhonePe may earn the 5% online rate if the merchant flags it as online; we count 1%.",
           "source": {
-            "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/ekit-tncs/PhonePe-Black-pdf-27Apr2026.pdf",
-            "checkedOn": "2026-12-01",
-            "verified": false
-          }
+            "url": "https://www.sbicard.com/sbi-card-en/assets/media/images/personal/credit-cards/rewards/phonepe/tnc/RP-tnc.pdf",
+            "checkedOn": "2026-12-05",
+            "verified": true
+          },
+          "minAmount": 100.0,
+          "monthlyCap": 2000.0
         }
       ],
       "source": {
-        "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/ekit-tncs/PhonePe-Black-pdf-27Apr2026.pdf",
-        "checkedOn": "2026-12-01",
+        "url": "https://www.sbicard.com/sbi-card-en/assets/media/images/personal/credit-cards/rewards/phonepe/tnc/RP-tnc.pdf",
+        "checkedOn": "2026-12-05",
         "verified": true
       },
       "annualFee": 1499.0,
