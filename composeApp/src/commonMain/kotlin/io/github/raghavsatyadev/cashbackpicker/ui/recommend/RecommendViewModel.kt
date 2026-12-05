@@ -294,6 +294,7 @@ class RecommendViewModel(
         capKey = option.capKey,
         txnId = txnId,
         category = s.recommendation?.category,
+        mcc = qr.mcc,
         bestOptionReward = best?.rewardRupees,
         tookBest = best?.key == option.key,
       )

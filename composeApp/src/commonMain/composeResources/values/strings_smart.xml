@@ -36,6 +36,8 @@
   <string name="whatif_empty_title">Nothing to replay yet</string>
   <string name="whatif_empty_body">Log a few shop payments and this shows what other cards would have earned.</string>
   <string name="whatif_all_owned">You already hold every card in the catalogue.</string>
+  <string name="whatif_skipped_no_code">Skipped %1$s without a merchant code or known shop.</string>
+  <string name="whatif_skipped_person">Skipped %1$s marked as a person.</string>
   <!-- Settings: remembered payees -->
   <string name="payees_header">Remembered payees</string>
   <string name="payees_body">Shop or person, and category, corrections you made, by UPI ID.</string>

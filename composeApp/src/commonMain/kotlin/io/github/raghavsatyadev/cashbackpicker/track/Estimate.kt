@@ -36,6 +36,7 @@ object Estimate {
         EngineInput(
           guess = PayeeGuess(PayeeKind.SHOP, Confidence.SURE, GuessReason.USER_SAID),
           category = null,
+          mcc = p.mcc,
           amount = p.amount,
           wallet = Wallet(cards = owned),
           catalog = plainCatalog,

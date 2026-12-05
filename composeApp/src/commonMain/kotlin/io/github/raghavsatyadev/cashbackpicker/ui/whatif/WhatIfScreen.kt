@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -35,9 +36,12 @@ import io.github.raghavsatyadev.cashbackpicker.resources.whatif_row_earned
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_row_fee
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_row_free
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_row_net
+import io.github.raghavsatyadev.cashbackpicker.resources.whatif_skipped_no_code
+import io.github.raghavsatyadev.cashbackpicker.resources.whatif_skipped_person
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_title
 import io.github.raghavsatyadev.cashbackpicker.smart.WhatIfCard
 import io.github.raghavsatyadev.cashbackpicker.smart.WhatIfResult
+import io.github.raghavsatyadev.cashbackpicker.smart.WhatIfSkips
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
@@ -83,7 +87,7 @@ fun WhatIfContent(state: WhatIfUiState, onBack: () -> Unit, onCard: (String) -> 
           item(key = "all-owned") {
             EmptyState(LottieFiles.EMPTY_HISTORY, stringResource(Res.string.whatif_all_owned), "", Modifier.padding(vertical = 16.dp))
           }
-        result.paymentsCounted == 0 ->
+        result.paymentsCounted == 0 -> {
           item(key = "empty") {
             EmptyState(
               LottieFiles.EMPTY_HISTORY,
@@ -92,8 +96,11 @@ fun WhatIfContent(state: WhatIfUiState, onBack: () -> Unit, onCard: (String) -> 
               Modifier.padding(vertical = 16.dp),
             )
           }
+          skipNotes(result.skipped)
+        }
         else -> {
           item(key = "header") { WhatIfHeader(result, Modifier.animateItem().staggerIn(0)) }
+          skipNotes(result.skipped)
           itemsIndexed(result.cards, key = { _, c -> c.cardId }) { i, card ->
             val place = AppMotion.spatial<IntOffset>()
             WhatIfRow(
@@ -132,7 +139,11 @@ private fun WhatIfDarkPreview() {
 private fun WhatIfEmptyPreview() {
   PreviewHost(dark = false) {
     WhatIfContent(
-      state = WhatIfUiState(loading = false, result = WhatIfResult(90, 0, 0.0, 0.0, emptyList())),
+      state =
+        WhatIfUiState(
+          loading = false,
+          result = WhatIfResult(90, 0, 0.0, 0.0, emptyList(), WhatIfSkips(noMerchantCode = 9, markedPerson = 2)),
+        ),
       onBack = {},
       onCard = {},
     )
@@ -141,6 +152,17 @@ private fun WhatIfEmptyPreview() {
 
 fun sampleWhatIfState() =
   WhatIfUiState(loading = false, result = PreviewFixtures.sampleWhatIf, allOwned = false)
+
+/** One line per reason payments were left out, so a short history explains itself. */
+private fun LazyListScope.skipNotes(skipped: WhatIfSkips) {
+  if (skipped.total == 0) return
+  item(key = "skipped") {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      if (skipped.noMerchantCode > 0) Note(stringResource(Res.string.whatif_skipped_no_code, skipped.noMerchantCode.toString()))
+      if (skipped.markedPerson > 0) Note(stringResource(Res.string.whatif_skipped_person, skipped.markedPerson.toString()))
+    }
+  }
+}
 
 @Composable
 private fun WhatIfHeader(result: WhatIfResult, modifier: Modifier = Modifier) {

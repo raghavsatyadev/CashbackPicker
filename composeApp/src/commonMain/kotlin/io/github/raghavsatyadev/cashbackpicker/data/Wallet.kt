@@ -96,6 +96,8 @@ data class LoggedPayment(
   val source: PaymentSource = PaymentSource.IN_APP,
   /** The user's correction of the payee's category. */
   val category: Category? = null,
+  /** Merchant category code (4 digits) from the QR's `mc`, when the payee sent one. Null for old rows. */
+  val mcc: String? = null,
   /** What the top-ranked option would have earned, for "missed" insights. */
   val bestOptionReward: Double? = null,
   /** True when the user paid with the top-ranked option. */

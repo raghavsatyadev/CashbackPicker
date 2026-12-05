@@ -36,6 +36,8 @@
   <string name="whatif_empty_title">दोहराने को अभी कुछ नहीं</string>
   <string name="whatif_empty_body">कुछ दुकान भुगतान दर्ज करें, फिर यह दिखाएगा कि दूसरे कार्ड कितना कमाते।</string>
   <string name="whatif_all_owned">कैटलॉग का हर कार्ड आपके पास पहले से है।</string>
+  <string name="whatif_skipped_no_code">व्यापारी कोड या ज्ञात दुकान के बिना %1$s भुगतान छोड़े गए।</string>
+  <string name="whatif_skipped_person">व्यक्ति के रूप में चिह्नित %1$s भुगतान छोड़े गए।</string>
   <!-- Settings: remembered payees -->
   <string name="payees_header">याद रखे गए पाने वाले</string>
   <string name="payees_body">दुकान या व्यक्ति, और श्रेणी — आपके किए सुधार, UPI ID के हिसाब से।</string>

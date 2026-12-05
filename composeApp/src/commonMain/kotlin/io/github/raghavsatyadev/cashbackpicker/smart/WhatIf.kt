@@ -8,6 +8,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.Confidence
 import io.github.raghavsatyadev.cashbackpicker.merchant.GuessReason
+import io.github.raghavsatyadev.cashbackpicker.merchant.MccCategories
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
@@ -41,6 +42,18 @@ data class WhatIfCard(
     get() = wouldEarn - feeForPeriod
 }
 
+/** Payments in the window that were left out of the estimate, by reason. */
+@Immutable
+data class WhatIfSkips(
+  /** No MCC on the payment and the payee isn't a known shop. */
+  val noMerchantCode: Int = 0,
+  /** The user marked the payee as a person. */
+  val markedPerson: Int = 0,
+) {
+  val total: Int
+    get() = noMerchantCode + markedPerson
+}
+
 @Immutable
 data class WhatIfResult(
   val days: Int,
@@ -51,6 +64,8 @@ data class WhatIfResult(
   val actualEarned: Double,
   /** Neutral order: net of the fee share, then gross, then name. No affiliate links. */
   val cards: List<WhatIfCard>,
+  /** Payments left out of the replay, so the screen can say why. */
+  val skipped: WhatIfSkips = WhatIfSkips(),
 )
 
 /**
@@ -64,11 +79,17 @@ object WhatIf {
 
   fun whatIf(catalog: Catalog, wallet: Wallet, payments: List<LoggedPayment>, nowMs: Long, days: Int = DAYS): WhatIfResult {
     val from = nowMs - days * DAY_MS
+    val verdicts =
+      payments.filter { it.atEpochMs in from..nowMs && it.amount > 0.0 }.map { it to verdict(it, wallet) }
     val eligible =
-      payments
-        .filter { it.atEpochMs in from..nowMs && it.amount > 0.0 }
-        .mapNotNull { p -> shopCategory(p, wallet)?.let { p to it.category } }
+      verdicts
+        .mapNotNull { (p, v) -> (v as? Verdict.Shop)?.let { p to it.category } }
         .sortedBy { it.first.atEpochMs }
+    val skipped =
+      WhatIfSkips(
+        noMerchantCode = verdicts.count { (_, v) -> v == Verdict.Skip(SkipReason.NO_MERCHANT_CODE) },
+        markedPerson = verdicts.count { (_, v) -> v == Verdict.Skip(SkipReason.MARKED_PERSON) },
+      )
     val cards =
       catalog.cards
         // Cards with no UPI rules (the "Other RuPay" placeholder) can never earn, so they are not a real option.
@@ -81,23 +102,33 @@ object WhatIf {
       spent = eligible.sumOf { it.first.amount },
       actualEarned = eligible.sumOf { it.first.earned },
       cards = cards,
+      skipped = skipped,
     )
   }
 
-  /** Wraps the category so "shop, category unknown" differs from "not a shop". */
-  private class Shop(val category: Category?)
+  private enum class SkipReason { NO_MERCHANT_CODE, MARKED_PERSON }
+
+  /** Either a shop payment (category may be unknown) or a skip with its reason. */
+  private sealed interface Verdict {
+    class Shop(val category: Category?) : Verdict
+
+    data class Skip(val reason: SkipReason) : Verdict
+  }
 
   /**
-   * A payment counts when it was clearly to a shop: paid by credit card (UPI credit only reaches
-   * merchants), tagged with a category, or a payee the user marked as a shop. People are skipped.
+   * A payment counts only when it was clearly to a shop: it carries a merchant code (the QR's `mc`,
+   * recorded on the payment), or the user marked the payee as a shop. Everything else, including
+   * card-paid rows with no code, is left out. A payee the user marked as a person is always left out.
    */
-  private fun shopCategory(p: LoggedPayment, wallet: Wallet): Shop? {
+  private fun verdict(p: LoggedPayment, wallet: Wallet): Verdict {
     val k = CategoryMemory.key(p.payeeVpa)
     val kind = if (k.isEmpty()) null else wallet.payeeOverrides[k]
-    if (kind == PayeeKind.PERSON) return null
-    val category = p.category ?: if (k.isEmpty()) null else wallet.categoryOverrides[k]
-    val shop = p.funding == Funding.RUPAY_CREDIT || category != null || kind == PayeeKind.SHOP
-    return if (shop) Shop(category) else null
+    if (kind == PayeeKind.PERSON) return Verdict.Skip(SkipReason.MARKED_PERSON)
+    val mcc = p.mcc?.takeIf { it.isNotBlank() }
+    if (mcc == null && kind != PayeeKind.SHOP) return Verdict.Skip(SkipReason.NO_MERCHANT_CODE)
+    // The MCC is the bank's own category, so it wins over the user's picks.
+    val category = MccCategories.of(mcc) ?: p.category ?: if (k.isEmpty()) null else wallet.categoryOverrides[k]
+    return Verdict.Shop(category)
   }
 
   private fun replay(
@@ -121,6 +152,7 @@ object WhatIf {
           EngineInput(
             guess = PayeeGuess(PayeeKind.SHOP, Confidence.SURE, GuessReason.USER_SAID),
             category = category,
+            mcc = p.mcc,
             amount = p.amount,
             wallet = alone,
             catalog = catalog,

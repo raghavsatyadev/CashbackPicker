@@ -38,6 +38,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Source
 import io.github.raghavsatyadev.cashbackpicker.smart.FeeValue
 import io.github.raghavsatyadev.cashbackpicker.smart.WhatIfCard
 import io.github.raghavsatyadev.cashbackpicker.smart.WhatIfResult
+import io.github.raghavsatyadev.cashbackpicker.smart.WhatIfSkips
 import io.github.raghavsatyadev.cashbackpicker.upi.QrFormat
 import io.github.raghavsatyadev.cashbackpicker.upi.UpiQr
 import kotlinx.collections.immutable.persistentListOf
@@ -372,6 +373,7 @@ object PreviewFixtures {
             approx = true,
           ),
         ),
+      skipped = WhatIfSkips(noMerchantCode = 12, markedPerson = 3),
     )
 
   val sampleFeeValue = FeeValue(rewards = 2840.0, bonuses = 0.0, fee = 1499.0, waived = false, waiverSpendLeft = 158_000.0)
