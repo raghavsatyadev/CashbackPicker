@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.cashbackpicker
 
 import android.app.Application
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogConfig
+import io.github.raghavsatyadev.cashbackpicker.devserver.DevServerHost
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncWorker
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsTransfer
 import io.github.raghavsatyadev.cashbackpicker.di.appModule
@@ -17,8 +18,8 @@ class CashbackApp : Application() {
   override fun onCreate() {
     super.onCreate()
     val buildModule = module {
-      single { CatalogConfig(BuildConfig.CATALOG_URL, BuildConfig.VERSION_NAME, BuildConfig.CATALOG_PUBLIC_KEY) }
-      single { io.github.raghavsatyadev.cashbackpicker.track.MailConfig(BuildConfig.GMAIL_API_URL) }
+      single { CatalogConfig(DevServerHost.resolve(BuildConfig.CATALOG_URL), BuildConfig.VERSION_NAME, BuildConfig.CATALOG_PUBLIC_KEY) }
+      single { io.github.raghavsatyadev.cashbackpicker.track.MailConfig(DevServerHost.resolve(BuildConfig.GMAIL_API_URL)) }
     }
     startKoin {
       androidContext(this@CashbackApp)

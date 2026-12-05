@@ -1,7 +1,7 @@
 # Local servers
 
 Both servers run on this machine only. They need no Cloudflare or Google account and are never
-deployed from here. The debug app reaches them through the emulator's host alias `10.0.2.2`.
+deployed from here. The debug app reaches them through the emulator's host alias `10.0.2.2`, or `127.0.0.1` on a phone (see below).
 Release builds have no cleartext traffic, no local-network permission and no mock URLs.
 
 | Server | Port | Debug BuildConfig |
@@ -12,8 +12,11 @@ Release builds have no cleartext traffic, no local-network permission and no moc
 ## Android 17 local network access
 
 On API 37 an app can't open connections to private addresses such as `10.0.2.2` unless it holds
-`android.permission.ACCESS_LOCAL_NETWORK`. The debug manifest declares it. After every install or
-`pm clear`, grant it:
+`android.permission.ACCESS_LOCAL_NETWORK`. The debug manifest declares it. On an emulator, DevDebug
+asks for it at app start in a card at the bottom of the screen (Grant, or Open settings once it is
+denied for good). Until it is granted the local requests fail.
+
+Fallback when the card is missed or dismissed:
 
 ```sh
 adb shell pm grant io.github.raghavsatyadev.cashbackpicker.debug android.permission.ACCESS_LOCAL_NETWORK
@@ -21,6 +24,19 @@ adb shell pm grant io.github.raghavsatyadev.cashbackpicker.debug android.permiss
 
 Without the grant, requests time out (`TcpMetrics err=110`) even though `adb shell curl` works,
 because the shell user is exempt.
+
+## Physical phone
+
+A phone can't reach `10.0.2.2`. The debug app detects a non-emulator device and uses `127.0.0.1`
+instead (`devserver/DevServerHost.kt`), so forward the two ports over USB first:
+
+```sh
+adb -s <serial> reverse tcp:8787 tcp:8787
+adb -s <serial> reverse tcp:8788 tcp:8788
+```
+
+`adb reverse` is lost on unplug and reboot; run it again. A phone needs no local-network grant for
+loopback, so the card is not shown there.
 
 ## catalog-worker
 

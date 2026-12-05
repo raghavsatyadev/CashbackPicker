@@ -8,7 +8,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import io.github.raghavsatyadev.cashbackpicker.devserver.LocalNetworkPrompt
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalReminderAccess
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalSurfaceAccess
@@ -49,7 +54,11 @@ class MainActivity : ComponentActivity() {
         LocalReminderAccess provides rememberAndroidReminderAccess(),
         LocalSurfaceAccess provides rememberAndroidSurfaceAccess(),
       ) {
-        App(rememberAndroidPlatformBridge(flow, openFlow, imageFlow))
+        Box(Modifier.fillMaxSize()) {
+          App(rememberAndroidPlatformBridge(flow, openFlow, imageFlow))
+          // Debug builds only: renders nothing in release.
+          LocalNetworkPrompt(Modifier.align(Alignment.BottomCenter))
+        }
       }
     }
   }
