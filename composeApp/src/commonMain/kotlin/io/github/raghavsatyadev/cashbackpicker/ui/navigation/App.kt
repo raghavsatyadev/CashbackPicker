@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -170,9 +172,9 @@ fun App(bridge: PlatformBridge) {
       val tabBarScroll = FloatingToolbarDefaults.exitAlwaysScrollBehavior(FloatingToolbarExitDirection.Bottom)
       val tabNow = RailTab.of(backStack)
       LaunchedEffect(tabNow, bottomBar) { tabBarScroll.state.offset = 0f }
-      val contentModifier =
-        if (bottomBar) Modifier.weight(1f).fillMaxSize().clipToBounds().nestedScroll(tabBarScroll)
-        else Modifier.weight(1f).fillMaxSize().clipToBounds()
+      // Themed backdrop: during a tab fade-through the window background would show through.
+      val backdrop = Modifier.weight(1f).fillMaxSize().clipToBounds().background(MaterialTheme.colorScheme.background)
+      val contentModifier = if (bottomBar) backdrop.nestedScroll(tabBarScroll) else backdrop
       Box(contentModifier) {
       CompositionLocalProvider(LocalTabBarInset provides if (bottomBar) TabBarInset else 0.dp) {
       val decoratedEntries =
