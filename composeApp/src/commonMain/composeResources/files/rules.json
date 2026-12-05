@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "updatedOn": "2026-12-05",
   "cards": [
     {
@@ -1215,8 +1215,7 @@
         "senderCodes": [
           "AXISBK",
           "AXISCC",
-          "AXIS.BANK.IN",
-          "AXISBANK.COM"
+          "AXIS.BANK.IN"
         ],
         "packages": [
           "com.axis.mobile"
@@ -1230,7 +1229,7 @@
         "senderCodes": [
           "HDFCBK",
           "HDFCCC",
-          "HDFCBANK.NET",
+          "HDFC.BANK.IN",
           "HDFCBANK.COM"
         ],
         "packages": [
@@ -1292,7 +1291,8 @@
         "senderCodes": [
           "ICICIB",
           "ICICIT",
-          "ICICIBANK.COM"
+          "ICICIBANK.COM",
+          "ICICI.BANK.IN"
         ],
         "packages": [
           "com.csam.icici.bank.imobile"
@@ -1321,7 +1321,10 @@
         "senderCodes": [
           "KOTAKB",
           "KMBANK",
-          "KOTAK.COM"
+          "KOTAK.COM",
+          "KOTAK.IN",
+          "KOTAK.BANK.IN",
+          "KOTAKALERT.BANK.IN"
         ],
         "packages": [
           "com.msf.kbank.mobile"

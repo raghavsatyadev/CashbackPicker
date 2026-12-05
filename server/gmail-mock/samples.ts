@@ -18,18 +18,18 @@ const footer = (bank: string) =>
 
 export const samples: Sample[] = [
   {
-    from: "HDFC Bank InstaAlerts <alerts@hdfcbank.net>",
+    from: "HDFC Bank InstaAlerts <alerts@hdfc.bank.in>",
     subject: "You have done a UPI txn. Check details!",
     body: `Dear Customer, Rs.1,249.00 has been debited from your HDFC Bank RuPay Credit Card XX4321 to VPA swiggy@icici SWIGGY on 28-11-26. Your UPI transaction reference number is 633301234567.` + footer("HDFC Bank"),
     hoursAgo: 30,
-    authResults: "mx.google.com; dkim=pass header.i=@hdfcbank.net header.s=k1 header.d=hdfcbank.net; spf=pass smtp.mailfrom=alerts@hdfcbank.net; dmarc=pass header.from=hdfcbank.net",
+    authResults: "mx.google.com; dkim=pass header.i=@hdfc.bank.in header.s=k1 header.d=hdfc.bank.in; spf=pass smtp.mailfrom=alerts@hdfc.bank.in; dmarc=pass header.from=hdfc.bank.in",
   },
   {
-    from: "Axis Bank Alerts <alerts@axisbank.com>",
+    from: "Axis Bank Alerts <alerts@axis.bank.in>",
     subject: "Transaction alert on your Axis Bank Credit Card",
     body: `INR 2,450.00 spent on Axis Bank Credit Card XX7788 at AMAZON PAY on 27-11-2026 19:42:11 IST. Avl Limit: INR 1,52,330.00.` + footer("Axis Bank"),
     hoursAgo: 54,
-    authResults: "mx.google.com; dkim=pass header.i=@axisbank.com header.d=axisbank.com; spf=pass smtp.mailfrom=alerts@axisbank.com; dmarc=pass header.from=axisbank.com",
+    authResults: "mx.google.com; dkim=pass header.i=@axis.bank.in header.d=axis.bank.in; spf=pass smtp.mailfrom=alerts@axis.bank.in; dmarc=pass header.from=axis.bank.in",
   },
   {
     from: "ICICI Bank <credit_cards@icicibank.com>",
@@ -74,7 +74,7 @@ export const samples: Sample[] = [
     hoursAgo: 12,
   },
   {
-    from: "HDFC Bank InstaAlerts <alerts@hdfcbank.net>",
+    from: "HDFC Bank InstaAlerts <alerts@hdfc.bank.in>",
     subject: "You have done a UPI txn. Check details!",
     body: `Dear Customer, Rs.310.00 has been debited from your HDFC Bank RuPay Credit Card XX4321 to VPA blinkit@hdfcbank BLINKIT on 01-09-26.` + footer("HDFC Bank"),
     hoursAgo: 24 * 90,
