@@ -4,6 +4,9 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
@@ -36,6 +39,10 @@ typealias PredictiveNavSpec =
  * Predictive back (edge swipe, and from Android 16 the Back key too) uses exactly [pop]. NavDisplay
  * seeks this spec during the gesture and AnimatedContent keeps it for the committed pop, so any
  * other curve (a linear one, say) makes a system back look different from the in-app back arrow.
+ *
+ * Switching tabs (Home or a tab root to another tab root) is not a push: it plays the M3
+ * fade-through instead, so the bar and rail feel like peers rather than a stack. Back motion is
+ * left alone, so a back from a tab root still matches the back arrow.
  */
 class NavMotion(
   val push: NavSpec,
@@ -44,6 +51,17 @@ class NavMotion(
 )
 
 private const val DURATION = 400
+private const val TAB_ROOT = "cashback.tabRoot"
+
+/** Entry metadata: Home and the bar/rail tab roots, which fade through to each other. */
+val tabRoot: Map<String, Any> = mapOf(TAB_ROOT to true)
+
+private fun Scene<NavKey>.isTabRoot(): Boolean = entries.lastOrNull()?.metadata?.get(TAB_ROOT) == true
+
+/** M3 fade-through: the old tab fades out fast, then the new one fades in from 92% scale. */
+private fun fadeThrough(): ContentTransform =
+  (fadeIn(tween(210, delayMillis = 90)) + scaleIn(tween(210, delayMillis = 90), initialScale = 0.92f)) togetherWith
+    fadeOut(tween(90))
 private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 @Composable
@@ -66,7 +84,8 @@ private fun slideMotion(): NavMotion {
     slideInHorizontally(spec) { -it / 4 } togetherWith slideOutHorizontally(spec) { it }
   return NavMotion(
     push = {
-      slideInHorizontally(slide) { it } togetherWith slideOutHorizontally(slide) { -it / 4 }
+      if (initialState.isTabRoot() && targetState.isTabRoot()) fadeThrough()
+      else slideInHorizontally(slide) { it } togetherWith slideOutHorizontally(slide) { -it / 4 }
     },
     pop = { reverse(slide) },
     predictivePop = { reverse(slide) },

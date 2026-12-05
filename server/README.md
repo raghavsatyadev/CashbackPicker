@@ -126,15 +126,39 @@ keeps it in memory only, so it resets on restart.
 
 ### Setup checklist for a real deploy
 
-1. Create the namespaces with `npx wrangler kv namespace create STORE` and
+1. Create a free Cloudflare account (https://dash.cloudflare.com/sign-up), then run
+   `npx wrangler login` in this folder and allow access in the browser.
+2. Create the namespaces with `npx wrangler kv namespace create STORE` and
    `npx wrangler kv namespace create SIGNERS`. Put both ids into `wrangler.toml` in place of the
    `REPLACE_WITH_…` placeholders.
-2. Set the secrets: `npx wrangler secret put HMAC_SECRET`, `CATALOG_SIGNING_KEY` and `ADMIN_TOKEN`.
-   Generate the token with `openssl rand -hex 32` and keep it in a password manager.
-3. Keep `ATTEST_MODE = "strict"` in `wrangler.toml`. Never set `dev` on a deployed Worker.
-4. `ALLOW_DEBUG_SIGNERS` holds the owner's PC debug keystore. Decide before a public release whether
+3. Make the production keys with `node scripts/gen-dev-keys.ts --print-only`. It writes nothing to
+   disk. Set the secrets from its output: `npx wrangler secret put HMAC_SECRET`,
+   `CATALOG_SIGNING_KEY` (the private half; it lives only in the Worker) and `ADMIN_TOKEN` (keep it
+   in a password manager). Never reuse the `.dev.vars` key in production.
+4. Keep `ATTEST_MODE = "strict"` in `wrangler.toml`. Never set `dev` on a deployed Worker.
+5. `ALLOW_DEBUG_SIGNERS` holds the owner's PC debug keystore. Decide before a public release whether
    it stays. Runtime entries can be removed with DELETE. A `wrangler.toml` entry needs an edit and a
    redeploy.
+6. Upload the catalogue and an empty revocation list:
+   `npx wrangler kv key put catalog --binding STORE --remote --path ../../composeApp/src/commonMain/composeResources/files/rules.json`
+   and `npx wrangler kv key put revocations '{"entries":{}}' --binding STORE --remote`.
+7. Run `npx wrangler deploy` and note the `https://….workers.dev` URL.
+8. In the untracked `secret.properties` at the repo root, add `catalogUrl=<that URL>` and
+   `catalogPublicKey=<the public key from step 3>`. ProdRelease reads both
+   (`androidCMP/build.gradle.kts`). Rebuild with `./gradlew :androidCMP:assembleProdRelease`.
+
+### Setup checklist for real Gmail
+
+1. In https://console.cloud.google.com create a project and enable the **Gmail API**.
+2. OAuth consent screen: External, scope `https://www.googleapis.com/auth/gmail.readonly`, status
+   **Testing**, and add your own address under Test users. `gmail.readonly` is a restricted scope:
+   publishing to everyone needs Google verification and a security assessment. In Testing, sign-in
+   lasts about 7 days.
+3. Credentials → OAuth client ID → **Android**: package `io.github.raghavsatyadev.cashbackpicker`
+   with the release certificate SHA-1. Add a second client for `…cashbackpicker.debug` with the debug
+   keystore SHA-1 if debug builds need it.
+4. The app has no real Google sign-in yet; only the gmail-mock path exists, and ProdRelease leaves
+   `GMAIL_API_URL` blank. Wiring sign-in to the client is follow-up app work.
 
 ## gmail-mock
 

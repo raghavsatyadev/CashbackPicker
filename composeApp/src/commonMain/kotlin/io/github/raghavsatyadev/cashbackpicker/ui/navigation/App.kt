@@ -182,7 +182,7 @@ fun App(bridge: PlatformBridge) {
             listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
           entryProvider =
             entryProvider<NavKey> {
-              entry<HomeRoute> { HomeScreen(koinViewModel(), onQrText = ::open, onWallet = ::openWallet, onHistory = ::openHistory, onInsights = ::openInsights, entry = entry, onEntryHandled = { entry = null }) }
+              entry<HomeRoute>(metadata = tabRoot) { HomeScreen(koinViewModel(), onQrText = ::open, onWallet = ::openWallet, onHistory = ::openHistory, onInsights = ::openInsights, entry = entry, onEntryHandled = { entry = null }) }
               entry<RecommendRoute> { route ->
                 RecommendScreen(
                   viewModel = koinViewModel(key = route.raw) { parametersOf(route.raw) },
@@ -191,7 +191,7 @@ fun App(bridge: PlatformBridge) {
                   onQrText = { open(it) },
                 )
               }
-              entry<WalletRoute>(metadata = listPane) {
+              entry<WalletRoute>(metadata = listPane + tabRoot) {
                 RailRoot(WalletRoute) {
                   WalletScreen(koinViewModel(), onBack = { backStack.remove(WalletRoute) }, onCard = ::openCard)
                 }
@@ -202,10 +202,10 @@ fun App(bridge: PlatformBridge) {
                   onBack = { backStack.remove(route) },
                 )
               }
-              entry<HistoryRoute> {
+              entry<HistoryRoute>(metadata = tabRoot) {
                 RailRoot(HistoryRoute) { HistoryScreen(koinViewModel(), onBack = { backStack.remove(HistoryRoute) }) }
               }
-              entry<InsightsRoute> {
+              entry<InsightsRoute>(metadata = tabRoot) {
                 RailRoot(InsightsRoute) {
                   InsightsScreen(
                     koinViewModel(),
@@ -218,7 +218,7 @@ fun App(bridge: PlatformBridge) {
               entry<WhatIfRoute>(metadata = listPane) {
                 WhatIfScreen(koinViewModel(), onBack = { backStack.remove(WhatIfRoute) }, onCard = ::openCard)
               }
-              entry<SettingsRoute> {
+              entry<SettingsRoute>(metadata = tabRoot) {
                 RailRoot(SettingsRoute) {
                 BackupSettings { backup ->
                 PayeeMemorySettings { payees ->
