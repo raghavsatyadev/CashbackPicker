@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
-import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,8 +11,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Button
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -19,10 +23,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -30,10 +33,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_add_to_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_disclaimer
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_excluded
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_excluded_mcc
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_fee
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_fee_free
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_milestone_bonus
@@ -44,16 +50,24 @@ import io.github.raghavsatyadev.cashbackpicker.resources.detail_open
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_points
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_points_cashback
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
+import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.MilestoneKind
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
+import io.github.raghavsatyadev.cashbackpicker.rules.VariantKind
+import io.github.raghavsatyadev.cashbackpicker.smart.FeeValue
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ArtColors
+import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.cashbackpicker.ui.components.text
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewWalletFixtures
+import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
+import org.koin.core.module.dsl.viewModel
 
 @Composable
 fun CardDetailScreen(viewModel: CardDetailViewModel, onBack: () -> Unit) {
@@ -64,11 +78,11 @@ fun CardDetailScreen(viewModel: CardDetailViewModel, onBack: () -> Unit) {
     onBack = onBack,
     onSource = bridge::openUrl,
     onReport = { bridge.openUrl(viewModel.reportUrl(it)) },
-    onPointValue = viewModel::setPointValue,
+    onEvent = viewModel::onEvent,
   )
 }
 
-/** Everything the catalogue knows about one card, with where each rate came from. */
+/** Everything the catalogue knows about one card, the user's settings for it, and where each rate came from. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CardDetailContent(
@@ -76,7 +90,7 @@ fun CardDetailContent(
   onBack: () -> Unit,
   onSource: (String) -> Unit,
   onReport: (Int) -> Unit,
-  onPointValue: (Double?) -> Unit,
+  onEvent: (WalletEvent) -> Unit,
 ) {
   val base = state.card
   Scaffold(
@@ -93,29 +107,54 @@ fun CardDetailContent(
       }
       return@Scaffold
     }
-    // Rates on screen use the user's point value when one is set.
-    val card = remember(base, state.owned) { state.owned?.let { PointValues.apply(base, it) } ?: base }
+    // Rates and fees on screen use the user's point value and lifetime-free setting.
+    val card = remember(base, state.owned) { Fees.apply(PointValues.apply(base, state.owned), state.owned) }
+    val titles = ruleTitles(card, state.appNames)
+    val owned = state.owned
     LazyColumn(
       contentPadding =
         PaddingValues(16.dp, padding.calculateTopPadding(), 16.dp, padding.calculateBottomPadding() + 24.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      item(key = "hero") { Hero(base, state, onPointValue) }
-      state.feeValue?.let { fv -> item(key = "fee-value") { FeeValuePanel(fv, Modifier.animateItem()) } }
+      item(key = "hero") { Hero(base, card, state, onEvent) }
+      if (owned != null) {
+        item(key = "owned") {
+          OwnedCardSettings(
+            card = base,
+            owned = owned,
+            spent = state.yearSpend,
+            variants = state.variants,
+            variantKind = state.variantKind,
+            onEvent = onEvent,
+          )
+        }
+        state.feeValue?.let { fv -> item(key = "fee-value") { FeeValuePanel(fv, Modifier.animateItem()) } }
+      } else {
+        item(key = "add") {
+          Button(onClick = { onEvent(WalletEvent.ToggleCard(base.id)) }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.detail_add_to_wallet))
+          }
+        }
+      }
       if (card.upiRules.isEmpty()) {
         item(key = "no-rules") { Body(stringResource(Res.string.detail_no_rules)) }
       }
       itemsIndexed(card.upiRules, key = { i, _ -> "rule-$i" }) { i, rule ->
-        Box(Modifier.animateItem()) { RuleSection(i, rule, card, state.appNames, onSource, onReport) }
+        Box(Modifier.animateItem()) {
+          RuleSection(i, rule, titles[i], card, owned, state.appNames, onSource, onReport)
+        }
       }
       val excludedAll = (card.excluded + card.excludedWhenMccUnknown).distinct()
-      if (excludedAll.isNotEmpty()) {
+      if (excludedAll.isNotEmpty() || card.excludedMccs.isNotEmpty()) {
         item(key = "excluded") {
           Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Title(stringResource(Res.string.detail_excluded))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
               // Plain pills: these are facts, not actions, so TalkBack shouldn't announce a button.
               excludedAll.forEach { ExcludedPill(stringResource(it.label())) }
+              if (card.excludedMccs.isNotEmpty()) {
+                ExcludedPill(stringResource(Res.string.detail_excluded_mcc, card.excludedMccs.size))
+              }
             }
           }
         }
@@ -153,13 +192,7 @@ fun CardDetailContent(
 @Composable
 private fun CardDetailLightPreview() {
   PreviewHost(dark = false) {
-    CardDetailContent(
-      state = sampleCardDetailState(),
-      onBack = {},
-      onSource = {},
-      onReport = {},
-      onPointValue = {},
-    )
+    CardDetailContent(state = sampleCardDetailState(), onBack = {}, onSource = {}, onReport = {}, onEvent = {})
   }
 }
 
@@ -167,13 +200,37 @@ private fun CardDetailLightPreview() {
 @Composable
 private fun CardDetailDarkPreview() {
   PreviewHost(dark = true) {
+    CardDetailContent(state = sampleCardDetailState(), onBack = {}, onSource = {}, onReport = {}, onEvent = {})
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CardDetailLifetimeFreeLightPreview() {
+  PreviewHost(dark = false) {
+    CardDetailContent(state = sampleMultiRuleDetailState(), onBack = {}, onSource = {}, onReport = {}, onEvent = {})
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CardDetailFeeLimitDarkPreview() {
+  PreviewHost(dark = true) {
     CardDetailContent(
-      state = sampleCardDetailState(),
+      state = sampleMultiRuleDetailState(PreviewWalletFixtures.multiRuleOwnedFee),
       onBack = {},
       onSource = {},
       onReport = {},
-      onPointValue = {},
+      onEvent = {},
     )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CardDetailNotOwnedLightPreview() {
+  PreviewHost(dark = false) {
+    CardDetailContent(state = sampleUnownedDetailState(), onBack = {}, onSource = {}, onReport = {}, onEvent = {})
   }
 }
 
@@ -185,17 +242,47 @@ fun sampleCardDetailState() =
     appNames = PreviewFixtures.sampleNames,
     catalogVersion = PreviewFixtures.catalog.version,
     feeValue = PreviewFixtures.sampleFeeValue,
+    yearSpend = 142_000.0,
+  )
+
+/** The multi-rule card, owned lifetime free (the default) or at the full fee with no limit yet. */
+fun sampleMultiRuleDetailState(owned: OwnedCard = PreviewWalletFixtures.multiRuleOwnedLifetimeFree) =
+  CardDetailUiState(
+    loading = false,
+    card = PreviewWalletFixtures.multiRuleCard,
+    owned = owned,
+    appNames = PreviewFixtures.sampleNames,
+    catalogVersion = PreviewFixtures.catalog.version,
+    feeValue =
+      FeeValue(
+        rewards = 3_840.0,
+        bonuses = 0.0,
+        fee = if (owned.lifetimeFree) 0.0 else 1_770.0,
+        waived = false,
+        waiverSpendLeft = if (owned.lifetimeFree) null else 58_000.0,
+      ),
+    yearSpend = 142_000.0,
+  )
+
+fun sampleUnownedDetailState() =
+  CardDetailUiState(
+    loading = false,
+    card = PreviewFixtures.pixelCard,
+    appNames = PreviewFixtures.sampleNames,
+    catalogVersion = PreviewFixtures.catalog.version,
+    variants = persistentListOf(),
+    variantKind = VariantKind.ONE_OF,
   )
 
 @Composable
-private fun Hero(card: CardProduct, state: CardDetailUiState, onPointValue: (Double?) -> Unit) {
+private fun Hero(base: CardProduct, card: CardProduct, state: CardDetailUiState, onEvent: (WalletEvent) -> Unit) {
   val s = MaterialTheme.colorScheme
   // Tinted with the card's own colour, like a sleeve the card sits in.
-  val base = remember(card.artColor, card.issuer) { Color(ArtColors.forCard(card.artColor, card.issuer).toInt()) }
-  val tint = lerp(s.surfaceContainerLow, base, 0.14f)
-  Surface(shape = MaterialTheme.shapes.extraLarge, color = tint, modifier = Modifier.fillMaxWidth()) {
+  val tint = remember(card.artColor, card.issuer) { Color(ArtColors.forCard(card.artColor, card.issuer).toInt()) }
+  val wash = lerp(s.surfaceContainerLow, tint, 0.14f)
+  Surface(shape = MaterialTheme.shapes.extraLarge, color = wash, modifier = Modifier.fillMaxWidth()) {
     Column(
-      Modifier.padding(20.dp),
+      Modifier.padding(20.dp).animateContentSize(),
       verticalArrangement = Arrangement.spacedBy(10.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -210,7 +297,6 @@ private fun Hero(card: CardProduct, state: CardDetailUiState, onPointValue: (Dou
         last4 = state.owned?.last4,
         cardId = card.id,
       )
-      Text(card.issuer, style = MaterialTheme.typography.titleMedium)
       Text(
         listOf(
             card.feeWithGst?.let { stringResource(Res.string.detail_fee, formatRupees(it, paise = false)) }
@@ -222,9 +308,10 @@ private fun Hero(card: CardProduct, state: CardDetailUiState, onPointValue: (Dou
         style = MaterialTheme.typography.bodyMedium,
         color = s.onSurfaceVariant,
       )
-      val catalogValue = card.pointValueRupees
-      if (catalogValue != null && state.owned != null) {
-        PointValueField(catalogValue, state.owned.pointValueOverride, onPointValue)
+      val catalogValue = base.pointValueRupees
+      val owned = state.owned
+      if (catalogValue != null && owned != null) {
+        PointValueField(catalogValue, owned.pointValueOverride) { onEvent(WalletEvent.PointValue(owned.cardId, it)) }
       }
     }
   }

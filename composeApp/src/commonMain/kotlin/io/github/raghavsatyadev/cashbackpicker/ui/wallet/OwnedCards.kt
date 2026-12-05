@@ -1,0 +1,115 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.wallet
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_edit
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_chevron_right
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_lifetime_free
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_spent_year
+import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
+import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewWalletFixtures
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * A card the user owns, as a row in "Your cards": its art, nickname or name, last four digits and
+ * this year's spend. Tapping opens its detail, where its settings live. [onEdit] is set only for a
+ * custom card, which is edited in its sheet.
+ */
+@Composable
+internal fun OwnedCardRow(
+  title: String,
+  card: CardProduct,
+  owned: OwnedCard,
+  spent: Double,
+  onOpen: () -> Unit,
+  onEdit: (() -> Unit)? = null,
+) {
+  val s = MaterialTheme.colorScheme
+  Surface(
+    onClick = onOpen,
+    shape = MaterialTheme.shapes.extraLarge,
+    color = s.surfaceContainerLow,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+      CardArt(
+        card.name,
+        card.issuer,
+        card.network,
+        card.artColor,
+        size = CardArtSize.S,
+        sheen = true,
+        last4 = owned.last4,
+        cardId = card.id,
+      )
+      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(owned.nickname ?: title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        Text(
+          listOfNotNull(
+              card.issuer,
+              owned.last4?.let { "•••• $it" },
+              if (owned.lifetimeFree) stringResource(Res.string.wallet_lifetime_free) else null,
+            )
+            .joinToString(" · "),
+          style = MaterialTheme.typography.bodySmall,
+          color = s.onSurfaceVariant,
+          maxLines = 1,
+        )
+        Text(
+          stringResource(Res.string.wallet_spent_year, formatRupees(spent, paise = false)),
+          style = MaterialTheme.typography.bodyMedium,
+        )
+      }
+      if (onEdit != null) {
+        IconButton(onClick = onEdit) {
+          Icon(painterResource(Res.drawable.ic_edit), stringResource(Res.string.custom_edit))
+        }
+      }
+      Icon(painterResource(Res.drawable.ic_chevron_right), null)
+    }
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun OwnedCardRowLightPreview() {
+  PreviewHost(dark = false) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      OwnedCardRow("Sample Multi Rule Card", PreviewWalletFixtures.multiRuleCard, PreviewWalletFixtures.multiRuleOwnedLifetimeFree, 142_000.0, onOpen = {})
+      OwnedCardRow("Sample Multi Rule Card", PreviewWalletFixtures.multiRuleCard, PreviewWalletFixtures.multiRuleOwnedFee, 42_000.0, onOpen = {}, onEdit = {})
+    }
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun OwnedCardRowDarkPreview() {
+  PreviewHost(dark = true) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      OwnedCardRow("Travel card", PreviewWalletFixtures.multiRuleCard, PreviewWalletFixtures.multiRuleOwnedFee, 42_000.0, onOpen = {})
+    }
+  }
+}

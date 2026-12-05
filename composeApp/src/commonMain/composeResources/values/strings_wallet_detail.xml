@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wallet_your_cards">Your cards</string>
+  <string name="wallet_your_cards_empty">No cards yet. Add the ones you hold under Add more cards. Each gets its own page with rules and this year's progress.</string>
+  <string name="wallet_add_more">Add more cards (%1$d)</string>
+  <string name="wallet_lifetime_free">Lifetime free</string>
+  <string name="wallet_lifetime_free_hint">Counts the annual fee as nil: net value, milestones and fee reminders.</string>
+  <string name="detail_your_card">Your card</string>
+  <string name="detail_add_to_wallet">Add to wallet</string>
+  <string name="detail_remove">Remove from wallet</string>
+  <string name="detail_rule_else">Everything else</string>
+  <string name="detail_rule_general">All UPI shop payments</string>
+  <string name="detail_rule_merchants">Selected merchants</string>
+  <string name="detail_window_month">calendar month</string>
+  <string name="detail_window_statement">statement cycle</string>
+  <string name="detail_window_year">card year</string>
+  <string name="detail_cap_window">Up to %1$s back in a %2$s</string>
+  <string name="detail_cap_matches">Up to the cashback the other rules earn in a %1$s, and never below %2$s</string>
+  <string name="detail_cap_limit_set">Up to %1$s back in a %2$s (%3$s% of your credit limit)</string>
+  <string name="detail_cap_limit_unset">Up to %1$s of your credit limit back in a %2$s. Enter your limit under Your card to see the rupee cap.</string>
+  <string name="detail_cap_shared">Shares one cap with another rule on this card</string>
+  <string name="detail_block">Earned on each full ₹%1$s spent, rounded down</string>
+  <string name="detail_mcc_count">Applies when the shop's merchant code (MCC) is one of %1$d codes</string>
+  <string name="detail_excluded_mcc">%1$d merchant codes (MCC) earn nothing</string>
+</resources>

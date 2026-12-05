@@ -8,6 +8,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.ReminderPrefs
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
+import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.MilestoneKind
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
@@ -50,7 +51,7 @@ object Reminders {
     buildList {
       val yearSpend = Milestones.yearSpend(wallet.cards, payments, nowMs)
       for (owned in wallet.cards) {
-        val card = catalog.card(owned.cardId)?.let { PointValues.apply(it, owned) } ?: continue
+        val card = catalog.card(owned.cardId)?.let { Fees.apply(PointValues.apply(it, owned), owned) } ?: continue
         val name = owned.nickname ?: card.name
         val spent = yearSpend[owned.cardId] ?: 0.0
         val yearStart = Milestones.cardYearStart(nowMs, owned.yearStartMonth)

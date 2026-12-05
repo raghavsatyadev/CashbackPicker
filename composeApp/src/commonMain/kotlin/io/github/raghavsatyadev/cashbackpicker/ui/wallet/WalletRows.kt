@@ -50,6 +50,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_unverified
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_use_item
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_verified
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
+import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.rules.PayApp
 import io.github.raghavsatyadev.cashbackpicker.rules.Source
@@ -109,7 +110,7 @@ internal fun CardRow(
       RateField(Res.string.wallet_own_rate, owned.userRatePercent) { onEvent(WalletEvent.CardRate(card.id, it)) }
     }
     if (card.milestones.isNotEmpty() || card.upiRules.any { it.tiers.isNotEmpty() }) {
-      CardProgressPanel(card, owned, spent, onEvent)
+      CardProgressPanel(Fees.apply(card, owned), owned, spent, onEvent)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       AmountField(Res.string.wallet_statement_day, owned.statementDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
@@ -241,7 +242,7 @@ private fun SourceLine(source: Source, onSource: (String) -> Unit) {
 
 /** Keeps its own text so "1." can be typed; sends the parsed rate (or null when cleared). */
 @Composable
-private fun RateField(label: StringResource, rate: Double?, onRate: (Double?) -> Unit) {
+internal fun RateField(label: StringResource, rate: Double?, onRate: (Double?) -> Unit) {
   var text by rememberSaveable { mutableStateOf(rate?.let(::formatRate).orEmpty()) }
   OutlinedTextField(
     value = text,

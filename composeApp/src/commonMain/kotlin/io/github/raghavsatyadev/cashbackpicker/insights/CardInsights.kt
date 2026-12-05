@@ -7,6 +7,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
+import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.MilestoneKind
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.rules.NextMilestone
@@ -42,7 +43,7 @@ object CardInsights {
     val earnedByCap = Cycles.earnedByCap(Wallet(cards = cards), catalog, payments, nowMs)
     val yearSpend = Milestones.yearSpend(cards, payments, nowMs)
     return cards.mapNotNull { owned ->
-      val card = catalog.card(owned.cardId) ?: return@mapNotNull null
+      val card = catalog.card(owned.cardId)?.let { Fees.apply(it, owned) } ?: return@mapNotNull null
       // Rules that share a cap group count once.
       val caps =
         card.upiRules.indices

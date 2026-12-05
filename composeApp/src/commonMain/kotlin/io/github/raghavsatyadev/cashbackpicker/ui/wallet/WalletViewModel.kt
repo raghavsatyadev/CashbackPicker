@@ -38,7 +38,9 @@ data class WalletUiState(
   /** Catalog app ids found on this phone. */
   val installedIds: ImmutableSet<String> = persistentSetOf(),
   val query: WalletQuery = WalletQuery(),
-  /** Cards and apps after search, filters and sort. */
+  /** The cards the user owns, in wallet order. */
+  val ownedCards: ImmutableList<CardProduct> = persistentListOf(),
+  /** Catalogue cards not owned (no version of the group either), after search, filters and sort. */
   val cards: ImmutableList<CardProduct> = persistentListOf(),
   val apps: ImmutableList<PayApp> = persistentListOf(),
   /** Spend on each owned card this card year, logged plus entered. */
@@ -66,6 +68,8 @@ sealed interface WalletEvent {
   data class DueDay(val cardId: String, val day: Int?) : WalletEvent
 
   data class PointValue(val cardId: String, val value: Double?) : WalletEvent
+
+  data class LifetimeFree(val cardId: String, val free: Boolean) : WalletEvent
 
   /** Adds or updates a card the user built. */
   data class SaveCustomCard(val card: CardProduct) : WalletEvent
@@ -96,7 +100,13 @@ class WalletViewModel(
           wallet = w,
           installedIds = ids.toImmutableSet(),
           query = q,
-          cards = c?.let { q.cards(it.cards, w, it.groups) }.orEmpty().toImmutableList(),
+          ownedCards = c?.let { cat -> w.cards.mapNotNull { cat.card(it.cardId) } }.orEmpty().toImmutableList(),
+          cards =
+            c?.let { cat ->
+                q.cards(cat.cards, w, cat.groups).filter { card -> cat.variantsOf(card).none { w.ownsCard(it.id) } }
+              }
+              .orEmpty()
+              .toImmutableList(),
           apps = c?.let { q.apps(it.apps, w, ids) }.orEmpty().toImmutableList(),
           yearSpend = Milestones.yearSpend(w.cards, payments, Clock.System.now().toEpochMilliseconds()).toImmutableMap(),
         )
@@ -133,6 +143,7 @@ internal fun WalletStore.apply(event: WalletEvent, nowMs: Long = Clock.System.no
     is WalletEvent.CreditLimit -> setCreditLimit(event.cardId, event.limit)
     is WalletEvent.DueDay -> setDueDay(event.cardId, event.day)
     is WalletEvent.PointValue -> setPointValue(event.cardId, event.value)
+    is WalletEvent.LifetimeFree -> setLifetimeFree(event.cardId, event.free)
     is WalletEvent.SaveCustomCard -> saveCustomCard(event.card)
     is WalletEvent.DeleteCustomCard -> deleteCustomCard(event.cardId)
     is WalletEvent.ToggleApp -> toggleApp(event.appId)

@@ -1,0 +1,170 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.wallet
+
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_any_app
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_block
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_limit_set
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_limit_unset
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_matches
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_shared
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_window
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_handoff_only
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_mcc_count
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_min
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_report
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_else
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_general
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_merchants
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_scan_only
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_tier
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_tier_retro
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_via
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_window_month
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_window_statement
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_window_year
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_error_outline_filled
+import io.github.raghavsatyadev.cashbackpicker.rules.CapPeriod
+import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
+import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
+import io.github.raghavsatyadev.cashbackpicker.rules.RewardRule
+import io.github.raghavsatyadev.cashbackpicker.rules.Trust
+import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
+import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.cashbackpicker.ui.components.text
+import kotlinx.coroutines.flow.map
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * Each rule's name, by what it covers: its categories, its merchant codes, or "everything else"
+ * (or "all UPI shop payments" when no rule is narrower), then its rate. Two rules with the same
+ * name are told apart by the app they pay through.
+ */
+@Composable
+internal fun ruleTitles(card: CardProduct, appNames: Map<String, String>): List<String> {
+  val anySpecific = card.upiRules.any { it.categories.isNotEmpty() || it.mccs.isNotEmpty() }
+  val names =
+    card.upiRules.map { r ->
+      when {
+        r.categories.isNotEmpty() -> r.categories.map { stringResource(it.label()).replaceFirstChar { c -> c.uppercase() } }.joinToString(", ")
+        r.mccs.isNotEmpty() -> stringResource(Res.string.detail_rule_merchants)
+        anySpecific -> stringResource(Res.string.detail_rule_else)
+        else -> stringResource(Res.string.detail_rule_general)
+      }
+    }
+  val counts = names.groupingBy { it }.eachCount()
+  return card.upiRules.mapIndexed { i, r ->
+    val name =
+      if ((counts[names[i]] ?: 0) > 1) names[i] + " · " + viaLabel(r, appNames) else names[i]
+    name + " · " + formatRate(r.ratePercent) + "%"
+  }
+}
+
+/** The app a rule pays through, or "any UPI app". */
+@Composable
+internal fun viaLabel(rule: RewardRule, appNames: Map<String, String>): String =
+  if (rule.viaApps.isEmpty()) stringResource(Res.string.detail_any_app)
+  else rule.viaApps.joinToString(", ") { appNames[it] ?: it }
+
+/** One UPI rule: its name and rate, where it applies, its limits, and how sure the catalogue is of it. */
+@Composable
+internal fun RuleSection(
+  index: Int,
+  rule: RewardRule,
+  title: String,
+  card: CardProduct,
+  owned: OwnedCard?,
+  appNames: Map<String, String>,
+  onSource: (String) -> Unit,
+  onReport: (Int) -> Unit,
+) {
+  val s = MaterialTheme.colorScheme
+  Surface(shape = MaterialTheme.shapes.extraLarge, color = s.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+    Column(
+      Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()).padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Text(title, style = MaterialTheme.typography.titleMedium)
+      Text(
+        if (rule.viaApps.isEmpty()) stringResource(Res.string.detail_any_app)
+        else stringResource(Res.string.detail_via, viaLabel(rule, appNames)),
+        style = MaterialTheme.typography.bodyMedium,
+        color = s.onSurfaceVariant,
+      )
+      rule.modes.singleOrNull()?.let { mode ->
+        Fact(stringResource(if (mode == PayMode.SCAN) Res.string.detail_scan_only else Res.string.detail_handoff_only))
+      }
+      rule.minAmount?.let { Fact(stringResource(Res.string.detail_min, formatRupees(it, paise = false))) }
+      rule.blockRupees?.let { Fact(stringResource(Res.string.detail_block, formatRupees(it, paise = false))) }
+      if (rule.mccs.isNotEmpty()) Fact(stringResource(Res.string.detail_mcc_count, rule.mccs.size))
+      CapFacts(rule, card, owned)
+      rule.tiers.forEach { t ->
+        Fact(stringResource(Res.string.detail_tier, formatRupees(t.fromSpend, paise = false), formatRate(t.ratePercent) + "%"))
+      }
+      if (rule.tiersRetroactive) Fact(stringResource(Res.string.detail_tier_retro))
+      rule.note?.let { Fact(it) }
+      TrustRow(Trust.of(rule, card), onSource)
+      TextButton(onClick = { onReport(index) }) {
+        Icon(painterResource(Res.drawable.ic_error_outline_filled), null, Modifier.padding(end = 4.dp))
+        Text(stringResource(Res.string.detail_report))
+      }
+    }
+  }
+}
+
+/** The rule's caps, each with its window. A cap shared with another rule says so. */
+@Composable
+private fun CapFacts(rule: RewardRule, card: CardProduct, owned: OwnedCard?) {
+  val window = stringResource(windowRes(card.capPeriod))
+  rule.monthlyCap?.let { cap ->
+    val amount = formatRupees(cap, paise = false)
+    if (rule.capMatchesOtherCashback) Fact(stringResource(Res.string.detail_cap_matches, window, amount))
+    else Fact(stringResource(Res.string.detail_cap_window, amount, window))
+  }
+  rule.monthlyCapPercentOfLimit?.let { pct ->
+    val percent = formatRate(pct) + "%"
+    val limit = owned?.creditLimit?.takeIf { it > 0.0 }
+    if (limit == null) Fact(stringResource(Res.string.detail_cap_limit_unset, percent, window))
+    else
+      Fact(
+        stringResource(
+          Res.string.detail_cap_limit_set,
+          formatRupees(limit * pct / 100.0, paise = false),
+          window,
+          formatRate(pct),
+        )
+      )
+  }
+  if (rule.capGroup != null && card.upiRules.count { it.capGroup == rule.capGroup } > 1) {
+    Fact(stringResource(Res.string.detail_cap_shared))
+  }
+}
+
+private fun windowRes(period: CapPeriod): StringResource =
+  when (period) {
+    CapPeriod.MONTH -> Res.string.detail_window_month
+    CapPeriod.STATEMENT_CYCLE -> Res.string.detail_window_statement
+    CapPeriod.CARD_YEAR -> Res.string.detail_window_year
+  }
+
+@Composable
+internal fun Fact(text: String) {
+  Text("• $text", style = MaterialTheme.typography.bodyMedium)
+}

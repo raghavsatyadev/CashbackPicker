@@ -26,6 +26,8 @@ data class OwnedCard(
   val creditLimit: Double? = null,
   /** The user's own rupee value per reward point, over the catalogue's. */
   val pointValueOverride: Double? = null,
+  /** The user's card is lifetime free: its annual fee counts as nil everywhere (see `Fees`). */
+  val lifetimeFree: Boolean = false,
   val nickname: String? = null,
   /** Last four digits printed on the card, only to match bank alerts. Never the full number. */
   val last4: String? = null,

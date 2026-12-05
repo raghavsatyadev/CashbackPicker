@@ -95,7 +95,7 @@ fun WalletScreenshot() {
 @ScreenPreviews
 @Composable
 fun CardDetailScreenshot() {
-  ScreenHost { CardDetailContent(sampleCardDetailState(), onBack = {}, onSource = {}, onReport = {}, onPointValue = {}) }
+  ScreenHost { CardDetailContent(sampleCardDetailState(), onBack = {}, onSource = {}, onReport = {}, onEvent = {}) }
 }
 
 /** Insights: month summary, streak, card carousel and categories. */

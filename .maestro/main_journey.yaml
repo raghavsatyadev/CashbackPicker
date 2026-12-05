@@ -18,7 +18,7 @@ appId: io.github.raghavsatyadev.cashbackpicker.debug
 - assertVisible: "Your wallet is empty"
 - tapOn:
     checked: false
-    below: "RuPay credit cards"
+    below: "Your cards"
     index: 0
 - assertNotVisible: "Your wallet is empty"
 - takeScreenshot: tmp/maestro/journey_wallet

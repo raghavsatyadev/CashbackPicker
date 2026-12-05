@@ -152,6 +152,11 @@ class WalletStore(settings: Settings) {
     w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(creditLimit = limit?.takeIf { l -> l > 0.0 }) else it })
   }
 
+  /** Marks the card lifetime free (no annual fee) or not. */
+  fun setLifetimeFree(cardId: String, free: Boolean) = slot.update { w ->
+    w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(lifetimeFree = free) else it })
+  }
+
   /** The user's own rupee value per reward point; null goes back to the catalogue's. */
   fun setPointValue(cardId: String, value: Double?) = slot.update { w ->
     w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(pointValueOverride = value?.takeIf { v -> v > 0.0 }) else it })
