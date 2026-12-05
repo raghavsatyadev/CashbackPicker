@@ -2,6 +2,9 @@
 # Setup: debug APK installed on an emulator. Clears app data first. Never taps Pay.
 appId: io.github.raghavsatyadev.cashbackpicker.debug
 ---
+# MIUI (Mi 11X) denies the Maestro driver's launchApp ("Permission Denied Activity" in logcat).
+# On that phone: pm clear + `adb -s <serial> shell monkey -p <pkg>.debug -c android.intent.category.LAUNCHER 1`
+# first, then run this flow with the launchApp block removed (scratch copy in tmp/).
 - launchApp:
     clearState: true
 - extendedWaitUntil:
@@ -13,19 +16,29 @@ appId: io.github.raghavsatyadev.cashbackpicker.debug
     commands:
       - tapOn: "Continue"
 - tapOn: "Start scanning"
-# Wallet: turn on the first RuPay card.
-- tapOn: "Set up wallet"
-- assertVisible: "Your wallet is empty"
+# Home: onboarding preselects installed UPI apps, so the wallet is not empty and Home has no
+# "Set up wallet" card. Go to Wallet from the bottom bar (point = % of the screen) and turn on the first RuPay card.
 - tapOn:
-    checked: false
-    below: "Your cards"
-    index: 0
-- assertNotVisible: "Your wallet is empty"
+    point: "44%,93%"
+- assertVisible: "Your cards"
+# Expand "Add more cards" until the first card switch is in the tree (the first tap can miss while the list loads).
+- repeat:
+    times: 3
+    while:
+      notVisible: "Use Axis Bank.*"
+    commands:
+      - tapOn: "Add more cards.*"
+      - waitForAnimationToEnd
+# Switch on the first card row: its accessibility label is "Use <card name>" (WalletRows.kt).
+- tapOn: "Use Axis Bank.*"
+- assertNotVisible: "No cards yet.*"
 - takeScreenshot: tmp/maestro/journey_wallet
 # Put a UPI link on the phone's clipboard (setClipboard only fills Maestro's own) via the search field.
 - tapOn: "Search cards and apps"
 - inputText: "upi://pay?pa=rameshtea@okaxis&pn=Ramesh Tea Stall&am=250&cu=INR"
 - longPressOn: "upi://pay.*"
+# MIUI keeps Select all under the toolbar overflow (more options).
+- tapOn: "More options"
 - tapOn: "Select all"
 - tapOn: "Copy"
 - eraseText: 80
@@ -39,8 +52,8 @@ appId: io.github.raghavsatyadev.cashbackpicker.debug
 - assertVisible: "Ramesh Tea Stall"
 - takeScreenshot: tmp/maestro/journey_recommend
 - back
-# Insights.
-- tapOn: "Open insights"
+# Insights: the month card on Home opens it (there is no "Open insights" button).
+- tapOn: "This month"
 - extendedWaitUntil:
     visible: "Insights"
     timeout: 10000
