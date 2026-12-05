@@ -10,6 +10,8 @@ data class RawAlert(
   val sender: String,
   val text: String,
   val atEpochMs: Long,
+  /** False when a mail's sender could not be authenticated (see [MailAuth]); such alerts never auto-log. */
+  val senderVerified: Boolean = true,
 )
 
 /**

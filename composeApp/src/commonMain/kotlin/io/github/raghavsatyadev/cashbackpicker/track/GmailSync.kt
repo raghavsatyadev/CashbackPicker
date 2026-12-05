@@ -13,7 +13,14 @@ data class MailConfig(val baseUrl: String) {
 }
 
 /** One mail as the client hands it over. Only parsed fields outlive [GmailSync.run], plus the text of a mail left for review (dropped once reviewed). */
-data class MailItem(val from: String, val subject: String, val body: String, val atEpochMs: Long)
+data class MailItem(
+  val from: String,
+  val subject: String,
+  val body: String,
+  val atEpochMs: Long,
+  /** The top `Authentication-Results` (or `ARC-Authentication-Results`) header value, if the mail has one. */
+  val authResults: String? = null,
+)
 
 /** `gmail.readonly`: sign in, list message ids newer than a time, read one message. */
 interface MailClient {
@@ -53,7 +60,14 @@ class GmailSync(
     var found = 0
     for (id in ids.asReversed()) {
       val mail = safe { client.get(id) } ?: continue
-      val alert = RawAlert(PaymentSource.EMAIL, mail.from, alertText(mail.subject, mail.body), mail.atEpochMs)
+      val alert =
+        RawAlert(
+          PaymentSource.EMAIL,
+          mail.from,
+          alertText(mail.subject, mail.body),
+          mail.atEpochMs,
+          senderVerified = MailAuth.verifies(mail.authResults, mail.from),
+        )
       val r = tracker.ingest(alert)
       if (r == IngestResult.LOGGED || r == IngestResult.REVIEW) found++
     }

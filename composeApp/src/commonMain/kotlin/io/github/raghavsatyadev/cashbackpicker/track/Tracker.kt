@@ -68,7 +68,7 @@ class Tracker(
       // A catalogue update can ship new sender IDs; the built-in list is the fallback.
       val templates = catalog.alertTemplates ?: templates
       val parsed = TxnParser.parse(alert, templates) ?: return@withLock IngestResult.NOT_A_PAYMENT
-      val decision =
+      val decided =
         Tracking.decide(
           parsed,
           walletStore.wallet.value,
@@ -77,6 +77,8 @@ class Tracker(
           pendingStore.pending.value,
           templates,
         )
+      // An unauthenticated mail may still name a card, but a person confirms it instead of auto-logging.
+      val decision = if (!alert.senderVerified && decided is Decision.Log) Decision.Review(decided.cardId) else decided
       when (decision) {
         is Decision.Log -> {
           log(Tracking.toPayment(parsed, decision.cardId, newId(parsed.atEpochMs)))

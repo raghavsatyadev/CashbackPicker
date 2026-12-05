@@ -40,7 +40,10 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
       val m = appJson.decodeFromString(Message.serializer(), authed("/gmail/v1/users/me/messages/$id?format=full"))
       val header = { name: String -> m.payload.headers.firstOrNull { it.name.equals(name, true) }?.value.orEmpty() }
       val body = plainText(m.payload) ?: m.snippet
-      MailItem(header("From"), header("Subject"), body, m.internalDate.toLongOrNull() ?: return@withContext null)
+      // The receiving server puts its own Authentication-Results first; a forwarded ARC copy is the fallback.
+      val auth = m.payload.headers.firstOrNull { it.name.equals("Authentication-Results", true) }?.value
+        ?: m.payload.headers.firstOrNull { it.name.equals("ARC-Authentication-Results", true) }?.value
+      MailItem(header("From"), header("Subject"), body, m.internalDate.toLongOrNull() ?: return@withContext null, auth)
     }
 
   private fun plainText(p: Part): String? {

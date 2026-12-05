@@ -69,6 +69,7 @@ createServer((req, res) => {
         { name: "From", value: m.from },
         { name: "Subject", value: m.subject },
         { name: "Date", value: new Date(m.at).toUTCString() },
+        ...(m.authResults ? [{ name: "Authentication-Results", value: m.authResults }] : []),
       ],
       body: { size: Buffer.byteLength(m.body), data: b64url(m.body) },
     },
