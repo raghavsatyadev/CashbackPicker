@@ -70,13 +70,13 @@ fun CardArt(
   cardId: String? = null,
 ) {
   if (size != CardArtSize.L) {
-    CardFace(name, issuer, network, artColor, modifier, size.width, compact = true, sheen, last4, peekHeight, cardId)
+    CardFace(name, issuer, network, artColor, modifier, size.width, compact = true, wave = size != CardArtSize.S, sheen = sheen, last4 = last4, peekHeight = peekHeight, cardId = cardId)
     return
   }
   BoxWithConstraints(modifier) {
     // With no width limit from the parent, L keeps its reference width instead of going infinite.
     val width = if (maxWidth == Dp.Infinity) size.width else maxWidth
-    CardFace(name, issuer, network, artColor, Modifier, width, compact = false, sheen, last4, peekHeight, cardId)
+    CardFace(name, issuer, network, artColor, Modifier, width, compact = false, wave = true, sheen = sheen, last4 = last4, peekHeight = peekHeight, cardId = cardId)
   }
 }
 
@@ -89,6 +89,7 @@ private fun CardFace(
   modifier: Modifier,
   width: Dp,
   compact: Boolean,
+  wave: Boolean,
   sheen: Boolean,
   last4: String?,
   peekHeight: Dp?,
@@ -152,7 +153,7 @@ private fun CardFace(
       if (peekHeight == null) {
         Spacer(Modifier.weight(1f))
         // Tactile metallic EMV chip + contactless wave mark in the card's middle band
-        EmvChipAndWave(compact = compact, ink = ink)
+        EmvChipAndWave(compact = compact, wave = wave, ink = ink)
         Spacer(Modifier.height(if (compact) 16.dp else 26.dp))
       }
     }

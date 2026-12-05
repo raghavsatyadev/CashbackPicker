@@ -70,7 +70,7 @@ private val TUCK = 20.dp
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun CardCarousel(cards: List<CardInsight>, onCard: (String) -> Unit, modifier: Modifier = Modifier) {
+fun CardCarousel(cards: List<CardInsight>, onCard: (String) -> Unit, modifier: Modifier = Modifier) {
   if (cards.isEmpty()) return
   val haptics = rememberAppHaptics()
   var frontId by rememberSaveable { mutableStateOf(cards.first().cardId) }

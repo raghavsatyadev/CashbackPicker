@@ -28,7 +28,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 /** Drawn parts of a card face: the EMV chip with contactless wave, the guilloche contours, and the sheen. */
 
 @Composable
-internal fun EmvChipAndWave(compact: Boolean, ink: Color) {
+internal fun EmvChipAndWave(compact: Boolean, wave: Boolean, ink: Color) {
   val chipW = if (compact) 19.dp else 34.dp
   val chipH = if (compact) 14.dp else 25.dp
   val waveSize = if (compact) 12.dp else 18.dp
@@ -66,7 +66,7 @@ internal fun EmvChipAndWave(compact: Boolean, ink: Color) {
       drawLine(etch, Offset(0f, y2), Offset(x1, y2), lineW)
       drawLine(etch, Offset(x2, y2), Offset(size.width, y2), lineW)
     }
-    Canvas(Modifier.size(waveSize)) {
+    if (wave) Canvas(Modifier.size(waveSize)) {
       val strokeW = (size.width * 0.1f).coerceAtLeast(1.1f)
       val originX = -size.width * 0.18f
       for (i in 1..3) {
