@@ -5,12 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,23 +20,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.history_delete
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_delete
-import io.github.raghavsatyadev.cashbackpicker.resources.option_any_app
-import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
-import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
-import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
+import io.github.raghavsatyadev.cashbackpicker.ui.components.PaymentRow
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** A logged payment. Swipe it left (or use the "Delete payment" accessibility action) to delete it. */
+/** A [PaymentRow] you can swipe left (or use the "Delete payment" accessibility action) to delete it. */
 @Composable
 internal fun SwipePaymentRow(
   p: LoggedPayment,
@@ -89,26 +81,4 @@ internal fun SwipePaymentRow(
   ) {
     PaymentRow(p, names)
   }
-}
-
-@Composable
-private fun PaymentRow(p: LoggedPayment, names: Map<String, String>) {
-  val via =
-    listOfNotNull(p.cardId?.let { names[it] ?: it }, p.appId?.let { names[it] ?: it })
-      .ifEmpty { listOf(stringResource(Res.string.option_any_app)) }
-      .joinToString(" · ")
-  val speech = rememberRupeeSpeech()
-  ListItem(
-    headlineContent = { Text(p.payeeName ?: p.payeeVpa, maxLines = 1) },
-    supportingContent = { Text("${IndiaTime.dayKey(p.atEpochMs)} · ${formatRupees(p.amount)}\n$via", maxLines = 3) },
-    trailingContent = {
-      Text(
-        "+" + formatRupees(p.earned),
-        Modifier.spokenAs("+" + speech.speak(p.earned)),
-        color = MaterialTheme.colorScheme.tertiary,
-        fontWeight = FontWeight.SemiBold,
-      )
-    },
-    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-  )
 }

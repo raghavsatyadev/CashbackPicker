@@ -12,11 +12,15 @@ import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.track.PendingStore
 import io.github.raghavsatyadev.cashbackpicker.track.PendingTxn
 import io.github.raghavsatyadev.cashbackpicker.track.Tracker
+import io.github.raghavsatyadev.cashbackpicker.ui.components.paymentNames
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +43,8 @@ data class HomeUiState(
   val earnedThisMonth: Double = 0.0,
   val paymentsThisMonth: Int = 0,
   val recent: ImmutableList<LoggedPayment> = persistentListOf(),
+  /** Card and app names by id, for the "card · app" line on each recent payment. */
+  val names: ImmutableMap<String, String> = persistentMapOf(),
   val walletEmpty: Boolean = true,
   /** Alerts waiting for "Is this yours?". */
   val pending: ImmutableList<PendingTxn> = persistentListOf(),
@@ -80,6 +86,7 @@ class HomeViewModel(
           earnedThisMonth = thisMonth.sumOf { it.earned },
           paymentsThisMonth = thisMonth.size,
           recent = payments.take(RECENT).toImmutableList(),
+          names = catalog.paymentNames().toImmutableMap(),
           walletEmpty = wallet.cards.isEmpty() && wallet.apps.isEmpty(),
           pending = pending.sortedByDescending { it.atEpochMs }.toImmutableList(),
           cards =

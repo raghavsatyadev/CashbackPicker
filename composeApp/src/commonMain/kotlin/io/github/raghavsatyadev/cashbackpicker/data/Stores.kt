@@ -262,6 +262,21 @@ object IndiaTime {
     return "$y-${m.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
   }
 
+  /** `dd-MM-yyyy` for the given instant in India time: the day shown on every payment. */
+  fun dayLabel(epochMs: Long): String {
+    val (y, m, d) = date(epochMs)
+    return "${d.toString().padStart(2, '0')}-${m.toString().padStart(2, '0')}-$y"
+  }
+
+  /** `Dec 2026` for a `yyyy-MM` key. Falls back to the key itself if it is malformed. */
+  fun monthLabel(key: String): String {
+    val parts = key.split('-')
+    val month = parts.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..12 } ?: return key
+    return "${MONTH_NAMES[month - 1]} ${parts[0]}"
+  }
+
+  private val MONTH_NAMES = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
   /** Year, month (1-12) and day for the given instant in India time. */
   fun date(epochMs: Long): Triple<Int, Int, Int> {
     val (y, m, d) = civilFromDays((epochMs + IST_OFFSET_MS).floorDiv(86_400_000L))

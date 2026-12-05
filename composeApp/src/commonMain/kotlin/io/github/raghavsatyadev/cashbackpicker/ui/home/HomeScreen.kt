@@ -44,6 +44,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.home_see_all
 import io.github.raghavsatyadev.cashbackpicker.resources.home_tagline
 import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction
 import io.github.raghavsatyadev.cashbackpicker.surfaces.PasteCheck
+import io.github.raghavsatyadev.cashbackpicker.ui.components.PaymentRow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ScanHero
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
@@ -236,7 +237,7 @@ fun HomeContent(
           }
         }
         itemsIndexed(state.recent, key = { _, p -> p.id }) { i, p ->
-          RecentRow(p, Modifier.staggerIn(i))
+          PaymentRow(p, state.names, Modifier.staggerIn(i))
         }
       }
     }
@@ -296,6 +297,7 @@ fun sampleHomeState() =
     earnedThisMonth = 612.5,
     paymentsThisMonth = 18,
     recent = PreviewFixtures.samplePayments,
+    names = PreviewFixtures.sampleNames,
     walletEmpty = false,
     cards =
       persistentListOf(

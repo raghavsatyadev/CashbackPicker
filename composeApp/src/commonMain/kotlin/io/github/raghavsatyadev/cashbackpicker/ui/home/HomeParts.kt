@@ -12,8 +12,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -26,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.home_month_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.home_month_payments
@@ -168,26 +165,6 @@ internal fun MonthCard(state: HomeUiState, onClick: () -> Unit) {
       )
     }
   }
-}
-
-@Composable
-internal fun RecentRow(p: LoggedPayment, modifier: Modifier) {
-  val speech = rememberRupeeSpeech()
-  ListItem(
-    modifier = modifier,
-    headlineContent = { Text(p.payeeName ?: p.payeeVpa, maxLines = 1) },
-    supportingContent = { Text(formatRupees(p.amount), Modifier.spokenAs(speech.speak(p.amount))) },
-    trailingContent = {
-      Text(
-        "+" + formatRupees(p.earned),
-        Modifier.spokenAs("+" + speech.speak(p.earned)),
-        color = MaterialTheme.colorScheme.tertiary,
-        fontWeight = FontWeight.SemiBold,
-      )
-    },
-    colors =
-      ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-  )
 }
 
 @Composable

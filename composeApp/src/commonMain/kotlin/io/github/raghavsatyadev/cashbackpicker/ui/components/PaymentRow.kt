@@ -1,0 +1,116 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.components
+
+import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
+import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
+import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_bag
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_bolt
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_food
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_fuel
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_health
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_travel
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_payments
+import io.github.raghavsatyadev.cashbackpicker.resources.option_any_app
+import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+/** Card and app names by id, for "card · app" lines. Shared by Home and History. */
+fun Catalog.paymentNames(): Map<String, String> =
+  cards.associate { it.id to it.name } + apps.associate { it.id to it.name }
+
+/**
+ * One payment, the same in Home "Recent" and History: category icon, payee, `dd-MM-yyyy · amount`,
+ * the card and app used, and the reward on the right. Rows are read as one item by TalkBack.
+ */
+@Composable
+fun PaymentRow(p: LoggedPayment, names: Map<String, String>, modifier: Modifier = Modifier) {
+  val via =
+    listOfNotNull(p.cardId?.let { names[it] ?: it }, p.appId?.let { names[it] ?: it })
+      .ifEmpty { listOf(stringResource(Res.string.option_any_app)) }
+      .joinToString(" · ")
+  val speech = rememberRupeeSpeech()
+  ListItem(
+    modifier = modifier,
+    leadingContent = { CategoryIcon(p.category) },
+    headlineContent = { Text(p.payeeName ?: p.payeeVpa, maxLines = 1) },
+    supportingContent = { Text("${IndiaTime.dayLabel(p.atEpochMs)} · ${formatRupees(p.amount)}\n$via", maxLines = 3) },
+    trailingContent = {
+      Text(
+        "+" + formatRupees(p.earned),
+        Modifier.spokenAs("+" + speech.speak(p.earned)),
+        color = MaterialTheme.colorScheme.tertiary,
+        fontWeight = FontWeight.SemiBold,
+      )
+    },
+    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+  )
+}
+
+/** The category as a small round icon; a generic payment icon when the payee has no category. */
+@Composable
+private fun CategoryIcon(category: Category?) {
+  Box(
+    Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+    contentAlignment = Alignment.Center,
+  ) {
+    Icon(
+      painterResource(category.iconRes()),
+      contentDescription = null,
+      modifier = Modifier.size(20.dp),
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+}
+
+private fun Category?.iconRes() =
+  when (this) {
+    Category.FUEL -> Res.drawable.ic_cat_fuel
+    Category.TRAVEL -> Res.drawable.ic_cat_travel
+    Category.GROCERY, Category.DINING -> Res.drawable.ic_cat_food
+    Category.HEALTH -> Res.drawable.ic_cat_health
+    Category.UTILITIES, Category.TELECOM -> Res.drawable.ic_cat_bolt
+    Category.SHOPPING, Category.JEWELLERY, Category.ELECTRONICS, Category.ENTERTAINMENT, Category.SERVICES ->
+      Res.drawable.ic_cat_bag
+    else -> Res.drawable.ic_payments
+  }
+
+@Preview(showBackground = true)
+@Composable
+private fun PaymentRowLightPreview() {
+  PreviewHost(dark = false) { PaymentRowSamples() }
+}
+
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun PaymentRowDarkPreview() {
+  PreviewHost(dark = true) { PaymentRowSamples() }
+}
+
+@Composable
+private fun PaymentRowSamples() {
+  Column {
+    PreviewFixtures.samplePayments.forEach { PaymentRow(it, PreviewFixtures.sampleNames) }
+  }
+}

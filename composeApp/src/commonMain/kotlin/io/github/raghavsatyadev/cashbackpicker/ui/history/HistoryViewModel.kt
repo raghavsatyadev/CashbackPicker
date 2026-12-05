@@ -7,6 +7,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.ui.components.paymentNames
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.HistoryQuery
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -56,8 +57,7 @@ class HistoryViewModel(private val paymentLog: PaymentLog, catalogs: CatalogRepo
 
   val state: StateFlow<HistoryUiState> =
     combine(paymentLog.payments, catalog, query) { payments, c, q ->
-        val names = c?.let { cat -> cat.cards.associate { it.id to it.name } + cat.apps.associate { it.id to it.name } }
-          .orEmpty()
+        val names = c?.paymentNames().orEmpty()
         HistoryUiState(
           query = q,
           payments = q.apply(payments, names::get).toImmutableList(),

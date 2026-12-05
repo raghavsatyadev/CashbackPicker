@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_bank
@@ -43,8 +44,8 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
-import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
+import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ChipRow
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.HistoryQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.HistorySort
@@ -91,6 +92,7 @@ fun HistoryContent(
   snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
   val q = state.query
+  val days = remember(state.payments, q.sort) { if (q.sort.groupsByDay()) paymentDays(state.payments) else emptyList() }
   Scaffold(
     snackbarHost = { SnackbarHost(snackbar) },
     topBar = {
@@ -134,7 +136,7 @@ fun HistoryContent(
           if (state.months.size > 1) {
             ChipRow {
               state.months.forEach { month ->
-                ToggleChip(q.month == month, month) {
+                ToggleChip(q.month == month, IndiaTime.monthLabel(month)) {
                   onQuery(q.copy(month = if (q.month == month) null else month))
                 }
               }
@@ -146,8 +148,17 @@ fun HistoryContent(
       if (state.payments.isEmpty()) {
         item(key = "no-match") { NoMatch(onReset = { onQuery(HistoryQuery()) }) }
       }
-      items(state.payments, key = { it.id }) { p ->
-        SwipePaymentRow(p, state.names, onDelete, Modifier.animateItem().staggerIn(0))
+      if (q.sort.groupsByDay()) {
+        days.forEach { day ->
+          stickyHeader(key = "day-${day.label}") { DayHeader(day.label) }
+          items(day.payments, key = { it.id }) { p ->
+            SwipePaymentRow(p, state.names, onDelete, Modifier.animateItem().staggerIn(0))
+          }
+        }
+      } else {
+        items(state.payments, key = { it.id }) { p ->
+          SwipePaymentRow(p, state.names, onDelete, Modifier.animateItem().staggerIn(0))
+        }
       }
     }
   }
@@ -181,7 +192,7 @@ fun sampleHistoryState() =
   HistoryUiState(
     payments = PreviewFixtures.samplePayments,
     hasAny = true,
-    months = persistentListOf("2026-11", "2026-10"),
+    months = persistentListOf("2026-12", "2026-11"),
     names = PreviewFixtures.sampleNames,
   )
 
