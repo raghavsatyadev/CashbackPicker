@@ -2,9 +2,8 @@
 # Setup: debug APK installed on an emulator. Clears app data first. Never taps Pay.
 appId: io.github.raghavsatyadev.cashbackpicker.debug
 ---
-# MIUI (Mi 11X) denies the Maestro driver's launchApp ("Permission Denied Activity" in logcat).
-# On that phone: pm clear + `adb -s <serial> shell monkey -p <pkg>.debug -c android.intent.category.LAUNCHER 1`
-# first, then run this flow with the launchApp block removed (scratch copy in tmp/).
+# MIUI (Mi 11X): launchApp needs "Display pop-up windows while running in the background" allowed
+# for the Maestro driver (dev.mobile.maestro); otherwise it fails with "Permission Denied Activity".
 - launchApp:
     clearState: true
 - extendedWaitUntil:
@@ -37,9 +36,19 @@ appId: io.github.raghavsatyadev.cashbackpicker.debug
 - tapOn: "Search cards and apps"
 - inputText: "upi://pay?pa=rameshtea@okaxis&pn=Ramesh Tea Stall&am=250&cu=INR"
 - longPressOn: "upi://pay.*"
-# MIUI keeps Select all under the toolbar overflow (more options).
-- tapOn: "More options"
+# The text toolbar varies (MIUI sometimes puts Select all and Copy under More options): open the
+# overflow only when the item isn't on the bar itself.
+- runFlow:
+    when:
+      notVisible: "Select all"
+    commands:
+      - tapOn: "More options"
 - tapOn: "Select all"
+- runFlow:
+    when:
+      notVisible: "Copy"
+    commands:
+      - tapOn: "More options"
 - tapOn: "Copy"
 - eraseText: 80
 - hideKeyboard
