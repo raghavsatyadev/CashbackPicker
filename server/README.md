@@ -35,8 +35,8 @@ adb -s <serial> reverse tcp:8787 tcp:8787
 adb -s <serial> reverse tcp:8788 tcp:8788
 ```
 
-`adb reverse` is lost on unplug and reboot; run it again. A phone needs no local-network grant for
-loopback, so the card is not shown there.
+`adb reverse` is lost on unplug and reboot; run it again. The permission card is emulator-only: a phone
+does not show it.
 
 ## catalog-worker
 
