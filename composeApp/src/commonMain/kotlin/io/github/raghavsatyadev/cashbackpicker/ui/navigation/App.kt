@@ -188,6 +188,7 @@ fun App(bridge: PlatformBridge) {
                   viewModel = koinViewModel(key = route.raw) { parametersOf(route.raw) },
                   onBack = { backStack.remove(route) },
                   onWallet = ::openWallet,
+                  onQrText = { open(it) },
                 )
               }
               entry<WalletRoute>(metadata = listPane) {

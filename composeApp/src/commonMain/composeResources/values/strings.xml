@@ -48,6 +48,11 @@
   <string name="option_mode_scan">Open %1$s and scan the QR there</string>
   <string name="option_pay_in">Pay in %1$s</string>
   <string name="option_source">Source</string>
+  <string name="option_info">About this reward</string>
+  <string name="option_chip_scan">%1$s (scan in app)</string>
+  <string name="option_chip_not_installed">%1$s (not installed)</string>
+  <string name="other_bank_account">Bank account</string>
+  <string name="recover_body">Scan the QR again, pick its photo, or paste the UPI link.</string>
 
   <!-- Warnings -->
   <string name="warn_unknown_category">Shop type unknown</string>
@@ -62,12 +67,12 @@
   <!-- Payee guess -->
   <string name="confidence_sure">Sure</string>
   <string name="confidence_likely">Likely</string>
-  <string name="confidence_guess">Guess</string>
-  <string name="reason_user_said">you said so</string>
-  <string name="reason_has_mcc">has a merchant code</string>
+  <string name="confidence_guess">Best guess</string>
+  <string name="reason_user_said">you told us</string>
+  <string name="reason_has_mcc">merchant code on the QR</string>
   <string name="reason_bharat_qr">BharatQR</string>
   <string name="reason_signed">signed merchant QR</string>
-  <string name="reason_merchant_handle">merchant UPI handle</string>
+  <string name="reason_merchant_handle">merchant UPI ID</string>
   <string name="reason_business_name">business name</string>
   <string name="reason_no_shop_signs">no shop signs</string>
 

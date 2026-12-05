@@ -19,11 +19,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,10 +46,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.back
 import io.github.raghavsatyadev.cashbackpicker.resources.home_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_error_outline_filled
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_missing_payee
+import io.github.raghavsatyadev.cashbackpicker.resources.home_paste_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_options
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_not_upi
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_open_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_other_options
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_person_note
@@ -60,6 +62,11 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
+import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
+import io.github.raghavsatyadev.cashbackpicker.surfaces.PasteCheck
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.koin.compose.koinInject
 import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvisor
 import io.github.raghavsatyadev.cashbackpicker.upi.PaymentResult
 import org.jetbrains.compose.resources.painterResource
@@ -67,9 +74,27 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Wires the ViewModel to the platform: effects out through the bridge, payment results back in. */
 @Composable
-fun RecommendScreen(viewModel: RecommendViewModel, onBack: () -> Unit, onWallet: () -> Unit) {
+fun RecommendScreen(
+  viewModel: RecommendViewModel,
+  onBack: () -> Unit,
+  onWallet: () -> Unit,
+  onQrText: (String) -> Unit,
+) {
   val bridge = LocalPlatformBridge.current
+  val settingsStore = koinInject<SettingsStore>()
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val snackbar = remember { SnackbarHostState() }
+  val scope = rememberCoroutineScope()
+  // Same as Home: the camera explanation shows once there, so a scan from here goes back to Home first.
+  fun recover(action: QrRecovery) {
+    when (action) {
+      QrRecovery.SCAN -> if (settingsStore.settings.value.scanExplained) bridge.scanWithCamera() else onBack()
+      QrRecovery.PHOTO -> bridge.pickQrImage()
+      QrRecovery.PASTE ->
+        PasteCheck.upiText(bridge.clipboardText())?.let(onQrText)
+          ?: scope.launch { snackbar.showSnackbar(getString(Res.string.home_paste_empty)) }
+    }
+  }
   LaunchedEffect(Unit) { viewModel.onEvent(RecommendEvent.InstalledApps(bridge.installedUpiApps())) }
   LaunchedEffect(Unit) {
     viewModel.effects.collect { effect ->
@@ -94,6 +119,8 @@ fun RecommendScreen(viewModel: RecommendViewModel, onBack: () -> Unit, onWallet:
     onBack = onBack,
     onWallet = onWallet,
     onSource = bridge::openUrl,
+    onRecover = ::recover,
+    snackbar = snackbar,
   )
 }
 
@@ -105,10 +132,13 @@ fun RecommendContent(
   onBack: () -> Unit,
   onWallet: () -> Unit,
   onSource: (String) -> Unit,
+  onRecover: (QrRecovery) -> Unit = {},
+  snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
   var showWhy by rememberSaveable { mutableStateOf(false) }
   Box(Modifier.fillMaxSize()) {
     Scaffold(
+      snackbarHost = { SnackbarHost(snackbar) },
       topBar = {
         TopAppBar(
           title = { Text(stringResource(Res.string.recommend_title)) },
@@ -138,7 +168,7 @@ fun RecommendContent(
       val qr = state.qr
       val rec = state.recommendation
       when {
-        state.problem != null -> ProblemState(state.problem, Modifier.padding(padding))
+        state.problem != null -> InvalidQrContent(state.problem, onRecover, Modifier.padding(padding))
         qr == null || rec == null ->
           Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             ThemedLottie(LottieFiles.THINKING, Modifier.size(160.dp))
@@ -224,12 +254,11 @@ fun RecommendContent(
             if (others.isNotEmpty() && shown.isEmpty()) {
               item(key = "no-match") { NoMatch(onReset = { onEvent(RecommendEvent.Query(OptionQuery())) }) }
             }
-            itemsIndexed(shown, key = { _, o -> o.key }) { i, option ->
+            itemsIndexed(cardGroups(shown), key = { _, g -> g.key }) { i, group ->
               val place = AppMotion.spatial<IntOffset>()
-              OptionCard(
-                option = option,
-                hero = false,
-                onPay = { onEvent(RecommendEvent.Pay(option)) },
+              CardGroupCard(
+                group = group,
+                onPay = { onEvent(RecommendEvent.Pay(it)) },
                 onSource = onSource,
                 modifier = Modifier.animateItem(placementSpec = place).staggerIn(i + 1),
               )
@@ -282,21 +311,6 @@ private fun RecommendDarkPreview() {
   }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun RecommendInvalidQrPreview() {
-  PreviewHost(dark = false) {
-    RecommendContent(
-      state = RecommendUiState(problem = ParseProblem.NOT_UPI),
-      isDebug = false,
-      onEvent = {},
-      onBack = {},
-      onWallet = {},
-      onSource = {},
-    )
-  }
-}
-
 fun sampleRecommendState() =
   RecommendUiState(
     qr = PreviewFixtures.sampleQr,
@@ -335,31 +349,5 @@ private fun EmptyOptions(onWallet: () -> Unit) {
     Button(onClick = onWallet, shapes = ButtonDefaults.shapes()) {
       Text(stringResource(Res.string.recommend_open_wallet))
     }
-  }
-}
-
-@Composable
-private fun ProblemState(problem: ParseProblem, modifier: Modifier) {
-  Column(
-    modifier.fillMaxSize().padding(32.dp),
-    verticalArrangement = Arrangement.Center,
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Icon(
-      painterResource(Res.drawable.ic_error_outline_filled),
-      contentDescription = null,
-      tint = MaterialTheme.colorScheme.error,
-    )
-    Text(
-      stringResource(
-        when (problem) {
-          ParseProblem.NOT_UPI -> Res.string.recommend_not_upi
-          ParseProblem.MISSING_PAYEE -> Res.string.recommend_missing_payee
-        }
-      ),
-      style = MaterialTheme.typography.titleMedium,
-      textAlign = TextAlign.Center,
-      modifier = Modifier.padding(top = 12.dp),
-    )
   }
 }

@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -22,6 +23,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_open_in_new
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_star_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_warning_amber_filled
@@ -38,6 +44,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.option_best
 import io.github.raghavsatyadev.cashbackpicker.resources.option_card_via
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_handoff
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_scan
+import io.github.raghavsatyadev.cashbackpicker.resources.option_info
 import io.github.raghavsatyadev.cashbackpicker.resources.option_pay_in
 import io.github.raghavsatyadev.cashbackpicker.resources.option_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.option_source
@@ -71,13 +78,13 @@ private fun PayOption.modeLine(): String =
 
 /** The reward as the headline figure: rupees when the amount is known, the rate otherwise. */
 @Composable
-private fun PayOption.headline(): String =
+internal fun PayOption.headline(): String =
   (if (approx) "≈ " else "") +
     (rewardRupees?.let(::formatRupees) ?: stringResource(Res.string.option_rate, formatRate(ratePercent)))
 
 /**
- * One way to pay. The top pick ([hero]) is a large primary-container card with a full-width pay
- * button; the rest are compact tonal rows.
+ * One way to pay. The top pick ([hero]) is a large primary-container card with its full card name,
+ * the reward and a full-width pay button; the rest are compact tonal rows.
  */
 @Composable
 fun OptionCard(
@@ -101,54 +108,14 @@ fun OptionCard(
       modifier = Modifier.padding(if (hero) 20.dp else 16.dp),
       verticalArrangement = Arrangement.spacedBy(if (hero) 10.dp else 6.dp),
     ) {
-      if (hero) BestPickLabel()
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        if (option.cardName != null && option.cardIssuer != null) {
-          CardArt(
-            option.cardName,
-            option.cardIssuer,
-            option.cardNetwork ?: "RuPay",
-            option.cardArtColor,
-            size = if (hero) CardArtSize.M else CardArtSize.S,
-            sheen = hero,
-            cardId = option.cardId,
-          )
-          Spacer(Modifier.width(12.dp))
-        }
-        Column(Modifier.weight(1f)) {
-          Text(
-            option.title(),
-            style = if (hero) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-          )
-          Text(
-            option.modeLine(),
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (hero) s.onPrimaryContainer.copy(alpha = 0.8f) else s.onSurfaceVariant,
-          )
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(horizontalAlignment = Alignment.End) {
-          Text(
-            option.headline(),
-            Modifier.spokenAs(rememberRupeeSpeech().speakIn(option.headline())),
-            style = if (hero) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            // onPrimaryContainer: primary-on-primaryContainer misses AA (4.5:1) in some dynamic schemes.
-            color = if (hero) s.onPrimaryContainer else s.onSurface,
-          )
-          if (option.rewardRupees != null) {
-            Text(
-              stringResource(Res.string.option_rate, formatRate(option.ratePercent)),
-              style = MaterialTheme.typography.labelMedium,
-            )
-          }
-        }
+      if (hero) {
+        BestPickLabel()
+        HeroHeader(option, onSource)
+      } else {
+        CompactHeader(option)
+        option.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
       }
       if (option.warnings.isNotEmpty()) WarningChips(option.warnings)
-      option.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
       MilestoneLine(option.next, option.milestoneBonus)
       Row(verticalAlignment = Alignment.CenterVertically) {
         val label = stringResource(Res.string.option_pay_in, option.appLabel())
@@ -166,16 +133,109 @@ fun OptionCard(
             Text(label)
           }
         }
-        option.sourceUrl?.let { url ->
-          IconButton(onClick = { onSource(url) }) {
-            Icon(painterResource(Res.drawable.ic_open_in_new), stringResource(Res.string.option_source))
-          }
-        }
+        option.sourceUrl?.let { SourceButton(it, onSource) }
       }
     }
   }
 }
 
+/** Compact row: card art, the title and mode on the left, the reward on the right. */
+@Composable
+private fun CompactHeader(option: PayOption) {
+  val s = MaterialTheme.colorScheme
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    if (option.cardName != null && option.cardIssuer != null) {
+      CardArt(
+        option.cardName,
+        option.cardIssuer,
+        option.cardNetwork ?: "RuPay",
+        option.cardArtColor,
+        size = CardArtSize.S,
+        cardId = option.cardId,
+      )
+      Spacer(Modifier.width(12.dp))
+    }
+    Column(Modifier.weight(1f)) {
+      Text(
+        option.title(),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+      )
+      Text(option.modeLine(), style = MaterialTheme.typography.bodyMedium, color = s.onSurfaceVariant)
+    }
+    Spacer(Modifier.width(12.dp))
+    Column(horizontalAlignment = Alignment.End) {
+      Text(
+        option.headline(),
+        Modifier.spokenAs(rememberRupeeSpeech().speakIn(option.headline())),
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
+        color = s.onSurface,
+      )
+      if (option.rewardRupees != null) {
+        Text(stringResource(Res.string.option_rate, formatRate(option.ratePercent)), style = MaterialTheme.typography.labelMedium)
+      }
+    }
+  }
+}
+
+/**
+ * The best pick's header: the card art beside the full card name (it wraps, never truncates), then
+ * the reward. The caveat behind the info icon expands in place.
+ */
+@Composable
+private fun HeroHeader(option: PayOption, onSource: (String) -> Unit) {
+  val s = MaterialTheme.colorScheme
+  var caveatOpen by rememberSaveable(option.key) { mutableStateOf(false) }
+  Row(verticalAlignment = Alignment.Top) {
+    if (option.cardName != null && option.cardIssuer != null) {
+      CardArt(
+        option.cardName,
+        option.cardIssuer,
+        option.cardNetwork ?: "RuPay",
+        option.cardArtColor,
+        size = CardArtSize.M,
+        sheen = true,
+        cardId = option.cardId,
+      )
+      Spacer(Modifier.width(14.dp))
+    }
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Text(option.title(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+      Text(option.modeLine(), style = MaterialTheme.typography.bodyMedium, color = s.onPrimaryContainer.copy(alpha = 0.8f))
+    }
+  }
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f)) {
+      Text(
+        option.headline(),
+        Modifier.spokenAs(rememberRupeeSpeech().speakIn(option.headline())),
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.Bold,
+        // onPrimaryContainer: primary-on-primaryContainer misses AA (4.5:1) in some dynamic schemes.
+        color = s.onPrimaryContainer,
+      )
+      if (option.rewardRupees != null) {
+        Text(stringResource(Res.string.option_rate, formatRate(option.ratePercent)), style = MaterialTheme.typography.labelMedium)
+      }
+    }
+    option.note?.let {
+      IconButton(onClick = { caveatOpen = !caveatOpen }) {
+        Icon(painterResource(Res.drawable.ic_info_outline), stringResource(Res.string.option_info))
+      }
+    }
+  }
+  if (caveatOpen) option.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.animateContentSize()) }
+}
+
+@Composable
+private fun SourceButton(url: String, onSource: (String) -> Unit) {
+  IconButton(onClick = { onSource(url) }) {
+    Icon(painterResource(Res.drawable.ic_open_in_new), stringResource(Res.string.option_source))
+  }
+}
 
 @Preview(showBackground = true)
 @Composable

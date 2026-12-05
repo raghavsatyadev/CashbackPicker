@@ -20,6 +20,9 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieLine
 import io.github.raghavsatyadev.cashbackpicker.ui.components.MilestoneBadge
 import io.github.raghavsatyadev.cashbackpicker.ui.components.MilestoneLine
 import io.github.raghavsatyadev.cashbackpicker.ui.components.OptionCard
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.CardGroupCard
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.cardGroups
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.sampleOtherWays
 import io.github.raghavsatyadev.cashbackpicker.ui.components.RateBadge
 import io.github.raghavsatyadev.cashbackpicker.ui.components.RupeeText
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ScanHero
@@ -67,6 +70,34 @@ fun OptionCardScreenshot() {
       val options = PreviewFixtures.sampleRecommendation.options
       OptionCard(options[0], hero = true, onPay = {}, onSource = {})
       OptionCard(options[1], hero = false, onPay = {}, onSource = {})
+    }
+  }
+}
+
+/** The best pick with a long card name: the full name wraps and the caveat sits behind the info icon. */
+@PreviewTest
+@ComponentPreviews
+@Composable
+fun HeroFullNameScreenshot() {
+  ComponentHost {
+    val hero = PreviewFixtures.sampleRecommendation.options[0]
+    OptionCard(
+      hero.copy(cardName = "Axis Bank SUPERMONEY RuPay credit card (SuperMoney edition)"),
+      hero = true,
+      onPay = {},
+      onSource = {},
+    )
+  }
+}
+
+/** "Other ways" grouped by card: each card once, its UPI apps as chips (one not installed, one scan-in-app). */
+@PreviewTest
+@ComponentPreviews
+@Composable
+fun OtherWaysGroupedScreenshot() {
+  ComponentHost {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      for (group in cardGroups(sampleOtherWays())) CardGroupCard(group, onPay = {}, onSource = {})
     }
   }
 }

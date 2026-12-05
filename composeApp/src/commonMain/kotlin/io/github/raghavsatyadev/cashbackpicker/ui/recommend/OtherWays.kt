@@ -1,0 +1,177 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.recommend
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_open_in_new
+import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_not_installed
+import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_scan
+import io.github.raghavsatyadev.cashbackpicker.resources.option_rate
+import io.github.raghavsatyadev.cashbackpicker.resources.option_source
+import io.github.raghavsatyadev.cashbackpicker.resources.other_bank_account
+import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
+import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
+import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
+import io.github.raghavsatyadev.cashbackpicker.ui.components.MilestoneLine
+import io.github.raghavsatyadev.cashbackpicker.ui.components.WarningChips
+import io.github.raghavsatyadev.cashbackpicker.ui.components.appLabel
+import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
+import io.github.raghavsatyadev.cashbackpicker.ui.components.headline
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import kotlinx.collections.immutable.toPersistentList
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+private const val BANK_GROUP = "bank-account"
+
+/** The "Other ways" options for one card (or the bank account), one row per card. */
+data class CardGroup(val key: String, val options: List<PayOption>) {
+  val first: PayOption
+    get() = options.first()
+}
+
+/** Groups options by card, keeping the order the options arrive in. */
+fun cardGroups(options: List<PayOption>): List<CardGroup> =
+  options.groupBy { it.cardId ?: BANK_GROUP }.map { (key, group) -> CardGroup(key, group) }
+
+/**
+ * One card with every UPI app it pays through as small chips. Tapping a chip hands off to that app
+ * exactly as the best pick's Pay button does.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun CardGroupCard(
+  group: CardGroup,
+  onPay: (PayOption) -> Unit,
+  onSource: (String) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val s = MaterialTheme.colorScheme
+  val first = group.first
+  // Warnings that name one app (not installed) stay on its chip; the rest describe the card.
+  val cardWarnings =
+    group.options.flatMap { it.warnings }.filter { it != OptionWarning.NOT_INSTALLED }.distinct().toPersistentList()
+  Card(
+    modifier = modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.large,
+    colors = CardDefaults.cardColors(containerColor = s.surfaceContainer, contentColor = s.onSurface),
+  ) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        val cardName = first.cardName
+        val issuer = first.cardIssuer
+        if (cardName != null && issuer != null) {
+          CardArt(cardName, issuer, first.cardNetwork ?: "RuPay", first.cardArtColor, size = CardArtSize.S, cardId = first.cardId)
+          Spacer(Modifier.width(12.dp))
+        }
+        Column(Modifier.weight(1f)) {
+          Text(
+            cardName ?: stringResource(Res.string.other_bank_account),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+          )
+          first.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = s.onSurfaceVariant) }
+        }
+        Spacer(Modifier.width(8.dp))
+        Column(horizontalAlignment = Alignment.End) {
+          Text(first.headline(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+          if (first.rewardRupees != null) {
+            Text(stringResource(Res.string.option_rate, formatRate(first.ratePercent)), style = MaterialTheme.typography.labelMedium)
+          }
+        }
+        first.sourceUrl?.let { url ->
+          IconButton(onClick = { onSource(url) }) {
+            Icon(painterResource(Res.drawable.ic_open_in_new), stringResource(Res.string.option_source))
+          }
+        }
+      }
+      if (cardWarnings.isNotEmpty()) WarningChips(cardWarnings)
+      MilestoneLine(first.next, first.milestoneBonus)
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (option in group.options) {
+          FilterChip(selected = false, onClick = { onPay(option) }, label = { Text(option.chipLabel(), maxLines = 1) })
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun PayOption.chipLabel(): String =
+  when {
+    OptionWarning.NOT_INSTALLED in warnings -> stringResource(Res.string.option_chip_not_installed, appLabel())
+    mode == PayMode.SCAN -> stringResource(Res.string.option_chip_scan, appLabel())
+    else -> appLabel()
+  }
+
+@Preview(showBackground = true)
+@Composable
+private fun CardGroupCardLightPreview() {
+  PreviewHost {
+    OtherWaysPreviewList()
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CardGroupCardDarkPreview() {
+  PreviewHost(dark = true) {
+    OtherWaysPreviewList()
+  }
+}
+
+@Composable
+private fun OtherWaysPreviewList() {
+  Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    for (group in cardGroups(sampleOtherWays())) {
+      CardGroupCard(group, onPay = {}, onSource = {})
+    }
+  }
+}
+
+/** Preview and screenshot fixture: two cards, each paid through several apps (one scan-in-app, one not installed). */
+fun sampleOtherWays(): List<PayOption> {
+  val kiwi = PreviewFixtures.sampleRecommendation.options[0]
+  val neu = PreviewFixtures.sampleRecommendation.options[1]
+  fun PayOption.via(app: String, mode: PayMode, vararg warnings: OptionWarning) =
+    copy(
+      key = "$key:$app",
+      appName = app,
+      appPackage = null,
+      mode = mode,
+      warnings = warnings.toList().toPersistentList(),
+    )
+  return listOf(
+    kiwi.via("Google Pay", PayMode.HANDOFF, OptionWarning.NOT_INSTALLED),
+    kiwi.via("PhonePe", PayMode.HANDOFF),
+    kiwi.via("Paytm", PayMode.SCAN),
+    neu.via("Google Pay", PayMode.HANDOFF),
+    neu.via("Amazon Pay", PayMode.HANDOFF, OptionWarning.NOT_INSTALLED, OptionWarning.SMALL_SHOP_LIMIT),
+  )
+}

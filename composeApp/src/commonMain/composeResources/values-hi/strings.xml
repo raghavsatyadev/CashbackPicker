@@ -49,6 +49,11 @@
   <string name="option_mode_scan">%1$s खोलें और वहाँ QR स्कैन करें</string>
   <string name="option_pay_in">%1$s में भुगतान करें</string>
   <string name="option_source">स्रोत</string>
+  <string name="option_info">इस इनाम के बारे में</string>
+  <string name="option_chip_scan">%1$s (ऐप में स्कैन करें)</string>
+  <string name="option_chip_not_installed">%1$s (इंस्टॉल नहीं है)</string>
+  <string name="other_bank_account">बैंक खाता</string>
+  <string name="recover_body">QR फिर से स्कैन करें, उसकी फ़ोटो चुनें, या UPI लिंक पेस्ट करें।</string>
 
   <!-- Warnings -->
   <string name="warn_unknown_category">दुकान का प्रकार पता नहीं</string>
@@ -63,12 +68,12 @@
   <!-- Payee guess -->
   <string name="confidence_sure">पक्का</string>
   <string name="confidence_likely">शायद</string>
-  <string name="confidence_guess">अंदाज़ा</string>
-  <string name="reason_user_said">आपने बताया</string>
-  <string name="reason_has_mcc">मर्चेंट कोड है</string>
+  <string name="confidence_guess">सबसे अच्छा अंदाज़ा</string>
+  <string name="reason_user_said">आपने बताया था</string>
+  <string name="reason_has_mcc">QR पर मर्चेंट कोड</string>
   <string name="reason_bharat_qr">BharatQR</string>
   <string name="reason_signed">साइन किया हुआ मर्चेंट QR</string>
-  <string name="reason_merchant_handle">मर्चेंट UPI हैंडल</string>
+  <string name="reason_merchant_handle">मर्चेंट UPI ID</string>
   <string name="reason_business_name">व्यवसाय का नाम</string>
   <string name="reason_no_shop_signs">दुकान के संकेत नहीं</string>
 

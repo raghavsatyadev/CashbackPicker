@@ -1,11 +1,13 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
@@ -83,22 +85,25 @@ fun PayeeHeader(
       }
     }
     ConfidencePill(guess, category, categoryFromUser)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+    // Compact and left-aligned: it sets the payee type, it is not a headline control.
+    Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
       ToggleButton(
         checked = shop,
         onCheckedChange = { onKind(PayeeKind.SHOP) },
         shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.heightIn(min = 36.dp),
+        contentPadding = PaddingValues(horizontal = 14.dp),
       ) {
-        Text(stringResource(Res.string.recommend_shop), maxLines = 1)
+        Text(stringResource(Res.string.recommend_shop), style = MaterialTheme.typography.labelLarge, maxLines = 1)
       }
       ToggleButton(
         checked = !shop,
         onCheckedChange = { onKind(PayeeKind.PERSON) },
         shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.heightIn(min = 36.dp),
+        contentPadding = PaddingValues(horizontal = 14.dp),
       ) {
-        Text(stringResource(Res.string.recommend_person), maxLines = 1)
+        Text(stringResource(Res.string.recommend_person), style = MaterialTheme.typography.labelLarge, maxLines = 1)
       }
     }
   }
@@ -108,10 +113,11 @@ fun PayeeHeader(
 private fun ConfidencePill(guess: PayeeGuess, category: Category?, fromUser: Boolean) {
   val s = MaterialTheme.colorScheme
   val weak = guess.confidence == Confidence.GUESS
+  // Plain words: "Best guess · dining · merchant code on the QR". Only a weak guess says so.
   val parts = buildList {
-    add(stringResource(guess.confidence.label()))
-    add(stringResource(guess.reason.label()))
+    if (weak) add(stringResource(guess.confidence.label()))
     category?.let { add(stringResource(it.label())) }
+    add(stringResource(guess.reason.label()))
     if (category != null && fromUser) add(stringResource(Res.string.smart_category_yours))
   }
   Surface(
