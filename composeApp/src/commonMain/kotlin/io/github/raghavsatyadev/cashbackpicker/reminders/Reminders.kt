@@ -93,11 +93,13 @@ object Reminders {
         }
         if (prefs.capUsedUp) {
           val windowStart = Cycles.capWindowStart(card, owned, nowMs)
-          card.upiRules.forEachIndexed { i, rule ->
-            if (rule.monthlyCap == null) return@forEachIndexed
+          // Rules that share a cap group are one cap, so remind once per group.
+          card.upiRules.indices.distinctBy { Cycles.capKey(card, it) }.forEach { i ->
+            val rule = card.upiRules[i]
+            if (rule.monthlyCap == null && rule.monthlyCapPercentOfLimit == null) return@forEach
             if (Cycles.capLeft(card, i, owned, payments, nowMs) == 0.0) {
-              val cap = Cycles.effectiveCap(card, i, Cycles.earnedByCap(wallet, catalog, payments, nowMs)) ?: return@forEachIndexed
-              add(Reminder(ReminderKind.CAP_USED, "cap|${card.id}#$i|${IndiaTime.dayKey(windowStart)}", card.id, name, amount = cap))
+              val cap = Cycles.effectiveCap(card, i, Cycles.earnedByCap(wallet, catalog, payments, nowMs), owned) ?: return@forEach
+              add(Reminder(ReminderKind.CAP_USED, "cap|${Cycles.capKey(card, i)}|${IndiaTime.dayKey(windowStart)}", card.id, name, amount = cap))
             }
           }
         }

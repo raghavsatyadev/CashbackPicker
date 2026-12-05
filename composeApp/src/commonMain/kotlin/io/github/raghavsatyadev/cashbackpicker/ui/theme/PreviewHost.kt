@@ -22,6 +22,7 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CapPeriod
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestone
 import io.github.raghavsatyadev.cashbackpicker.rules.MilestoneKind
@@ -240,7 +241,7 @@ object PreviewFixtures {
             warnings = persistentListOf(),
             note = "Scan & Pay inside Kiwi app",
             sourceUrl = verifiedSource.url,
-            capKey = "${kiwiCard.id}#0",
+            capKey = Cycles.capKey(kiwiCard, 0),
             capLeft = 920.0,
             next = NextMilestone(spendLeft = 18_500.0, ratePercent = 4.0),
             cardIssuer = kiwiCard.issuer,
@@ -261,7 +262,7 @@ object PreviewFixtures {
             warnings = persistentListOf(OptionWarning.SMALL_SHOP_LIMIT),
             note = "1.5% NeuCoins",
             sourceUrl = verifiedSource.url,
-            capKey = "${tataNeuCard.id}#0",
+            capKey = Cycles.capKey(tataNeuCard, 0),
             capLeft = 340.0,
             cardIssuer = tataNeuCard.issuer,
             cardArtColor = tataNeuCard.artColor,

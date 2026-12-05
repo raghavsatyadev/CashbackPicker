@@ -43,9 +43,13 @@ object CardInsights {
     val yearSpend = Milestones.yearSpend(cards, payments, nowMs)
     return cards.mapNotNull { owned ->
       val card = catalog.card(owned.cardId) ?: return@mapNotNull null
-      val caps = card.upiRules.indices.mapNotNull { i -> Cycles.effectiveCap(card, i, earnedByCap)?.let { i to it } }
+      // Rules that share a cap group count once.
+      val caps =
+        card.upiRules.indices
+          .mapNotNull { i -> Cycles.effectiveCap(card, i, earnedByCap, owned)?.let { i to it } }
+          .distinctBy { (i, _) -> Cycles.capKey(card, i) }
       val capTotal = caps.sumOf { it.second }.takeIf { caps.isNotEmpty() }
-      val capUsed = capTotal?.let { caps.sumOf { (i, _) -> earnedByCap["${card.id}#$i"] ?: 0.0 } }
+      val capUsed = capTotal?.let { caps.sumOf { (i, _) -> earnedByCap[Cycles.capKey(card, i)] ?: 0.0 } }
       val spent = yearSpend[owned.cardId] ?: 0.0
       val rule = card.upiRules.firstOrNull { it.tiers.isNotEmpty() }
       val next = Milestones.next(card, rule, spent)

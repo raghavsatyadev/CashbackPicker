@@ -42,8 +42,23 @@ object Cycles {
   }
 
   /**
-   * Cashback earned so far in each cap's current window, by cap key (`cardId#ruleIndex`). Payments
-   * after [nowMs] don't count, so this also works for a payment logged after the fact.
+   * The cap key a rule's cashback counts under: `cardId#ruleIndex`, or `cardId#g:capGroup` when the
+   * rule shares its cap with others on the card.
+   */
+  fun capKey(card: CardProduct, ruleIndex: Int): String {
+    val group = card.upiRules.getOrNull(ruleIndex)?.capGroup
+    return if (group != null) "${card.id}#g:$group" else "${card.id}#$ruleIndex"
+  }
+
+  /** Maps a logged `cardId#ruleIndex` key to the group key when that rule now shares a cap; other keys pass through. */
+  private fun canonicalKey(card: CardProduct?, key: String): String {
+    val index = key.substringAfter('#').toIntOrNull() ?: return key
+    return if (card == null) key else capKey(card, index)
+  }
+
+  /**
+   * Cashback earned so far in each cap's current window, by cap key (see [capKey]). Payments after
+   * [nowMs] don't count, so this also works for a payment logged after the fact.
    */
   fun earnedByCap(wallet: Wallet, catalog: Catalog, payments: List<LoggedPayment>, nowMs: Long): Map<String, Double> {
     val starts = HashMap<String, Long>()
@@ -53,7 +68,7 @@ object Cycles {
       }
     return payments
       .filter { it.capKey != null && it.atEpochMs <= nowMs && it.atEpochMs >= start(it.capKey!!.substringBefore('#')) }
-      .groupBy { it.capKey!! }
+      .groupBy { canonicalKey(catalog.card(it.capKey!!.substringBefore('#')), it.capKey!!) }
       .mapValues { (_, list) -> list.sumOf { it.earned } }
   }
 
@@ -69,24 +84,30 @@ object Cycles {
     val earnedByCap =
       payments
         .filter { it.capKey?.substringBefore('#') == card.id && it.atEpochMs in start..nowMs }
-        .groupBy { it.capKey!! }
+        .groupBy { canonicalKey(card, it.capKey!!) }
         .mapValues { (_, list) -> list.sumOf { it.earned } }
-    val cap = effectiveCap(card, ruleIndex, earnedByCap) ?: return null
-    return (cap - (earnedByCap["${card.id}#$ruleIndex"] ?: 0.0)).coerceAtLeast(0.0)
+    val cap = effectiveCap(card, ruleIndex, earnedByCap, owned) ?: return null
+    return (cap - (earnedByCap[capKey(card, ruleIndex)] ?: 0.0)).coerceAtLeast(0.0)
   }
 
   /**
    * Rule [ruleIndex]'s cap in the current window, given [earnedByCap] for that window (see
-   * [earnedByCap]); null when it has no cap. A [RewardRule.capMatchesOtherCashback] rule's cap is the
-   * larger of its [RewardRule.monthlyCap] floor and what the card's other rules earned.
+   * [earnedByCap]); null when it has no cap. A cap set as a share of the credit limit applies only when
+   * [owned] has a limit; otherwise [RewardRule.monthlyCap] applies. A [RewardRule.capMatchesOtherCashback]
+   * rule's cap is the larger of that floor and what the card's other rules earned.
    */
-  fun effectiveCap(card: CardProduct, ruleIndex: Int, earnedByCap: Map<String, Double>): Double? {
+  fun effectiveCap(card: CardProduct, ruleIndex: Int, earnedByCap: Map<String, Double>, owned: OwnedCard? = null): Double? {
     val rule = card.upiRules.getOrNull(ruleIndex) ?: return null
-    val floor = rule.monthlyCap ?: return null
+    val floor = limitCap(rule, owned) ?: rule.monthlyCap ?: return null
     if (!rule.capMatchesOtherCashback) return floor
-    val own = "${card.id}#$ruleIndex"
+    val own = capKey(card, ruleIndex)
     val other = earnedByCap.filterKeys { it != own && it.substringBefore('#') == card.id }.values.sum()
     return maxOf(floor, other)
+  }
+
+  private fun limitCap(rule: RewardRule, owned: OwnedCard?): Double? {
+    val percent = rule.monthlyCapPercentOfLimit ?: return null
+    return owned?.creditLimit?.takeIf { it > 0.0 }?.let { it * percent / 100.0 }
   }
 
   /** Epoch ms of the next day-of-month [day] (00:00 India time), today included. */

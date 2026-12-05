@@ -43,7 +43,29 @@ data class RewardRule(
   val tiers: List<RateTier> = emptyList(),
   /** True when reaching a tier tops up the whole year's spend to the new rate (Kiwi Neon). */
   val tiersRetroactive: Boolean = false,
-)
+  /**
+   * Cashback accrues per full block of this many rupees: ₹X earns floor(X / block) blocks (Kiwi
+   * per ₹100, SimplySAVE per ₹150). Null pays on every rupee.
+   */
+  val blockRupees: Double? = null,
+  /**
+   * MCCs (4 digits) this rule applies to when the payee's MCC is known. An unknown MCC falls back to
+   * [categories], so keep those set as well.
+   */
+  val mccs: List<String> = emptyList(),
+  /**
+   * Rules of one card that share a capGroup draw on one cap budget, e.g. Tata Neu's UPI NeuCoins
+   * capped at 500 a month across both rules. The id must not contain `#`.
+   */
+  val capGroup: String? = null,
+  /** Monthly cap as a percent of the card's credit limit (Kiwi 1%). Used only when the user has entered a limit. */
+  val monthlyCapPercentOfLimit: Double? = null,
+) {
+  /** Whether this rule covers a shop paid to [mcc] in [category]. A known MCC decides when [mccs] is set. */
+  fun appliesTo(mcc: String?, category: Category?): Boolean =
+    if (mccs.isNotEmpty() && mcc != null) mcc in mccs
+    else categories.isEmpty() || category in categories
+}
 
 /** From [fromSpend] rupees spent in the card year, the rule pays [ratePercent]. */
 @Serializable
@@ -73,6 +95,13 @@ data class CardProduct(
   val issuer: String,
   val upiRules: List<RewardRule> = emptyList(),
   val excluded: List<Category> = emptyList(),
+  /** Merchant codes (4 digits) that earn nothing here. Checked only when the payee's MCC is known. */
+  val excludedMccs: List<String> = emptyList(),
+  /**
+   * Categories excluded only when the payee's MCC is unknown, because the app can't tell which shops
+   * in the category are excluded. With a known MCC, [excludedMccs] decides instead.
+   */
+  val excludedWhenMccUnknown: List<Category> = emptyList(),
   val source: Source? = null,
   /** Yearly fee before tax; null for lifetime free. */
   val annualFee: Double? = null,
@@ -96,6 +125,12 @@ data class CardProduct(
   /** What the user actually pays a year: [annualFee] plus 18% GST. Null for lifetime free. */
   val feeWithGst: Double?
     get() = annualFee?.let { it * (1 + GST_RATE) }
+
+  /** True when this card earns nothing at a shop in [category] paid to [mcc] (4 digits, or null if unknown). */
+  fun excludesShop(category: Category?, mcc: String?): Boolean =
+    (category != null && category in excluded) ||
+      (mcc != null && mcc in excludedMccs) ||
+      (mcc == null && category != null && category in excludedWhenMccUnknown)
 
   companion object {
     /** GST on Indian card fees. */

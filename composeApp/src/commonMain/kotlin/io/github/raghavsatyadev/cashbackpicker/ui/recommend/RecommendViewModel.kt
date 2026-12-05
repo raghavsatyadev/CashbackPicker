@@ -180,6 +180,7 @@ class RecommendViewModel(
               installed = AppMatcher.resolve(catalog, apps),
               earnedInWindow = Cycles.earnedByCap(wallet, catalog, payments, now),
               yearSpend = Milestones.yearSpend(wallet.cards, payments, now),
+              mcc = qr.mcc,
             )
           val rec = RewardEngine.recommend(input)
           val ask =

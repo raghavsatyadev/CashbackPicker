@@ -1,10 +1,12 @@
 package io.github.raghavsatyadev.cashbackpicker.rules
 
+import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import kotlinx.collections.immutable.toImmutableList
+import kotlin.math.floor
 
 /** Everything the engine needs for one payment. */
 data class EngineInput(
@@ -19,6 +21,8 @@ data class EngineInput(
   val earnedInWindow: Map<String, Double>,
   /** Spend on each owned card this card year, for tiers and milestones. */
   val yearSpend: Map<String, Double> = emptyMap(),
+  /** Merchant code of the payee's QR (4 digits), when it has one. Null means unknown. */
+  val mcc: String? = null,
 )
 
 /**
@@ -38,7 +42,7 @@ object RewardEngine {
       if (isShop && input.category != null) {
         input.wallet.cards
           .mapNotNull { input.catalog.card(it.cardId) }
-          .filter { input.category in it.excluded }
+          .filter { it.excludesShop(input.category, input.mcc) }
           .map { CardSkip(it.name, input.category) }
       } else {
         emptyList()
@@ -62,7 +66,7 @@ object RewardEngine {
   private fun MutableList<PayOption>.addCardOptions(input: EngineInput) {
     for (owned in input.wallet.cards) {
       val card = input.catalog.card(owned.cardId)?.let { PointValues.apply(it, owned) } ?: continue
-      if (input.category != null && input.category in card.excluded) continue
+      if (card.excludesShop(input.category, input.mcc)) continue
       val viaApps = card.upiRules.flatMap { it.viaApps }
       val apps: List<String?> =
         (viaApps + input.wallet.apps.map { it.appId })
@@ -72,7 +76,7 @@ object RewardEngine {
       for (appId in apps) {
         val best =
           PayMode.entries
-            .mapNotNull { mode -> cardOption(input, card, owned.userRatePercent, appId, mode) }
+            .mapNotNull { mode -> cardOption(input, card, owned, appId, mode) }
             .maxWithOrNull(ranking(input.amount != null).reversed())
         if (best != null) add(best)
       }
@@ -82,7 +86,7 @@ object RewardEngine {
   private fun cardOption(
     input: EngineInput,
     card: CardProduct,
-    userRate: Double?,
+    owned: OwnedCard,
     appId: String?,
     mode: PayMode,
   ): PayOption? {
@@ -93,7 +97,7 @@ object RewardEngine {
       indexed
         .filter { (_, r) -> appId?.let { r.viaApps.isEmpty() || it in r.viaApps } ?: r.viaApps.isEmpty() }
         .filter { (_, r) -> mode in r.modes }
-        .filter { (_, r) -> r.categories.isEmpty() || input.category in r.categories }
+        .filter { (_, r) -> r.appliesTo(input.mcc, input.category) }
     // Prefer the best rule whose minimum the amount meets (IDFC: 3X above ₹2,000, else 1X); only
     // when none is met does the best rule apply and show BELOW_MINIMUM.
     val match =
@@ -107,11 +111,13 @@ object RewardEngine {
     var note: String? = null
     var source: Source? = null
     var bonus = 0.0
+    var block: Double? = null
     if (match != null) {
       val rule = match.value
       rate = Milestones.tierRate(rule, spent)
-      capKey = "${card.id}#${match.index}"
-      cap = Cycles.effectiveCap(card, match.index, input.earnedInWindow)
+      capKey = Cycles.capKey(card, match.index)
+      cap = Cycles.effectiveCap(card, match.index, input.earnedInWindow, owned)
+      block = rule.blockRupees
       note = rule.note
       source = rule.source ?: card.source
       if (rule.minAmount != null && input.amount != null && input.amount < rule.minAmount) {
@@ -122,8 +128,8 @@ object RewardEngine {
       }
       if (card.custom) warnings += OptionWarning.USER_RATE
       else if (source?.verified != true) warnings += OptionWarning.UNVERIFIED
-    } else if (userRate != null && userRate > 0) {
-      rate = userRate
+    } else if (owned.userRatePercent != null && owned.userRatePercent > 0) {
+      rate = owned.userRatePercent
       warnings += OptionWarning.USER_RATE
     } else {
       rate = 0.0
@@ -142,7 +148,7 @@ object RewardEngine {
     if (input.amount != null && input.amount > SMALL_SHOP_CREDIT_LIMIT) {
       warnings += OptionWarning.SMALL_SHOP_LIMIT
     }
-    val reward = reward(input, rate, capKey, cap, warnings)?.plus(bonus)
+    val reward = reward(input, rate, capKey, cap, warnings, block)?.plus(bonus)
     val capLeft = if (cap != null && capKey != null) (cap - (input.earnedInWindow[capKey] ?: 0.0)).coerceAtLeast(0.0) else null
     return PayOption(
       key = "card:${card.id}:${appId ?: "any"}:$mode",
@@ -220,15 +226,18 @@ object RewardEngine {
   private fun installWarning(input: EngineInput, appId: String?): List<OptionWarning> =
     if (appId != null && appId !in input.installed) listOf(OptionWarning.NOT_INSTALLED) else emptyList()
 
+  /** Cashback on the payment, rounded down to whole [blockRupees] blocks when the rule has them, then held to the cap. */
   private fun reward(
     input: EngineInput,
     rate: Double,
     capKey: String?,
     cap: Double?,
     warnings: MutableList<OptionWarning>,
+    blockRupees: Double? = null,
   ): Double? {
     val amount = input.amount ?: return null
-    val raw = amount * rate / 100.0
+    val paid = blockRupees?.let { floor(amount / it) * it } ?: amount
+    val raw = paid * rate / 100.0
     if (cap == null || capKey == null) return raw
     val left = (cap - (input.earnedInWindow[capKey] ?: 0.0)).coerceAtLeast(0.0)
     return when {

@@ -70,7 +70,7 @@ object WhyNot {
     fun item(reason: LossReason, min: Double? = null) =
       WhyNotItem(card.name, reason, cardId = card.id, category = input.category, minAmount = min)
     if (!isShop) return item(LossReason.PERSON_NO_CREDIT)
-    if (input.category != null && input.category in card.excluded) return item(LossReason.EXCLUDED_CATEGORY)
+    if (card.excludesShop(input.category, input.mcc)) return item(LossReason.EXCLUDED_CATEGORY)
     val top = mine.firstOrNull()
     if (top == null) {
       val min = input.amount?.let { amt -> card.upiRules.mapNotNull { it.minAmount }.filter { amt < it }.minOrNull() }
