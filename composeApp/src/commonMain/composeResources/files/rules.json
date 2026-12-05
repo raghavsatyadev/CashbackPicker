@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "updatedOn": "2026-12-05",
   "cards": [
     {
@@ -27,13 +27,16 @@
           "modes": [
             "SCAN"
           ],
-          "note": "1.5% as Kiwis on Scan & Pay (cards issued since 4 Jul 2024; older cards 1%). Kiwis count per full ₹100, so ₹150 earns like ₹100. All Kiwis in a month are capped at 1% of your credit limit (resets on the 1st).",
+          "note": "1.5% as Kiwis on Scan & Pay (cards issued since 4 Jul 2024; older cards 1%). Kiwis count per full ₹100, so ₹150 earns like ₹100. All Kiwis in a month are capped at 1% of your credit limit (resets on the 1st). Enter your credit limit on the card to apply it; until then no cap is applied.",
           "source": {
             "url": "https://gokiwi.in/rewards-policy_v2/",
             "checkedOn": "2026-12-05",
             "verified": true
           },
-          "minAmount": 100.0
+          "minAmount": 100.0,
+          "blockRupees": 100.0,
+          "capGroup": "kiwi_monthly",
+          "monthlyCapPercentOfLimit": 1.0
         },
         {
           "ratePercent": 0.5,
@@ -49,7 +52,10 @@
             "checkedOn": "2026-12-05",
             "verified": true
           },
-          "minAmount": 100.0
+          "minAmount": 100.0,
+          "blockRupees": 100.0,
+          "capGroup": "kiwi_monthly",
+          "monthlyCapPercentOfLimit": 1.0
         }
       ],
       "source": {
@@ -134,6 +140,7 @@
             "HANDOFF"
           ],
           "monthlyCap": 500.0,
+          "capGroup": "upi_neucoins",
           "note": "0.25% as NeuCoins on any UPI app. All UPI NeuCoins together are capped at 500 a calendar month.",
           "source": {
             "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-plus-hdfc-bank-credit-card/pdfs/additional-upi-neucoins-plus-new.pdf",
@@ -150,6 +157,7 @@
             "SCAN"
           ],
           "monthlyCap": 500.0,
+          "capGroup": "upi_neucoins",
           "note": "0.25% plus 0.75% extra with the Tata Neu UPI ID. All UPI NeuCoins together are capped at 500 a calendar month.",
           "source": {
             "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-plus-hdfc-bank-credit-card/pdfs/additional-upi-neucoins-plus-new.pdf",
@@ -198,6 +206,7 @@
             "SCAN"
           ],
           "monthlyCap": 500.0,
+          "capGroup": "upi_neucoins",
           "note": "0.5% plus 1% extra with the Tata Neu UPI ID. All UPI NeuCoins together are capped at 500 a calendar month.",
           "source": {
             "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/additional-upi-neucoins-infinity.pdf",
@@ -212,6 +221,7 @@
             "HANDOFF"
           ],
           "monthlyCap": 500.0,
+          "capGroup": "upi_neucoins",
           "note": "0.5% as NeuCoins on any UPI app. All UPI NeuCoins together are capped at 500 a calendar month. No NeuCoins on education paid through apps.",
           "source": {
             "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/tata-neu-infinity-credit-card/pdf/additional-upi-neucoins-infinity.pdf",
@@ -263,7 +273,7 @@
           "modes": [
             "SCAN"
           ],
-          "note": "Neon pays 2% on Scan & Pay. At ₹50k, ₹1L and ₹1.5L of spend in the membership year a milestone tops the year's spend up to 3%, 4% and 5%. Monthly cashback is capped at 1% of the credit limit (resets on the 1st); milestone top-ups don't count toward it. Kiwis count per full ₹100.",
+          "note": "Neon pays 2% on Scan & Pay. At ₹50k, ₹1L and ₹1.5L of spend in the membership year a milestone tops the year's spend up to 3%, 4% and 5%. Monthly cashback is capped at 1% of the credit limit (resets on the 1st), across both rules; milestone top-ups don't count toward it. Enter your credit limit on the card to apply the cap. Kiwis count per full ₹100.",
           "source": {
             "url": "https://gokiwi.in/neon/neon2",
             "checkedOn": "2026-11-30",
@@ -284,7 +294,10 @@
             }
           ],
           "tiersRetroactive": true,
-          "minAmount": 100.0
+          "minAmount": 100.0,
+          "blockRupees": 100.0,
+          "capGroup": "kiwi_monthly",
+          "monthlyCapPercentOfLimit": 1.0
         },
         {
           "ratePercent": 0.5,
@@ -300,7 +313,10 @@
             "checkedOn": "2026-11-30",
             "verified": true
           },
-          "minAmount": 100.0
+          "minAmount": 100.0,
+          "blockRupees": 100.0,
+          "capGroup": "kiwi_monthly",
+          "monthlyCapPercentOfLimit": 1.0
         }
       ],
       "source": {
@@ -384,9 +400,65 @@
         "RENT",
         "GOVERNMENT",
         "GAMBLING",
-        "GROCERY",
         "INSURANCE",
         "EDUCATION"
+      ],
+      "excludedMccs": [
+        "0763",
+        "5814",
+        "0780",
+        "5960",
+        "0820",
+        "6300",
+        "0821",
+        "6513",
+        "0822",
+        "7211",
+        "0823",
+        "7230",
+        "0824",
+        "7276",
+        "0825",
+        "7349",
+        "1520",
+        "8011",
+        "1711",
+        "8062",
+        "1731",
+        "8111",
+        "1740",
+        "8211",
+        "1750",
+        "8220",
+        "1761",
+        "8241",
+        "1771",
+        "8244",
+        "1799",
+        "8249",
+        "4111",
+        "8299",
+        "4112",
+        "8398",
+        "4131",
+        "8641",
+        "4784",
+        "8661",
+        "4789",
+        "9211",
+        "4814",
+        "9222",
+        "5261",
+        "9311",
+        "5331",
+        "9399",
+        "5411",
+        "9402",
+        "5499",
+        "9405"
+      ],
+      "excludedWhenMccUnknown": [
+        "GROCERY"
       ],
       "upiRules": [
         {
@@ -395,13 +467,14 @@
             "SCAN",
             "HANDOFF"
           ],
-          "note": "UPI earns core points only: 3 per ₹100, redeemable as cashback at ₹0.25 each, nothing below ₹100. BOBCARD's terms say UPI never earns the 5X points. No points at supermarkets (MCC 5411), convenience stores (5499), fast food (5814), insurance, education, telecom (4814), tolls or local transport. Other grocery shops do earn, but the app can't tell them apart, so groceries are skipped.",
+          "note": "UPI earns core points only: 3 per ₹100, redeemable as cashback at ₹0.25 each, nothing below ₹100. BOBCARD's terms say UPI never earns the 5X points. No points at any merchant code in MITC Annexure 1, which covers supermarkets (5411), convenience stores (5499), fast food (5814), insurance, education, rent, government, telecom (4814), tolls and local transport. Other grocery shops earn when the QR carries their merchant code. With no merchant code, groceries are skipped because the app can't tell them apart.",
           "source": {
             "url": "https://media.bobcard.co.in/media/ioxnz3mm/product-feature-reward-mitc.pdf",
             "checkedOn": "2026-12-05",
             "verified": true
           },
-          "minAmount": 100.0
+          "minAmount": 100.0,
+          "blockRupees": 100.0
         }
       ],
       "source": {
@@ -867,6 +940,7 @@
             "HANDOFF"
           ],
           "minAmount": 150.0,
+          "blockRupees": 150.0,
           "note": "1 reward point per ₹150 on UPI and other spends; 4 points = ₹1 (₹0.25 each) off your bill, redeemed from 2,000 points (2,000 = ₹500, redemption fee applies). No points on fuel, rent, government, gaming or wallet loads.",
           "source": {
             "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/ekit-tncs/simplysave-upi-digi-tnc.pdf",
@@ -884,9 +958,18 @@
             "DINING",
             "GROCERY"
           ],
+          "mccs": [
+            "5311",
+            "5411",
+            "5812",
+            "5813",
+            "5814",
+            "7832"
+          ],
           "minAmount": 150.0,
+          "blockRupees": 150.0,
           "monthlyCap": 1250.0,
-          "note": "10X: 10 points per ₹150 at restaurants, bars and fast food (MCC 5812-5814) and supermarkets (5411), up to 5,000 accelerated points (₹1,250) a month; base points continue after that. SBI also pays 10X at department stores (5311) and cinemas (7832), but the app's shopping and entertainment groups are much wider, so those aren't counted. No 10X at Metro Cash & Carry, Flipkart Wholesale or Walmart.",
+          "note": "10X: 10 points per ₹150 at restaurants, bars and fast food (MCC 5812-5814), supermarkets and departmental stores (5411, 5311), and movies (7832), up to 5,000 accelerated points (₹1,250) a month; base points continue after that. The merchant code is used when the QR has one; with no code the dining and grocery categories are used. No 10X at Metro Cash & Carry, Flipkart Wholesale or Walmart.",
           "source": {
             "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/ekit-tncs/simplysave-upi-digi-tnc.pdf",
             "checkedOn": "2026-12-05",
