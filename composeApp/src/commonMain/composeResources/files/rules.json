@@ -1,6 +1,6 @@
 {
-  "version": 11,
-  "updatedOn": "2026-12-05",
+  "version": 12,
+  "updatedOn": "2026-12-06",
   "cards": [
     {
       "id": "kiwi_yes_rupay",
@@ -1229,6 +1229,7 @@
         "senderCodes": [
           "HDFCBK",
           "HDFCCC",
+          "HDFCBN",
           "HDFC.BANK.IN",
           "HDFCBANK.COM"
         ],
