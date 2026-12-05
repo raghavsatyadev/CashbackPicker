@@ -26,6 +26,9 @@ data class MailItem(
 interface MailClient {
   suspend fun signIn(): Boolean
 
+  /** Forgets the sign-in on this device. */
+  fun signOut() {}
+
   suspend fun listSince(sinceMs: Long): List<String>
 
   suspend fun get(id: String): MailItem?
@@ -50,7 +53,15 @@ class GmailSync(
     return true
   }
 
-  fun disconnect() = settings.setTracking { it.copy(gmail = false) }
+  /**
+   * Turns the source off, forgets the sign-in and drops mail still waiting for review (it holds
+   * alert text). The sync time stays, so re-enabling does not bring back dismissed alerts.
+   */
+  suspend fun disconnect() {
+    settings.setTracking { it.copy(gmail = false) }
+    safe { client.signOut() }
+    tracker.forgetPending(PaymentSource.EMAIL)
+  }
 
   /** Reads mail since the last sync (first time: [firstSinceMs]); returns how many payments it added (logged or to review). */
   suspend fun run(nowMs: Long, firstSinceMs: Long): Int? {

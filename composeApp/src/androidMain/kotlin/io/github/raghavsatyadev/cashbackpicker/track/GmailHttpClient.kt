@@ -28,6 +28,8 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
       true
     }
 
+  override fun signOut() = settings.remove(TOKEN_KEY)
+
   override suspend fun listSince(sinceMs: Long): List<String> =
     withContext(Dispatchers.IO) {
       val q = URLEncoder.encode("after:${sinceMs / 1000}", "UTF-8")

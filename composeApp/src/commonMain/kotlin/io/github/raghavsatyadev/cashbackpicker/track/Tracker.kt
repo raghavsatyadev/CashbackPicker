@@ -28,6 +28,8 @@ class PendingStore(settings: Settings) {
 
   fun remove(id: String) = slot.update { list -> list.filterNot { it.id == id } }
 
+  fun removeFrom(source: PaymentSource) = slot.update { list -> list.filterNot { it.source == source } }
+
   /** Restore: swaps the whole review queue. */
   fun replaceAll(list: List<PendingTxn>) = slot.update { list.sortedByDescending { it.atEpochMs }.take(MAX_KEPT) }
 
@@ -124,6 +126,9 @@ class Tracker(
   }
 
   fun dismiss(id: String) = pendingStore.remove(id)
+
+  /** Drops every queued alert from [source] (used when its source is switched off). */
+  suspend fun forgetPending(source: PaymentSource) = mutex.withLock { pendingStore.removeFrom(source) }
 
   private fun newId(at: Long) = "$at-${Random.nextInt(1_000_000)}"
 }

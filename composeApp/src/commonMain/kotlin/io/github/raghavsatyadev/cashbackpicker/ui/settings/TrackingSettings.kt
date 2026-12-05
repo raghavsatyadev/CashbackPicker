@@ -122,7 +122,7 @@ fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   val gmail = if (!gmailSync.available) null else GmailRow(tracking.gmail, gmailFound) { on ->
     haptics.tick()
     if (!on) {
-      gmailSync.disconnect()
+      scope.launch { gmailSync.disconnect() }
       gmailFound = null
     } else {
       scope.launch {
