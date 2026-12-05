@@ -1,11 +1,11 @@
 // Checks an attestation chain from the app and decides whether it earns a token.
 //
-// Release path: chain ends at a Google root, no serial is revoked, the key lives in TEE or
-// StrongBox, the challenge is ours and fresh, and attestationApplicationId names ALLOWED_PACKAGE
-// signed only by RELEASE_SIGNERS.
-// Debug path (emulator): when every signer digest is in ALLOW_DEBUG_SIGNERS, a non-Google root and
-// software-level keys are accepted and the ".debug" package is allowed. Revocation and the
-// challenge are still checked.
+// Every signer digest must be on the allow-list (release or debug role, env or KV; see signers.ts).
+// Strict path (the default, production): the chain ends at a Google root, the key lives in TEE or
+// StrongBox, and attestationApplicationId names ALLOWED_PACKAGE. A build signed only with a debug
+// keystore may also use the ".debug" package, but the root and security checks still apply.
+// Dev path (ATTEST_MODE=dev, local emulator only): a debug-only signer may also use a non-Google
+// root and software-level keys. Revocation and the challenge are always checked.
 // Certificate validity dates are not checked: attestation leaf certs often carry odd dates
 // (epoch start or the device's clock), and Google's own guidance relies on the revocation list.
 
@@ -24,6 +24,7 @@ export interface VerifyConfig {
   allowedPackage: string;
   releaseSigners: string[];
   debugSigners: string[];
+  devMode: boolean;
 }
 
 export type VerifyResult =
@@ -61,17 +62,18 @@ export async function verifyChain(chainDer: Uint8Array[], cfg: VerifyConfig): Pr
 
   const signers = kd.appId.signerDigests;
   const names = kd.appId.packages.map((p) => p.name);
-  const debug = cfg.debugSigners.length > 0 && signers.every((d) => cfg.debugSigners.includes(d));
-  const release = cfg.releaseSigners.length > 0 && signers.every((d) => cfg.releaseSigners.includes(d));
-  if (!debug && !release) return fail("signer");
-  if (!debug) {
+  const known = (d: string) => cfg.releaseSigners.includes(d) || cfg.debugSigners.includes(d);
+  if (!signers.every(known)) return fail("signer");
+  const debugOnly = signers.every((d) => cfg.debugSigners.includes(d));
+  const relaxed = cfg.devMode && debugOnly;
+  if (!relaxed) {
     if (!googleRoot) return fail("root");
     if (kd.securityLevel < SECURITY_TEE) return fail("security-level");
   }
-  const allowed = debug ? [cfg.allowedPackage, cfg.allowedPackage + ".debug"] : [cfg.allowedPackage];
+  const allowed = debugOnly ? [cfg.allowedPackage, cfg.allowedPackage + ".debug"] : [cfg.allowedPackage];
   const packageName = names.find((n) => allowed.includes(n));
   if (!packageName) return fail("package");
-  return { ok: true, packageName, keyHash: b64urlEncode(await sha256(certs[0].spki)), debug };
+  return { ok: true, packageName, keyHash: b64urlEncode(await sha256(certs[0].spki)), debug: debugOnly };
 }
 
 /** True when [top] is a Google root or was signed by one. */

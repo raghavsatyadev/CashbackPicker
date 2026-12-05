@@ -33,8 +33,14 @@ npm run dev:wrangler   # wrangler dev (workerd/Miniflare) on 127.0.0.1:8787
 
 - `.dev.vars` (gitignored) holds the dev Ed25519 private key. Its public key is `catalogDevKey`
   in `androidCMP/build.gradle.kts`. Run `npm run keys` to make a new pair.
-- `ALLOW_DEBUG_SIGNERS` in `wrangler.toml` is the debug keystore's SHA-256. Attestation accepts
-  software-backed keys and the `.debug` package only when every signer is on that list.
+- `ATTEST_MODE` sets how strict attestation is. `strict` (the default, and the only mode for a deployed
+  Worker) needs a Google root and TEE or StrongBox keys for every signer. `dev` is set by
+  `npm run dev:wrangler` for the emulator: it also accepts software keys and a non-Google root for
+  debug-only signers.
+- The PC debug keystore (SHA-256 `114355…79b687`, from `~/.android/debug.keystore`) is in
+  `ALLOW_DEBUG_SIGNERS`. A build signed only with it may use the `.debug` package name.
+- `npm run keys` also writes an `ADMIN_TOKEN` line. An older `.dev.vars` needs one added:
+  `echo "ADMIN_TOKEN=$(openssl rand -hex 32)" >> .dev.vars`.
 - Local KV is stored in `.wrangler/state` (gitignored). To reset it, delete that folder and seed
   again.
 - `npm run dev` runs a plain Node stand-in (`dev-server.ts`) on the same port. Use it when
@@ -59,6 +65,60 @@ npm run tamper -- --mode sig  # keeps the body and flips the signature's first b
 
 Both modes must log `W CatalogSync: fetch failed: bad-signature`, and the catalogue must stay as
 it was.
+
+## Signer allow-list
+
+Attestation accepts an app only when every signer digest of its APK is on the allow-list. Two
+sources merge at attest time:
+
+- `RELEASE_SIGNERS` and `ALLOW_DEBUG_SIGNERS` in `wrangler.toml`. Changing them needs a redeploy.
+- KV namespace `SIGNERS`, key `signers`, edited at runtime through the admin endpoints. The Worker
+  caches it for about 60 s, so a change applies to new attestations within a minute, with no deploy.
+
+Each entry has a role. `release` is the production keystore. `debug` marks a debug keystore, so a
+build signed with it may use the `.debug` package name. Neither role skips the Google-root and TEE
+checks in `strict` mode.
+
+### Admin endpoints
+
+Every route needs `Authorization: Bearer <ADMIN_TOKEN>`. The token is compared in constant time.
+Without `ADMIN_TOKEN` the routes answer 404. They share the per-IP rate limit with the other routes.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/admin/signers` | merged list; `source` is `env` or `kv` |
+| PUT | `/admin/signers/{digest}` | add or update; body `{"role": "release" or "debug", "label": "..."}`, role defaults to `release` |
+| DELETE | `/admin/signers/{digest}` | remove a KV signer |
+
+Digests can be 64 hex or the keytool colon form. A digest set in `wrangler.toml` answers 409 and
+must be changed there and redeployed. Each change is logged as
+`admin: added|updated|removed signer <digest>`. The token is never logged.
+
+```sh
+B=http://127.0.0.1:8787                               # the Worker URL on a real deploy
+TOK=$(grep '^ADMIN_TOKEN=' .dev.vars | cut -d= -f2)   # on a deploy, use the same secret value
+curl -s -H "Authorization: Bearer $TOK" $B/admin/signers
+curl -s -X PUT -H "Authorization: Bearer $TOK" -H "Content-Type: application/json" \
+  -d '{"role":"debug","label":"PC debug keystore"}' \
+  $B/admin/signers/114355f515f3d86bd17ff0bc56a36cd6b27e9f1b13e262909eee3eea4379b687
+curl -s -X DELETE -H "Authorization: Bearer $TOK" \
+  $B/admin/signers/114355f515f3d86bd17ff0bc56a36cd6b27e9f1b13e262909eee3eea4379b687
+```
+
+Locally, `wrangler dev` keeps the KV list in `.wrangler/state`. The Node fallback (`npm run dev`)
+keeps it in memory only, so it resets on restart.
+
+### Setup checklist for a real deploy
+
+1. Create the namespaces with `npx wrangler kv namespace create STORE` and
+   `npx wrangler kv namespace create SIGNERS`. Put both ids into `wrangler.toml` in place of the
+   `REPLACE_WITH_…` placeholders.
+2. Set the secrets: `npx wrangler secret put HMAC_SECRET`, `CATALOG_SIGNING_KEY` and `ADMIN_TOKEN`.
+   Generate the token with `openssl rand -hex 32` and keep it in a password manager.
+3. Keep `ATTEST_MODE = "strict"` in `wrangler.toml`. Never set `dev` on a deployed Worker.
+4. `ALLOW_DEBUG_SIGNERS` holds the owner's PC debug keystore. Decide before a public release whether
+   it stays. Runtime entries can be removed with DELETE. A `wrangler.toml` entry needs an edit and a
+   redeploy.
 
 ## gmail-mock
 

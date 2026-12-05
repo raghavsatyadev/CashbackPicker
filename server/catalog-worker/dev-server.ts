@@ -9,6 +9,7 @@ import { handle, type Env } from "./src/app.ts";
 import { pemToDer } from "./src/b64.ts";
 import { fetchRevocations, parseRevocations } from "./src/revocation.ts";
 import { GOOGLE_ROOT_PEMS } from "./src/roots.ts";
+import type { SignerEntry } from "./src/signers.ts";
 import { parseCertificate } from "./src/x509.ts";
 
 const here = new URL(".", import.meta.url);
@@ -24,7 +25,12 @@ const env: Env = {
   ALLOWED_PACKAGE: vars.ALLOWED_PACKAGE ?? "io.github.raghavsatyadev.cashbackpicker",
   RELEASE_SIGNERS: vars.RELEASE_SIGNERS ?? "",
   ALLOW_DEBUG_SIGNERS: vars.ALLOW_DEBUG_SIGNERS ?? "",
+  ADMIN_TOKEN: vars.ADMIN_TOKEN,
+  // The Node stand-in is local-only, so it runs in dev mode unless told otherwise.
+  ATTEST_MODE: vars.ATTEST_MODE ?? "dev",
 };
+// Runtime signers live in memory here (wrangler dev keeps them in KV); they reset on restart.
+let signerDoc: SignerEntry[] = [];
 const catalogFile = process.env.CATALOG_FILE ?? new URL("../../composeApp/src/commonMain/composeResources/files/rules.json", here);
 const roots = GOOGLE_ROOT_PEMS.map((p) => parseCertificate(pemToDer(p)));
 
@@ -64,6 +70,13 @@ createServer(async (req, res) => {
     limiter,
     roots,
     revoked: async () => revoked,
+    signers: async () => signerDoc,
+    signerStore: {
+      read: async () => signerDoc,
+      write: async (entries) => {
+        signerDoc = entries;
+      },
+    },
     catalogJson: async () => readFileSync(catalogFile, "utf8"),
     log: (m) => console.log(m),
   });

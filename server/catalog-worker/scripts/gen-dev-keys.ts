@@ -13,6 +13,7 @@ const pair = (await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign"
 const pkcs8 = b64(await crypto.subtle.exportKey("pkcs8", pair.privateKey));
 const pub = b64(await crypto.subtle.exportKey("raw", pair.publicKey));
 const hmac = b64(crypto.getRandomValues(new Uint8Array(32)));
+const adminToken = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("hex");
 
 const vars = [
   `HMAC_SECRET=${hmac}`,
@@ -20,6 +21,7 @@ const vars = [
   `ALLOWED_PACKAGE=io.github.raghavsatyadev.cashbackpicker`,
   `RELEASE_SIGNERS=`,
   `ALLOW_DEBUG_SIGNERS=${DEBUG_SIGNER}`,
+  `ADMIN_TOKEN=${adminToken}`,
   "",
 ].join("\n");
 

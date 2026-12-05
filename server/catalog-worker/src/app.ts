@@ -4,12 +4,16 @@
 // GET  /v1/challenge            -> {challenge}            rate-limited by IP
 // POST /v1/attest {chain, appVersion} -> {token, expiresAt}  rate-limited by IP
 // GET  /v1/catalog[?since=N]    Bearer token -> catalogue JSON + X-Catalog-Signature, or 204
+// /admin/signers[...]           ADMIN_TOKEN bearer -> edit the runtime signer allow-list (admin.ts)
 // No request carries user data: the attestation chain identifies a key, not a person.
 
+import { handleAdmin } from "./admin.ts";
 import { b64decode } from "./b64.ts";
 import { BodyTooLarge, isJson, readCapped } from "./body.ts";
 import { signedCatalog } from "./catalog.ts";
 import { issueChallenge } from "./challenge.ts";
+import { JSON_HEADERS, json } from "./http.ts";
+import { allowLists, envSigners, mergeSigners, type SignerEntry } from "./signers.ts";
 import { TOKEN_TTL_MS, issueToken, readToken } from "./token.ts";
 import { verifyChain } from "./verify.ts";
 import type { Certificate } from "./x509.ts";
@@ -20,10 +24,18 @@ export interface Env {
   ALLOWED_PACKAGE: string;
   RELEASE_SIGNERS?: string;
   ALLOW_DEBUG_SIGNERS?: string;
+  ADMIN_TOKEN?: string;
+  /** "dev" enables the emulator relaxation for debug-only signers. Anything else is strict. */
+  ATTEST_MODE?: string;
 }
 
 export interface Limiter {
   limit(opts: { key: string }): Promise<{ success: boolean }>;
+}
+
+export interface SignerStore {
+  read(): Promise<SignerEntry[]>;
+  write(entries: SignerEntry[]): Promise<void>;
 }
 
 export interface Deps {
@@ -31,21 +43,13 @@ export interface Deps {
   limiter: Limiter;
   roots: Certificate[];
   revoked(): Promise<Set<string>>;
+  /** Runtime (KV) signers merged with the env ones at attest time; may be cached. */
+  signers(): Promise<SignerEntry[]>;
+  /** Raw KV signer document, read and written by the admin endpoints. Never cached. */
+  signerStore: SignerStore;
   catalogJson(): Promise<string | null>;
   log?(msg: string): void;
 }
-
-const JSON_HEADERS = { "Content-Type": "application/json", "Cache-Control": "no-store" };
-
-function json(status: number, body: unknown, extra: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...extra } });
-}
-
-const list = (v?: string) =>
-  (v ?? "")
-    .split(",")
-    .map((s) => s.trim().toLowerCase().replace(/:/g, ""))
-    .filter(Boolean);
 
 export async function handle(req: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(req.url);
@@ -60,6 +64,9 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
       return await attest(req, env, deps);
     }
     if (url.pathname === "/v1/catalog" && req.method === "GET") return await catalog(req, url, env, deps);
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
+      return await handleAdmin(req, url, env, deps, ip);
+    }
     return json(404, { error: "not-found" });
   } catch (e) {
     deps.log?.("error " + (e instanceof Error ? e.message : String(e)));
@@ -85,14 +92,16 @@ async function attest(req: Request, env: Env, deps: Deps): Promise<Response> {
     return json(400, { error: "bad-request" });
   }
   const now = deps.now();
+  const lists = allowLists(mergeSigners(envSigners(env.RELEASE_SIGNERS, env.ALLOW_DEBUG_SIGNERS), await deps.signers()));
   const result = await verifyChain(chain, {
     roots: deps.roots,
     revoked: await deps.revoked(),
     hmacSecret: env.HMAC_SECRET,
     now,
     allowedPackage: env.ALLOWED_PACKAGE,
-    releaseSigners: list(env.RELEASE_SIGNERS),
-    debugSigners: list(env.ALLOW_DEBUG_SIGNERS),
+    releaseSigners: lists.releaseSigners,
+    debugSigners: lists.debugSigners,
+    devMode: env.ATTEST_MODE === "dev",
   });
   if (!result.ok) {
     deps.log?.("attest rejected: " + result.reason);

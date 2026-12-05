@@ -1,5 +1,5 @@
 # Catalogue Worker. Not deployed yet: needs the owner's Cloudflare account (D8).
-# Secrets (never in this file): wrangler secret put HMAC_SECRET / CATALOG_SIGNING_KEY
+# Secrets (never in this file): wrangler secret put HMAC_SECRET / CATALOG_SIGNING_KEY / ADMIN_TOKEN
 # Catalogue upload: wrangler kv key put --binding STORE catalog --path ../../composeApp/src/commonMain/composeResources/files/rules.json
 name = "cashbackpicker-catalog"
 main = "src/index.ts"
@@ -7,14 +7,24 @@ compatibility_date = "2026-11-01"
 
 [vars]
 ALLOWED_PACKAGE = "io.github.raghavsatyadev.cashbackpicker"
-# Lowercase hex SHA-256 of the release signing cert (keystore alias cashbackpicker), comma-separated.
+# Lowercase hex (or keytool colon form) SHA-256 of the release signing cert (alias cashbackpicker), comma-separated.
 RELEASE_SIGNERS = "2ad7f2f2959ccce368e08365a810dcb66cc295a70510e425aae2f9084dafe7eb"
-# Debug keystore digest so emulator builds can attest. Clear this before a public release.
+# The owner's PC debug keystore (~/.android/debug.keystore, alias androiddebugkey). Role "debug": a build
+# signed with it may use the ".debug" package. Only this digest is allowed beyond the release one.
+# More signers can be added at runtime through /admin/signers (KV SIGNERS), with no redeploy.
 ALLOW_DEBUG_SIGNERS = "114355f515f3d86bd17ff0bc56a36cd6b27e9f1b13e262909eee3eea4379b687"
+# strict (production default): Google root and TEE/StrongBox keys required for every signer.
+# dev: local emulator only (set by `npm run dev:wrangler`). Never set it in a deployed Worker.
+ATTEST_MODE = "strict"
 
 [[kv_namespaces]]
 binding = "STORE"
 id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Runtime signer allow-list (key "signers"). Create with: wrangler kv namespace create SIGNERS
+[[kv_namespaces]]
+binding = "SIGNERS"
+id = "REPLACE_WITH_SIGNERS_KV_NAMESPACE_ID"
 
 # Needs Wrangler 4.36.0+. period must be 10 or 60 seconds.
 [[ratelimits]]

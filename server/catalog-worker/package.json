@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "node dev-server.ts",
-    "dev:wrangler": "wrangler dev --ip 127.0.0.1 --port 8787",
+    "dev:wrangler": "wrangler dev --ip 127.0.0.1 --port 8787 --var ATTEST_MODE:dev",
     "seed:local": "node scripts/seed-local.ts --bump",
     "tamper": "node scripts/tamper-proxy.ts",
     "keys": "node scripts/gen-dev-keys.ts"
