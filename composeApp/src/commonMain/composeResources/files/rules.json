@@ -1232,7 +1232,8 @@
           "HDFCBN",
           "HDFC.BANK.IN",
           "HDFCBANK.COM",
-          "HDFCBANK.BANK.IN"
+          "HDFCBANK.BANK.IN",
+          "HDFCBANK.NET"
         ],
         "packages": [
           "com.snapwork.hdfc",
