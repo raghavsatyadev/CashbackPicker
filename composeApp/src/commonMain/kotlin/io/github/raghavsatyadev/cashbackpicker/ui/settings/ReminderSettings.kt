@@ -80,7 +80,8 @@ fun ReminderSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
       else ->
         access.requestNotifications { granted ->
           allowed = granted
-          if (granted) store.setReminders { row.set(it, true) } else access.openNotificationSettings()
+          // A denial keeps the reminder off; the "notifications off" row offers settings explicitly.
+          if (granted) store.setReminders { row.set(it, true) }
         }
     }
   }
