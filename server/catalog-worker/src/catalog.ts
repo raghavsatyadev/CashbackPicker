@@ -44,15 +44,37 @@ export function validateCatalog(json: string): CatalogMeta {
     if (card.upiRules !== undefined && !Array.isArray(card.upiRules)) throw new Error("card upiRules");
     checkCardRules(card);
   }
-  const t = c.alertTemplates as Record<string, unknown> | undefined;
-  if (t !== undefined) {
-    if (typeof t !== "object" || t === null) throw new Error("alertTemplates");
-    for (const k of ["senders", "genericPackages"]) {
-      const v = t[k];
-      if (v !== undefined && !(Array.isArray(v) && v.every((s) => typeof s === "string"))) throw new Error("alertTemplates." + k);
+  checkAlertTemplates(c.alertTemplates);
+  return { version: c.version };
+}
+
+// Mirrors composeApp track/AlertTemplates.kt (SenderRule). The app itself ignores unknown keys, so
+// the Worker rejects them on purpose: a misspelt `senderCode` would otherwise drop a bank silently.
+const SENDER_RULE_KEYS = ["bank", "senderCodes", "packages", "issuerWords"];
+const SENDER_LIST_KEYS = ["senderCodes", "packages", "issuerWords"];
+
+/** Checks `alertTemplates` (optional): `senders` are SenderRule objects, `genericPackages` are strings. */
+export function checkAlertTemplates(t: unknown): void {
+  if (t === undefined) return;
+  if (typeof t !== "object" || t === null || Array.isArray(t)) throw new Error("alertTemplates");
+  const tpl = t as Record<string, unknown>;
+  for (const k of Object.keys(tpl)) {
+    if (k !== "senders" && k !== "genericPackages") throw new Error("alertTemplates unknown key " + k);
+  }
+  if (tpl.genericPackages !== undefined && !isStrings(tpl.genericPackages)) throw new Error("alertTemplates.genericPackages");
+  if (tpl.senders === undefined) return;
+  if (!Array.isArray(tpl.senders)) throw new Error("alertTemplates.senders");
+  for (const rule of tpl.senders as unknown[]) {
+    if (typeof rule !== "object" || rule === null || Array.isArray(rule)) throw new Error("alertTemplates.senders entry");
+    const r = rule as Record<string, unknown>;
+    for (const k of Object.keys(r)) {
+      if (!SENDER_RULE_KEYS.includes(k)) throw new Error("sender rule unknown key " + k);
+    }
+    if (typeof r.bank !== "string" || r.bank.trim() === "") throw new Error("sender rule bank");
+    for (const k of SENDER_LIST_KEYS) {
+      if (r[k] !== undefined && !isStrings(r[k])) throw new Error("sender rule " + k);
     }
   }
-  return { version: c.version };
 }
 
 const signingKeys = new Map<string, Promise<CryptoKey>>();

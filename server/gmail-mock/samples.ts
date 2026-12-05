@@ -40,6 +40,12 @@ export const samples: Sample[] = [
     hoursAgo: 6,
   },
   {
+    from: "SBI Card <customercare@sbicard.com>",
+    subject: "Transaction alert on your SBI Card",
+    body: `INR 1,899.00 spent on SBI Card ending 5521 at FLIPKART on 25-11-2026 20:05:43 IST.` + footer("SBI Card"),
+    hoursAgo: 60,
+  },
+  {
     from: "Newsletter <offers@shop.example>",
     subject: "This week's deals",
     body: `Big savings on electronics this weekend. Shop now and save up to 40%.`,

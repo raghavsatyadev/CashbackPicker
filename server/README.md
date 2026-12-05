@@ -73,9 +73,9 @@ The mock serves:
 - `GET /gmail/v1/users/me/messages?q=after:<sec>` (`users.messages.list`).
 - `GET /gmail/v1/users/me/messages/{id}` (`users.messages.get`, text/plain payload).
 
-Both Gmail calls answer 401 without the Bearer token. The six sample mails are in `samples.ts`:
+Both Gmail calls answer 401 without the Bearer token. The seven sample mails are in `samples.ts`:
 
-- three bank card alerts (HDFC UPI, Axis, ICICI refund)
+- four bank card alerts (HDFC UPI, Axis, ICICI refund, SBI Card)
 - an OTP mail
 - a newsletter
 - one alert 90 days old, which falls outside the first-sync window

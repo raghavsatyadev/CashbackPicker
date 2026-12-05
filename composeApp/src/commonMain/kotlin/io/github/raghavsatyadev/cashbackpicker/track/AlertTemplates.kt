@@ -19,7 +19,10 @@ data class RawAlert(
 @Serializable
 data class SenderRule(
   val bank: String,
-  /** Codes inside SMS sender IDs, e.g. `AXISBK` in `VM-AXISBK-S`. */
+  /**
+   * Codes inside SMS sender IDs, e.g. `AXISBK` in `VM-AXISBK-S`. Mail senders match by domain
+   * substring too, e.g. `SBICARD.COM` in `SBI Card <customercare@sbicard.com>`.
+   */
   val senderCodes: List<String> = emptyList(),
   /** App packages whose notifications are this bank's alerts. */
   val packages: List<String> = emptyList(),

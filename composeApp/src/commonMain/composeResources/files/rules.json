@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "updatedOn": "2026-12-05",
   "cards": [
     {
@@ -1208,6 +1208,158 @@
       ]
     }
   ],
+  "alertTemplates": {
+    "senders": [
+      {
+        "bank": "AXIS",
+        "senderCodes": [
+          "AXISBK",
+          "AXISCC",
+          "AXIS.BANK.IN",
+          "AXISBANK.COM"
+        ],
+        "packages": [
+          "com.axis.mobile"
+        ],
+        "issuerWords": [
+          "AXIS"
+        ]
+      },
+      {
+        "bank": "HDFC",
+        "senderCodes": [
+          "HDFCBK",
+          "HDFCCC",
+          "HDFCBANK.NET",
+          "HDFCBANK.COM"
+        ],
+        "packages": [
+          "com.snapwork.hdfc",
+          "com.hdfcbank.payzapp"
+        ],
+        "issuerWords": [
+          "HDFC"
+        ]
+      },
+      {
+        "bank": "BOB",
+        "senderCodes": [
+          "BOBCRD",
+          "BOBCARD",
+          "BOBTXN",
+          "BOBCARD.CO.IN"
+        ],
+        "packages": [
+          "com.bobcard.app"
+        ],
+        "issuerWords": [
+          "BOBCARD",
+          "BANK OF BARODA"
+        ]
+      },
+      {
+        "bank": "IDFC",
+        "senderCodes": [
+          "IDFCFB",
+          "IDFCBK",
+          "IDFCFIRST.BANK.IN",
+          "IDFCFIRSTBANK.COM"
+        ],
+        "packages": [
+          "com.idfcfirstbank.optimus"
+        ],
+        "issuerWords": [
+          "IDFC"
+        ]
+      },
+      {
+        "bank": "YES",
+        "senderCodes": [
+          "YESBNK",
+          "YESBCC",
+          "GOKIWI.IN",
+          "YESBANK.IN"
+        ],
+        "packages": [
+          "in.gokiwi.kiwitpap"
+        ],
+        "issuerWords": [
+          "YES"
+        ]
+      },
+      {
+        "bank": "ICICI",
+        "senderCodes": [
+          "ICICIB",
+          "ICICIT",
+          "ICICIBANK.COM"
+        ],
+        "packages": [
+          "com.csam.icici.bank.imobile"
+        ],
+        "issuerWords": [
+          "ICICI"
+        ]
+      },
+      {
+        "bank": "SBI",
+        "senderCodes": [
+          "SBICRD",
+          "SBIINB",
+          "SBMSMS",
+          "SBICARD.COM"
+        ],
+        "packages": [
+          "com.sbicard.mobile"
+        ],
+        "issuerWords": [
+          "SBI"
+        ]
+      },
+      {
+        "bank": "KOTAK",
+        "senderCodes": [
+          "KOTAKB",
+          "KMBANK",
+          "KOTAK.COM"
+        ],
+        "packages": [
+          "com.msf.kbank.mobile"
+        ],
+        "issuerWords": [
+          "KOTAK"
+        ]
+      },
+      {
+        "bank": "FEDERAL",
+        "senderCodes": [],
+        "packages": [],
+        "issuerWords": [
+          "FEDERAL"
+        ]
+      },
+      {
+        "bank": "CSB",
+        "senderCodes": [],
+        "packages": [],
+        "issuerWords": [
+          "CSB"
+        ]
+      }
+    ],
+    "genericPackages": [
+      "com.google.android.apps.nbu.paisa.user",
+      "com.phonepe.app",
+      "net.one97.paytm",
+      "com.dreamplug.androidapp",
+      "in.org.npci.upiapp",
+      "in.amazon.mShop.android.shopping",
+      "com.mobikwik_new",
+      "com.tatadigital.tcp",
+      "money.super.payments",
+      "com.google.android.gm"
+    ]
+  },
   "groups": [
     {
       "id": "kiwi",
