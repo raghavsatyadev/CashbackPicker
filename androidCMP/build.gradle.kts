@@ -117,6 +117,7 @@ androidComponents {
 dependencies {
   implementation(projects.composeApp)
   implementation(libs.compose.activity)
+  implementation(libs.compose.ui.preview)
   implementation(libs.compose.foundation.mp)
   implementation(libs.compose.material3.mp)
   implementation(libs.koin.android)
