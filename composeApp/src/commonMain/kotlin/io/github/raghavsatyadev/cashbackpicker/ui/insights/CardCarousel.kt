@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -52,6 +51,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.insights_no_waiver
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_waiver
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_waiver_done
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.text
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
@@ -79,54 +79,51 @@ internal fun CardCarousel(cards: List<CardInsight>, onCard: (String) -> Unit, mo
   val slide = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
   val fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
   val fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-  BoxWithConstraints(modifier.fillMaxWidth()) {
-    val artWidth = maxWidth
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-      AnimatedContent(
-        targetState = front,
-        contentKey = { it.cardId },
-        transitionSpec = {
-          (slideInVertically(slide) { it / 3 } +
-            fadeIn(fadeInSpec)) togetherWith
-            fadeOut(fadeOutSpec) using SizeTransform(clip = false)
-        },
-        label = "wallet-front",
-      ) { card ->
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-          CardArt(card.name, card.issuer, card.network, card.artColor, width = artWidth, sheen = true, last4 = card.last4, cardId = card.cardId)
-          CardStats(card)
-          FilledTonalButton(
-            onClick = {
-              haptics.tick()
-              onCard(card.cardId)
-            },
-            shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-          ) {
-            Text(stringResource(Res.string.insights_card_details))
-          }
+  Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    AnimatedContent(
+      targetState = front,
+      contentKey = { it.cardId },
+      transitionSpec = {
+        (slideInVertically(slide) { it / 3 } +
+          fadeIn(fadeInSpec)) togetherWith
+          fadeOut(fadeOutSpec) using SizeTransform(clip = false)
+      },
+      label = "wallet-front",
+    ) { card ->
+      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CardArt(card.name, card.issuer, card.network, card.artColor, size = CardArtSize.L, sheen = true, last4 = card.last4, cardId = card.cardId)
+        CardStats(card)
+        FilledTonalButton(
+          onClick = {
+            haptics.tick()
+            onCard(card.cardId)
+          },
+          shapes = ButtonDefaults.shapes(),
+          modifier = Modifier.align(Alignment.CenterHorizontally),
+        ) {
+          Text(stringResource(Res.string.insights_card_details))
         }
       }
-      if (rest.isNotEmpty()) {
-        Box(Modifier.fillMaxWidth().height(PEEK * rest.size)) {
-          rest.forEachIndexed { i, card ->
-            key(card.cardId) {
-              val y by animateDpAsState(PEEK * i, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "stack-y")
-              CardArt(
-                card.name,
-                card.issuer,
-                card.network,
-                card.artColor,
-                width = artWidth,
-                peekHeight = if (i == rest.lastIndex) PEEK else PEEK + TUCK,
-                cardId = card.cardId,
-                modifier =
-                  Modifier.offset(y = y).zIndex(i.toFloat()).clickable(role = Role.Button) {
-                    haptics.tick()
-                    frontId = card.cardId
-                  },
-              )
-            }
+    }
+    if (rest.isNotEmpty()) {
+      Box(Modifier.fillMaxWidth().height(PEEK * rest.size)) {
+        rest.forEachIndexed { i, card ->
+          key(card.cardId) {
+            val y by animateDpAsState(PEEK * i, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "stack-y")
+            CardArt(
+              card.name,
+              card.issuer,
+              card.network,
+              card.artColor,
+              size = CardArtSize.L,
+              peekHeight = if (i == rest.lastIndex) PEEK else PEEK + TUCK,
+              cardId = card.cardId,
+              modifier =
+                Modifier.offset(y = y).zIndex(i.toFloat()).clickable(role = Role.Button) {
+                  haptics.tick()
+                  frontId = card.cardId
+                },
+            )
           }
         }
       }

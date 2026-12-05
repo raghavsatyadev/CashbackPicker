@@ -109,7 +109,7 @@ fun OptionCard(
             option.cardIssuer,
             option.cardNetwork ?: "RuPay",
             option.cardArtColor,
-            width = if (hero) 84.dp else 64.dp,
+            size = if (hero) CardArtSize.M else CardArtSize.S,
             sheen = hero,
             cardId = option.cardId,
           )

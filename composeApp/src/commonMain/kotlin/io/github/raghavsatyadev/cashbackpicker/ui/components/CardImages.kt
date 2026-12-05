@@ -62,7 +62,7 @@ internal fun CardImage(
   val aspect = if (intrinsic.height > 0f) intrinsic.width / intrinsic.height else CARD_ASPECT
   val portrait = aspect < 1f
   // The printed art carries its own name and logos, so the user's last four sit under the card, not on it.
-  val showLast4 = last4 != null && width >= 140.dp
+  val showLast4 = last4 != null
   Column(modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally) {
     Box(
       Modifier.width(width).height(if (portrait) width else width / CARD_ASPECT),

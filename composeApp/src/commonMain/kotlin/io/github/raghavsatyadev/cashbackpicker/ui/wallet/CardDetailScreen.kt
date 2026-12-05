@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -47,6 +48,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.MilestoneKind
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ArtColors
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -202,7 +204,8 @@ private fun Hero(card: CardProduct, state: CardDetailUiState, onPointValue: (Dou
         card.issuer,
         card.network,
         card.artColor,
-        width = 240.dp,
+        size = CardArtSize.L,
+        modifier = Modifier.widthIn(max = 240.dp),
         sheen = state.owned != null,
         last4 = state.owned?.last4,
         cardId = card.id,

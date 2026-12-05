@@ -54,6 +54,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.rules.PayApp
 import io.github.raghavsatyadev.cashbackpicker.rules.Source
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -90,7 +91,7 @@ internal fun CardRow(
         card.issuer,
         card.network,
         card.artColor,
-        width = 72.dp,
+        size = CardArtSize.S,
         sheen = owned != null,
         cardId = card.id,
       )

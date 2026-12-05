@@ -39,6 +39,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.whatif_title
 import io.github.raghavsatyadev.cashbackpicker.smart.WhatIfCard
 import io.github.raghavsatyadev.cashbackpicker.smart.WhatIfResult
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
@@ -186,7 +187,7 @@ private fun WhatIfRow(card: WhatIfCard, rank: Int, onClick: () -> Unit, modifier
       horizontalArrangement = Arrangement.spacedBy(16.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      CardArt(card.name, card.issuer, card.network, card.artColor, width = 84.dp, cardId = card.cardId)
+      CardArt(card.name, card.issuer, card.network, card.artColor, size = CardArtSize.S, cardId = card.cardId)
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text("$rank. ${card.name}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(
