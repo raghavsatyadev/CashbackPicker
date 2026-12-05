@@ -1,10 +1,13 @@
 // Request routing, shared by the Worker (index.ts) and the Node dev server. Everything outside
 // pure logic comes in through Deps so tests can drive it.
 //
-// GET  /v1/challenge            -> {challenge}            rate-limited by IP
-// POST /v1/attest {chain, appVersion} -> {token, expiresAt}  rate-limited by IP
-// GET  /v1/catalog[?since=N]    Bearer token -> catalogue JSON + X-Catalog-Signature, or 204
-// /admin/signers[...]           ADMIN_TOKEN bearer -> edit the runtime signer allow-list (admin.ts)
+// Every request, unknown paths included, first passes a per-IP rate limit (429 when over).
+// GET  /v1/challenge            -> {challenge}
+// POST /v1/attest {chain, appVersion} -> {token, expiresAt}
+// GET  /v1/catalog[?since=N]    Bearer token -> catalogue JSON + X-Catalog-Signature, or 204;
+//                               also limited per attested key
+// /admin/signers[...]           ADMIN_TOKEN bearer -> edit the runtime signer allow-list (admin.ts);
+//                               also limited on its own per-IP admin key
 // No request carries user data: the attestation chain identifies a key, not a person.
 
 import { handleAdmin } from "./admin.ts";
@@ -55,12 +58,12 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
   const url = new URL(req.url);
   const ip = req.headers.get("cf-connecting-ip") ?? "local";
   try {
+    // One gate for every route, so bots can't hammer 404s, bad tokens or admin paths for free.
+    if (!(await deps.limiter.limit({ key: "ip:" + ip })).success) return json(429, { error: "rate" });
     if (url.pathname === "/v1/challenge" && req.method === "GET") {
-      if (!(await deps.limiter.limit({ key: "ip:" + ip })).success) return json(429, { error: "rate" });
       return json(200, { challenge: await issueChallenge(env.HMAC_SECRET, deps.now()) });
     }
     if (url.pathname === "/v1/attest" && req.method === "POST") {
-      if (!(await deps.limiter.limit({ key: "ip:" + ip })).success) return json(429, { error: "rate" });
       return await attest(req, env, deps);
     }
     if (url.pathname === "/v1/catalog" && req.method === "GET") return await catalog(req, url, env, deps);

@@ -69,6 +69,16 @@ The app syncs through `CatalogSyncWorker` on start. Expected results:
 - Logcat shows `CatalogSync: catalogue sync: UPDATED`.
 - The wallet shows "Rates as of <date>-local".
 
+### Rate limiting
+
+Every request, unknown paths and bad tokens included, first passes a per-IP limit: 30 requests per
+60 s from the `RATE_LIMITER` binding in `wrangler.toml`. Over the limit, the Worker answers
+`429 {"error":"rate"}`. `/v1/catalog` also limits each attested key, and `/admin/*` has its own
+per-IP admin key on top. One app sync makes 3 requests, so real users stay far below the limit.
+Cloudflare's limiter counts per data centre and is approximate. It stops scripted abuse; volumetric
+DDoS is handled by Cloudflare's own always-on protection in front of every Worker. A custom domain
+can add a WAF rate-limiting rule as well.
+
 ### Tamper check
 
 Run the Worker on 8790 and put the tamper proxy on 8787:
