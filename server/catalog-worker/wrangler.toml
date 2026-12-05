@@ -1,4 +1,4 @@
-# Catalogue Worker. Not deployed yet: needs the owner's Cloudflare account (D8).
+# Catalogue Worker, deployed to the owner's Cloudflare account (workers.dev).
 # Secrets (never in this file): wrangler secret put HMAC_SECRET / CATALOG_SIGNING_KEY / ADMIN_TOKEN
 # Catalogue upload: wrangler kv key put --binding STORE catalog --path ../../composeApp/src/commonMain/composeResources/files/rules.json
 name = "cashbackpicker-catalog"
@@ -19,12 +19,12 @@ ATTEST_MODE = "strict"
 
 [[kv_namespaces]]
 binding = "STORE"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "00de66ee9f404f38bee4403c585dfae5"
 
 # Runtime signer allow-list (key "signers"). Create with: wrangler kv namespace create SIGNERS
 [[kv_namespaces]]
 binding = "SIGNERS"
-id = "REPLACE_WITH_SIGNERS_KV_NAMESPACE_ID"
+id = "e580412077ec4bffbaef2caed11bf0ad"
 
 # Needs Wrangler 4.36.0+. period must be 10 or 60 seconds.
 [[ratelimits]]
