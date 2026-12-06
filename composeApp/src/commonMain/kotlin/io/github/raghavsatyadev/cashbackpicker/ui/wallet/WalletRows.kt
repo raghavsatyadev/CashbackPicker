@@ -43,6 +43,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_credit_limit
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_credit_limit_hint
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_due_day
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_installed
+import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_own_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_people_too
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_statement_day
@@ -202,8 +203,11 @@ private fun ToggleTile(
           }
         }
         if (onDetails != null) {
-          IconButton(onClick = onDetails) {
-            Icon(painterResource(Res.drawable.ic_info_outline), stringResource(Res.string.detail_open))
+          val detailsLabel = stringResource(Res.string.detail_open)
+          IconTooltip(detailsLabel) {
+            IconButton(onClick = onDetails) {
+              Icon(painterResource(Res.drawable.ic_info_outline), detailsLabel)
+            }
           }
         }
         val switchLabel = stringResource(Res.string.wallet_use_item, title)
@@ -234,8 +238,11 @@ private fun SourceLine(source: Source, onSource: (String) -> Unit) {
       )
     }
     Text(source.checkedOn, style = MaterialTheme.typography.labelSmall, color = s.onSurfaceVariant)
-    IconButton(onClick = { onSource(source.url) }) {
-      Icon(painterResource(Res.drawable.ic_open_in_new), stringResource(Res.string.option_source))
+    val sourceLabel = stringResource(Res.string.option_source)
+    IconTooltip(sourceLabel) {
+      IconButton(onClick = { onSource(source.url) }) {
+        Icon(painterResource(Res.drawable.ic_open_in_new), sourceLabel)
+      }
     }
   }
 }

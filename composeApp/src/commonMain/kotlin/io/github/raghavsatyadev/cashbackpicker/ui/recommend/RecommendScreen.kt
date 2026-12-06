@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import androidx.compose.foundation.layout.size
@@ -143,13 +144,19 @@ fun RecommendContent(
         TopAppBar(
           title = { Text(stringResource(Res.string.recommend_title)) },
           navigationIcon = {
-            IconButton(onClick = onBack) {
-              Icon(painterResource(Res.drawable.ic_arrow_back_filled), stringResource(Res.string.back))
+            val backLabel = stringResource(Res.string.back)
+            IconTooltip(backLabel) {
+              IconButton(onClick = onBack) {
+                Icon(painterResource(Res.drawable.ic_arrow_back_filled), backLabel)
+              }
             }
           },
           actions = {
-            IconButton(onClick = onWallet) {
-              Icon(painterResource(Res.drawable.ic_edit), stringResource(Res.string.home_wallet))
+            val walletLabel = stringResource(Res.string.home_wallet)
+            IconTooltip(walletLabel) {
+              IconButton(onClick = onWallet) {
+                Icon(painterResource(Res.drawable.ic_edit), walletLabel)
+              }
             }
           },
         )

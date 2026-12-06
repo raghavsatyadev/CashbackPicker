@@ -35,6 +35,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
+import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.MilestoneLine
 import io.github.raghavsatyadev.cashbackpicker.ui.components.WarningChips
 import io.github.raghavsatyadev.cashbackpicker.ui.components.appLabel
@@ -106,8 +107,11 @@ fun CardGroupCard(
           }
         }
         first.sourceUrl?.let { url ->
-          IconButton(onClick = { onSource(url) }) {
-            Icon(painterResource(Res.drawable.ic_open_in_new), stringResource(Res.string.option_source))
+          val sourceLabel = stringResource(Res.string.option_source)
+          IconTooltip(sourceLabel) {
+            IconButton(onClick = { onSource(url) }) {
+              Icon(painterResource(Res.drawable.ic_open_in_new), sourceLabel)
+            }
           }
         }
       }

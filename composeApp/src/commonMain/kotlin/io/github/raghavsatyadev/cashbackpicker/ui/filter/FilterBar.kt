@@ -40,6 +40,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_check_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_close_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_search
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_sort
+import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -57,8 +58,11 @@ fun SearchField(text: String, onChange: (String) -> Unit, placeholder: String, m
       if (text.isEmpty()) null
       else {
         {
-          IconButton(onClick = { onChange("") }) {
-            Icon(painterResource(Res.drawable.ic_close_filled), stringResource(Res.string.filter_clear))
+          val clearLabel = stringResource(Res.string.filter_clear)
+          IconTooltip(clearLabel) {
+            IconButton(onClick = { onChange("") }) {
+              Icon(painterResource(Res.drawable.ic_close_filled), clearLabel)
+            }
           }
         }
       },

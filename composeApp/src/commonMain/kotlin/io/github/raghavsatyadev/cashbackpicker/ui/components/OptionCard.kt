@@ -222,8 +222,11 @@ private fun HeroHeader(option: PayOption, onSource: (String) -> Unit) {
       }
     }
     option.note?.let {
-      IconButton(onClick = { caveatOpen = !caveatOpen }) {
-        Icon(painterResource(Res.drawable.ic_info_outline), stringResource(Res.string.option_info))
+      val infoLabel = stringResource(Res.string.option_info)
+      IconTooltip(infoLabel) {
+        IconButton(onClick = { caveatOpen = !caveatOpen }) {
+          Icon(painterResource(Res.drawable.ic_info_outline), infoLabel)
+        }
       }
     }
   }
@@ -232,8 +235,11 @@ private fun HeroHeader(option: PayOption, onSource: (String) -> Unit) {
 
 @Composable
 private fun SourceButton(url: String, onSource: (String) -> Unit) {
-  IconButton(onClick = { onSource(url) }) {
-    Icon(painterResource(Res.drawable.ic_open_in_new), stringResource(Res.string.option_source))
+  val sourceLabel = stringResource(Res.string.option_source)
+  IconTooltip(sourceLabel) {
+    IconButton(onClick = { onSource(url) }) {
+      Icon(painterResource(Res.drawable.ic_open_in_new), sourceLabel)
+    }
   }
 }
 

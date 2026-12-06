@@ -20,7 +20,10 @@ val LocalShowBack = compositionLocalOf { true }
 @Composable
 fun BackArrow(onBack: () -> Unit) {
   if (!LocalShowBack.current) return
-  IconButton(onClick = onBack) {
-    Icon(painterResource(Res.drawable.ic_arrow_back_filled), stringResource(Res.string.back))
+  val backLabel = stringResource(Res.string.back)
+  IconTooltip(backLabel) {
+    IconButton(onClick = onBack) {
+      Icon(painterResource(Res.drawable.ic_arrow_back_filled), backLabel)
+    }
   }
 }

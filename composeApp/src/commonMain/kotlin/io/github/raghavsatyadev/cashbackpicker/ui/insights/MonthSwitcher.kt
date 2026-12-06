@@ -29,6 +29,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_chevron_right
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_next
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_prev
 import io.github.raghavsatyadev.cashbackpicker.resources.months
+import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import org.jetbrains.compose.resources.painterResource
@@ -74,17 +75,18 @@ internal fun MonthSwitcher(
     customItem(
       buttonGroupContent = {
         val source = remember { MutableInteractionSource() }
-        FilledTonalButton(
-          onClick = {
-            haptics.tick()
-            onPrev()
-          },
-          enabled = canGoBack,
-          shapes = ButtonDefaults.shapes(),
-          interactionSource = source,
-          modifier = Modifier.animateWidth(source),
-        ) {
-          Icon(prevIcon, prevText)
+        IconTooltip(prevText, modifier = Modifier.animateWidth(source)) {
+          FilledTonalButton(
+            onClick = {
+              haptics.tick()
+              onPrev()
+            },
+            enabled = canGoBack,
+            shapes = ButtonDefaults.shapes(),
+            interactionSource = source,
+          ) {
+            Icon(prevIcon, prevText)
+          }
         }
       },
       menuContent = { menu ->
@@ -121,17 +123,18 @@ internal fun MonthSwitcher(
     customItem(
       buttonGroupContent = {
         val source = remember { MutableInteractionSource() }
-        FilledTonalButton(
-          onClick = {
-            haptics.tick()
-            onNext()
-          },
-          enabled = canGoForward,
-          shapes = ButtonDefaults.shapes(),
-          interactionSource = source,
-          modifier = Modifier.animateWidth(source),
-        ) {
-          Icon(nextIcon, nextText)
+        IconTooltip(nextText, modifier = Modifier.animateWidth(source)) {
+          FilledTonalButton(
+            onClick = {
+              haptics.tick()
+              onNext()
+            },
+            enabled = canGoForward,
+            shapes = ButtonDefaults.shapes(),
+            interactionSource = source,
+          ) {
+            Icon(nextIcon, nextText)
+          }
         }
       },
       menuContent = { menu ->

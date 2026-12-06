@@ -37,6 +37,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.insights_export_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_exported
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_title
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
+import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
@@ -92,8 +93,11 @@ fun InsightsContent(
         navigationIcon = { BackArrow(onBack) },
         actions = {
           if (state.hasAnyPayments) {
-            IconButton(onClick = onExport) {
-              Icon(painterResource(Res.drawable.ic_download), stringResource(Res.string.insights_export))
+            val exportLabel = stringResource(Res.string.insights_export)
+            IconTooltip(exportLabel) {
+              IconButton(onClick = onExport) {
+                Icon(painterResource(Res.drawable.ic_download), exportLabel)
+              }
             }
           }
         },

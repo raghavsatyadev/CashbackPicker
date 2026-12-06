@@ -27,6 +27,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_spent_year
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
+import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewWalletFixtures
@@ -84,8 +85,11 @@ internal fun OwnedCardRow(
         )
       }
       if (onEdit != null) {
-        IconButton(onClick = onEdit) {
-          Icon(painterResource(Res.drawable.ic_edit), stringResource(Res.string.custom_edit))
+        val editLabel = stringResource(Res.string.custom_edit)
+        IconTooltip(editLabel) {
+          IconButton(onClick = onEdit) {
+            Icon(painterResource(Res.drawable.ic_edit), editLabel)
+          }
         }
       }
       Icon(painterResource(Res.drawable.ic_chevron_right), null)
