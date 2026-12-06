@@ -49,9 +49,9 @@ fun ThemePicker(selected: ThemeMode, onPick: (ThemeMode) -> Unit, modifier: Modi
       val reveal = rememberThemeRevealTrigger()
       ListItem(
         headlineContent = { Text(stringResource(mode.label)) },
-        leadingContent = { RadioButton(selected = mode == selected, onClick = null) },
+        leadingContent = { RadioButton(selected = mode == selected, onClick = null, modifier = reveal.modifier) },
         modifier =
-          Modifier.fillMaxWidth().then(reveal.modifier).selectable(selected = mode == selected, role = Role.RadioButton) {
+          Modifier.fillMaxWidth().selectable(selected = mode == selected, role = Role.RadioButton) {
             if (mode != selected) reveal.run(mode.isDark(systemDark)) { onPick(mode) }
           },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
