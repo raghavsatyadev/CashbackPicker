@@ -34,7 +34,7 @@ val appModule = module {
   single { PendingStore(get()) }
   single { io.github.raghavsatyadev.cashbackpicker.reminders.ReminderLog(get()) }
   single { Tracker(get(), get(), get(), get(), get()) }
-  // MailConfig comes from the app module (BuildConfig GMAIL_API_URL; blank in release).
+  // MailConfig comes from the app module (BuildConfig GMAIL_API_URL + GMAIL_OAUTH_CLIENT_ID; blank URL in release without a client id).
   single { io.github.raghavsatyadev.cashbackpicker.track.GmailSync(get(), io.github.raghavsatyadev.cashbackpicker.track.createMailClient(get(), get()), get(), get()) }
   single { io.github.raghavsatyadev.cashbackpicker.data.BackupService(get(), get(), get(), get()) }
   single { io.github.raghavsatyadev.cashbackpicker.data.SettingsTransfer(get(), get()) }

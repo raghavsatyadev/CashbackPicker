@@ -14,21 +14,31 @@ actual fun createMailClient(config: MailConfig, settings: Settings): MailClient 
 
 /**
  * Gmail API over HttpURLConnection: `users.messages.list` with `q=after:` and `users.messages.get`.
- * Debug builds talk to the local mock (fake OAuth token from its /token); a real build would get
- * the token from Google sign-in for `gmail.readonly` (D8). Only the token is kept; mail is not.
+ * With an OAuth client in the build ([MailConfig.googleSignIn]) the token comes from Google
+ * sign-in for `gmail.readonly` ([GoogleGmailAuth]) and calls go to Google; Dev builds without one
+ * talk to the local mock (fake token from its /token). Only the token is kept; mail is not.
  */
 internal class GmailHttpClient(private val config: MailConfig, private val settings: Settings) : MailClient {
 
-  override suspend fun signIn(): Boolean =
-    withContext(Dispatchers.IO) {
+  override suspend fun signIn(): Boolean {
+    if (config.googleSignIn) {
+      val token = GoogleGmailAuth.token(interactive = true) ?: return false
+      settings.putString(TOKEN_KEY, token)
+      return true
+    }
+    return withContext(Dispatchers.IO) {
       val res = request("POST", "/token", null, "grant_type=authorization_code&code=debug-mock".encodeToByteArray())
       if (res.first != 200) return@withContext false
       val t = appJson.decodeFromString(TokenResponse.serializer(), res.second)
       settings.putString(TOKEN_KEY, t.access_token)
       true
     }
+  }
 
-  override fun signOut() = settings.remove(TOKEN_KEY)
+  override fun signOut() {
+    if (config.googleSignIn) settings.getStringOrNull(TOKEN_KEY)?.let(GoogleGmailAuth::clear)
+    settings.remove(TOKEN_KEY)
+  }
 
   override suspend fun listSince(sinceMs: Long): List<String> =
     withContext(Dispatchers.IO) {
@@ -53,11 +63,21 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
     return p.parts.firstNotNullOfOrNull(::plainText)
   }
 
-  private fun authed(path: String): String {
-    val token = settings.getStringOrNull(TOKEN_KEY) ?: error("not signed in")
+  private suspend fun authed(path: String): String {
+    val token = accessToken()
     val res = request("GET", path, token, null)
     check(res.first == 200) { "gmail http-${res.first}" }
     return res.second
+  }
+
+  /** Google access tokens last about an hour, so each call asks Play services for a current one (no UI). */
+  private suspend fun accessToken(): String {
+    if (config.googleSignIn) {
+      val fresh = GoogleGmailAuth.token(interactive = false) ?: error("not signed in")
+      settings.putString(TOKEN_KEY, fresh)
+      return fresh
+    }
+    return settings.getStringOrNull(TOKEN_KEY) ?: error("not signed in")
   }
 
   private fun request(method: String, path: String, token: String?, body: ByteArray?): Pair<Int, String> {

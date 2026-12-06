@@ -44,7 +44,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_fo
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_local
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_local_body
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_off
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_body
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_failed
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_signin_failed
 import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_needs_access
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_notifications
@@ -118,8 +120,8 @@ fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
     if (on && !status.listenerOn) sheet = if (access.restrictedLikely()) TrackSheet.RESTRICTED else TrackSheet.LISTENER
   }
 
-  // Debug builds only (GMAIL_API_URL is blank in release): reads the local Gmail mock.
-  val gmail = if (!gmailSync.available) null else GmailRow(tracking.gmail, gmailFound) { on ->
+  // Real Google sign-in when the build has an OAuth client; Dev builds without one read the local Gmail mock.
+  val gmail = if (!gmailSync.available) null else GmailRow(tracking.gmail, gmailFound, gmailSync.usesGoogle) { on ->
     haptics.tick()
     if (!on) {
       scope.launch { gmailSync.disconnect() }
@@ -211,17 +213,17 @@ private fun LazyListScope.trackingRows(
     } else {
       val body =
         when (val n = gmail.found) {
-          null -> stringResource(Res.string.settings_track_gmail_local_body)
-          -1 -> stringResource(Res.string.settings_track_gmail_failed)
+          null -> stringResource(if (gmail.google) Res.string.settings_track_gmail_body else Res.string.settings_track_gmail_local_body)
+          -1 -> stringResource(if (gmail.google) Res.string.settings_track_gmail_signin_failed else Res.string.settings_track_gmail_failed)
           else -> stringResource(Res.string.settings_track_gmail_found, n.toString())
         }
-      SwitchRow(stringResource(Res.string.settings_track_gmail_local), body, gmail.on, gmail.onChange)
+      SwitchRow(stringResource(if (gmail.google) Res.string.settings_track_gmail else Res.string.settings_track_gmail_local), body, gmail.on, gmail.onChange)
     }
   }
 }
 
 /** Gmail switch state; [found] is the last sync's payment count, -1 when it failed. */
-private class GmailRow(val on: Boolean, val found: Int?, val onChange: (Boolean) -> Unit)
+private class GmailRow(val on: Boolean, val found: Int?, val google: Boolean, val onChange: (Boolean) -> Unit)
 
 @Composable
 private fun ExplainSheet(

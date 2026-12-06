@@ -41,6 +41,8 @@
   <string name="settings_track_gmail_off">इस बिल्ड में अभी सेट नहीं है। ऐप सूचनाएँ चालू होने पर Gmail की सूचनाएँ फिर भी पढ़ी जाती हैं।</string>
   <string name="settings_track_gmail_local">Gmail (लोकल टेस्ट सर्वर)</string>
   <string name="settings_track_gmail_local_body">डीबग बिल्ड: लोकल टेस्ट सर्वर से बैंक के नमूना मेल पढ़ता है। मेल इसी फ़ोन पर पढ़े जाते हैं और कभी सेव नहीं होते।</string>
+  <string name="settings_track_gmail_body">बैंक अलर्ट मेल (केवल पढ़ने के लिए) पढ़ने हेतु Google से साइन इन करें। मेल इसी फ़ोन पर पढ़े जाते हैं और कभी सेव नहीं होते।</string>
+  <string name="settings_track_gmail_signin_failed">Gmail में साइन इन नहीं हो सका। कनेक्शन जाँचकर फिर कोशिश करें।</string>
   <string name="settings_track_gmail_found">सिंक हो गया। मेल से %1$s भुगतान जोड़े गए।</string>
   <string name="settings_track_gmail_failed">टेस्ट सर्वर तक नहीं पहुँच सके। server/gmail-mock चालू करके फिर कोशिश करें।</string>
   <string name="settings_track_needs_access">अनुमति चाहिए। अनुमति देने के लिए टैप करें।</string>

@@ -25,6 +25,7 @@ import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderNotifier
 import io.github.raghavsatyadev.cashbackpicker.reminders.rememberAndroidReminderAccess
 import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryIntents
 import io.github.raghavsatyadev.cashbackpicker.surfaces.rememberAndroidSurfaceAccess
+import io.github.raghavsatyadev.cashbackpicker.track.GoogleGmailAuth
 import io.github.raghavsatyadev.cashbackpicker.track.rememberAndroidTrackingAccess
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.App
 import kotlinx.coroutines.channels.Channel
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    GoogleGmailAuth.attach(this)
     if (savedInstanceState == null) {
       takeShared(intent)
       takeOpen(intent)

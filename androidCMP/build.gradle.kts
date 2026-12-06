@@ -23,6 +23,17 @@ val signingProps =
     rootProject.file("secret.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
   }
 
+// Google OAuth Android clients (secret.properties: gmailOAuthClientIdDebug / gmailOAuthClientIdRelease).
+// Google matches an Android client by package name + signing SHA-1, so the id is not sent in the
+// sign-in call; a blank id means this build has no Google sign-in. Pass -PgmailMock=true to point
+// the Dev build at the local Gmail mock (server/gmail-mock) even when a debug id is present.
+val gmailMock = providers.gradleProperty("gmailMock").orNull == "true"
+val gmailApiGoogle = "https://gmail.googleapis.com"
+val gmailClientIdDebug = signingProps.getProperty("gmailOAuthClientIdDebug", "").trim()
+val gmailClientIdRelease = signingProps.getProperty("gmailOAuthClientIdRelease", "").trim()
+val catalogUrlRelease = signingProps.getProperty("catalogUrl", "").trim()
+val catalogPublicKeyRelease = signingProps.getProperty("catalogPublicKey", "").trim()
+
 // Dev catalogue key: server/catalog-worker/.dev.vars holds the private half (gitignored).
 val catalogDevKey = "uT1d4kNm9MsJEVhOigF+EzPV4vIJ5+s3LdFQdGNaLvQ="
 
@@ -75,15 +86,20 @@ android {
       // The key is the dev public key printed by scripts/gen-dev-keys.ts; it only signs local catalogues.
       buildConfigField("String", "CATALOG_URL", "\"http://10.0.2.2:8787\"")
       buildConfigField("String", "CATALOG_PUBLIC_KEY", "\"${catalogDevKey}\"")
-      // Local Gmail API mock (server/gmail-mock): fake OAuth token + users.messages.list/get.
-      buildConfigField("String", "GMAIL_API_URL", "\"http://10.0.2.2:8788\"")
+      // Real Google sign-in against gmail.googleapis.com when the debug OAuth client is set;
+      // otherwise (or with -PgmailMock=true) the local Gmail mock (server/gmail-mock).
+      val realGmail = gmailClientIdDebug.isNotEmpty() && !gmailMock
+      buildConfigField("String", "GMAIL_API_URL", "\"${if (realGmail) gmailApiGoogle else "http://10.0.2.2:8788"}\"")
+      buildConfigField("String", "GMAIL_OAUTH_CLIENT_ID", "\"${if (realGmail) gmailClientIdDebug else ""}\"")
     }
     getByName("release") {
       // Production Worker URL and signing key arrive with deploy (D8); empty means "use bundled".
-      buildConfigField("String", "CATALOG_URL", "\"${signingProps.getProperty("catalogUrl", "")}\"")
-      buildConfigField("String", "CATALOG_PUBLIC_KEY", "\"${signingProps.getProperty("catalogPublicKey", "")}\"")
-      // Gmail needs the Google OAuth client (D8); blank keeps the Settings row "not set up".
-      buildConfigField("String", "GMAIL_API_URL", "\"\"")
+      // ProdRelease refuses to build without both (verifyProdReleaseSecrets below).
+      buildConfigField("String", "CATALOG_URL", "\"$catalogUrlRelease\"")
+      buildConfigField("String", "CATALOG_PUBLIC_KEY", "\"$catalogPublicKeyRelease\"")
+      // Gmail needs the release Google OAuth client; blank keeps the Settings row "not set up".
+      buildConfigField("String", "GMAIL_API_URL", "\"${if (gmailClientIdRelease.isNotEmpty()) gmailApiGoogle else ""}\"")
+      buildConfigField("String", "GMAIL_OAUTH_CLIENT_ID", "\"$gmailClientIdRelease\"")
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -113,6 +129,25 @@ androidComponents {
     }
   }
 }
+
+// ProdRelease must ship the production catalogue Worker URL and signing key. A blank value would
+// silently fall back to the bundled catalogue, so fail the build up front. DevDebug is unaffected.
+val verifyProdReleaseSecrets by
+  tasks.registering {
+    val url = catalogUrlRelease
+    val key = catalogPublicKeyRelease
+    doLast {
+      val missing = listOfNotNull("catalogUrl".takeIf { url.isEmpty() }, "catalogPublicKey".takeIf { key.isEmpty() })
+      if (missing.isNotEmpty()) {
+        throw GradleException(
+          "ProdRelease needs ${missing.joinToString(" and ")} in secret.properties (repo root, untracked). " +
+            "Add the production catalogue Worker URL and its Ed25519 public key, then rebuild."
+        )
+      }
+    }
+  }
+
+tasks.matching { it.name == "preProdReleaseBuild" }.configureEach { dependsOn(verifyProdReleaseSecrets) }
 
 dependencies {
   implementation(projects.composeApp)

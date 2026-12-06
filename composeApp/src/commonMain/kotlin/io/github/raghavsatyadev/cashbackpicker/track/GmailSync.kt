@@ -5,11 +5,13 @@ import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Where Gmail API calls go. Blank means the build has no Gmail access (release until the OAuth
- * client exists, D8); debug builds point at the local mock in server/gmail-mock.
+ * Where Gmail API calls go. Blank [baseUrl] means the build has no Gmail access (release without a
+ * Google OAuth client). A non-blank [oauthClientId] means real Google sign-in (`gmail.readonly`)
+ * against Google's API; blank with a base URL means the local mock in server/gmail-mock (Dev only).
  */
-data class MailConfig(val baseUrl: String) {
+data class MailConfig(val baseUrl: String, val oauthClientId: String = "") {
   val enabled: Boolean get() = baseUrl.isNotBlank()
+  val googleSignIn: Boolean get() = enabled && oauthClientId.isNotBlank()
 }
 
 /** One mail as the client hands it over. Only parsed fields outlive [GmailSync.run], plus the text of a mail left for review (dropped once reviewed). */
@@ -45,6 +47,9 @@ class GmailSync(
   private val settings: SettingsStore,
 ) {
   val available: Boolean get() = config.enabled
+
+  /** True when connecting goes through real Google sign-in rather than the local mock. */
+  val usesGoogle: Boolean get() = config.googleSignIn
 
   /** Signs in and turns the source on. False when sign-in fails. */
   suspend fun connect(): Boolean {

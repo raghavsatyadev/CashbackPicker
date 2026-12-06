@@ -44,6 +44,7 @@ kotlin {
       implementation(libs.compose.activity)
       implementation(libs.compose.ui.preview)
       implementation(libs.koin.android)
+      implementation(libs.play.services.auth)
       implementation(libs.play.services.code.scanner)
       implementation(libs.mlkit.barcode.scanning)
       implementation(libs.work.runtime)
