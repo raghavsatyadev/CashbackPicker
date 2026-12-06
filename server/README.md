@@ -167,8 +167,12 @@ keeps it in memory only, so it resets on restart.
 3. Credentials → OAuth client ID → **Android**: package `io.github.raghavsatyadev.cashbackpicker`
    with the release certificate SHA-1. Add a second client for `…cashbackpicker.debug` with the debug
    keystore SHA-1 if debug builds need it.
-4. The app has no real Google sign-in yet; only the gmail-mock path exists, and ProdRelease leaves
-   `GMAIL_API_URL` blank. Wiring sign-in to the client is follow-up app work.
+4. Put the two client ids in `secret.properties` as `gmailOAuthClientIdDebug` and
+   `gmailOAuthClientIdRelease`. With an id, that build signs in with Google (`gmail.readonly`, through
+   Play services) and calls `gmail.googleapis.com`; the id is exposed as `BuildConfig.GMAIL_OAUTH_CLIENT_ID`
+   (Google matches the app by package + SHA-1, so the id is not sent). Enable the Gmail API on the
+   Cloud project. A blank release id leaves the Gmail row "not set up". DevDebug without a debug id,
+   or with `-PgmailMock=true`, uses the gmail-mock below instead.
 
 ## gmail-mock
 
@@ -192,7 +196,7 @@ Both Gmail calls answer 401 without the Bearer token. The seven sample mails are
 
 Every card number and merchant in them is made up.
 
-In the debug app, open Settings, go to Auto-tracking and turn on **Gmail (local test server)**. The
+In the debug app, open Settings, go to Auto-tracking and turn on **Gmail (local test server)** (a Dev build with no debug OAuth client id, or built with `-PgmailMock=true`). The
 app then:
 
 1. gets the token and lists mail from the last 45 days, or since the last sync;
