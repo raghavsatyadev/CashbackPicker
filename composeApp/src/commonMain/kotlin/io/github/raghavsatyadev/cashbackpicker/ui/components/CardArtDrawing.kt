@@ -24,6 +24,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 
 /** Drawn parts of a card face: the EMV chip with contactless wave, the guilloche contours, and the sheen. */
 
@@ -128,6 +131,83 @@ internal fun shortIssuer(issuer: String): String {
 }
 
 internal fun Color.darken(f: Float) = Color(red * f, green * f, blue * f, alpha)
+
+/**
+ * Shifts [this] colour's hue by [hueDeltaDegrees] (±10–20° toward warmer/brighter neighbours) and
+ * nudges lightness so card gradients and translucent layers never look like flat chalky ramps.
+ */
+internal fun Color.shiftHueLuminance(
+  hueDeltaDegrees: Float,
+  lightnessDelta: Float = 0f,
+  saturationDelta: Float = 0f,
+): Color {
+  val maxC = max(red, max(green, blue))
+  val minC = min(red, min(green, blue))
+  val delta = maxC - minC
+  var h =
+    when {
+      delta == 0f -> 0f
+      maxC == red -> 60f * (((green - blue) / delta) % 6f)
+      maxC == green -> 60f * (((blue - red) / delta) + 2f)
+      else -> 60f * (((red - green) / delta) + 4f)
+    }
+  if (h < 0f) h += 360f
+  val lBase = (maxC + minC) / 2f
+  val l = (lBase + lightnessDelta).coerceIn(0.06f, 0.94f)
+  val sBase = if (delta == 0f) 0f else delta / (1f - abs(2f * lBase - 1f))
+  val s = (sBase + saturationDelta).coerceIn(0f, 1f)
+  val hNew = ((h + hueDeltaDegrees) % 360f + 360f) % 360f
+  val c = (1f - abs(2f * l - 1f)) * s
+  val x = c * (1f - abs((hNew / 60f) % 2f - 1f))
+  val m = l - c / 2f
+  val (r1, g1, b1) =
+    when {
+      hNew < 60f -> Triple(c, x, 0f)
+      hNew < 120f -> Triple(x, c, 0f)
+      hNew < 180f -> Triple(0f, c, x)
+      hNew < 240f -> Triple(0f, x, c)
+      hNew < 300f -> Triple(x, 0f, c)
+      else -> Triple(c, 0f, x)
+    }
+  return Color(
+    red = (r1 + m).coerceIn(0f, 1f),
+    green = (g1 + m).coerceIn(0f, 1f),
+    blue = (b1 + m).coerceIn(0f, 1f),
+    alpha = alpha,
+  )
+}
+
+/**
+ * Draws overlapping translucent "1 + 1 = 3" hue-shifted geometric planes on a virtual card face so
+ * intersecting translucent lobes ignite a warm third intermediate hue without muddy shadows.
+ */
+internal fun DrawScope.drawLuminousCardLayers(seed: Int, base: Color) {
+  val warmLobe = base.shiftHueLuminance(hueDeltaDegrees = 18f, lightnessDelta = 0.14f, saturationDelta = 0.08f)
+  val coolLobe = base.shiftHueLuminance(hueDeltaDegrees = -16f, lightnessDelta = 0.10f, saturationDelta = 0.06f)
+  val driftX = ((seed % 11) - 5) * 0.015f
+  val driftY = (((seed / 11) % 11) - 5) * 0.015f
+
+  drawCircle(
+    brush =
+      Brush.radialGradient(
+        colors = listOf(warmLobe.copy(alpha = 0.34f), warmLobe.copy(alpha = 0.08f), Color.Transparent),
+        center = Offset(size.width * (0.24f + driftX), size.height * (0.18f + driftY)),
+        radius = size.maxDimension * 0.62f,
+      ),
+    radius = size.maxDimension * 0.62f,
+    center = Offset(size.width * (0.24f + driftX), size.height * (0.18f + driftY)),
+  )
+  drawCircle(
+    brush =
+      Brush.radialGradient(
+        colors = listOf(coolLobe.copy(alpha = 0.30f), coolLobe.copy(alpha = 0.07f), Color.Transparent),
+        center = Offset(size.width * (0.78f - driftX), size.height * (0.82f - driftY)),
+        radius = size.maxDimension * 0.58f,
+      ),
+    radius = size.maxDimension * 0.58f,
+    center = Offset(size.width * (0.78f - driftX), size.height * (0.82f - driftY)),
+  )
+}
 
 /** A diagonal highlight that sweeps across the card once when it appears (one-shot, linear). */
 @Composable

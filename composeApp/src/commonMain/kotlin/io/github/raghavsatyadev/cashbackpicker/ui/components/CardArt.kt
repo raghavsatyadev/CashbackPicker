@@ -106,6 +106,9 @@ private fun CardFace(
   val shape = MaterialTheme.shapes.medium
   val patternSeed = remember(issuer, name) { abs((issuer + ":" + name).hashCode()) }
 
+  val warmHigh = remember(base) { base.shiftHueLuminance(hueDeltaDegrees = 14f, lightnessDelta = 0.04f) }
+  val deepLow = remember(base) { base.shiftHueLuminance(hueDeltaDegrees = -14f, lightnessDelta = -0.14f) }
+
   Box(
     modifier
       .width(width)
@@ -114,13 +117,14 @@ private fun CardFace(
       )
       .clip(shape)
       .background(
-        Brush.linearGradient(colors = listOf(base, base.darken(0.76f), base.darken(0.50f)))
+        Brush.linearGradient(colors = listOf(warmHigh, base.darken(0.82f), deepLow.darken(0.68f)))
       )
-      .border(width = 1.dp, color = ink.copy(alpha = 0.14f), shape = shape)
+      .border(width = 1.dp, color = ink.copy(alpha = 0.16f), shape = shape)
       .then(if (sheen) Modifier.sheen() else Modifier)
   ) {
-    // Engraved Guilloché security contour arcs across the card face
+    // Translucent "1 + 1 = 3" hue-shifted geometry + engraved Guilloché security contours
     Canvas(Modifier.fillMaxSize()) {
+      drawLuminousCardLayers(seed = patternSeed, base = base)
       drawGuillocheContours(seed = patternSeed, compact = compact, ink = ink)
     }
 

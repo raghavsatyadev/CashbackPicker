@@ -8,6 +8,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import io.github.raghavsatyadev.cashbackpicker.ui.components.shiftHueLuminance
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -56,48 +64,91 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun ScanActions(onScan: () -> Unit, onPickImage: () -> Unit, onPaste: () -> Unit) {
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Button(
-      onClick = onScan,
-      shapes = ButtonDefaults.shapes(),
-      modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight),
-      contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
+  val s = MaterialTheme.colorScheme
+  val warmHalo = s.primary.shiftHueLuminance(hueDeltaDegrees = 16f, lightnessDelta = 0.08f)
+  val coolHalo = s.tertiary.shiftHueLuminance(hueDeltaDegrees = -14f, lightnessDelta = 0.06f)
+  Surface(
+    shape = MaterialTheme.shapes.extraLarge,
+    color = s.surfaceContainerLow,
+    modifier =
+      Modifier.fillMaxWidth().drawWithContent {
+        drawContent()
+        val cr = CornerRadius(28.dp.toPx(), 28.dp.toPx())
+        drawRoundRect(
+          brush =
+            Brush.linearGradient(
+              colors = listOf(warmHalo.copy(alpha = 0.36f), Color.Transparent, coolHalo.copy(alpha = 0.28f))
+            ),
+          cornerRadius = cr,
+          style = Stroke(width = 1.dp.toPx()),
+        )
+      },
+  ) {
+    Column(
+      Modifier.drawBehind {
+          // Translucent "1 + 1 = 3" ambient entry wash in the app's own domain seed hues.
+          drawRect(
+            brush =
+              Brush.radialGradient(
+                colors = listOf(warmHalo.copy(alpha = 0.14f), Color.Transparent),
+                center = Offset(size.width * 0.18f, size.height * 0.15f),
+                radius = size.maxDimension * 0.72f,
+              )
+          )
+          drawRect(
+            brush =
+              Brush.radialGradient(
+                colors = listOf(coolHalo.copy(alpha = 0.12f), Color.Transparent),
+                center = Offset(size.width * 0.85f, size.height * 0.88f),
+                radius = size.maxDimension * 0.65f,
+              )
+          )
+        }
+        .padding(14.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Icon(
-        painterResource(Res.drawable.ic_qr_code_scanner_filled),
-        contentDescription = null,
-        modifier = Modifier.size(ButtonDefaults.iconSizeFor(ButtonDefaults.MediumContainerHeight)),
-      )
-      Text(
-        stringResource(Res.string.home_scan),
-        style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
-        modifier = Modifier.padding(start = 10.dp),
-      )
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      FilledTonalButton(
-        onClick = onPickImage,
+      Button(
+        onClick = onScan,
         shapes = ButtonDefaults.shapes(),
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight),
+        contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
       ) {
         Icon(
-          painterResource(Res.drawable.rounded_image_24),
+          painterResource(Res.drawable.ic_qr_code_scanner_filled),
           contentDescription = null,
-          Modifier.size(18.dp),
+          modifier = Modifier.size(ButtonDefaults.iconSizeFor(ButtonDefaults.MediumContainerHeight)),
         )
-        Text(stringResource(Res.string.home_pick_image), Modifier.padding(start = 8.dp))
+        Text(
+          stringResource(Res.string.home_scan),
+          style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
+          modifier = Modifier.padding(start = 10.dp),
+        )
       }
-      FilledTonalButton(
-        onClick = onPaste,
-        shapes = ButtonDefaults.shapes(),
-        modifier = Modifier.weight(1f),
-      ) {
-        Icon(
-          painterResource(Res.drawable.ic_link_filled),
-          contentDescription = null,
-          Modifier.size(18.dp),
-        )
-        Text(stringResource(Res.string.home_paste), Modifier.padding(start = 8.dp))
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilledTonalButton(
+          onClick = onPickImage,
+          shapes = ButtonDefaults.shapes(),
+          modifier = Modifier.weight(1f),
+        ) {
+          Icon(
+            painterResource(Res.drawable.rounded_image_24),
+            contentDescription = null,
+            Modifier.size(18.dp),
+          )
+          Text(stringResource(Res.string.home_pick_image), Modifier.padding(start = 8.dp))
+        }
+        FilledTonalButton(
+          onClick = onPaste,
+          shapes = ButtonDefaults.shapes(),
+          modifier = Modifier.weight(1f),
+        ) {
+          Icon(
+            painterResource(Res.drawable.ic_link_filled),
+            contentDescription = null,
+            Modifier.size(18.dp),
+          )
+          Text(stringResource(Res.string.home_paste), Modifier.padding(start = 8.dp))
+        }
       }
     }
   }
