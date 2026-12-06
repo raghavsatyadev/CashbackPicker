@@ -33,6 +33,8 @@ data class TrackingPrefs(
 data class AppSettings(
   val onboardingDone: Boolean = false,
   val useWallpaperColours: Boolean = false,
+  /** Light, dark or follow the phone. */
+  val themeMode: ThemeMode = ThemeMode.SYSTEM,
   val hapticsOn: Boolean = true,
   /** The camera explainer was shown before the first scan. */
   val scanExplained: Boolean = false,

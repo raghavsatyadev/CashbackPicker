@@ -4,8 +4,10 @@ import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
@@ -55,7 +57,11 @@ class MainActivity : ComponentActivity() {
         LocalSurfaceAccess provides rememberAndroidSurfaceAccess(),
       ) {
         Box(Modifier.fillMaxSize()) {
-          App(rememberAndroidPlatformBridge(flow, openFlow, imageFlow))
+          App(rememberAndroidPlatformBridge(flow, openFlow, imageFlow)) { dark ->
+            // Status and navigation bar icons follow the saved light/dark choice.
+            val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+            enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+          }
           // Debug builds only: renders nothing in release.
           LocalNetworkPrompt(Modifier.align(Alignment.BottomCenter))
         }

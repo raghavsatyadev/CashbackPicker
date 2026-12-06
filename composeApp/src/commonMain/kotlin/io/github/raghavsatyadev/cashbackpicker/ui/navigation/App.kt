@@ -57,6 +57,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.whatif.WhatIfScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.TrackingSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.CashbackTheme
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.ThemeRevealHost
+import androidx.compose.foundation.isSystemInDarkTheme
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.WalletScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CardDetailScreen
 import org.koin.compose.koinInject
@@ -65,215 +67,220 @@ import org.koin.core.parameter.parametersOf
 
 /** Root of the app. The platform hands in its bridge; everything else is shared. */
 @Composable
-fun App(bridge: PlatformBridge) {
+fun App(bridge: PlatformBridge, onDarkChange: (Boolean) -> Unit = {}) {
   val animations = remember(bridge) { bridge.animationsEnabled() }
   val settingsStore = koinInject<SettingsStore>()
   val settings by settingsStore.settings.collectAsState()
+  val dark = settings.themeMode.isDark(isSystemInDarkTheme())
+  LaunchedEffect(dark) { onDarkChange(dark) }
   CompositionLocalProvider(LocalPlatformBridge provides bridge) {
-    CashbackTheme(
-      animationsEnabled = animations,
-      wallpaperColours = settings.useWallpaperColours,
-      hapticsOn = settings.hapticsOn,
-    ) {
-      val walletStore = koinInject<WalletStore>()
-      val firstRun = remember { Setup.shouldShow(settingsStore.settings.value.onboardingDone, walletStore.wallet.value) }
-      val backStack = if (firstRun) rememberNavBackStack(navConfig, HomeRoute, OnboardingRoute) else rememberNavBackStack(navConfig, HomeRoute)
-      // A wallet set up before onboarding existed counts as done.
-      LaunchedEffect(Unit) { if (!firstRun && !settings.onboardingDone) settingsStore.update { it.copy(onboardingDone = true) } }
-      fun openOnboarding() {
-        if (backStack.lastOrNull() != OnboardingRoute) backStack.add(OnboardingRoute)
-      }
-      fun open(raw: String) {
-        // A new scan replaces any result already on screen.
-        backStack.removeAll { it is RecommendRoute }
-        backStack.add(RecommendRoute(raw))
-      }
-      fun openWallet() {
-        if (backStack.lastOrNull() != WalletRoute) backStack.add(WalletRoute)
-      }
-      fun openHistory() {
-        if (backStack.lastOrNull() != HistoryRoute) backStack.add(HistoryRoute)
-      }
-      fun openInsights() {
-        if (backStack.lastOrNull() != InsightsRoute) backStack.add(InsightsRoute)
-      }
-      // Another card replaces the one on top, so a list-detail pair stays a pair.
-      fun openCard(id: String) {
-        if (backStack.lastOrNull() is CardDetailRoute) backStack.removeAt(backStack.lastIndex)
-        backStack.add(CardDetailRoute(id))
-      }
-      // A rail tab sits straight on Home, so switching tabs never piles routes up.
-      fun selectTab(tab: RailTab) {
-        if (RailTab.of(backStack) == tab && backStack.last() == tab.route) return
-        backStack.removeAll { it != HomeRoute }
-        if (tab != RailTab.HOME) backStack.add(tab.route)
-      }
-      fun back() {
-        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
-      }
-      // A shortcut, tile or widget tap waits here until Home is on screen to run it.
-      var entry by remember { mutableStateOf<EntryAction?>(null) }
-      val motion = rememberNavMotion()
-      LaunchedEffect(bridge) {
-        bridge.events.collect {
-          when (it) {
-            is BridgeEvent.QrText -> {
-              settingsStore.update { s -> s.copy(scanCount = s.scanCount + 1) }
-              open(it.text)
+    ThemeRevealHost(themeKey = dark) {
+      CashbackTheme(
+        dark = dark,
+        animationsEnabled = animations,
+        wallpaperColours = settings.useWallpaperColours,
+        hapticsOn = settings.hapticsOn,
+      ) {
+        val walletStore = koinInject<WalletStore>()
+        val firstRun = remember { Setup.shouldShow(settingsStore.settings.value.onboardingDone, walletStore.wallet.value) }
+        val backStack = if (firstRun) rememberNavBackStack(navConfig, HomeRoute, OnboardingRoute) else rememberNavBackStack(navConfig, HomeRoute)
+        // A wallet set up before onboarding existed counts as done.
+        LaunchedEffect(Unit) { if (!firstRun && !settings.onboardingDone) settingsStore.update { it.copy(onboardingDone = true) } }
+        fun openOnboarding() {
+          if (backStack.lastOrNull() != OnboardingRoute) backStack.add(OnboardingRoute)
+        }
+        fun open(raw: String) {
+          // A new scan replaces any result already on screen.
+          backStack.removeAll { it is RecommendRoute }
+          backStack.add(RecommendRoute(raw))
+        }
+        fun openWallet() {
+          if (backStack.lastOrNull() != WalletRoute) backStack.add(WalletRoute)
+        }
+        fun openHistory() {
+          if (backStack.lastOrNull() != HistoryRoute) backStack.add(HistoryRoute)
+        }
+        fun openInsights() {
+          if (backStack.lastOrNull() != InsightsRoute) backStack.add(InsightsRoute)
+        }
+        // Another card replaces the one on top, so a list-detail pair stays a pair.
+        fun openCard(id: String) {
+          if (backStack.lastOrNull() is CardDetailRoute) backStack.removeAt(backStack.lastIndex)
+          backStack.add(CardDetailRoute(id))
+        }
+        // A rail tab sits straight on Home, so switching tabs never piles routes up.
+        fun selectTab(tab: RailTab) {
+          if (RailTab.of(backStack) == tab && backStack.last() == tab.route) return
+          backStack.removeAll { it != HomeRoute }
+          if (tab != RailTab.HOME) backStack.add(tab.route)
+        }
+        fun back() {
+          if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+        }
+        // A shortcut, tile or widget tap waits here until Home is on screen to run it.
+        var entry by remember { mutableStateOf<EntryAction?>(null) }
+        val motion = rememberNavMotion()
+        LaunchedEffect(bridge) {
+          bridge.events.collect {
+            when (it) {
+              is BridgeEvent.QrText -> {
+                settingsStore.update { s -> s.copy(scanCount = s.scanCount + 1) }
+                open(it.text)
+              }
+              is BridgeEvent.Entry -> {
+                backStack.removeAll { r -> r != HomeRoute && r != OnboardingRoute }
+                entry = it.action
+              }
+              is BridgeEvent.OpenCard -> {
+                backStack.removeAll { r -> r is CardDetailRoute }
+                backStack.add(CardDetailRoute(it.cardId))
+              }
+              BridgeEvent.OpenWallet -> openWallet()
+              else -> Unit
             }
-            is BridgeEvent.Entry -> {
-              backStack.removeAll { r -> r != HomeRoute && r != OnboardingRoute }
-              entry = it.action
-            }
-            is BridgeEvent.OpenCard -> {
-              backStack.removeAll { r -> r is CardDetailRoute }
-              backStack.add(CardDetailRoute(it.cardId))
-            }
-            BridgeEvent.OpenWallet -> openWallet()
-            else -> Unit
           }
         }
-      }
-      BoxWithConstraints(Modifier.fillMaxSize()) {
-      val width = this.maxWidth
-      val onboarding = backStack.lastOrNull() == OnboardingRoute
-      val rail = width >= 600.dp && !onboarding
-      val onTopTab = backStack.lastOrNull()?.let { key -> RailTab.entries.any { it.route == key } } == true
-      val bottomBar = !rail && !onboarding && onTopTab
-      val navChromeNow = rememberUpdatedState(rail || !onboarding)
-      val twoPane = width >= 840.dp
-      val strategies = remember(twoPane) { listOf(ListDetailStrategy(twoPane)) }
-      // A top-level tab root has no back arrow: the rail or bottom bar switches tabs directly.
-      @Composable
-      fun RailRoot(route: NavKey, content: @Composable () -> Unit) {
-        // Latch the last in-stack index: a route leaving the stack reads -1 while it animates out,
-        // and must keep the arrow it had (a tab swapped out had none; Settings -> Wallet popping had one).
-        val last = remember { IntArray(1) { backStack.indexOf(route) } }
-        backStack.indexOf(route).let { if (it >= 0) last[0] = it }
-        CompositionLocalProvider(LocalShowBack provides !(navChromeNow.value && last[0] == 1), content)
-      }
-      Column(
-        Modifier.fillMaxSize().appShortcuts(
-          enabled = !onboarding,
-          onEntry = {
-            selectTab(RailTab.HOME)
-            entry = it
-          },
-          onTab = ::selectTab,
-          onBack = ::back,
-        )
-      ) {
-      Row(Modifier.weight(1f).fillMaxWidth()) {
-      if (rail) AdaptiveRail(RailTab.of(backStack), expanded = width >= 1200.dp, onSelect = ::selectTab)
-      // Clip so the outgoing screen slides under, not over, the rail.
-      // On phones the floating tab bar overlays the page and slides away while a list scrolls down.
-      val tabBarScroll = FloatingToolbarDefaults.exitAlwaysScrollBehavior(FloatingToolbarExitDirection.Bottom)
-      val tabNow = RailTab.of(backStack)
-      LaunchedEffect(tabNow, bottomBar) { tabBarScroll.state.offset = 0f }
-      // Themed backdrop: during a tab fade-through the window background would show through.
-      val backdrop = Modifier.weight(1f).fillMaxSize().clipToBounds().background(MaterialTheme.colorScheme.background)
-      val contentModifier = if (bottomBar) backdrop.nestedScroll(tabBarScroll) else backdrop
-      Box(contentModifier) {
-      CompositionLocalProvider(LocalTabBarInset provides if (bottomBar) TabBarInset else 0.dp) {
-      val decoratedEntries =
-        rememberDecoratedNavEntries(
-          backStack = backStack,
-          entryDecorators =
-            listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
-          entryProvider =
-            entryProvider<NavKey> {
-              entry<HomeRoute>(metadata = tabRoot) { HomeScreen(koinViewModel(), onQrText = ::open, onWallet = ::openWallet, onHistory = ::openHistory, onInsights = ::openInsights, entry = entry, onEntryHandled = { entry = null }) }
-              entry<RecommendRoute> { route ->
-                RecommendScreen(
-                  viewModel = koinViewModel(key = route.raw) { parametersOf(route.raw) },
-                  onBack = { backStack.remove(route) },
-                  onWallet = ::openWallet,
-                  onQrText = { open(it) },
-                )
-              }
-              entry<WalletRoute>(metadata = listPane + tabRoot) {
-                RailRoot(WalletRoute) {
-                  WalletScreen(koinViewModel(), onBack = { backStack.remove(WalletRoute) }, onCard = ::openCard)
-                }
-              }
-              entry<CardDetailRoute>(metadata = detailPane) { route ->
-                CardDetailScreen(
-                  koinViewModel(key = route.cardId) { parametersOf(route.cardId) },
-                  onBack = { backStack.remove(route) },
-                )
-              }
-              entry<HistoryRoute>(metadata = tabRoot) {
-                RailRoot(HistoryRoute) { HistoryScreen(koinViewModel(), onBack = { backStack.remove(HistoryRoute) }) }
-              }
-              entry<InsightsRoute>(metadata = tabRoot) {
-                RailRoot(InsightsRoute) {
-                  InsightsScreen(
-                    koinViewModel(),
-                    onBack = { backStack.remove(InsightsRoute) },
-                    onWhatIf = { if (backStack.lastOrNull() != WhatIfRoute) backStack.add(WhatIfRoute) },
-                    onCard = ::openCard,
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+        val width = this.maxWidth
+        val onboarding = backStack.lastOrNull() == OnboardingRoute
+        val rail = width >= 600.dp && !onboarding
+        val onTopTab = backStack.lastOrNull()?.let { key -> RailTab.entries.any { it.route == key } } == true
+        val bottomBar = !rail && !onboarding && onTopTab
+        val navChromeNow = rememberUpdatedState(rail || !onboarding)
+        val twoPane = width >= 840.dp
+        val strategies = remember(twoPane) { listOf(ListDetailStrategy(twoPane)) }
+        // A top-level tab root has no back arrow: the rail or bottom bar switches tabs directly.
+        @Composable
+        fun RailRoot(route: NavKey, content: @Composable () -> Unit) {
+          // Latch the last in-stack index: a route leaving the stack reads -1 while it animates out,
+          // and must keep the arrow it had (a tab swapped out had none; Settings -> Wallet popping had one).
+          val last = remember { IntArray(1) { backStack.indexOf(route) } }
+          backStack.indexOf(route).let { if (it >= 0) last[0] = it }
+          CompositionLocalProvider(LocalShowBack provides !(navChromeNow.value && last[0] == 1), content)
+        }
+        Column(
+          Modifier.fillMaxSize().appShortcuts(
+            enabled = !onboarding,
+            onEntry = {
+              selectTab(RailTab.HOME)
+              entry = it
+            },
+            onTab = ::selectTab,
+            onBack = ::back,
+          )
+        ) {
+        Row(Modifier.weight(1f).fillMaxWidth()) {
+        if (rail) AdaptiveRail(RailTab.of(backStack), expanded = width >= 1200.dp, onSelect = ::selectTab)
+        // Clip so the outgoing screen slides under, not over, the rail.
+        // On phones the floating tab bar overlays the page and slides away while a list scrolls down.
+        val tabBarScroll = FloatingToolbarDefaults.exitAlwaysScrollBehavior(FloatingToolbarExitDirection.Bottom)
+        val tabNow = RailTab.of(backStack)
+        LaunchedEffect(tabNow, bottomBar) { tabBarScroll.state.offset = 0f }
+        // Themed backdrop: during a tab fade-through the window background would show through.
+        val backdrop = Modifier.weight(1f).fillMaxSize().clipToBounds().background(MaterialTheme.colorScheme.background)
+        val contentModifier = if (bottomBar) backdrop.nestedScroll(tabBarScroll) else backdrop
+        Box(contentModifier) {
+        CompositionLocalProvider(LocalTabBarInset provides if (bottomBar) TabBarInset else 0.dp) {
+        val decoratedEntries =
+          rememberDecoratedNavEntries(
+            backStack = backStack,
+            entryDecorators =
+              listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+            entryProvider =
+              entryProvider<NavKey> {
+                entry<HomeRoute>(metadata = tabRoot) { HomeScreen(koinViewModel(), onQrText = ::open, onWallet = ::openWallet, onHistory = ::openHistory, onInsights = ::openInsights, entry = entry, onEntryHandled = { entry = null }) }
+                entry<RecommendRoute> { route ->
+                  RecommendScreen(
+                    viewModel = koinViewModel(key = route.raw) { parametersOf(route.raw) },
+                    onBack = { backStack.remove(route) },
+                    onWallet = ::openWallet,
+                    onQrText = { open(it) },
                   )
                 }
-              }
-              entry<WhatIfRoute>(metadata = listPane) {
-                WhatIfScreen(koinViewModel(), onBack = { backStack.remove(WhatIfRoute) }, onCard = ::openCard)
-              }
-              entry<SettingsRoute>(metadata = tabRoot) {
-                RailRoot(SettingsRoute) {
-                BackupSettings { backup ->
-                PayeeMemorySettings { payees ->
-                SurfaceSettings { surfaces ->
-                ReminderSettings { reminders ->
-                  TrackingSettings { tracking ->
-                    SettingsScreen(
+                entry<WalletRoute>(metadata = listPane + tabRoot) {
+                  RailRoot(WalletRoute) {
+                    WalletScreen(koinViewModel(), onBack = { backStack.remove(WalletRoute) }, onCard = ::openCard)
+                  }
+                }
+                entry<CardDetailRoute>(metadata = detailPane) { route ->
+                  CardDetailScreen(
+                    koinViewModel(key = route.cardId) { parametersOf(route.cardId) },
+                    onBack = { backStack.remove(route) },
+                  )
+                }
+                entry<HistoryRoute>(metadata = tabRoot) {
+                  RailRoot(HistoryRoute) { HistoryScreen(koinViewModel(), onBack = { backStack.remove(HistoryRoute) }) }
+                }
+                entry<InsightsRoute>(metadata = tabRoot) {
+                  RailRoot(InsightsRoute) {
+                    InsightsScreen(
                       koinViewModel(),
-                      onBack = { backStack.remove(SettingsRoute) },
-                      onEditWallet = ::openWallet,
-                      onRedoSetup = ::openOnboarding,
-                      extra = {
-                        tracking()
-                        reminders()
-                        surfaces()
-                        payees()
-                        backup()
-                      },
+                      onBack = { backStack.remove(InsightsRoute) },
+                      onWhatIf = { if (backStack.lastOrNull() != WhatIfRoute) backStack.add(WhatIfRoute) },
+                      onCard = ::openCard,
                     )
                   }
                 }
+                entry<WhatIfRoute>(metadata = listPane) {
+                  WhatIfScreen(koinViewModel(), onBack = { backStack.remove(WhatIfRoute) }, onCard = ::openCard)
                 }
+                entry<SettingsRoute>(metadata = tabRoot) {
+                  RailRoot(SettingsRoute) {
+                  BackupSettings { backup ->
+                  PayeeMemorySettings { payees ->
+                  SurfaceSettings { surfaces ->
+                  ReminderSettings { reminders ->
+                    TrackingSettings { tracking ->
+                      SettingsScreen(
+                        koinViewModel(),
+                        onBack = { backStack.remove(SettingsRoute) },
+                        onEditWallet = ::openWallet,
+                        onRedoSetup = ::openOnboarding,
+                        extra = {
+                          tracking()
+                          reminders()
+                          surfaces()
+                          payees()
+                          backup()
+                        },
+                      )
+                    }
+                  }
+                  }
+                  }
+                  }
+                  }
                 }
+                entry<OnboardingRoute> {
+                  OnboardingScreen(koinViewModel(), onDone = { backStack.remove(OnboardingRoute) })
                 }
-                }
-              }
-              entry<OnboardingRoute> {
-                OnboardingScreen(koinViewModel(), onDone = { backStack.remove(OnboardingRoute) })
-              }
-            },
+              },
+          )
+        val sceneState =
+          rememberSceneState(
+            entries = decoratedEntries,
+            sceneStrategies = strategies,
+            onBack = ::back,
+          )
+        val backEventState = rememberNavigationEventState(sceneState)
+        NavigationBackHandler(sceneState, backEventState, onBackCompleted = ::back)
+        // One state object for every back (edge swipe, back key, in-app button):
+        // swapping it mid-gesture stops the screen following the finger.
+        NavDisplay(
+          sceneState = sceneState,
+          navigationEventState = backEventState,
+          transitionSpec = motion.push,
+          popTransitionSpec = motion.pop,
+          predictivePopTransitionSpec = motion.predictivePop,
         )
-      val sceneState =
-        rememberSceneState(
-          entries = decoratedEntries,
-          sceneStrategies = strategies,
-          onBack = ::back,
-        )
-      val backEventState = rememberNavigationEventState(sceneState)
-      NavigationBackHandler(sceneState, backEventState, onBackCompleted = ::back)
-      // One state object for every back (edge swipe, back key, in-app button):
-      // swapping it mid-gesture stops the screen following the finger.
-      NavDisplay(
-        sceneState = sceneState,
-        navigationEventState = backEventState,
-        transitionSpec = motion.push,
-        popTransitionSpec = motion.pop,
-        predictivePopTransitionSpec = motion.predictivePop,
-      )
-      }
-      if (bottomBar) {
-        FloatingTabBar(tabNow, onSelect = ::selectTab, Modifier.align(Alignment.BottomCenter), tabBarScroll)
-      }
-      }
-      }
-      }
+        }
+        if (bottomBar) {
+          FloatingTabBar(tabNow, onSelect = ::selectTab, Modifier.align(Alignment.BottomCenter), tabBarScroll)
+        }
+        }
+        }
+        }
+        }
       }
     }
   }

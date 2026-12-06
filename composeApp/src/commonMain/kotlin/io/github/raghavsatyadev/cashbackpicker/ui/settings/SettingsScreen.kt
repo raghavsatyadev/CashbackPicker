@@ -76,6 +76,7 @@ fun SettingsContent(
   ) { padding ->
     LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 32.dp + LocalTabBarInset.current)) {
       item { Header(stringResource(Res.string.settings_look)) }
+      item { ThemePicker(state.themeMode, { onEvent(SettingsEvent.Theme(it)) }) }
       if (wallpaperColorsSupported) {
         item {
           SwitchRow(
