@@ -1,6 +1,9 @@
 // Baseline Profile + macrobenchmarks for :androidCMP's `benchmark` build type (Phase 9).
-// Generate: ANDROID_SERIAL=<emulator> ./gradlew :androidCMP:generateBaselineProfile
+// Generate (Gradle Managed Device, what CI runs): ./gradlew :androidCMP:generateBaselineProfile
+// Generate on an attached emulator instead: set `useConnectedDevices = true` below and ANDROID_SERIAL.
 // Measure:  ANDROID_SERIAL=<emulator> ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest
+import com.android.build.api.dsl.ManagedVirtualDevice
+
 plugins {
   alias(libs.plugins.android.test)
   alias(libs.plugins.baselineprofile)
@@ -26,6 +29,19 @@ android {
 
   targetProjectPath = ":androidCMP"
 
+  // A rootable AOSP image: macrobenchmark needs it, Google APIs / Play images are not rootable.
+  testOptions {
+    managedDevices {
+      allDevices {
+        create<ManagedVirtualDevice>("pixel6Api34") {
+          device = "Pixel 6"
+          apiLevel = 34
+          systemImageSource = "aosp"
+        }
+      }
+    }
+  }
+
   flavorDimensions += "isPlayStoreVersion"
   productFlavors {
     create("Prod") { dimension = "isPlayStoreVersion" }
@@ -33,8 +49,11 @@ android {
   }
 }
 
-// Uses whatever device ANDROID_SERIAL points at; no managed devices.
-baselineProfile { useConnectedDevices = true }
+// Profiles are generated on the Gradle Managed Device above, so CI needs no attached phone.
+baselineProfile {
+  useConnectedDevices = false
+  managedDevices += "pixel6Api34"
+}
 
 dependencies {
   implementation(libs.androidx.junit)

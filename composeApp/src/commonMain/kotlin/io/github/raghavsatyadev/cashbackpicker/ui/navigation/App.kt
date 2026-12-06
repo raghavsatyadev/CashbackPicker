@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
@@ -67,9 +68,13 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** Root of the app. The platform hands in its bridge; everything else is shared. */
+/**
+ * Root of the app. The platform hands in its bridge; everything else is shared.
+ * [onFirstContentLoaded] fires once the themed navigation host has drawn its first frame (Android
+ * reports it to the system as fully drawn).
+ */
 @Composable
-fun App(bridge: PlatformBridge, onDarkChange: (Boolean) -> Unit = {}) {
+fun App(bridge: PlatformBridge, onFirstContentLoaded: () -> Unit = {}, onDarkChange: (Boolean) -> Unit = {}) {
   val animations = remember(bridge) { bridge.animationsEnabled() }
   val settingsStore = koinInject<SettingsStore>()
   val settings by settingsStore.settings.collectAsState()
@@ -141,6 +146,10 @@ fun App(bridge: PlatformBridge, onDarkChange: (Boolean) -> Unit = {}) {
               else -> Unit
             }
           }
+        }
+        LaunchedEffect(Unit) {
+          withFrameNanos {}
+          onFirstContentLoaded()
         }
         BoxWithConstraints(Modifier.fillMaxSize()) {
         val width = this.maxWidth

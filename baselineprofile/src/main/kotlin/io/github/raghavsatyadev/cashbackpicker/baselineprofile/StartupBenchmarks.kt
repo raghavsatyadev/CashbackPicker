@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.cashbackpicker.baselineprofile
 import androidx.benchmark.macro.BaselineProfileMode
 import androidx.benchmark.macro.CompilationMode
 import androidx.benchmark.macro.FrameTimingMetric
+import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
@@ -11,7 +12,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Cold start with and without the profile, and frame time while the Lottie onboarding pages swipe. */
+/**
+ * Cold start (StartupTimingMetric) with and without the profile, and frame time (FrameTimingMetric)
+ * for the Lottie onboarding swipe and the three profiled journeys.
+ */
 @RunWith(AndroidJUnit4::class)
 class StartupBenchmarks {
   @get:Rule val rule = MacrobenchmarkRule()
@@ -32,6 +36,26 @@ class StartupBenchmarks {
     ) {
       coldStart()
       swipeOnboarding()
+    }
+
+  @Test fun homeAndWalletFrames() = frames { homeAndWalletScrollJourney() }
+
+  @Test fun paymentsFilterFrames() = frames { paymentsFilterJourney() }
+
+  @Test fun insightsAndSettingsFrames() = frames { insightsAndSettingsJourney() }
+
+  private fun frames(journey: MacrobenchmarkScope.() -> Unit) =
+    rule.measureRepeated(
+      packageName = targetPackage,
+      metrics = listOf(StartupTimingMetric(), FrameTimingMetric()),
+      compilationMode = CompilationMode.Partial(BaselineProfileMode.UseIfAvailable),
+      iterations = 5,
+      startupMode = StartupMode.COLD,
+      setupBlock = { pressHome() },
+    ) {
+      coldStart()
+      skipOnboardingIfShown()
+      journey()
     }
 
   private fun startup(mode: CompilationMode) =
