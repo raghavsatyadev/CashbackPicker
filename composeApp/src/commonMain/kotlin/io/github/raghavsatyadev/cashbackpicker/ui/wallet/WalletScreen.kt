@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -137,7 +139,7 @@ fun WalletContent(
       }
       items(state.ownedCards, key = { "owned-${it.id}" }) { card ->
         val owned = state.wallet.cards.first { it.cardId == card.id }
-        Box(Modifier.animateItem()) {
+        Box(Modifier.animateItem().sharedContainer(cardContainerKey(card.id))) {
           OwnedCardRow(
             title = card.name,
             card = card,

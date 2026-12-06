@@ -82,12 +82,18 @@ private fun slideMotion(): NavMotion {
   // Top screen slides off to the right, the one below drifts back from -1/4.
   fun reverse(spec: FiniteAnimationSpec<IntOffset>): ContentTransform =
     slideInHorizontally(spec) { -it / 4 } togetherWith slideOutHorizontally(spec) { it }
+  // A screen that grows out of a card does all its moving in its shared bounds; the scenes
+  // themselves hold still underneath, both ways, so back is the way in played in reverse.
+  val hold = EnterTransition.None togetherWith fadeOut(tween(DURATION), targetAlpha = 1f)
   return NavMotion(
     push = {
-      if (initialState.isTabRoot() && targetState.isTabRoot()) fadeThrough()
-      else slideInHorizontally(slide) { it } togetherWith slideOutHorizontally(slide) { -it / 4 }
+      when {
+        targetState.grows() -> hold
+        initialState.isTabRoot() && targetState.isTabRoot() -> fadeThrough()
+        else -> slideInHorizontally(slide) { it } togetherWith slideOutHorizontally(slide) { -it / 4 }
+      }
     },
-    pop = { reverse(slide) },
-    predictivePop = { reverse(slide) },
+    pop = { if (initialState.grows()) hold else reverse(slide) },
+    predictivePop = { if (initialState.grows()) hold else reverse(slide) },
   )
 }

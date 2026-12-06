@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -38,6 +39,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.NavigationBackHandler
 import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
@@ -199,14 +201,20 @@ fun App(bridge: PlatformBridge, onDarkChange: (Boolean) -> Unit = {}) {
                 }
                 entry<WalletRoute>(metadata = listPane + tabRoot) {
                   RailRoot(WalletRoute) {
-                    WalletScreen(koinViewModel(), onBack = { backStack.remove(WalletRoute) }, onCard = ::openCard)
+                    CompositionLocalProvider(LocalEntryVisibilityScope provides LocalNavAnimatedContentScope.current) {
+                      WalletScreen(koinViewModel(), onBack = { backStack.remove(WalletRoute) }, onCard = ::openCard)
+                    }
                   }
                 }
-                entry<CardDetailRoute>(metadata = detailPane) { route ->
-                  CardDetailScreen(
-                    koinViewModel(key = route.cardId) { parametersOf(route.cardId) },
-                    onBack = { backStack.remove(route) },
-                  )
+                entry<CardDetailRoute>(metadata = detailPane + growsFromCard) { route ->
+                  CompositionLocalProvider(LocalEntryVisibilityScope provides LocalNavAnimatedContentScope.current) {
+                    Box(Modifier.sharedContainer(cardContainerKey(route.cardId), fullScreen = true)) {
+                      CardDetailScreen(
+                        koinViewModel(key = route.cardId) { parametersOf(route.cardId) },
+                        onBack = { backStack.remove(route) },
+                      )
+                    }
+                  }
                 }
                 entry<HistoryRoute>(metadata = tabRoot) {
                   RailRoot(HistoryRoute) { HistoryScreen(koinViewModel(), onBack = { backStack.remove(HistoryRoute) }) }
@@ -266,13 +274,18 @@ fun App(bridge: PlatformBridge, onDarkChange: (Boolean) -> Unit = {}) {
         NavigationBackHandler(sceneState, backEventState, onBackCompleted = ::back)
         // One state object for every back (edge swipe, back key, in-app button):
         // swapping it mid-gesture stops the screen following the finger.
-        NavDisplay(
-          sceneState = sceneState,
-          navigationEventState = backEventState,
-          transitionSpec = motion.push,
-          popTransitionSpec = motion.pop,
-          predictivePopTransitionSpec = motion.predictivePop,
-        )
+        // Shared bounds only on one pane: in two panes the card and its detail sit side by side.
+        SharedTransitionLayout {
+          CompositionLocalProvider(LocalSharedTransitionScope provides if (twoPane) null else this) {
+            NavDisplay(
+              sceneState = sceneState,
+              navigationEventState = backEventState,
+              transitionSpec = motion.push,
+              popTransitionSpec = motion.pop,
+              predictivePopTransitionSpec = motion.predictivePop,
+            )
+          }
+        }
         }
         if (bottomBar) {
           FloatingTabBar(tabNow, onSelect = ::selectTab, Modifier.align(Alignment.BottomCenter), tabBarScroll)
