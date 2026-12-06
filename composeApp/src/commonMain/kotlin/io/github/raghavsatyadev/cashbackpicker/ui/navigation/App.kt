@@ -39,8 +39,6 @@ import androidx.navigation3.scene.NavigationBackHandler
 import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.NavDisplay
-import androidx.navigationevent.NavigationEvent
-import androidx.navigationevent.NavigationEventTransitionState
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.OnboardingScreen
@@ -259,16 +257,12 @@ fun App(bridge: PlatformBridge) {
           onBack = ::back,
         )
       val backEventState = rememberNavigationEventState(sceneState)
-      val idleNavEventState = rememberNavigationEventState(sceneState)
       NavigationBackHandler(sceneState, backEventState, onBackCompleted = ::back)
-      val isEdgeSwipe =
-        (backEventState.transitionState as? NavigationEventTransitionState.InProgress)
-          ?.latestEvent
-          ?.swipeEdge
-          ?.let { it != NavigationEvent.EDGE_NONE } == true
+      // One state object for every back (edge swipe, back key, in-app button):
+      // swapping it mid-gesture stops the screen following the finger.
       NavDisplay(
         sceneState = sceneState,
-        navigationEventState = if (isEdgeSwipe) backEventState else idleNavEventState,
+        navigationEventState = backEventState,
         transitionSpec = motion.push,
         popTransitionSpec = motion.pop,
         predictivePopTransitionSpec = motion.predictivePop,
