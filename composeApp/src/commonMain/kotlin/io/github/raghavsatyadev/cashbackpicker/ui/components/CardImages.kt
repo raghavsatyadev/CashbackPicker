@@ -14,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -44,17 +46,32 @@ internal fun CardImage(
   sheen: Boolean,
   last4: String?,
   peekHeight: Dp?,
+  bordered: Boolean = true,
+  shadowElevation: Dp = 0.dp,
 ) {
   val painter = painterResource(image)
   val shape = MaterialTheme.shapes.medium
   val outline = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+  val borderMod = if (bordered) Modifier.border(1.dp, outline, shape) else Modifier
+  val shadowMod =
+    if (shadowElevation > 0.dp) {
+      Modifier.graphicsLayer {
+        this.shadowElevation = shadowElevation.toPx()
+        this.shape = shape
+        clip = false
+        ambientShadowColor = Color.Black
+        spotShadowColor = Color.Black
+      }
+    } else {
+      Modifier
+    }
   if (peekHeight != null) {
     Image(
       painter,
       contentDescription = name,
       contentScale = ContentScale.Crop,
       alignment = Alignment.TopCenter,
-      modifier = modifier.width(width).height(peekHeight).clip(shape).border(1.dp, outline, shape),
+      modifier = modifier.width(width).height(peekHeight).then(shadowMod).clip(shape).then(borderMod),
     )
     return
   }
@@ -75,8 +92,9 @@ internal fun CardImage(
         modifier =
           (if (portrait) Modifier.height(width) else Modifier.width(width))
             .aspectRatio(aspect)
+            .then(shadowMod)
             .clip(shape)
-            .border(1.dp, outline, shape)
+            .then(borderMod)
             .then(if (sheen) Modifier.sheen() else Modifier),
       )
     }

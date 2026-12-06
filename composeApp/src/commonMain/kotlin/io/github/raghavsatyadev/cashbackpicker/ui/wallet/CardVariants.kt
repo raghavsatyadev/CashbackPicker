@@ -57,6 +57,7 @@ internal fun GroupedCardRow(
   var picked by rememberSaveable(shown.group ?: shown.id) { mutableStateOf(shown.id) }
   val currentId = owned?.cardId ?: picked
   val card = variants.firstOrNull { it.id == currentId } ?: shown
+  val hasVariants = group != null && variants.size > 1
   CardRow(
     card = card,
     owned = owned,
@@ -66,8 +67,9 @@ internal fun GroupedCardRow(
     onDetails = onDetails,
     onEdit = onEdit,
     title = group?.name ?: card.name,
+    hasVariants = hasVariants,
     variants = {
-      if (group != null && variants.size > 1) {
+      if (hasVariants) {
         VariantPicker(group.kind, variants, card.id) { to ->
           if (owned != null) onEvent(WalletEvent.SelectVariant(owned.cardId, to)) else picked = to
         }

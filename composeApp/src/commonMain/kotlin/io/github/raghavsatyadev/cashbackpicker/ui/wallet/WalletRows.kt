@@ -55,16 +55,14 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.rules.PayApp
 import io.github.raghavsatyadev.cashbackpicker.rules.Source
-import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
-import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A catalog card. Cards with known rules show the rate worked out from them (and yearly progress
- * when owned); only cards without rules ask for the user's own rate.
+ * A catalog card. Uses [WalletCardTile] (ambient stage banner on top, full-width title + expressive
+ * Add/Added button below); tapping the tile opens card details.
  */
 @Composable
 internal fun CardRow(
@@ -76,28 +74,22 @@ internal fun CardRow(
   onDetails: (String) -> Unit = {},
   onEdit: (String) -> Unit = {},
   title: String = card.name,
+  hasVariants: Boolean = false,
   variants: @Composable () -> Unit = {},
 ) {
+  val (headline, baseExtra) = rateParts(card, spent)
   val badge = if (card.custom) stringResource(Res.string.custom_badge) else null
-  ToggleTile(
+  val stageSubtitle = listOfNotNull(card.issuer, badge, baseExtra).joinToString(" · ")
+  WalletCardTile(
+    card = card,
     title = title,
-    subtitle = listOfNotNull(card.issuer, badge, rateSummary(card, spent)).joinToString(" · "),
-    checked = owned != null,
-    onToggle = { onEvent(WalletEvent.ToggleCard(card.id)) },
+    rateHeadline = headline,
+    stageSubtitle = stageSubtitle,
+    owned = owned != null,
     source = card.source,
-    onSource = onSource,
+    onToggle = { onEvent(WalletEvent.ToggleCard(card.id)) },
     onDetails = { onDetails(card.id) },
-    leading = {
-      CardArt(
-        card.name,
-        card.issuer,
-        card.network,
-        card.artColor,
-        size = CardArtSize.S,
-        sheen = owned != null,
-        cardId = card.id,
-      )
-    },
+    hasExtra = hasVariants || card.custom || owned != null,
   ) {
     variants()
     if (card.custom) {
@@ -106,7 +98,7 @@ internal fun CardRow(
         Text(stringResource(Res.string.custom_edit))
       }
     }
-    if (owned == null) return@ToggleTile
+    if (owned == null) return@WalletCardTile
     if (card.upiRules.isEmpty()) {
       RateField(Res.string.wallet_own_rate, owned.userRatePercent) { onEvent(WalletEvent.CardRate(card.id, it)) }
     }
@@ -129,15 +121,23 @@ internal fun CardRow(
   }
 }
 
-/** "2% back on UPI · up to 5%": the everyday rate at this year's spend, and the best any rule pays. */
+/**
+ * Splits a card's rate into a punchy marigold headline pill (`"Up to 5%"` or `"2% on UPI"`) and an
+ * optional base-rate suffix (`"1.5% on UPI"`) shown next to the bank issuer on the stage.
+ */
 @Composable
-private fun rateSummary(card: CardProduct, spent: Double): String? {
-  if (card.upiRules.isEmpty()) return null
+private fun rateParts(card: CardProduct, spent: Double): Pair<String?, String?> {
+  if (card.upiRules.isEmpty()) return null to null
   val general = card.upiRules.filter { it.categories.isEmpty() }.maxOfOrNull { Milestones.tierRate(it, spent) }
   val top = card.upiRules.maxOf { r -> maxOf(r.ratePercent, r.tiers.maxOfOrNull { it.ratePercent } ?: 0.0) }
   val base = general ?: card.upiRules.minOf { it.ratePercent }
-  val line = stringResource(Res.string.wallet_auto_rate, formatRate(base))
-  return if (top > base) line + " · " + stringResource(Res.string.wallet_auto_rate_up_to, formatRate(top)) else line
+  val baseLine = stringResource(Res.string.wallet_auto_rate, formatRate(base))
+  return if (top > base) {
+    val upTo = stringResource(Res.string.wallet_auto_rate_up_to, formatRate(top))
+    upTo.replaceFirstChar { it.uppercase() } to baseLine
+  } else {
+    baseLine to null
+  }
 }
 
 @Composable

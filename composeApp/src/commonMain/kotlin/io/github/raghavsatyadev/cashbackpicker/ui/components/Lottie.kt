@@ -1,14 +1,19 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ripple
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,7 +32,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -39,8 +46,11 @@ import io.github.alexzhirkevich.compottie.rememberLottieAnimatable
 import io.github.alexzhirkevich.compottie.rememberLottieComposition
 import io.github.alexzhirkevich.compottie.rememberLottiePainter
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.home_scan
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import org.jetbrains.compose.resources.stringResource
 
 /** Paths of the generated animations (see `tools/lottie/gen.py`). */
 object LottieFiles {
@@ -151,12 +161,40 @@ fun rememberBundledLottie(path: String): LottieComposition? =
  * instead of an empty box.
  */
 @Composable
-fun ScanHero(modifier: Modifier = Modifier) {
+fun ScanHero(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
   val inspection = LocalInspectionMode.current
   val composition = if (inspection) null else rememberBundledLottie(LottieFiles.SCAN_HERO)
   val enabled = LocalAnimationsEnabled.current
+  val haptics = rememberAppHaptics()
+  val interaction = remember { MutableInteractionSource() }
+  val pressed by interaction.collectIsPressedAsState()
+  val scale by
+    animateFloatAsState(
+      targetValue = if (onClick != null && pressed && enabled) 0.93f else 1f,
+      animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+      label = "scan-hero-press",
+    )
+  val haloShape = MaterialShapes.Cookie9Sided.toShape()
+  val scanLabel = stringResource(Res.string.home_scan)
+  val interactive =
+    if (onClick == null) Modifier
+    else
+      Modifier.graphicsLayer {
+          scaleX = scale
+          scaleY = scale
+        }
+        .clip(haloShape)
+        .clickable(
+          interactionSource = interaction,
+          indication = ripple(),
+          role = Role.Button,
+          onClickLabel = scanLabel,
+        ) {
+          haptics.tick()
+          onClick()
+        }
 
-  Box(modifier = modifier, contentAlignment = Alignment.Center) {
+  Box(modifier = modifier.then(interactive), contentAlignment = Alignment.Center) {
     ScanHeroHalo(showStaticEmblem = inspection || composition == null)
     if (composition != null) {
       val animatable = rememberLottieAnimatable()

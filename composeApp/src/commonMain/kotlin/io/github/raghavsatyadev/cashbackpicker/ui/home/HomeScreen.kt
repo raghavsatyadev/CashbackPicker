@@ -206,7 +206,7 @@ fun HomeContent(
           horizontalAlignment = Alignment.CenterHorizontally,
           modifier = Modifier.fillMaxWidth(),
         ) {
-          ScanHero(Modifier.size(200.dp))
+          ScanHero(Modifier.size(200.dp), onClick = onScan)
           Text(
             stringResource(Res.string.home_tagline),
             style = MaterialTheme.typography.titleMedium,

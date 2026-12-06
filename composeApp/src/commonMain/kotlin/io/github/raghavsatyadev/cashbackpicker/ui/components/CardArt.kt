@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -68,15 +69,17 @@ fun CardArt(
   last4: String? = null,
   peekHeight: Dp? = null,
   cardId: String? = null,
+  bordered: Boolean = true,
+  shadowElevation: Dp = 0.dp,
 ) {
   if (size != CardArtSize.L) {
-    CardFace(name, issuer, network, artColor, modifier, size.width, compact = true, wave = size != CardArtSize.S, sheen = sheen, last4 = last4, peekHeight = peekHeight, cardId = cardId)
+    CardFace(name, issuer, network, artColor, modifier, size.width, compact = true, wave = size != CardArtSize.S, sheen = sheen, last4 = last4, peekHeight = peekHeight, cardId = cardId, bordered = bordered, shadowElevation = shadowElevation)
     return
   }
   BoxWithConstraints(modifier) {
     // With no width limit from the parent, L keeps its reference width instead of going infinite.
     val width = if (maxWidth == Dp.Infinity) size.width else maxWidth
-    CardFace(name, issuer, network, artColor, Modifier, width, compact = false, wave = true, sheen = sheen, last4 = last4, peekHeight = peekHeight, cardId = cardId)
+    CardFace(name, issuer, network, artColor, Modifier, width, compact = false, wave = true, sheen = sheen, last4 = last4, peekHeight = peekHeight, cardId = cardId, bordered = bordered, shadowElevation = shadowElevation)
   }
 }
 
@@ -94,10 +97,12 @@ private fun CardFace(
   last4: String?,
   peekHeight: Dp?,
   cardId: String?,
+  bordered: Boolean,
+  shadowElevation: Dp,
 ) {
   val image = CardImages.forId(cardId)
   if (image != null) {
-    CardImage(image, name, modifier, width, sheen, last4.takeUnless { compact }, peekHeight)
+    CardImage(image, name, modifier, width, sheen, last4.takeUnless { compact }, peekHeight, bordered, shadowElevation)
     return
   }
   val base = remember(artColor, issuer) { Color(ArtColors.forCard(artColor, issuer).toInt()) }
@@ -109,17 +114,31 @@ private fun CardFace(
   val warmHigh = remember(base) { base.shiftHueLuminance(hueDeltaDegrees = 14f, lightnessDelta = 0.04f) }
   val deepLow = remember(base) { base.shiftHueLuminance(hueDeltaDegrees = -14f, lightnessDelta = -0.14f) }
 
+  val shadowMod =
+    if (shadowElevation > 0.dp) {
+      Modifier.graphicsLayer {
+        this.shadowElevation = shadowElevation.toPx()
+        this.shape = shape
+        clip = false
+        ambientShadowColor = Color.Black
+        spotShadowColor = Color.Black
+      }
+    } else {
+      Modifier
+    }
+
   Box(
     modifier
       .width(width)
       .then(
         if (peekHeight != null) Modifier.height(peekHeight) else Modifier.aspectRatio(CARD_ASPECT)
       )
+      .then(shadowMod)
       .clip(shape)
       .background(
         Brush.linearGradient(colors = listOf(warmHigh, base.darken(0.82f), deepLow.darken(0.68f)))
       )
-      .border(width = 1.dp, color = ink.copy(alpha = 0.16f), shape = shape)
+      .then(if (bordered) Modifier.border(width = 1.dp, color = ink.copy(alpha = 0.16f), shape = shape) else Modifier)
       .then(if (sheen) Modifier.sheen() else Modifier)
   ) {
     // Translucent "1 + 1 = 3" hue-shifted geometry + engraved Guilloché security contours
