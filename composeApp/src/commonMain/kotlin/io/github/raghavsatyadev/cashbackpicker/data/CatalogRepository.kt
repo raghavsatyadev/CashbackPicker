@@ -48,6 +48,9 @@ class CatalogRepository(
   /** Changes from the last accepted download; null once seen. */
   val pendingDiff: StateFlow<CatalogDiff?> = diffSlot.flow
 
+  /** The catalogue already loaded in memory (with custom cards), or null before first load. */
+  fun currentCatalog(): Catalog? = current.value?.withCustom(wallet.value.customCards)
+
   /** The catalogue now (with the user's cards), then again on each newer download or card edit. */
   val catalogs: Flow<Catalog> = flow {
     raw()

@@ -99,9 +99,10 @@ fun CashbackTheme(
 
 /**
  * Tames MaterialKolor `PaletteStyle.Expressive` pitfalls:
- * - Clamps light canvas to calm warm ivory (`#FAF9F6`) instead of clinical cool tint.
+ * - Clamps light canvas to calm warm ivory (`#FAF9F6`) with soft charcoal ink (`#1A1B22`).
  * - Steps dark dusk surfaces smoothly (`#13141D`, lowest `#0E0F17` instead of `#000000` pits unless
- *   [amoled] is enabled).
+ *   [amoled] is enabled) and softens dark foreground ink to `#E6E5EE` / `#B8B6C8` to eliminate pure
+ *   `#FFFFFF` small-text halation while keeping >6:1–14:1 contrast across every container step.
  * - Guarantees non-olive slate-violet secondary containers and high-contrast marigold reward ink.
  */
 private fun ColorScheme.harmonizeSurfaces(dark: Boolean, amoled: Boolean): ColorScheme =
@@ -116,7 +117,12 @@ private fun ColorScheme.harmonizeSurfaces(dark: Boolean, amoled: Boolean): Color
       tertiaryContainer = Color(0xFF4F3800),
       onTertiaryContainer = Color(0xFFFFE094),
       background = if (amoled) Color(0xFF000000) else Color(0xFF13141D),
+      onBackground = Color(0xFFE6E5EE),
       surface = if (amoled) Color(0xFF000000) else Color(0xFF13141D),
+      onSurface = Color(0xFFE6E5EE),
+      onSurfaceVariant = Color(0xFFB8B6C8),
+      outline = Color(0xFF8B899C),
+      outlineVariant = Color(0xFF3E4155),
       surfaceDim = if (amoled) Color(0xFF000000) else Color(0xFF13141D),
       surfaceContainerLowest = if (amoled) Color(0xFF000000) else Color(0xFF0E0F17),
       surfaceContainerLow = Color(0xFF191B26),
@@ -136,7 +142,12 @@ private fun ColorScheme.harmonizeSurfaces(dark: Boolean, amoled: Boolean): Color
       tertiaryContainer = Color(0xFFFFE094),
       onTertiaryContainer = Color(0xFF2A1B00),
       background = Color(0xFFFAF9F6),
+      onBackground = Color(0xFF1A1B22),
       surface = Color(0xFFFAF9F6),
+      onSurface = Color(0xFF1A1B22),
+      onSurfaceVariant = Color(0xFF4A4B57),
+      outline = Color(0xFF767683),
+      outlineVariant = Color(0xFFD2D0C8),
       surfaceBright = Color(0xFFFAF9F6),
       surfaceContainerLowest = Color(0xFFFFFFFF),
       surfaceContainerLow = Color(0xFFF4F2ED),

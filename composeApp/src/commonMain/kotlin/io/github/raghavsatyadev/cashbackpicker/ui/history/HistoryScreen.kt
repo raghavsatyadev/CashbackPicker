@@ -38,8 +38,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_body
 import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_title
 import io.github.raghavsatyadev.cashbackpicker.resources.history_deleted
 import io.github.raghavsatyadev.cashbackpicker.resources.history_summary
-import io.github.raghavsatyadev.cashbackpicker.resources.history_undo
 import io.github.raghavsatyadev.cashbackpicker.resources.history_title
+import io.github.raghavsatyadev.cashbackpicker.resources.history_undo
+import io.github.raghavsatyadev.cashbackpicker.resources.home_scan
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
@@ -54,16 +55,22 @@ import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.SortChip
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ToggleChip
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.label
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
+import androidx.compose.ui.unit.IntOffset
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun HistoryScreen(viewModel: HistoryViewModel, onBack: () -> Unit) {
+fun HistoryScreen(
+  viewModel: HistoryViewModel,
+  onBack: () -> Unit,
+  onScan: (() -> Unit)? = null,
+) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val snackbar = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
@@ -80,6 +87,7 @@ fun HistoryScreen(viewModel: HistoryViewModel, onBack: () -> Unit) {
       }
     },
     onBack = onBack,
+    onScan = onScan,
   )
 }
 
@@ -90,9 +98,12 @@ fun HistoryContent(
   onBack: () -> Unit,
   onDelete: (LoggedPayment) -> Unit = {},
   snackbar: SnackbarHostState = remember { SnackbarHostState() },
+  onScan: (() -> Unit)? = null,
 ) {
   val q = state.query
   val days = remember(state.payments, q.sort) { if (q.sort.groupsByDay()) paymentDays(state.payments) else emptyList() }
+  val itemFade = AppMotion.effects<Float>()
+  val itemPlace = AppMotion.spatial<IntOffset>()
   Scaffold(
     snackbarHost = { SnackbarHost(snackbar) },
     topBar = {
@@ -118,6 +129,8 @@ fun HistoryContent(
             lottie = LottieFiles.EMPTY_HISTORY,
             title = stringResource(Res.string.empty_history_title),
             body = stringResource(Res.string.empty_history_body),
+            action = if (onScan != null) stringResource(Res.string.home_scan) else null,
+            onAction = { onScan?.invoke() },
             modifier = Modifier.padding(vertical = 24.dp),
           )
         }
@@ -152,12 +165,22 @@ fun HistoryContent(
         days.forEach { day ->
           stickyHeader(key = "day-${day.label}") { DayHeader(day.label) }
           items(day.payments, key = { it.id }) { p ->
-            SwipePaymentRow(p, state.names, onDelete, Modifier.animateItem().staggerIn(0))
+            SwipePaymentRow(
+              p,
+              state.names,
+              onDelete,
+              Modifier.animateItem(fadeInSpec = itemFade, placementSpec = itemPlace, fadeOutSpec = itemFade),
+            )
           }
         }
       } else {
         items(state.payments, key = { it.id }) { p ->
-          SwipePaymentRow(p, state.names, onDelete, Modifier.animateItem().staggerIn(0))
+          SwipePaymentRow(
+            p,
+            state.names,
+            onDelete,
+            Modifier.animateItem(fadeInSpec = itemFade, placementSpec = itemPlace, fadeOutSpec = itemFade),
+          )
         }
       }
     }
@@ -184,7 +207,7 @@ private fun HistoryDarkPreview() {
 @Composable
 private fun HistoryEmptyPreview() {
   PreviewHost(dark = false) {
-    HistoryContent(state = HistoryUiState(hasAny = false), onQuery = {}, onBack = {})
+    HistoryContent(state = HistoryUiState(hasAny = false), onQuery = {}, onBack = {}, onScan = {})
   }
 }
 
@@ -204,6 +227,8 @@ private fun FundingChip(funding: Funding, label: String, q: HistoryQuery, onQuer
 
 @Composable
 private fun Summary(state: HistoryUiState) {
+  val animatedSpent by animateCountUp(state.totalSpent, durationMs = 450)
+  val animatedEarned by animateCountUp(state.totalEarned, durationMs = 450)
   Surface(
     color = MaterialTheme.colorScheme.primaryContainer,
     shape = MaterialTheme.shapes.extraLarge,
@@ -214,15 +239,15 @@ private fun Summary(state: HistoryUiState) {
         stringResource(
           Res.string.history_summary,
           state.payments.size.toString(),
-          formatRupees(state.totalSpent, paise = false),
+          formatRupees(animatedSpent.toDouble(), paise = false),
         ),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
         modifier = Modifier.weight(1f),
       )
       Text(
-        "+" + formatRupees(state.totalEarned),
+        "+" + formatRupees(animatedEarned.toDouble()),
         Modifier.spokenAs("+" + rememberRupeeSpeech().speak(state.totalEarned)),
-        style = MaterialTheme.typography.titleLarge,
+        style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onPrimaryContainer,
       )

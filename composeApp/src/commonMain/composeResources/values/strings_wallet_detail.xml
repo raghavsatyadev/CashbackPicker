@@ -2,6 +2,7 @@
 <resources>
   <string name="wallet_your_cards">Your cards</string>
   <string name="wallet_your_cards_empty">No cards yet. Add the ones you hold under Add more cards. Each gets its own page with rules and this year's progress.</string>
+  <string name="wallet_browse_cards">Browse RuPay cards</string>
   <string name="wallet_add_more">Add more cards (%1$d)</string>
   <string name="wallet_add">Add</string>
   <string name="wallet_added">Added</string>

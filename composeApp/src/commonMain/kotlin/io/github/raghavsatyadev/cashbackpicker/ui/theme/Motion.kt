@@ -41,13 +41,14 @@ object AppMotion {
 }
 
 /**
- * Counts from 0 up to [target] once [start] is true; the rupee figure in the celebration. With
- * animations off it shows the final value straight away.
+ * Counts smoothly from 0 up to [target] on mount, and rolls smoothly from the current displayed
+ * figure whenever [target] changes (never resetting back to 0 mid-session). With animations off it
+ * shows the final value straight away.
  */
 @Composable
 fun animateCountUp(target: Double, start: Boolean = true, durationMs: Int = 900): State<Float> {
   val enabled = LocalAnimationsEnabled.current
-  val anim = remember(target) { Animatable(if (enabled) 0f else target.toFloat()) }
+  val anim = remember { Animatable(if (enabled) 0f else target.toFloat()) }
   LaunchedEffect(target, start, enabled) {
     if (!start) return@LaunchedEffect
     if (!enabled) anim.snapTo(target.toFloat())
@@ -74,9 +75,9 @@ fun Modifier.staggerIn(index: Int): Modifier {
     offset.animateTo(0f, spatial)
   }
   return graphicsLayer {
-    this.alpha = alpha.value
+    this.alpha = alpha.value.coerceIn(0f, 1f)
     translationY = offset.value * 32f * density
-    val s = 0.96f + 0.04f * (1f - offset.value)
+    val s = (0.96f + 0.04f * (1f - offset.value)).coerceIn(0.92f, 1.02f)
     scaleX = s
     scaleY = s
   }

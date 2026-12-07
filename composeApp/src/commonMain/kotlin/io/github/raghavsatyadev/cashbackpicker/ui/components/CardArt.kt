@@ -1,10 +1,8 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.components
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,8 +10,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,9 +20,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,6 +37,9 @@ import kotlin.math.abs
 
 /** ID-1 card proportions (85.6 × 53.98 mm). */
 const val CARD_ASPECT = 1.586f
+
+/** Soft off-white ink on virtual card faces to avoid pure `#FFF` halation on small labels. */
+private val CardInk = Color(0xFFF3F3F7)
 
 /**
  * The three card sizes. [S] (72 dp) and [M] (104 dp) are for rows, chips and pickers, and show the
@@ -72,15 +75,36 @@ fun CardArt(
   bordered: Boolean = true,
   shadowElevation: Dp = 0.dp,
 ) {
-  if (size != CardArtSize.L) {
-    CardFace(name, issuer, network, artColor, modifier, size.width, compact = true, wave = size != CardArtSize.S, sheen = sheen, last4 = last4, peekHeight = peekHeight, cardId = cardId, bordered = bordered, shadowElevation = shadowElevation)
-    return
-  }
-  BoxWithConstraints(modifier) {
-    // With no width limit from the parent, L keeps its reference width instead of going infinite.
-    val width = if (maxWidth == Dp.Infinity) size.width else maxWidth
-    CardFace(name, issuer, network, artColor, Modifier, width, compact = false, wave = true, sheen = sheen, last4 = last4, peekHeight = peekHeight, cardId = cardId, bordered = bordered, shadowElevation = shadowElevation)
-  }
+  val sizedModifier =
+    if (size != CardArtSize.L) modifier.width(size.width)
+    else modifier.cardSlotWidth(size.width)
+  CardFace(
+    name = name,
+    issuer = issuer,
+    network = network,
+    artColor = artColor,
+    modifier = sizedModifier,
+    compact = size != CardArtSize.L,
+    wave = size != CardArtSize.S,
+    sheen = sheen,
+    last4 = last4,
+    peekHeight = peekHeight,
+    cardId = cardId,
+    bordered = bordered,
+    shadowElevation = shadowElevation,
+  )
+}
+
+/**
+ * Fills the parent's bounded max width (or falls back to [fallback] when unconstrained) without
+ * `BoxWithConstraints` subcomposition, keeping scroll and `SharedTransitionLayout` lookahead smooth.
+ */
+private fun Modifier.cardSlotWidth(fallback: Dp): Modifier = layout { measurable, constraints ->
+  val targetW =
+    if (constraints.hasBoundedWidth) constraints.maxWidth
+    else fallback.roundToPx().coerceIn(constraints.minWidth, constraints.maxWidth)
+  val placeable = measurable.measure(constraints.copy(minWidth = targetW, maxWidth = targetW))
+  layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
 }
 
 @Composable
@@ -90,7 +114,6 @@ private fun CardFace(
   network: String,
   artColor: String?,
   modifier: Modifier,
-  width: Dp,
   compact: Boolean,
   wave: Boolean,
   sheen: Boolean,
@@ -102,17 +125,38 @@ private fun CardFace(
 ) {
   val image = CardImages.forId(cardId)
   if (image != null) {
-    CardImage(image, name, modifier, width, sheen, last4.takeUnless { compact }, peekHeight, bordered, shadowElevation)
+    CardImage(
+      image = image,
+      name = name,
+      modifier = modifier,
+      sheen = sheen,
+      last4 = last4.takeUnless { compact },
+      peekHeight = peekHeight,
+      cardId = cardId,
+      bordered = bordered,
+      shadowElevation = shadowElevation,
+    )
     return
   }
   val base = remember(artColor, issuer) { Color(ArtColors.forCard(artColor, issuer).toInt()) }
-  // White text is checked against `base` (>= 4.5:1) in ArtColorsTest; gradient only darkens.
-  val ink = Color.White
+  val ink = CardInk
   val shape = MaterialTheme.shapes.medium
   val patternSeed = remember(issuer, name) { abs((issuer + ":" + name).hashCode()) }
 
-  val warmHigh = remember(base) { base.shiftHueLuminance(hueDeltaDegrees = 14f, lightnessDelta = 0.04f) }
-  val deepLow = remember(base) { base.shiftHueLuminance(hueDeltaDegrees = -14f, lightnessDelta = -0.14f) }
+  val backgroundBrush =
+    remember(base) {
+      val warmHigh = base.shiftHueLuminance(hueDeltaDegrees = 14f, lightnessDelta = 0.04f)
+      val deepLow = base.shiftHueLuminance(hueDeltaDegrees = -14f, lightnessDelta = -0.14f)
+      Brush.linearGradient(colors = listOf(warmHigh, base.darken(0.82f), deepLow.darken(0.68f)))
+    }
+  val warmLobe =
+    remember(base) {
+      base.shiftHueLuminance(hueDeltaDegrees = 18f, lightnessDelta = 0.14f, saturationDelta = 0.08f)
+    }
+  val coolLobe =
+    remember(base) {
+      base.shiftHueLuminance(hueDeltaDegrees = -16f, lightnessDelta = 0.10f, saturationDelta = 0.06f)
+    }
 
   val shadowMod =
     if (shadowElevation > 0.dp) {
@@ -129,23 +173,25 @@ private fun CardFace(
 
   Box(
     modifier
-      .width(width)
       .then(
         if (peekHeight != null) Modifier.height(peekHeight) else Modifier.aspectRatio(CARD_ASPECT)
       )
       .then(shadowMod)
       .clip(shape)
-      .background(
-        Brush.linearGradient(colors = listOf(warmHigh, base.darken(0.82f), deepLow.darken(0.68f)))
-      )
+      .background(backgroundBrush)
       .then(if (bordered) Modifier.border(width = 1.dp, color = ink.copy(alpha = 0.16f), shape = shape) else Modifier)
       .then(if (sheen) Modifier.sheen() else Modifier)
   ) {
-    // Translucent "1 + 1 = 3" hue-shifted geometry + engraved Guilloché security contours
-    Canvas(Modifier.fillMaxSize()) {
-      drawLuminousCardLayers(seed = patternSeed, base = base)
-      drawGuillocheContours(seed = patternSeed, compact = compact, ink = ink)
-    }
+    // Cached translucent "1 + 1 = 3" hue-shifted geometry + engraved Guilloché security contours
+    Spacer(
+      Modifier.fillMaxSize().drawWithCache {
+        val layer = buildCachedCardLayers(patternSeed, warmLobe, coolLobe, size)
+        onDrawBehind {
+          drawCachedLuminousLayers(layer)
+          drawGuillocheContours(seed = patternSeed, compact = compact, ink = ink)
+        }
+      }
+    )
 
     Column(Modifier.fillMaxSize().padding(if (compact) 8.dp else 14.dp)) {
       Row(

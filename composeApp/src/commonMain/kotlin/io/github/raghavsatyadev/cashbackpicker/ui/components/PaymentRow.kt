@@ -55,11 +55,18 @@ fun PaymentRow(p: LoggedPayment, names: Map<String, String>, modifier: Modifier 
     modifier = modifier,
     leadingContent = { CategoryIcon(p.category) },
     headlineContent = { Text(p.payeeName ?: p.payeeVpa, maxLines = 1) },
-    supportingContent = { Text("${IndiaTime.dayLabel(p.atEpochMs)} · ${formatRupees(p.amount)}\n$via", maxLines = 3) },
+    supportingContent = {
+      Text(
+        "${IndiaTime.dayLabel(p.atEpochMs)} · ${formatRupees(p.amount)}\n$via",
+        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+        maxLines = 3,
+      )
+    },
     trailingContent = {
       Text(
         "+" + formatRupees(p.earned),
         Modifier.spokenAs("+" + speech.speak(p.earned)),
+        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
         color = MaterialTheme.colorScheme.tertiary,
         fontWeight = FontWeight.SemiBold,
       )

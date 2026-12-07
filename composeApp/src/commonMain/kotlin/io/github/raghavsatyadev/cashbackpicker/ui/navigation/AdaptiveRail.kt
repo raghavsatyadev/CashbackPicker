@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -12,7 +14,10 @@ import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -29,6 +34,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.insights_title
 import io.github.raghavsatyadev.cashbackpicker.resources.nav_home
 import io.github.raghavsatyadev.cashbackpicker.resources.rounded_history_24
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_title
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
@@ -73,11 +79,31 @@ fun AdaptiveRail(selected: RailTab, expanded: Boolean, onSelect: (RailTab) -> Un
   LaunchedEffect(expanded) { if (expanded) state.expand() else state.collapse() }
   WideNavigationRail(modifier = modifier.fillMaxHeight(), state = state) {
     RailTab.entries.forEach { tab ->
+      val isSelected = tab == selected
+      val iconScale by animateFloatAsState(
+        if (isSelected) 1.06f else 1f,
+        AppMotion.spatial(fast = true),
+        label = "rail-icon-scale",
+      )
       WideNavigationRailItem(
-        selected = tab == selected,
+        selected = isSelected,
         onClick = { onSelect(tab) },
-        icon = { tab.TabIcon(selected = tab == selected) },
-        label = { Text(stringResource(tab.label)) },
+        icon = {
+          Box(
+            Modifier.graphicsLayer {
+              scaleX = iconScale
+              scaleY = iconScale
+            }
+          ) {
+            tab.TabIcon(selected = isSelected)
+          }
+        },
+        label = {
+          Text(
+            stringResource(tab.label),
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+          )
+        },
         railExpanded = expanded,
       )
     }

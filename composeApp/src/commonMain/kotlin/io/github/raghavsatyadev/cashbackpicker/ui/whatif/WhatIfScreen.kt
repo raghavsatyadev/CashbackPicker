@@ -47,6 +47,10 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardTitle
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
@@ -176,7 +180,7 @@ private fun WhatIfHeader(result: WhatIfResult, modifier: Modifier = Modifier) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(
         stringResource(Res.string.whatif_header, formatRupees(best), result.days.toString()),
-        style = MaterialTheme.typography.headlineSmall,
+        style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.SemiBold,
       )
       Text(
@@ -186,7 +190,7 @@ private fun WhatIfHeader(result: WhatIfResult, modifier: Modifier = Modifier) {
           result.paymentsCounted.toString(),
           formatRupees(result.spent, paise = false),
         ),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
       )
     }
   }
@@ -202,31 +206,44 @@ private fun WhatIfRow(card: WhatIfCard, rank: Int, onClick: () -> Unit, modifier
     },
     shape = MaterialTheme.shapes.large,
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    modifier = modifier.fillMaxWidth(),
+    modifier = modifier.fillMaxWidth().sharedContainer(cardContainerKey(card.cardId), corner = 24.dp),
   ) {
     Row(
       Modifier.padding(16.dp),
       horizontalArrangement = Arrangement.spacedBy(16.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      CardArt(card.name, card.issuer, card.network, card.artColor, size = CardArtSize.S, cardId = card.cardId)
+      CardArt(
+        card.name,
+        card.issuer,
+        card.network,
+        card.artColor,
+        size = CardArtSize.S,
+        cardId = card.cardId,
+        modifier = Modifier.sharedCardArt(card.cardId),
+      )
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("$rank. ${card.name}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(
+          "$rank. ${card.name}",
+          style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+          fontWeight = FontWeight.SemiBold,
+          modifier = Modifier.sharedCardTitle(card.cardId),
+        )
         Text(
           stringResource(Res.string.whatif_row_earned, formatRupees(card.wouldEarn), card.paymentsEarning.toString()),
-          style = MaterialTheme.typography.bodyMedium,
+          style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
           color = MaterialTheme.colorScheme.tertiary,
         )
         val fee = card.annualFee
         Text(
           if (fee == null || fee <= 0.0) stringResource(Res.string.whatif_row_free)
           else stringResource(Res.string.whatif_row_fee, formatRupees(card.feeForPeriod), formatRupees(fee, paise = false)),
-          style = MaterialTheme.typography.bodySmall,
+          style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
           stringResource(Res.string.whatif_row_net, formatRupees(card.net)),
-          style = MaterialTheme.typography.labelLarge,
+          style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
           color = if (card.net >= 0.0) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
         )
       }

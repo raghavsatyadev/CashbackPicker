@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -86,7 +87,7 @@ internal fun AddCardTile(onAdd: () -> Unit, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onTertiaryContainer,
       )
-      FilledTonalButton(onClick = onAdd) {
+      FilledTonalButton(onClick = onAdd, modifier = Modifier.heightIn(min = 48.dp)) {
         Icon(painterResource(Res.drawable.ic_credit_card_add), null, Modifier.padding(end = 8.dp))
         Text(stringResource(Res.string.custom_add_button))
       }
@@ -209,9 +210,9 @@ internal fun CustomCardForm(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       if (onDelete != null) {
-        TextButton(onClick = onDelete) { Text(stringResource(Res.string.custom_delete), color = s.error) }
+        TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.custom_delete), color = s.error) }
       }
-      Button(onClick = onSave, enabled = draft.canSave) { Text(stringResource(Res.string.custom_save)) }
+      Button(onClick = onSave, enabled = draft.canSave, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.custom_save)) }
     }
   }
 }

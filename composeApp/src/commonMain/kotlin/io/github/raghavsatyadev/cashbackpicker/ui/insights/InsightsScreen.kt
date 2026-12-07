@@ -28,6 +28,7 @@ import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_body
 import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_title
+import io.github.raghavsatyadev.cashbackpicker.resources.home_scan
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_download
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_categories
@@ -35,6 +36,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.insights_empty_month_ti
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_export
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_export_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_exported
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_prev
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_title
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
@@ -53,6 +55,7 @@ fun InsightsScreen(
   onBack: () -> Unit,
   onWhatIf: () -> Unit = {},
   onCard: (String) -> Unit = {},
+  onScan: (() -> Unit)? = null,
 ) {
   val bridge = LocalPlatformBridge.current
   val state by viewModel.state.collectAsStateWithLifecycle()
@@ -72,6 +75,7 @@ fun InsightsScreen(
     onBack = onBack,
     onWhatIf = onWhatIf,
     onCard = onCard,
+    onScan = onScan,
   )
 }
 
@@ -84,6 +88,7 @@ fun InsightsContent(
   onBack: () -> Unit,
   onWhatIf: () -> Unit = {},
   onCard: (String) -> Unit = {},
+  onScan: (() -> Unit)? = null,
 ) {
   Scaffold(
     snackbarHost = { SnackbarHost(snackbar) },
@@ -128,11 +133,21 @@ fun InsightsContent(
       val summary = state.summary
       if (state.monthEmpty || summary == null) {
         item(key = "empty") {
+          val emptyAction: Pair<String, () -> Unit>? =
+            when {
+              !state.hasAnyPayments && onScan != null -> stringResource(Res.string.home_scan) to onScan
+              state.hasAnyPayments && state.canGoBack ->
+                stringResource(Res.string.insights_prev) to { onEvent(InsightsEvent.PrevMonth) }
+              onScan != null -> stringResource(Res.string.home_scan) to onScan
+              else -> null
+            }
           EmptyState(
             lottie = LottieFiles.EMPTY_HISTORY,
             title =
               stringResource(if (state.hasAnyPayments) Res.string.insights_empty_month_title else Res.string.empty_history_title),
             body = stringResource(Res.string.empty_history_body),
+            action = emptyAction?.first,
+            onAction = emptyAction?.second ?: {},
             modifier = Modifier.padding(vertical = 16.dp),
           )
         }
@@ -202,6 +217,7 @@ private fun InsightsEmptyPreview() {
       onEvent = {},
       onExport = {},
       onBack = {},
+      onScan = {},
     )
   }
 }

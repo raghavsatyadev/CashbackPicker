@@ -39,6 +39,8 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.text
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ChipRow
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
@@ -49,34 +51,39 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun CardProgressPanel(card: CardProduct, owned: OwnedCard, spent: Double, onEvent: (WalletEvent) -> Unit) {
-  val progress = Milestones.progress(card, spent)
+  val progress = remember(card, spent) { Milestones.progress(card, spent) }
   val goal = progress.steps.lastOrNull()?.spend ?: return
   val fraction by
     animateFloatAsState(
       (spent / goal).toFloat().coerceIn(0f, 1f),
-      MaterialTheme.motionScheme.slowSpatialSpec(),
+      AppMotion.spatial(),
       label = "card-progress",
     )
-  val rule = card.upiRules.firstOrNull { it.tiers.isNotEmpty() }
-  val next = Milestones.next(card, rule, spent)
+  val animatedSpent by animateCountUp(spent, durationMs = 450)
+  val rule = remember(card) { card.upiRules.firstOrNull { it.tiers.isNotEmpty() } }
+  val next = remember(card, rule, spent) { Milestones.next(card, rule, spent) }
   Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = MaterialTheme.shapes.large) {
     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       Text(
-        stringResource(Res.string.wallet_spent_year, formatRupees(spent, paise = false)),
-        style = MaterialTheme.typography.titleSmall,
+        stringResource(Res.string.wallet_spent_year, formatRupees(animatedSpent.toDouble(), paise = false)),
+        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.SemiBold,
       )
       LinearWavyProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
       if (next == null) {
         LottieLine(LottieFiles.MILESTONE_UNLOCKED, stringResource(Res.string.wallet_all_reached))
       } else {
-        Text(next.text(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+          next.text(),
+          style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
       }
       ChipRow {
         progress.steps.forEach { step ->
           AssistChip(
             onClick = {},
-            label = { Text(step.text()) },
+            label = { Text(step.text(), style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum")) },
             leadingIcon =
               if (!step.reached) null
               else {
@@ -86,7 +93,7 @@ internal fun CardProgressPanel(card: CardProduct, owned: OwnedCard, spent: Doubl
         }
       }
       YearStartChip(owned.yearStartMonth) { onEvent(WalletEvent.YearStart(card.id, it)) }
-      val start = Milestones.cardYearStart(nowMs(), owned.yearStartMonth)
+      val start = remember(owned.yearStartMonth) { Milestones.cardYearStart(nowMs(), owned.yearStartMonth) }
       AmountField(
         Res.string.wallet_spent_elsewhere,
         owned.spentElsewhere.takeIf { owned.spentElsewhereYear == start },

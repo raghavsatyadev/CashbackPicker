@@ -1,6 +1,13 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -15,6 +22,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
@@ -59,7 +67,9 @@ import io.github.raghavsatyadev.cashbackpicker.ui.settings.ReminderSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.whatif.WhatIfScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.TrackingSettings
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.CashbackTheme
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.ThemeRevealHost
 import androidx.compose.foundation.isSystemInDarkTheme
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.WalletScreen
@@ -188,104 +198,123 @@ fun App(bridge: PlatformBridge, onFirstContentLoaded: () -> Unit = {}, onDarkCha
         val tabNow = RailTab.of(backStack)
         LaunchedEffect(tabNow, bottomBar) { tabBarScroll.state.offset = 0f }
         // Themed backdrop: during a tab fade-through the window background would show through.
+        // Keep phone nested-scroll + tab-bar inset stable across detail pushes so Wallet never jumps mid-transition.
+        val phoneChrome = !rail && !onboarding
         val backdrop = Modifier.weight(1f).fillMaxSize().clipToBounds().background(MaterialTheme.colorScheme.background)
-        val contentModifier = if (bottomBar) backdrop.nestedScroll(tabBarScroll) else backdrop
+        val contentModifier = if (phoneChrome) backdrop.nestedScroll(tabBarScroll) else backdrop
+        val startScan: () -> Unit = {
+          selectTab(RailTab.HOME)
+          entry = EntryAction.SCAN
+        }
         Box(contentModifier) {
-        CompositionLocalProvider(LocalTabBarInset provides if (bottomBar) TabBarInset else 0.dp) {
-        val decoratedEntries =
-          rememberDecoratedNavEntries(
-            backStack = backStack,
-            entryDecorators =
-              listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
-            entryProvider =
-              entryProvider<NavKey> {
-                entry<HomeRoute>(metadata = tabRoot) { HomeScreen(koinViewModel(), onQrText = ::open, onWallet = ::openWallet, onHistory = ::openHistory, onInsights = ::openInsights, entry = entry, onEntryHandled = { entry = null }) }
-                entry<RecommendRoute> { route ->
-                  RecommendScreen(
-                    viewModel = koinViewModel(key = route.raw) { parametersOf(route.raw) },
-                    onBack = { backStack.remove(route) },
-                    onWallet = ::openWallet,
-                    onQrText = { open(it) },
-                  )
-                }
-                entry<WalletRoute>(metadata = listPane + tabRoot) {
-                  RailRoot(WalletRoute) {
-                    CompositionLocalProvider(LocalEntryVisibilityScope provides LocalNavAnimatedContentScope.current) {
-                      WalletScreen(koinViewModel(), onBack = { backStack.remove(WalletRoute) }, onCard = ::openCard)
-                    }
-                  }
-                }
-                entry<CardDetailRoute>(metadata = detailPane + growsFromCard) { route ->
-                  CompositionLocalProvider(LocalEntryVisibilityScope provides LocalNavAnimatedContentScope.current) {
-                    Box(Modifier.sharedContainer(cardContainerKey(route.cardId), fullScreen = true)) {
-                      CardDetailScreen(
-                        koinViewModel(key = route.cardId) { parametersOf(route.cardId) },
-                        onBack = { backStack.remove(route) },
-                      )
-                    }
-                  }
-                }
-                entry<HistoryRoute>(metadata = tabRoot) {
-                  RailRoot(HistoryRoute) { HistoryScreen(koinViewModel(), onBack = { backStack.remove(HistoryRoute) }) }
-                }
-                entry<InsightsRoute>(metadata = tabRoot) {
-                  RailRoot(InsightsRoute) {
-                    InsightsScreen(
-                      koinViewModel(),
-                      onBack = { backStack.remove(InsightsRoute) },
-                      onWhatIf = { if (backStack.lastOrNull() != WhatIfRoute) backStack.add(WhatIfRoute) },
-                      onCard = ::openCard,
+        CompositionLocalProvider(LocalTabBarInset provides if (phoneChrome) TabBarInset else 0.dp) {
+        // SharedTransitionLayout wraps rememberSceneState + NavDisplay so SharedEntryInSceneNavEntryDecorator
+        // coordinates shared bounds across push, pop, and predictive back. Disabled in two-pane mode.
+        SharedTransitionLayout {
+          val sharedScope = this@SharedTransitionLayout.takeUnless { twoPane }
+          val decoratedEntries =
+            rememberDecoratedNavEntries(
+              backStack = backStack,
+              entryDecorators =
+                listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+              entryProvider =
+                entryProvider<NavKey> {
+                  entry<HomeRoute>(metadata = tabRoot) { HomeScreen(koinViewModel(), onQrText = ::open, onWallet = ::openWallet, onHistory = ::openHistory, onInsights = ::openInsights, entry = entry, onEntryHandled = { entry = null }) }
+                  entry<RecommendRoute> { route ->
+                    RecommendScreen(
+                      viewModel = koinViewModel(key = route.raw) { parametersOf(route.raw) },
+                      onBack = { backStack.remove(route) },
+                      onWallet = ::openWallet,
+                      onQrText = { open(it) },
                     )
                   }
-                }
-                entry<WhatIfRoute>(metadata = listPane) {
-                  WhatIfScreen(koinViewModel(), onBack = { backStack.remove(WhatIfRoute) }, onCard = ::openCard)
-                }
-                entry<SettingsRoute>(metadata = tabRoot) {
-                  RailRoot(SettingsRoute) {
-                  BackupSettings { backup ->
-                  PayeeMemorySettings { payees ->
-                  SurfaceSettings { surfaces ->
-                  ReminderSettings { reminders ->
-                    TrackingSettings { tracking ->
-                      SettingsScreen(
-                        koinViewModel(),
-                        onBack = { backStack.remove(SettingsRoute) },
-                        onEditWallet = ::openWallet,
-                        onRedoSetup = ::openOnboarding,
-                        extra = {
-                          tracking()
-                          reminders()
-                          surfaces()
-                          payees()
-                          backup()
-                        },
+                  entry<WalletRoute>(metadata = listPane + tabRoot + cardHost) {
+                    RailRoot(WalletRoute) {
+                      CompositionLocalProvider(LocalEntryVisibilityScope provides LocalNavAnimatedContentScope.current) {
+                        WalletScreen(koinViewModel(), onBack = { backStack.remove(WalletRoute) }, onCard = ::openCard)
+                      }
+                    }
+                  }
+                  entry<CardDetailRoute>(metadata = detailPane + growsFromCard) { route ->
+                    CompositionLocalProvider(LocalEntryVisibilityScope provides LocalNavAnimatedContentScope.current) {
+                      CardDetailScreen(
+                        viewModel = koinViewModel(key = route.cardId) { parametersOf(route.cardId) },
+                        onBack = { backStack.remove(route) },
+                        fallbackCardId = route.cardId,
                       )
                     }
                   }
+                  entry<HistoryRoute>(metadata = tabRoot) {
+                    RailRoot(HistoryRoute) {
+                      HistoryScreen(
+                        koinViewModel(),
+                        onBack = { backStack.remove(HistoryRoute) },
+                        onScan = startScan,
+                      )
+                    }
                   }
+                  entry<InsightsRoute>(metadata = tabRoot + cardHost) {
+                    RailRoot(InsightsRoute) {
+                      CompositionLocalProvider(LocalEntryVisibilityScope provides LocalNavAnimatedContentScope.current) {
+                        InsightsScreen(
+                          koinViewModel(),
+                          onBack = { backStack.remove(InsightsRoute) },
+                          onWhatIf = { if (backStack.lastOrNull() != WhatIfRoute) backStack.add(WhatIfRoute) },
+                          onCard = ::openCard,
+                          onScan = startScan,
+                        )
+                      }
+                    }
                   }
+                  entry<WhatIfRoute>(metadata = listPane + cardHost) {
+                    CompositionLocalProvider(LocalEntryVisibilityScope provides LocalNavAnimatedContentScope.current) {
+                      WhatIfScreen(koinViewModel(), onBack = { backStack.remove(WhatIfRoute) }, onCard = ::openCard)
+                    }
                   }
+                  entry<SettingsRoute>(metadata = tabRoot) {
+                    RailRoot(SettingsRoute) {
+                    BackupSettings { backup ->
+                    PayeeMemorySettings { payees ->
+                    SurfaceSettings { surfaces ->
+                    ReminderSettings { reminders ->
+                      TrackingSettings { tracking ->
+                        SettingsScreen(
+                          koinViewModel(),
+                          onBack = { backStack.remove(SettingsRoute) },
+                          onEditWallet = ::openWallet,
+                          onRedoSetup = ::openOnboarding,
+                          extra = {
+                            tracking()
+                            reminders()
+                            surfaces()
+                            payees()
+                            backup()
+                          },
+                        )
+                      }
+                    }
+                    }
+                    }
+                    }
+                    }
                   }
-                }
-                entry<OnboardingRoute> {
-                  OnboardingScreen(koinViewModel(), onDone = { backStack.remove(OnboardingRoute) })
-                }
-              },
-          )
-        val sceneState =
-          rememberSceneState(
-            entries = decoratedEntries,
-            sceneStrategies = strategies,
-            onBack = ::back,
-          )
-        val backEventState = rememberNavigationEventState(sceneState)
-        NavigationBackHandler(sceneState, backEventState, onBackCompleted = ::back)
-        // One state object for every back (edge swipe, back key, in-app button):
-        // swapping it mid-gesture stops the screen following the finger.
-        // Shared bounds only on one pane: in two panes the card and its detail sit side by side.
-        SharedTransitionLayout {
-          CompositionLocalProvider(LocalSharedTransitionScope provides if (twoPane) null else this) {
+                  entry<OnboardingRoute> {
+                    OnboardingScreen(koinViewModel(), onDone = { backStack.remove(OnboardingRoute) })
+                  }
+                },
+            )
+          val sceneState =
+            rememberSceneState(
+              entries = decoratedEntries,
+              sceneStrategies = strategies,
+              sharedTransitionScope = sharedScope,
+              onBack = ::back,
+            )
+          val backEventState = rememberNavigationEventState(sceneState)
+          NavigationBackHandler(sceneState, backEventState, onBackCompleted = ::back)
+          // One state object for every back (edge swipe, back key, in-app button):
+          // swapping it mid-gesture stops the screen following the finger.
+          CompositionLocalProvider(LocalSharedTransitionScope provides sharedScope) {
             NavDisplay(
               sceneState = sceneState,
               navigationEventState = backEventState,
@@ -296,8 +325,18 @@ fun App(bridge: PlatformBridge, onFirstContentLoaded: () -> Unit = {}, onDarkCha
           }
         }
         }
-        if (bottomBar) {
-          FloatingTabBar(tabNow, onSelect = ::selectTab, Modifier.align(Alignment.BottomCenter), tabBarScroll)
+        val animateChrome = LocalAnimationsEnabled.current
+        AnimatedVisibility(
+          visible = bottomBar,
+          enter =
+            if (animateChrome) slideInVertically(AppMotion.spatial<IntOffset>()) { it } + fadeIn(AppMotion.effects<Float>())
+            else EnterTransition.None,
+          exit =
+            if (animateChrome) slideOutVertically(AppMotion.effects<IntOffset>(fast = true)) { it } + fadeOut(AppMotion.effects<Float>(fast = true))
+            else ExitTransition.None,
+          modifier = Modifier.align(Alignment.BottomCenter),
+        ) {
+          FloatingTabBar(tabNow, onSelect = ::selectTab, scrollBehavior = tabBarScroll)
         }
         }
         }

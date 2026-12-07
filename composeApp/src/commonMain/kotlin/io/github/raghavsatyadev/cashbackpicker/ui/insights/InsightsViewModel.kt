@@ -3,10 +3,13 @@ package io.github.raghavsatyadev.cashbackpicker.ui.insights
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.raghavsatyadev.cashbackpicker.data.AppSettings
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
+import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
+import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.insights.CardInsight
 import io.github.raghavsatyadev.cashbackpicker.insights.CardInsights
@@ -61,29 +64,49 @@ class InsightsViewModel(
   catalogs: CatalogRepository,
   private val settingsStore: SettingsStore,
 ) : ViewModel() {
-  private val catalog = MutableStateFlow<Catalog?>(null)
+  private val catalog = MutableStateFlow(catalogs.currentCatalog())
   private val now = Clock.System.now().toEpochMilliseconds()
   private val currentMonth = IndiaTime.monthKey(now)
   private val month = MutableStateFlow(currentMonth)
 
   val state: StateFlow<InsightsUiState> =
     combine(paymentLog.payments, walletStore.wallet, catalog, month, settingsStore.settings) { payments, wallet, c, m, s ->
-        val inMonth = payments.filter { it.month == m }
-        val earliest = payments.minOfOrNull { it.month } ?: currentMonth
-        val streak = Insights.streak(payments)
-        InsightsUiState(
-          month = m,
-          summary = Insights.monthSummary(payments, m),
-          categories = Insights.byCategory(inMonth).toImmutableList(),
-          cards = c?.let { CardInsights.of(wallet.cards, it, payments, now) }.orEmpty().toImmutableList(),
-          streak = streak,
-          celebrate = Insights.streakToCelebrate(streak, s.streakCelebrated),
-          canGoBack = m > earliest,
-          canGoForward = m < currentMonth,
-          hasAnyPayments = payments.isNotEmpty(),
-        )
+        buildState(payments, wallet, c, m, s)
       }
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InsightsUiState(month = currentMonth))
+      .stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        buildState(
+          paymentLog.payments.value,
+          walletStore.wallet.value,
+          catalog.value,
+          currentMonth,
+          settingsStore.settings.value,
+        ),
+      )
+
+  private fun buildState(
+    payments: List<LoggedPayment>,
+    wallet: Wallet,
+    c: Catalog?,
+    m: String,
+    s: AppSettings,
+  ): InsightsUiState {
+    val inMonth = payments.filter { it.month == m }
+    val earliest = payments.minOfOrNull { it.month } ?: currentMonth
+    val streak = Insights.streak(payments)
+    return InsightsUiState(
+      month = m,
+      summary = Insights.monthSummary(payments, m),
+      categories = Insights.byCategory(inMonth).toImmutableList(),
+      cards = c?.let { CardInsights.of(wallet.cards, it, payments, now) }.orEmpty().toImmutableList(),
+      streak = streak,
+      celebrate = Insights.streakToCelebrate(streak, s.streakCelebrated),
+      canGoBack = m > earliest,
+      canGoForward = m < currentMonth,
+      hasAnyPayments = payments.isNotEmpty(),
+    )
+  }
 
   init {
     viewModelScope.launch { catalogs.catalogs.collect { catalog.value = it } }

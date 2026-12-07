@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,8 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -33,13 +34,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 
@@ -83,17 +88,23 @@ val LocalTabBarInset = staticCompositionLocalOf { 0.dp }
 
 @Composable
 private fun FloatingTab(tab: RailTab, selected: Boolean, onClick: () -> Unit) {
-  val motion = MaterialTheme.motionScheme
   val label = stringResource(tab.label)
   val colors = MaterialTheme.colorScheme
-  val container by animateColorAsState(if (selected) colors.primary else Color.Transparent, motion.fastEffectsSpec())
+  val fastEffects = AppMotion.effects<Color>(fast = true)
+  val container by animateColorAsState(if (selected) colors.primary else Color.Transparent, fastEffects, label = "tab-bg")
   val content by animateColorAsState(
-    if (selected) colors.onPrimary else colors.onPrimaryContainer,
-    motion.fastEffectsSpec(),
+    if (selected) colors.onPrimary else colors.onPrimaryContainer.copy(alpha = 0.78f),
+    fastEffects,
+    label = "tab-fg",
+  )
+  val iconScale by animateFloatAsState(
+    if (selected) 1.08f else 1f,
+    AppMotion.spatial(fast = true),
+    label = "tab-icon-scale",
   )
   CompositionLocalProvider(LocalContentColor provides content) {
     Row(
-      Modifier.heightIn(min = 48.dp)
+      Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
         .clip(CircleShape)
         .background(container)
         .selectable(selected = selected, onClick = onClick, role = Role.Tab, indication = ripple(), interactionSource = null)
@@ -102,15 +113,23 @@ private fun FloatingTab(tab: RailTab, selected: Boolean, onClick: () -> Unit) {
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.Center,
     ) {
-      tab.TabIcon(selected)
+      Box(
+        Modifier.graphicsLayer {
+          scaleX = iconScale
+          scaleY = iconScale
+        }
+      ) {
+        tab.TabIcon(selected)
+      }
       AnimatedVisibility(
         visible = selected,
-        enter = expandHorizontally(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
-        exit = shrinkHorizontally(motion.defaultSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+        enter = expandHorizontally(AppMotion.spatial<IntSize>()) + fadeIn(AppMotion.effects<Float>()),
+        exit = shrinkHorizontally(AppMotion.spatial<IntSize>()) + fadeOut(AppMotion.effects<Float>(fast = true)),
       ) {
         Text(
           label,
           style = MaterialTheme.typography.labelLarge,
+          fontWeight = FontWeight.Bold,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.padding(start = 8.dp, end = 4.dp),

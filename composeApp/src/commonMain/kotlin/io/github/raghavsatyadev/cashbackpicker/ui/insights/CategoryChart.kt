@@ -51,7 +51,7 @@ internal fun CategoryChart(rows: List<Pair<Category, Double>>, modifier: Modifie
   val measurer = rememberTextMeasurer()
   val scheme = MaterialTheme.colorScheme
   val labelStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface)
-  val valueStyle = MaterialTheme.typography.labelLarge.copy(color = scheme.onSurfaceVariant)
+  val valueStyle = MaterialTheme.typography.labelLarge.copy(color = scheme.onSurfaceVariant, fontFeatureSettings = "tnum")
   val barColor = scheme.primary
   val track = scheme.surfaceContainerHighest
   val animate = LocalAnimationsEnabled.current
@@ -61,6 +61,7 @@ internal fun CategoryChart(rows: List<Pair<Category, Double>>, modifier: Modifie
   LaunchedEffect(rows, animate) { if (animate) grow.animateTo(1f, growSpec) else grow.snapTo(1f) }
   val description = names.zip(values).joinToString(", ") { (n, v) -> "$n ${speech.speakIn(v)}" }
   val height = ROW_HEIGHT * rows.size + ROW_GAP * (rows.size - 1)
+  val reusablePath = remember { Path() }
   Canvas(modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
     val rowH = ROW_HEIGHT.toPx()
     val gap = ROW_GAP.toPx()
@@ -74,6 +75,7 @@ internal fun CategoryChart(rows: List<Pair<Category, Double>>, modifier: Modifie
     val valueW = valueTexts.maxOf { it.size.width }.toFloat()
     val barStart = labelW + 12.dp.toPx()
     val barSpace = (size.width - barStart - valueW - 8.dp.toPx()).coerceAtLeast(1f)
+    val endCorner = CornerRadius(radius)
     rows.forEachIndexed { i, (_, v) ->
       val top = i * (rowH + gap)
       val mid = top + rowH / 2
@@ -82,20 +84,18 @@ internal fun CategoryChart(rows: List<Pair<Category, Double>>, modifier: Modifie
       // Faint track so short bars still read against the full scale.
       drawRect(track, Offset(barStart, barTop), Size(barSpace, barH), alpha = 0.6f)
       val w = (barSpace * (v / max).toFloat() * grow.value).coerceAtLeast(radius)
-      val bar =
-        Path().apply {
-          addRoundRect(
-            RoundRect(
-              left = barStart,
-              top = barTop,
-              right = barStart + w,
-              bottom = barTop + barH,
-              topRightCornerRadius = CornerRadius(radius),
-              bottomRightCornerRadius = CornerRadius(radius),
-            )
-          )
-        }
-      drawPath(bar, barColor)
+      reusablePath.reset()
+      reusablePath.addRoundRect(
+        RoundRect(
+          left = barStart,
+          top = barTop,
+          right = barStart + w,
+          bottom = barTop + barH,
+          topRightCornerRadius = endCorner,
+          bottomRightCornerRadius = endCorner,
+        )
+      )
+      drawPath(reusablePath, barColor)
       drawText(valueTexts[i], topLeft = Offset(barStart + w + 8.dp.toPx(), mid - valueTexts[i].size.height / 2f))
     }
   }

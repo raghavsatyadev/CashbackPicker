@@ -63,7 +63,8 @@ fun FeeValuePanel(value: FeeValue, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Line(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium)
+private fun Line(text: String) =
+  Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"))
 
 @Preview(showBackground = true)
 @Composable

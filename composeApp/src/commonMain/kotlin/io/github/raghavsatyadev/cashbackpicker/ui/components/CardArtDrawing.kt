@@ -3,16 +3,16 @@ package io.github.raghavsatyadev.cashbackpicker.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
-import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -39,51 +39,59 @@ internal fun EmvChipAndWave(compact: Boolean, wave: Boolean, ink: Color) {
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
   ) {
-    Canvas(Modifier.size(width = chipW, height = chipH)) {
-      val r = size.height * 0.22f
-      drawRoundRect(
-        brush =
+    Spacer(
+      Modifier.size(width = chipW, height = chipH).drawWithCache {
+        val r = size.height * 0.22f
+        val cornerRadius = CornerRadius(r, r)
+        val goldBrush =
           Brush.linearGradient(
-            colors = listOf(ChipGoldLight, ChipGoldMid, ChipGoldDeep, ChipGoldLight),
+            colors = ChipGoldColors,
             start = Offset.Zero,
             end = Offset(size.width, size.height),
-          ),
-        cornerRadius = CornerRadius(r, r),
-      )
-      val etch = ChipEtch.copy(alpha = 0.42f)
-      val lineW = (size.height * 0.055f).coerceAtLeast(0.8f)
-      drawRoundRect(
-        color = etch,
-        cornerRadius = CornerRadius(r, r),
-        style = Stroke(width = lineW),
-      )
-      // Classic EMV contact pad grid
-      val x1 = size.width * 0.34f
-      val x2 = size.width * 0.66f
-      val y1 = size.height * 0.34f
-      val y2 = size.height * 0.66f
-      drawLine(etch, Offset(x1, 0f), Offset(x1, size.height), lineW)
-      drawLine(etch, Offset(x2, 0f), Offset(x2, size.height), lineW)
-      drawLine(etch, Offset(0f, y1), Offset(x1, y1), lineW)
-      drawLine(etch, Offset(x2, y1), Offset(size.width, y1), lineW)
-      drawLine(etch, Offset(0f, y2), Offset(x1, y2), lineW)
-      drawLine(etch, Offset(x2, y2), Offset(size.width, y2), lineW)
-    }
-    if (wave) Canvas(Modifier.size(waveSize)) {
-      val strokeW = (size.width * 0.1f).coerceAtLeast(1.1f)
-      val originX = -size.width * 0.18f
-      for (i in 1..3) {
-        val diameter = size.width * (0.34f + i * 0.26f)
-        drawArc(
-          color = ink.copy(alpha = 0.72f),
-          startAngle = -32f,
-          sweepAngle = 64f,
-          useCenter = false,
-          topLeft = Offset(originX - diameter / 2f, (size.height - diameter) / 2f),
-          size = Size(diameter, diameter),
-          style = Stroke(width = strokeW, cap = StrokeCap.Round),
-        )
+          )
+        val etch = ChipEtch.copy(alpha = 0.42f)
+        val lineW = (size.height * 0.055f).coerceAtLeast(0.8f)
+        val stroke = Stroke(width = lineW)
+        val x1 = size.width * 0.34f
+        val x2 = size.width * 0.66f
+        val y1 = size.height * 0.34f
+        val y2 = size.height * 0.66f
+        onDrawBehind {
+          drawRoundRect(brush = goldBrush, cornerRadius = cornerRadius)
+          drawRoundRect(color = etch, cornerRadius = cornerRadius, style = stroke)
+          // Classic EMV contact pad grid
+          drawLine(etch, Offset(x1, 0f), Offset(x1, size.height), lineW)
+          drawLine(etch, Offset(x2, 0f), Offset(x2, size.height), lineW)
+          drawLine(etch, Offset(0f, y1), Offset(x1, y1), lineW)
+          drawLine(etch, Offset(x2, y1), Offset(size.width, y1), lineW)
+          drawLine(etch, Offset(0f, y2), Offset(x1, y2), lineW)
+          drawLine(etch, Offset(x2, y2), Offset(size.width, y2), lineW)
+        }
       }
+    )
+    if (wave) {
+      Spacer(
+        Modifier.size(waveSize).drawWithCache {
+          val strokeW = (size.width * 0.1f).coerceAtLeast(1.1f)
+          val arcStroke = Stroke(width = strokeW, cap = StrokeCap.Round)
+          val arcColor = ink.copy(alpha = 0.72f)
+          val originX = -size.width * 0.18f
+          onDrawBehind {
+            for (i in 1..3) {
+              val diameter = size.width * (0.34f + i * 0.26f)
+              drawArc(
+                color = arcColor,
+                startAngle = -32f,
+                sweepAngle = 64f,
+                useCenter = false,
+                topLeft = Offset(originX - diameter / 2f, (size.height - diameter) / 2f),
+                size = Size(diameter, diameter),
+                style = arcStroke,
+              )
+            }
+          }
+        }
+      )
     }
   }
 }
@@ -91,6 +99,7 @@ internal fun EmvChipAndWave(compact: Boolean, wave: Boolean, ink: Color) {
 internal fun DrawScope.drawGuillocheContours(seed: Int, compact: Boolean, ink: Color) {
   val rings = if (compact) 5 else 8
   val strokeW = if (compact) 0.9.dp.toPx() else 1.1.dp.toPx()
+  val stroke = Stroke(width = strokeW)
   val shiftX = ((seed % 17) - 8) * 0.012f
   val shiftY = (((seed / 17) % 17) - 8) * 0.012f
   val centerA = Offset(size.width * (0.92f + shiftX), size.height * (0.22f + shiftY))
@@ -104,7 +113,7 @@ internal fun DrawScope.drawGuillocheContours(seed: Int, compact: Boolean, ink: C
       color = ink.copy(alpha = alphaA),
       radius = rA,
       center = centerA,
-      style = Stroke(width = strokeW),
+      style = stroke,
     )
     val rB = size.width * 0.16f + i * (step * 0.92f)
     val alphaB = (0.10f - i * 0.008f).coerceIn(0.03f, 0.10f)
@@ -112,7 +121,7 @@ internal fun DrawScope.drawGuillocheContours(seed: Int, compact: Boolean, ink: C
       color = ink.copy(alpha = alphaB),
       radius = rB,
       center = centerB,
-      style = Stroke(width = strokeW),
+      style = stroke,
     )
   }
 }
@@ -121,6 +130,8 @@ private val ChipGoldLight = Color(0xFFF7E2A4)
 private val ChipGoldMid = Color(0xFFDAB057)
 private val ChipGoldDeep = Color(0xFFB88930)
 private val ChipEtch = Color(0xFF593E0A)
+private val ChipGoldColors = listOf(ChipGoldLight, ChipGoldMid, ChipGoldDeep, ChipGoldLight)
+private val SheenColors = listOf(Color.Transparent, Color(0xFFF3F3F7).copy(alpha = 0.22f), Color.Transparent)
 
 /** "Axis Bank" -> "Axis", "Bank of Baroda (BOBCARD)" -> "BoB". */
 internal fun shortIssuer(issuer: String): String {
@@ -177,36 +188,51 @@ internal fun Color.shiftHueLuminance(
   )
 }
 
-/**
- * Draws overlapping translucent "1 + 1 = 3" hue-shifted geometric planes on a virtual card face so
- * intersecting translucent lobes ignite a warm third intermediate hue without muddy shadows.
- */
-internal fun DrawScope.drawLuminousCardLayers(seed: Int, base: Color) {
-  val warmLobe = base.shiftHueLuminance(hueDeltaDegrees = 18f, lightnessDelta = 0.14f, saturationDelta = 0.08f)
-  val coolLobe = base.shiftHueLuminance(hueDeltaDegrees = -16f, lightnessDelta = 0.10f, saturationDelta = 0.06f)
+internal class CachedCardLayers(
+  val warmBrush: Brush,
+  val warmCenter: Offset,
+  val warmRadius: Float,
+  val coolBrush: Brush,
+  val coolCenter: Offset,
+  val coolRadius: Float,
+)
+
+/** Precomputes the translucent radial gradient lobes once per draw-cache size. */
+internal fun buildCachedCardLayers(
+  seed: Int,
+  warmLobe: Color,
+  coolLobe: Color,
+  size: Size,
+): CachedCardLayers {
   val driftX = ((seed % 11) - 5) * 0.015f
   val driftY = (((seed / 11) % 11) - 5) * 0.015f
-
-  drawCircle(
-    brush =
+  val warmCenter = Offset(size.width * (0.24f + driftX), size.height * (0.18f + driftY))
+  val warmRadius = (size.maxDimension * 0.62f).coerceAtLeast(1f)
+  val coolCenter = Offset(size.width * (0.78f - driftX), size.height * (0.82f - driftY))
+  val coolRadius = (size.maxDimension * 0.58f).coerceAtLeast(1f)
+  return CachedCardLayers(
+    warmBrush =
       Brush.radialGradient(
         colors = listOf(warmLobe.copy(alpha = 0.34f), warmLobe.copy(alpha = 0.08f), Color.Transparent),
-        center = Offset(size.width * (0.24f + driftX), size.height * (0.18f + driftY)),
-        radius = size.maxDimension * 0.62f,
+        center = warmCenter,
+        radius = warmRadius,
       ),
-    radius = size.maxDimension * 0.62f,
-    center = Offset(size.width * (0.24f + driftX), size.height * (0.18f + driftY)),
-  )
-  drawCircle(
-    brush =
+    warmCenter = warmCenter,
+    warmRadius = warmRadius,
+    coolBrush =
       Brush.radialGradient(
         colors = listOf(coolLobe.copy(alpha = 0.30f), coolLobe.copy(alpha = 0.07f), Color.Transparent),
-        center = Offset(size.width * (0.78f - driftX), size.height * (0.82f - driftY)),
-        radius = size.maxDimension * 0.58f,
+        center = coolCenter,
+        radius = coolRadius,
       ),
-    radius = size.maxDimension * 0.58f,
-    center = Offset(size.width * (0.78f - driftX), size.height * (0.82f - driftY)),
+    coolCenter = coolCenter,
+    coolRadius = coolRadius,
   )
+}
+
+internal fun DrawScope.drawCachedLuminousLayers(layers: CachedCardLayers) {
+  drawCircle(brush = layers.warmBrush, radius = layers.warmRadius, center = layers.warmCenter)
+  drawCircle(brush = layers.coolBrush, radius = layers.coolRadius, center = layers.coolCenter)
 }
 
 /** A diagonal highlight that sweeps across the card once when it appears (one-shot, linear). */
@@ -224,7 +250,7 @@ internal fun Modifier.sheen(): Modifier {
     val x = size.width * t
     drawRect(
       Brush.linearGradient(
-        listOf(Color.Transparent, Color.White.copy(alpha = 0.22f), Color.Transparent),
+        SheenColors,
         start = Offset(x - size.width * 0.3f, 0f),
         end = Offset(x + size.width * 0.3f, size.height),
       )

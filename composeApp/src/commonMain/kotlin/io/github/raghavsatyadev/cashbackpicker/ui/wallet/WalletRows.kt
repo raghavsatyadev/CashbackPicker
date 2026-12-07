@@ -1,11 +1,16 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -23,6 +28,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -56,6 +63,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.rules.PayApp
 import io.github.raghavsatyadev.cashbackpicker.rules.Source
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -77,7 +85,7 @@ internal fun CardRow(
   hasVariants: Boolean = false,
   variants: @Composable () -> Unit = {},
 ) {
-  val (headline, baseExtra) = rateParts(card, spent)
+  val (headline, baseExtra) = cardRateParts(card, spent)
   val badge = if (card.custom) stringResource(Res.string.custom_badge) else null
   val stageSubtitle = listOfNotNull(card.issuer, badge, baseExtra).joinToString(" · ")
   WalletCardTile(
@@ -93,7 +101,7 @@ internal fun CardRow(
   ) {
     variants()
     if (card.custom) {
-      TextButton(onClick = { onEdit(card.id) }) {
+      TextButton(onClick = { onEdit(card.id) }, modifier = Modifier.heightIn(min = 48.dp)) {
         Icon(painterResource(Res.drawable.ic_edit), null, Modifier.padding(end = 8.dp))
         Text(stringResource(Res.string.custom_edit))
       }
@@ -126,7 +134,7 @@ internal fun CardRow(
  * optional base-rate suffix (`"1.5% on UPI"`) shown next to the bank issuer on the stage.
  */
 @Composable
-private fun rateParts(card: CardProduct, spent: Double): Pair<String?, String?> {
+internal fun cardRateParts(card: CardProduct, spent: Double): Pair<String?, String?> {
   if (card.upiRules.isEmpty()) return null to null
   val general = card.upiRules.filter { it.categories.isEmpty() }.maxOfOrNull { Milestones.tierRate(it, spent) }
   val top = card.upiRules.maxOf { r -> maxOf(r.ratePercent, r.tiers.maxOfOrNull { it.ratePercent } ?: 0.0) }
@@ -160,11 +168,19 @@ internal fun AppRow(
   ) {
     if (owned) {
       RateField(Res.string.wallet_bank_rate, bankRate) { onEvent(WalletEvent.AppRate(app.id, it, peopleToo)) }
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(
-          checked = peopleToo,
-          onCheckedChange = { onEvent(WalletEvent.AppRate(app.id, bankRate, it)) },
-        )
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier =
+          Modifier.fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .toggleable(value = peopleToo, role = Role.Checkbox) {
+              onEvent(WalletEvent.AppRate(app.id, bankRate, it))
+            }
+            .padding(horizontal = 4.dp),
+      ) {
+        Checkbox(checked = peopleToo, onCheckedChange = null)
         Text(stringResource(Res.string.wallet_people_too), style = MaterialTheme.typography.bodyMedium)
       }
     }
@@ -184,17 +200,28 @@ private fun ToggleTile(
   extra: @Composable () -> Unit,
 ) {
   val s = MaterialTheme.colorScheme
+  val corner by animateDpAsState(if (checked) 32.dp else 24.dp, AppMotion.effects(), label = "app-tile-corner")
+  val container by
+    animateColorAsState(
+      if (checked) s.secondaryContainer else s.surfaceContainerLow,
+      AppMotion.effects(),
+      label = "app-tile-bg",
+    )
   Surface(
     onClick = onToggle,
-    shape = if (checked) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large,
-    color = if (checked) s.secondaryContainer else s.surfaceContainerLow,
+    shape = RoundedCornerShape(corner),
+    color = container,
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(
-      Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()).padding(16.dp),
+      Modifier.animateContentSize(AppMotion.effects()).padding(16.dp),
       verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      Row(
+        Modifier.heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
         leading?.invoke()
         Column(Modifier.weight(1f)) {
           Text(title, style = MaterialTheme.typography.titleMedium)
@@ -237,7 +264,11 @@ private fun SourceLine(source: Source, onSource: (String) -> Unit) {
         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
       )
     }
-    Text(source.checkedOn, style = MaterialTheme.typography.labelSmall, color = s.onSurfaceVariant)
+    Text(
+      source.checkedOn,
+      style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+      color = s.onSurfaceVariant,
+    )
     val sourceLabel = stringResource(Res.string.option_source)
     IconTooltip(sourceLabel) {
       IconButton(onClick = { onSource(source.url) }) {

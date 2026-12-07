@@ -51,7 +51,7 @@ fun RupeeText(
   Text(
     formatRupees(shown.toDouble(), paise),
     modifier = modifier.spokenAs(spoken),
-    style = style,
+    style = style.copy(fontFeatureSettings = "tnum"),
     color = color,
     fontWeight = FontWeight(weight.value.toInt().coerceIn(1, 1000)),
   )

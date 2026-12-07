@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
@@ -29,15 +28,20 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardBadge
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardTitle
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewWalletFixtures
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A card the user owns, as a row in "Your cards": its art, nickname or name, last four digits and
- * this year's spend. Tapping opens its detail, where its settings live. [onEdit] is set only for a
- * custom card, which is edited in its sheet.
+ * A card the user owns, as a row in "Your cards": its art, nickname or name, headline rate pill,
+ * last four digits and this year's spend. Tapping opens its detail via shared container + art +
+ * title + badge transitions. [onEdit] is set only for a custom card, which is edited in its sheet.
  */
 @Composable
 internal fun OwnedCardRow(
@@ -49,13 +53,18 @@ internal fun OwnedCardRow(
   onEdit: (() -> Unit)? = null,
 ) {
   val s = MaterialTheme.colorScheme
+  val (headline, _) = cardRateParts(card, spent)
   Surface(
     onClick = onOpen,
     shape = MaterialTheme.shapes.extraLarge,
     color = s.surfaceContainerLow,
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth().sharedContainer(cardContainerKey(card.id), corner = 32.dp),
   ) {
-    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Row(
+      Modifier.padding(14.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
       CardArt(
         card.name,
         card.issuer,
@@ -65,9 +74,16 @@ internal fun OwnedCardRow(
         sheen = true,
         last4 = owned.last4,
         cardId = card.id,
+        modifier = Modifier.sharedCardArt(card.id),
       )
-      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(owned.nickname ?: title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+          owned.nickname ?: title,
+          style = MaterialTheme.typography.titleMedium,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.sharedCardTitle(card.id),
+        )
         Text(
           listOfNotNull(
               card.issuer,
@@ -75,14 +91,26 @@ internal fun OwnedCardRow(
               if (owned.lifetimeFree) stringResource(Res.string.wallet_lifetime_free) else null,
             )
             .joinToString(" · "),
-          style = MaterialTheme.typography.bodySmall,
+          style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
           color = s.onSurfaceVariant,
           maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
         )
-        Text(
-          stringResource(Res.string.wallet_spent_year, formatRupees(spent, paise = false)),
-          style = MaterialTheme.typography.bodyMedium,
-        )
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          if (headline != null) {
+            RatePill(headline, Modifier.sharedCardBadge(card.id))
+          }
+          Text(
+            stringResource(Res.string.wallet_spent_year, formatRupees(spent, paise = false)),
+            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+            color = s.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
       }
       if (onEdit != null) {
         val editLabel = stringResource(Res.string.custom_edit)

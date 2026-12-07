@@ -1,9 +1,11 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -25,35 +27,34 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.cashbackpicker.data.Wallet
+import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_variant
+import io.github.raghavsatyadev.cashbackpicker.rules.CardGroup
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
-import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.VariantKind
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * A catalogue card, or a card group shown as one tile: the group's name outside, its versions
- * picked inside. Switching versions of an owned card keeps its settings; before the card is
- * owned the pick only chooses which version the switch will add.
+ * picked inside. Receives only its own [group], [variants], [owned] record, and [yearSpend] so
+ * edits to other cards or UPI apps never recompose this row.
  */
 @Composable
 internal fun GroupedCardRow(
   shown: CardProduct,
-  catalog: Catalog,
-  wallet: Wallet,
-  spent: (String) -> Double,
+  group: CardGroup?,
+  variants: List<CardProduct>,
+  owned: OwnedCard?,
+  yearSpend: Double,
   onEvent: (WalletEvent) -> Unit,
   onSource: (String) -> Unit,
   onDetails: (String) -> Unit = {},
   onEdit: (String) -> Unit = {},
 ) {
-  val group = catalog.group(shown.group)
-  val variants = catalog.variantsOf(shown)
-  val owned = variants.firstNotNullOfOrNull { v -> wallet.cards.firstOrNull { it.cardId == v.id } }
   var picked by rememberSaveable(shown.group ?: shown.id) { mutableStateOf(shown.id) }
   val currentId = owned?.cardId ?: picked
   val card = variants.firstOrNull { it.id == currentId } ?: shown
@@ -61,7 +62,7 @@ internal fun GroupedCardRow(
   CardRow(
     card = card,
     owned = owned,
-    spent = spent(card.id),
+    spent = yearSpend,
     onEvent = onEvent,
     onSource = onSource,
     onDetails = onDetails,
@@ -92,15 +93,29 @@ internal fun VariantPicker(kind: VariantKind, variants: List<CardProduct>, selec
   if (kind == VariantKind.ADD_ON && variants.size == 2) {
     val (base, addOn) = variants
     val on = selectedId == addOn.id
+    val s = MaterialTheme.colorScheme
+    val bg by
+      animateColorAsState(
+        if (on) s.tertiaryContainer else s.surfaceContainerHigh,
+        AppMotion.effects(fast = true),
+        label = "addon-bg",
+      )
     Surface(
       onClick = { pick(if (on) base.id else addOn.id) },
       shape = MaterialTheme.shapes.large,
-      color = if (on) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-      modifier = Modifier.fillMaxWidth(),
+      color = bg,
+      modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
     ) {
-      Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(addOn.variant ?: addOn.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-        Switch(checked = on, onCheckedChange = { pick(if (it) addOn.id else base.id) })
+      Row(
+        Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          addOn.variant ?: addOn.name,
+          style = MaterialTheme.typography.titleSmall,
+          modifier = Modifier.weight(1f),
+        )
+        Switch(checked = on, onCheckedChange = null)
       }
     }
     return
@@ -122,7 +137,7 @@ internal fun VariantPicker(kind: VariantKind, variants: List<CardProduct>, selec
               variants.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
               else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
             },
-          modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
+          modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics { role = Role.RadioButton },
         ) {
           Text(v.variant ?: v.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

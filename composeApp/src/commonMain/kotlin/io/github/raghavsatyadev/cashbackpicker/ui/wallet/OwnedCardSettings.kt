@@ -4,8 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -14,6 +15,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -58,7 +61,18 @@ internal fun OwnedCardSettings(
         VariantPicker(variantKind, variants, owned.cardId) { onEvent(WalletEvent.SelectVariant(owned.cardId, it)) }
       }
       if (card.annualFee != null) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+          modifier =
+            Modifier.fillMaxWidth()
+              .heightIn(min = 52.dp)
+              .clip(MaterialTheme.shapes.medium)
+              .toggleable(value = owned.lifetimeFree, role = Role.Switch) {
+                onEvent(WalletEvent.LifetimeFree(owned.cardId, it))
+              }
+              .padding(vertical = 4.dp),
+        ) {
           Column(Modifier.weight(1f)) {
             Text(stringResource(Res.string.wallet_lifetime_free), style = MaterialTheme.typography.bodyLarge)
             Text(
@@ -67,7 +81,7 @@ internal fun OwnedCardSettings(
               color = s.onSurfaceVariant,
             )
           }
-          Switch(checked = owned.lifetimeFree, onCheckedChange = { onEvent(WalletEvent.LifetimeFree(owned.cardId, it)) })
+          Switch(checked = owned.lifetimeFree, onCheckedChange = null)
         }
       }
       if (card.milestones.isNotEmpty() || card.upiRules.any { it.tiers.isNotEmpty() }) {
@@ -89,7 +103,10 @@ internal fun OwnedCardSettings(
       if (card.upiRules.isEmpty()) {
         RateField(Res.string.wallet_own_rate, owned.userRatePercent) { onEvent(WalletEvent.CardRate(card.id, it)) }
       }
-      TextButton(onClick = { onEvent(WalletEvent.ToggleCard(owned.cardId)) }) {
+      TextButton(
+        onClick = { onEvent(WalletEvent.ToggleCard(owned.cardId)) },
+        modifier = Modifier.heightIn(min = 48.dp),
+      ) {
         Text(stringResource(Res.string.detail_remove), color = s.error)
       }
     }

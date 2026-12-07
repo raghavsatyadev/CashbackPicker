@@ -8,6 +8,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
@@ -84,6 +86,7 @@ internal fun MonthSwitcher(
             enabled = canGoBack,
             shapes = ButtonDefaults.shapes(),
             interactionSource = source,
+            modifier = Modifier.heightIn(min = 48.dp),
           ) {
             Icon(prevIcon, prevText)
           }
@@ -100,7 +103,7 @@ internal fun MonthSwitcher(
           onClick = {},
           shapes = ButtonDefaults.shapes(),
           interactionSource = source,
-          modifier = Modifier.weight(1f).animateWidth(source),
+          modifier = Modifier.weight(1f).heightIn(min = 48.dp).animateWidth(source),
         ) {
           val slideSpec = AppMotion.spatial<androidx.compose.ui.unit.IntOffset>()
           val fadeSpec = AppMotion.effects<Float>()
@@ -114,7 +117,12 @@ internal fun MonthSwitcher(
             },
             label = "month-label",
           ) { (_, text) ->
-            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(
+              text,
+              style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+              fontWeight = FontWeight.SemiBold,
+              maxLines = 1,
+            )
           }
         }
       },
@@ -132,6 +140,7 @@ internal fun MonthSwitcher(
             enabled = canGoForward,
             shapes = ButtonDefaults.shapes(),
             interactionSource = source,
+            modifier = Modifier.heightIn(min = 48.dp),
           ) {
             Icon(nextIcon, nextText)
           }

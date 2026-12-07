@@ -6,16 +6,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogConfig
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
+import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
+import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
+import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.rules.ReportLink
 import io.github.raghavsatyadev.cashbackpicker.rules.VariantKind
 import io.github.raghavsatyadev.cashbackpicker.smart.FeeValue
 import io.github.raghavsatyadev.cashbackpicker.smart.FeeValues
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.App
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlinx.collections.immutable.ImmutableList
@@ -59,27 +61,41 @@ class CardDetailViewModel(
   @OptIn(ExperimentalTime::class)
   val state: StateFlow<CardDetailUiState> =
     combine(catalogs.catalogs, store.wallet, paymentLog.payments) { catalog, wallet, payments ->
-        val opened = catalog.card(cardId)
-        // A group is owned through whichever version the wallet holds, so the page shows that one.
-        val owned =
-          wallet.cards.firstOrNull { it.cardId == cardId }
-            ?: opened?.let { catalog.variantsOf(it) }?.firstNotNullOfOrNull { v -> wallet.cards.firstOrNull { it.cardId == v.id } }
-        val card = owned?.let { catalog.card(it.cardId) } ?: opened
-        val now = Clock.System.now().toEpochMilliseconds()
-        val variants = card?.let { catalog.variantsOf(it) }.orEmpty()
-        CardDetailUiState(
-          loading = false,
-          card = card,
-          owned = owned,
-          feeValue = if (card != null && owned != null) FeeValues.of(card, owned, payments, now) else null,
-          appNames = catalog.apps.associate { it.id to it.name }.toImmutableMap(),
-          catalogVersion = catalog.version,
-          variants = if (variants.size > 1) variants.toImmutableList() else persistentListOf(),
-          variantKind = catalog.group(card?.group)?.kind ?: VariantKind.ONE_OF,
-          yearSpend = if (owned != null) Milestones.yearSpend(listOf(owned), payments, now)[owned.cardId] ?: 0.0 else 0.0,
-        )
+        buildState(catalog, wallet, payments)
       }
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CardDetailUiState())
+      .stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        catalogs.currentCatalog()?.let { buildState(it, store.wallet.value, paymentLog.payments.value) }
+          ?: CardDetailUiState(),
+      )
+
+  @OptIn(ExperimentalTime::class)
+  private fun buildState(
+    catalog: Catalog,
+    wallet: Wallet,
+    payments: List<LoggedPayment>,
+  ): CardDetailUiState {
+    val opened = catalog.card(cardId)
+    // A group is owned through whichever version the wallet holds, so the page shows that one.
+    val owned =
+      wallet.cards.firstOrNull { it.cardId == cardId }
+        ?: opened?.let { catalog.variantsOf(it) }?.firstNotNullOfOrNull { v -> wallet.cards.firstOrNull { it.cardId == v.id } }
+    val card = owned?.let { catalog.card(it.cardId) } ?: opened
+    val now = Clock.System.now().toEpochMilliseconds()
+    val variants = card?.let { catalog.variantsOf(it) }.orEmpty()
+    return CardDetailUiState(
+      loading = false,
+      card = card,
+      owned = owned,
+      feeValue = if (card != null && owned != null) FeeValues.of(card, owned, payments, now) else null,
+      appNames = catalog.apps.associate { it.id to it.name }.toImmutableMap(),
+      catalogVersion = catalog.version,
+      variants = if (variants.size > 1) variants.toImmutableList() else persistentListOf(),
+      variantKind = catalog.group(card?.group)?.kind ?: VariantKind.ONE_OF,
+      yearSpend = if (owned != null) Milestones.yearSpend(listOf(owned), payments, now)[owned.cardId] ?: 0.0 else 0.0,
+    )
+  }
 
   /** Edits to the owned card: point value, lifetime free, days, limit, rate, versions, removal. */
   fun onEvent(event: WalletEvent) = store.apply(event)

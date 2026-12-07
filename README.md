@@ -25,18 +25,18 @@ Tracks monthly reward caps, spend milestones, and annual fee waivers locally on 
 
 ## What It Does
 
-- **Instant UPI QR & link check:** Scan a merchant QR with the camera, pick a screenshot from your gallery, or paste/share a `upi://` link. CashbackPicker parses the payee VPA and merchant category code (MCC) and ranks every card and UPI app in your wallet by actual rupee return.
-- **Cap & milestone awareness:** Accounts for monthly statement caps, minimum transaction thresholds, excluded MCCs (fuel, rent, utilities, wallet loads), spend milestones, and annual fee waivers before recommending a card.
+- **Instant UPI QR and link check:** Tap the Home scan hero or Scan QR button, pick a screenshot from your gallery, or paste/share a `upi://` link. CashbackPicker parses the payee VPA and merchant category code (MCC) and ranks every RuPay card and UPI app in your wallet by actual rupee return.
+- **Card wallet and detail view:** Browse bundled RuPay credit cards with card artwork and verified rate badges, switch card variants, or add your own custom cards. Tap any card to inspect its monthly statement caps, minimum transaction thresholds, excluded MCCs, spend milestones, and annual fee waivers.
 - **Direct UPI handoff:** Opens your chosen UPI app (Kiwi, super.money, Google Pay, PhonePe, Paytm, BHIM, CRED, Amazon Pay, Tata Neu, MobiKwik) with the scanned payment details pre-filled.
-- **What-If simulator & insights:** Compare how much extra cashback another RuPay card would have earned on your real payment history, and export monthly logs to CSV.
-- **Quick launch surfaces:** Includes a Quick Settings tile, app-icon long-press shortcuts, an Android home screen widget, and system Share Sheet targets for text and QR images.
+- **Insights, card stack, and What-If simulator:** Review monthly earnings, category charts, best-pick streaks, a swipeable card stack, and a What-If replay against your real payment history. Export logged payments to CSV at any time.
+- **Quick launch surfaces and theme toggle:** Includes a Quick Settings tile, app-icon long-press shortcuts, an Android home screen widget, system Share Sheet targets for text and QR images, and a one-tap light/dark theme switcher on Home.
 
 ---
 
 ## Install
 
 1. Open **[Releases](../../releases)** on your Android phone (Android 8.0 or newer) and download the latest `.apk` (`arm64-v8a` fits almost all modern phones).
-2. Install the APK, open **CashbackPicker**, and pick the RuPay credit cards and UPI apps you already use. No card numbers, CVVs, or UPI PINs are ever asked for; optional last-4 digits are only used to tell your own cards apart.
+2. Install the APK, open **CashbackPicker**, and pick the RuPay credit cards and UPI apps you already use. The app never asks for card numbers, CVVs, or UPI PINs; optional last-4 digits are only used to tell your own cards apart.
 3. Before paying at a shop, tap **Scan QR** (or pull down the Quick Settings tile) and tap the top recommendation to pay in that UPI app.
 
 ---
@@ -47,7 +47,7 @@ CashbackPicker has no user accounts, no analytics SDKs, and no cloud sync. Your 
 
 - **QR scanning (no camera permission needed):** Uses the Google Play services code scanner, which reads the QR in a system sheet and hands only the decoded `upi://` text to the app.
 - **Internet:** Downloads the weekly Ed25519-signed card reward catalogue (rates and caps only). Never sends your wallet or payment history over the network.
-- **SMS & Notifications (optional, off by default):** If you turn on automatic spend tracking in Settings, bank alert messages are parsed on-device to update your monthly cap totals. Nothing leaves the phone.
+- **SMS, Notifications, and Gmail (optional, off by default):** If you turn on automatic spend tracking in Settings, bank alert messages or read-only Gmail bank alerts are parsed on-device to update your monthly cap totals. Nothing leaves the phone.
 
 <details>
 <summary>Build from source &amp; developer notes</summary>

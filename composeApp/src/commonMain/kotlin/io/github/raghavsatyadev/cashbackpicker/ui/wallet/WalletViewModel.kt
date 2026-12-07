@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
+import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
@@ -88,30 +89,44 @@ class WalletViewModel(
   private val store: WalletStore,
   paymentLog: PaymentLog,
 ) : ViewModel() {
-  private val catalog = MutableStateFlow<Catalog?>(null)
+  private val catalog = MutableStateFlow(catalogs.currentCatalog())
   private val installed = MutableStateFlow<List<InstalledApp>>(emptyList())
   private val query = MutableStateFlow(WalletQuery())
 
   val state: StateFlow<WalletUiState> =
     combine(catalog, store.wallet, installed, query, paymentLog.payments) { c, w, apps, q, payments ->
-        val ids = c?.let { AppMatcher.resolve(it, apps).keys } ?: emptySet()
-        WalletUiState(
-          catalog = c,
-          wallet = w,
-          installedIds = ids.toImmutableSet(),
-          query = q,
-          ownedCards = c?.let { cat -> w.cards.mapNotNull { cat.card(it.cardId) } }.orEmpty().toImmutableList(),
-          cards =
-            c?.let { cat ->
-                q.cards(cat.cards, w, cat.groups).filter { card -> cat.variantsOf(card).none { w.ownsCard(it.id) } }
-              }
-              .orEmpty()
-              .toImmutableList(),
-          apps = c?.let { q.apps(it.apps, w, ids) }.orEmpty().toImmutableList(),
-          yearSpend = Milestones.yearSpend(w.cards, payments, Clock.System.now().toEpochMilliseconds()).toImmutableMap(),
-        )
+        buildState(c, w, apps, q, payments)
       }
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WalletUiState())
+      .stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        buildState(catalog.value, store.wallet.value, emptyList(), query.value, paymentLog.payments.value),
+      )
+
+  private fun buildState(
+    c: Catalog?,
+    w: Wallet,
+    apps: List<InstalledApp>,
+    q: WalletQuery,
+    payments: List<LoggedPayment>,
+  ): WalletUiState {
+    val ids = c?.let { AppMatcher.resolve(it, apps).keys } ?: emptySet()
+    return WalletUiState(
+      catalog = c,
+      wallet = w,
+      installedIds = ids.toImmutableSet(),
+      query = q,
+      ownedCards = c?.let { cat -> w.cards.mapNotNull { cat.card(it.cardId) } }.orEmpty().toImmutableList(),
+      cards =
+        c?.let { cat ->
+            q.cards(cat.cards, w, cat.groups).filter { card -> cat.variantsOf(card).none { w.ownsCard(it.id) } }
+          }
+          .orEmpty()
+          .toImmutableList(),
+      apps = c?.let { q.apps(it.apps, w, ids) }.orEmpty().toImmutableList(),
+      yearSpend = Milestones.yearSpend(w.cards, payments, Clock.System.now().toEpochMilliseconds()).toImmutableMap(),
+    )
+  }
 
   init {
     viewModelScope.launch {

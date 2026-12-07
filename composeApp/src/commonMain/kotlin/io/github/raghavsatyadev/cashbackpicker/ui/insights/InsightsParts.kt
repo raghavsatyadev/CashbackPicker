@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.insights
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,22 +33,32 @@ import io.github.raghavsatyadev.cashbackpicker.resources.insights_streak_title
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
-import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
+import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * Earned counts up while its weight swells from regular to heavy and it grows a touch, settling
- * once the count lands. Missed and hit rate sit below it.
+ * once the count lands. Missed and hit rate sit below it, rolling smoothly when months change.
  */
 @Composable
 internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifier) {
   val counted by animateCountUp(summary.earned)
+  val animatedSpent by animateCountUp(summary.spent, durationMs = 500)
+  val animatedMissed by animateCountUp(summary.missed, durationMs = 500)
+  val animatedHitRate by
+    animateFloatAsState(
+      targetValue = (summary.hitRate ?: 0.0).toFloat(),
+      animationSpec = AppMotion.effects(),
+      label = "hit-rate",
+    )
   val spoken = rememberRupeeSpeech().speak(summary.earned)
   val progress = if (summary.earned <= 0.0) 1f else (counted / summary.earned.toFloat()).coerceIn(0f, 1f)
-  // Swell: weight 400 → 800 with the count; size peaks mid-way and settles.
+  // Swell: weight 400 -> 800 with the count; size peaks mid-way and settles.
   val weight = FontWeight(400 + (400 * progress).toInt())
   val swell = 1f + 0.08f * (1f - (2f * progress - 1f) * (2f * progress - 1f))
   Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.extraLarge, modifier = modifier.fillMaxWidth()) {
@@ -55,7 +66,7 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
       Text(stringResource(Res.string.insights_earned), style = MaterialTheme.typography.titleSmall)
       Text(
         formatRupees(counted.toDouble()),
-        style = MaterialTheme.typography.displaySmall,
+        style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
         fontWeight = weight,
         color = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = Modifier.spokenAs(spoken).graphicsLayer {
@@ -65,14 +76,24 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
         },
       )
       Text(
-        pluralStringResource(Res.plurals.insights_payments, summary.count, summary.count.toString(), formatRupees(summary.spent, paise = false)),
-        style = MaterialTheme.typography.bodyMedium,
+        pluralStringResource(
+          Res.plurals.insights_payments,
+          summary.count,
+          summary.count.toString(),
+          formatRupees(animatedSpent.toDouble(), paise = false),
+        ),
+        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
       )
       Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Stat(stringResource(Res.string.insights_missed), formatRupees(summary.missed), Modifier.weight(1f))
+        Stat(
+          stringResource(Res.string.insights_missed),
+          formatRupees(animatedMissed.toDouble()),
+          Modifier.weight(1f),
+        )
         Stat(
           stringResource(Res.string.insights_hit_rate),
-          summary.hitRate?.let { "${kotlin.math.round(it * 100).toInt()}%" } ?: stringResource(Res.string.insights_no_rating),
+          if (summary.hitRate != null) "${(animatedHitRate * 100f).roundToInt().coerceIn(0, 100)}%"
+          else stringResource(Res.string.insights_no_rating),
           Modifier.weight(1f),
         )
       }
@@ -82,10 +103,22 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
 
 @Composable
 private fun Stat(label: String, value: String, modifier: Modifier) {
-  Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.6f), shape = MaterialTheme.shapes.large, modifier = modifier) {
+  val s = MaterialTheme.colorScheme
+  Surface(
+    color = s.surfaceContainerLowest.copy(alpha = 0.72f),
+    contentColor = s.onSurface,
+    shape = MaterialTheme.shapes.large,
+    modifier = modifier,
+  ) {
     Column(Modifier.padding(12.dp)) {
-      Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-      Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
+      Text(label, style = MaterialTheme.typography.labelMedium, color = s.onSurfaceVariant)
+      Text(
+        value,
+        style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+        fontWeight = FontWeight.SemiBold,
+        color = s.onSurface,
+        maxLines = 1,
+      )
     }
   }
 }

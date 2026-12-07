@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +32,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,7 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -65,11 +65,15 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_verified
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Source
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ArtColors
-import io.github.raghavsatyadev.cashbackpicker.ui.components.CARD_ASPECT
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages
 import io.github.raghavsatyadev.cashbackpicker.ui.components.shiftHueLuminance
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardBadge
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardTitle
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -78,11 +82,15 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+private val StageCardShape = RoundedCornerShape(8.dp)
+private val PillShape = RoundedCornerShape(50)
+private val AddBtnPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
+
 /**
  * Showcase card tile for the Wallet catalogue: an ambient tinted card stage on top (handles both
  * portrait and landscape card art cleanly alongside the headline reward rate and verification
  * badge) and full-width card title + expressive Add/Added pill button below. Tapping the tile opens
- * card details.
+ * card details through a shared container + art + title + badge transform.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -100,7 +108,8 @@ internal fun WalletCardTile(
 ) {
   val s = MaterialTheme.colorScheme
   val haptics = rememberAppHaptics()
-  val corner by animateDpAsState(if (owned) 28.dp else 22.dp, AppMotion.spatial(), label = "card-tile-corner")
+  val targetCorner = if (owned) 28.dp else 22.dp
+  val corner by animateDpAsState(targetCorner, AppMotion.effects(), label = "card-tile-corner")
   val container by
     animateColorAsState(
       if (owned) s.secondaryContainer else s.surfaceContainerLow,
@@ -108,7 +117,11 @@ internal fun WalletCardTile(
       label = "card-tile-bg",
     )
   val cardTint = remember(card.artColor, card.issuer) { Color(ArtColors.forCard(card.artColor, card.issuer).toInt()) }
-  val stageBase = lerp(if (owned) s.secondaryContainer else s.surfaceContainerHigh, cardTint, if (owned) 0.22f else 0.14f)
+  val targetStageBase =
+    remember(owned, s.secondaryContainer, s.surfaceContainerHigh, cardTint) {
+      lerp(if (owned) s.secondaryContainer else s.surfaceContainerHigh, cardTint, if (owned) 0.22f else 0.14f)
+    }
+  val stageBase by animateColorAsState(targetStageBase, AppMotion.effects(), label = "card-tile-stage")
   val glowColor = remember(cardTint) { cardTint.shiftHueLuminance(hueDeltaDegrees = 16f, lightnessDelta = 0.12f) }
 
   Surface(
@@ -118,24 +131,26 @@ internal fun WalletCardTile(
     },
     shape = RoundedCornerShape(corner),
     color = container,
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth().sharedContainer(cardContainerKey(card.id), corner = targetCorner),
   ) {
-    Column(Modifier.animateContentSize(AppMotion.spatial())) {
-      // Top ambient showcase stage (uniform min height for portrait & landscape cards)
+    // Critically damped effects spec prevents vertical overshoot/clipping flicker inside LazyColumn.
+    Column(Modifier.animateContentSize(AppMotion.effects())) {
+      // Top ambient showcase stage (uniform height & fixed art rail for portrait & landscape cards)
       Row(
         modifier =
           Modifier.fillMaxWidth()
             .heightIn(min = 98.dp)
-            .drawBehind {
-              drawRect(stageBase)
-              drawRect(
-                brush =
-                  Brush.radialGradient(
-                    colors = listOf(glowColor.copy(alpha = 0.30f), Color.Transparent),
-                    center = Offset(size.width * 0.22f, size.height * 0.52f),
-                    radius = size.maxDimension * 0.52f,
-                  )
-              )
+            .drawWithCache {
+              val glowBrush =
+                Brush.radialGradient(
+                  colors = listOf(glowColor.copy(alpha = 0.30f), Color.Transparent),
+                  center = Offset(size.width * 0.22f, size.height * 0.52f),
+                  radius = (size.maxDimension * 0.52f).coerceAtLeast(1f),
+                )
+              onDrawBehind {
+                drawRect(stageBase)
+                drawRect(brush = glowBrush)
+              }
             }
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -151,19 +166,7 @@ internal fun WalletCardTile(
             verticalArrangement = Arrangement.spacedBy(4.dp),
           ) {
             if (rateHeadline != null) {
-              Surface(
-                shape = RoundedCornerShape(50),
-                color = s.tertiaryContainer,
-                contentColor = s.onTertiaryContainer,
-              ) {
-                Text(
-                  rateHeadline,
-                  style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                  fontWeight = FontWeight.Bold,
-                  maxLines = 1,
-                  modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
-                )
-              }
+              RatePill(rateHeadline, Modifier.sharedCardBadge(card.id))
             }
             if (source != null) {
               VerifiedPill(verified = source.verified)
@@ -172,7 +175,7 @@ internal fun WalletCardTile(
           if (stageSubtitle.isNotEmpty()) {
             Text(
               stageSubtitle,
-              style = MaterialTheme.typography.bodySmall,
+              style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
               color = if (owned) s.onSecondaryContainer.copy(alpha = 0.80f) else s.onSurfaceVariant,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
@@ -181,21 +184,23 @@ internal fun WalletCardTile(
         }
       }
 
-      // Bottom details bar: full-width title + press-animated Add / Added pill button
+      // Bottom details bar: full-width title + press-animated Add / Added pill button (>= 48dp target)
       Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        Text(
-          title,
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.SemiBold,
-          color = if (owned) s.onSecondaryContainer else s.onSurface,
-          maxLines = 2,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.weight(1f),
-        )
+        Box(Modifier.weight(1f)) {
+          Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = if (owned) s.onSecondaryContainer else s.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.sharedCardTitle(card.id),
+          )
+        }
         AddToggleButton(
           added = owned,
           itemTitle = title,
@@ -218,57 +223,71 @@ internal fun WalletCardTile(
   }
 }
 
+/** Shared marigold headline rate badge used across Wallet tiles, Owned rows, and Card Details. */
+@Composable
+internal fun RatePill(text: String, modifier: Modifier = Modifier) {
+  val s = MaterialTheme.colorScheme
+  Surface(
+    shape = PillShape,
+    color = s.tertiaryContainer,
+    contentColor = s.onTertiaryContainer,
+    modifier = modifier,
+  ) {
+    Text(
+      text,
+      style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+      fontWeight = FontWeight.Bold,
+      maxLines = 1,
+      modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
+    )
+  }
+}
+
 @Composable
 private fun StageCardArt(card: CardProduct, owned: Boolean) {
   val image = CardImages.forId(card.id)
-  val cardShape = RoundedCornerShape(8.dp)
-  if (image != null) {
-    val painter = painterResource(image)
-    val intrinsic = painter.intrinsicSize
-    val aspect = if (intrinsic.height > 0f) intrinsic.width / intrinsic.height else CARD_ASPECT
-    val portrait = aspect < 1f
-    Box(
-      modifier = Modifier.width(if (portrait) 62.dp else 112.dp),
-      contentAlignment = Alignment.Center,
-    ) {
+  val placeholderBg = MaterialTheme.colorScheme.surfaceContainerHighest
+  // Fixed 112x78 slot keeps portrait, landscape, and drawn cards aligned on one vertical rail.
+  Box(
+    modifier = Modifier.width(112.dp).height(78.dp),
+    contentAlignment = Alignment.Center,
+  ) {
+    if (image != null) {
+      val painter = painterResource(image)
+      val intrinsic = painter.intrinsicSize
+      val ready = CardImages.isLoaded(intrinsic)
+      val aspect = CardImages.resolvedAspect(card.id, intrinsic)
+      val portrait = aspect < 1f
       Image(
         painter = painter,
         contentDescription = card.name,
         contentScale = ContentScale.FillBounds,
         modifier =
-          (if (portrait) Modifier.height(76.dp) else Modifier.width(110.dp))
+          (if (portrait) Modifier.height(74.dp) else Modifier.width(110.dp))
             .aspectRatio(aspect)
+            .sharedCardArt(card.id, corner = 8.dp)
             .graphicsLayer {
-              rotationZ = if (portrait) -3f else 0f
-              shadowElevation = 10.dp.toPx()
-              shape = cardShape
+              shadowElevation = 6.dp.toPx()
+              shape = StageCardShape
               clip = true
               ambientShadowColor = Color.Black
               spotShadowColor = Color.Black
-            },
+            }
+            .then(if (!ready) Modifier.background(placeholderBg) else Modifier),
+      )
+    } else {
+      CardArt(
+        card.name,
+        card.issuer,
+        card.network,
+        card.artColor,
+        size = CardArtSize.M,
+        sheen = owned,
+        cardId = card.id,
+        shadowElevation = 6.dp,
+        modifier = Modifier.sharedCardArt(card.id, corner = 12.dp),
       )
     }
-    return
-  }
-  Box(
-    modifier =
-      Modifier.graphicsLayer {
-        shadowElevation = 8.dp.toPx()
-        shape = cardShape
-        clip = false
-        ambientShadowColor = Color.Black
-        spotShadowColor = Color.Black
-      }
-  ) {
-    CardArt(
-      card.name,
-      card.issuer,
-      card.network,
-      card.artColor,
-      size = CardArtSize.M,
-      sheen = owned,
-      cardId = card.id,
-    )
   }
 }
 
@@ -276,7 +295,7 @@ private fun StageCardArt(card: CardProduct, owned: Boolean) {
 private fun VerifiedPill(verified: Boolean) {
   val s = MaterialTheme.colorScheme
   Surface(
-    shape = RoundedCornerShape(50),
+    shape = PillShape,
     color = if (verified) s.primaryContainer.copy(alpha = 0.85f) else s.surfaceContainerHighest,
     contentColor = if (verified) s.onPrimaryContainer else s.onSurfaceVariant,
   ) {
@@ -300,33 +319,52 @@ private fun VerifiedPill(verified: Boolean) {
 
 /**
  * Compact pill button switching between `+ Add` and `✓ Added` with Material 3 Expressive press
- * shape morphing ([ButtonDefaults.shapes]) and a spring press scale. Keeps the `"Use <title>"`
- * accessibility description used by TalkBack and Maestro.
+ * shape morphing ([ButtonDefaults.shapes]), a spring press scale, smooth animated colours (single
+ * Button node so [AnimatedContent] never tears down), and a >= 48dp touch target.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun AddToggleButton(added: Boolean, itemTitle: String, onToggle: () -> Unit) {
+  val s = MaterialTheme.colorScheme
   val enabled = LocalAnimationsEnabled.current
   val interaction = remember { MutableInteractionSource() }
   val pressed by interaction.collectIsPressedAsState()
   val pressScale by
     animateFloatAsState(
-      targetValue = if (pressed && enabled) 0.92f else 1f,
+      targetValue = if (pressed && enabled) 0.94f else 1f,
       animationSpec = AppMotion.spatial(fast = true),
       label = "add-btn-scale",
     )
+  val fastColorSpec = AppMotion.effects<Color>(fast = true)
+  val containerColor by
+    animateColorAsState(
+      if (added) s.primary else s.secondaryContainer,
+      fastColorSpec,
+      label = "add-btn-bg",
+    )
+  val contentColor by
+    animateColorAsState(
+      if (added) s.onPrimary else s.onSecondaryContainer,
+      fastColorSpec,
+      label = "add-btn-fg",
+    )
   val a11yLabel = stringResource(Res.string.wallet_use_item, itemTitle)
-  val mod =
-    Modifier.height(38.dp)
-      .graphicsLayer {
-        scaleX = pressScale
-        scaleY = pressScale
-      }
-      .semantics { contentDescription = a11yLabel }
-  val padding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
   val fastEffects = AppMotion.effects<Float>(fast = true)
   val fastSpatial = AppMotion.spatial<Float>(fast = true)
-  val content: @Composable () -> Unit = {
+  Button(
+    onClick = onToggle,
+    shapes = ButtonDefaults.shapes(),
+    colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
+    interactionSource = interaction,
+    contentPadding = AddBtnPadding,
+    modifier =
+      Modifier.heightIn(min = 48.dp)
+        .graphicsLayer {
+          scaleX = pressScale
+          scaleY = pressScale
+        }
+        .semantics { contentDescription = a11yLabel },
+  ) {
     AnimatedContent(
       targetState = added,
       transitionSpec = {
@@ -350,27 +388,6 @@ internal fun AddToggleButton(added: Boolean, itemTitle: String, onToggle: () -> 
           maxLines = 1,
         )
       }
-    }
-  }
-  if (added) {
-    Button(
-      onClick = onToggle,
-      shapes = ButtonDefaults.shapes(),
-      interactionSource = interaction,
-      contentPadding = padding,
-      modifier = mod,
-    ) {
-      content()
-    }
-  } else {
-    FilledTonalButton(
-      onClick = onToggle,
-      shapes = ButtonDefaults.shapes(),
-      interactionSource = interaction,
-      contentPadding = padding,
-      modifier = mod,
-    ) {
-      content()
     }
   }
 }

@@ -50,7 +50,7 @@ class NavMotion(
   val predictivePop: PredictiveNavSpec,
 )
 
-private const val DURATION = 400
+private const val DURATION = 360
 private const val TAB_ROOT = "cashback.tabRoot"
 
 /** Entry metadata: Home and the bar/rail tab roots, which fade through to each other. */
@@ -62,6 +62,16 @@ private fun Scene<NavKey>.isTabRoot(): Boolean = entries.lastOrNull()?.metadata?
 private fun fadeThrough(): ContentTransform =
   (fadeIn(tween(210, delayMillis = 90)) + scaleIn(tween(210, delayMillis = 90), initialScale = 0.92f)) togetherWith
     fadeOut(tween(90))
+
+/**
+ * Container-transform scene hold: keeps the entering transition running for the full shared-bounds
+ * duration (with `initialAlpha = 0.99f` rather than `EnterTransition.None`, which would snap bounds
+ * at the end) while the underlying list stays visible behind the expanding or collapsing card.
+ */
+private fun hold(): ContentTransform =
+  fadeIn(tween(CONTAINER_DURATION_MS), initialAlpha = 0.99f) togetherWith
+    fadeOut(tween(HOLD_FADE_MS, delayMillis = HOLD_DELAY_MS))
+
 private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 @Composable
@@ -82,18 +92,18 @@ private fun slideMotion(): NavMotion {
   // Top screen slides off to the right, the one below drifts back from -1/4.
   fun reverse(spec: FiniteAnimationSpec<IntOffset>): ContentTransform =
     slideInHorizontally(spec) { -it / 4 } togetherWith slideOutHorizontally(spec) { it }
-  // A screen that grows out of a card does all its moving in its shared bounds; the scenes
-  // themselves hold still underneath, both ways, so back is the way in played in reverse.
-  val hold = EnterTransition.None togetherWith fadeOut(tween(DURATION), targetAlpha = 1f)
+  val popTransform: NavSpec = {
+    if (initialState.grows() && targetState.hostsCard()) hold() else reverse(slide)
+  }
   return NavMotion(
     push = {
       when {
-        targetState.grows() -> hold
+        targetState.grows() && initialState.hostsCard() -> hold()
         initialState.isTabRoot() && targetState.isTabRoot() -> fadeThrough()
         else -> slideInHorizontally(slide) { it } togetherWith slideOutHorizontally(slide) { -it / 4 }
       }
     },
-    pop = { if (initialState.grows()) hold else reverse(slide) },
-    predictivePop = { if (initialState.grows()) hold else reverse(slide) },
+    pop = popTransform,
+    predictivePop = { popTransform() },
   )
 }

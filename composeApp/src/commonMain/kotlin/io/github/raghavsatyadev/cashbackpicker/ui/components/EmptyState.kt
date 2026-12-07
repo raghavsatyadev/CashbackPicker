@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
@@ -41,7 +42,13 @@ fun EmptyState(
       textAlign = TextAlign.Center,
     )
     if (action != null) {
-      FilledTonalButton(onClick = onAction, shapes = ButtonDefaults.shapes()) { Text(action) }
+      FilledTonalButton(
+        onClick = onAction,
+        shapes = ButtonDefaults.shapes(),
+        modifier = Modifier.heightIn(min = 48.dp),
+      ) {
+        Text(action)
+      }
     }
   }
 }

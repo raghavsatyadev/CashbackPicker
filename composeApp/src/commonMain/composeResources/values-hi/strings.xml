@@ -94,9 +94,10 @@
   <string name="celebrate_logged">दर्ज हो गया। बंद करने के लिए टैप करें।</string>
 
   <!-- Wallet -->
-  <string name="wallet_title">
+  <string name="wallet_title">वॉलेट</string>
   <string name="wallet_empty_title">आपका वॉलेट खाली है</string>
-  <string name="wallet_empty_body">अपने कार्ड और UPI ऐप चालू करें। सुझाव सिर्फ़ वॉलेट में मौजूद चीज़ों से बनते हैं।</string>वॉलेट</string>
+  <string name="wallet_empty_body">अपने कार्ड और UPI ऐप चालू करें। सुझाव सिर्फ़ वॉलेट में मौजूद चीज़ों से बनते हैं।</string>
+  <string name="wallet_browse_cards">RuPay कार्ड देखें</string>
   <string name="wallet_cards">RuPay क्रेडिट कार्ड</string>
   <string name="wallet_apps">UPI ऐप</string>
   <string name="wallet_own_rate">आपकी दर %</string>

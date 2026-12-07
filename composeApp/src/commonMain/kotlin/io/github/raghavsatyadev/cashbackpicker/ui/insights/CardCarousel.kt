@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularWavyProgressIndicator
@@ -38,12 +37,12 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -77,12 +76,15 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.text
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -111,22 +113,25 @@ fun CardCarousel(cards: List<CardInsight>, onCard: (String) -> Unit, modifier: M
   var frontId by rememberSaveable { mutableStateOf(cards.first().cardId) }
   val frontIndex = cards.indexOfFirst { it.cardId == frontId }.takeIf { it >= 0 } ?: 0
   val front = cards[frontIndex]
-  val rest = cards.filter { it.cardId != front.cardId }
+  val rest = remember(cards, front.cardId) { cards.filter { it.cardId != front.cardId } }
 
   val springSlide: FiniteAnimationSpec<IntOffset> =
-    if (enabled) spring(dampingRatio = 0.78f, stiffness = 340f) else snap()
+    remember(enabled) { if (enabled) spring(dampingRatio = 0.82f, stiffness = 360f) else snap() }
   val springScale: FiniteAnimationSpec<Float> =
-    if (enabled) spring(dampingRatio = 0.78f, stiffness = 340f) else snap()
+    remember(enabled) { if (enabled) spring(dampingRatio = 0.82f, stiffness = 360f) else snap() }
   val fadeInSpec = AppMotion.effects<Float>()
   val fadeOutSpec = AppMotion.effects<Float>(fast = true)
 
-  val cycleCard = { delta: Int ->
-    if (cards.size > 1) {
-      val nextIdx = (frontIndex + delta).mod(cards.size)
-      haptics.tick()
-      frontId = cards[nextIdx].cardId
+  val cycleCard =
+    remember(cards, frontIndex, haptics) {
+      { delta: Int ->
+        if (cards.size > 1) {
+          val nextIdx = (frontIndex + delta).mod(cards.size)
+          haptics.tick()
+          frontId = cards[nextIdx].cardId
+        }
+      }
     }
-  }
 
   Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
     AnimatedContent(
@@ -184,6 +189,9 @@ private fun HeroCardFace(
   val pressed by interaction.collectIsPressedAsState()
   val dragX = remember(card.cardId) { Animatable(0f) }
   val swipeThresholdPx = with(density) { 72.dp.toPx() }
+  val latestOnSwipe by rememberUpdatedState(onSwipe)
+  val settleSpec: FiniteAnimationSpec<Float> =
+    remember(enabled) { if (enabled) spring(dampingRatio = 0.76f, stiffness = 360f) else snap() }
   val pressScale by
     animateFloatAsState(
       targetValue = if (pressed && enabled) 0.975f else 1f,
@@ -201,27 +209,23 @@ private fun HeroCardFace(
   val swipeMod =
     if (!canSwipe) Modifier
     else
-      Modifier.pointerInput(card.cardId) {
+      Modifier.pointerInput(card.cardId, enabled) {
         detectHorizontalDragGestures(
           onHorizontalDrag = { _, dragAmount ->
             if (!enabled) return@detectHorizontalDragGestures
             scope.launch { dragX.snapTo((dragX.value + dragAmount).coerceIn(-220f, 220f)) }
           },
           onDragCancel = {
-            scope.launch {
-              dragX.animateTo(0f, if (enabled) spring(dampingRatio = 0.72f, stiffness = 360f) else snap())
-            }
+            scope.launch { dragX.animateTo(0f, settleSpec) }
           },
           onDragEnd = {
             val offset = dragX.value
             if (offset <= -swipeThresholdPx) {
-              onSwipe(1)
+              latestOnSwipe(1)
             } else if (offset >= swipeThresholdPx) {
-              onSwipe(-1)
+              latestOnSwipe(-1)
             }
-            scope.launch {
-              dragX.animateTo(0f, if (enabled) spring(dampingRatio = 0.72f, stiffness = 360f) else snap())
-            }
+            scope.launch { dragX.animateTo(0f, settleSpec) }
           },
         )
       }
@@ -260,7 +264,7 @@ private fun HeroCardFace(
       cardId = card.cardId,
       bordered = false,
       shadowElevation = 18.dp,
-      modifier = Modifier.fillMaxWidth(),
+      modifier = Modifier.fillMaxWidth().sharedCardArt(card.cardId),
     )
   }
 }
@@ -268,7 +272,8 @@ private fun HeroCardFace(
 /**
  * CRED-style tapered card stack: deeper cards step progressively narrower (`scaleX`), lean subtly
  * back in 3D (`rotationX`), dim slightly for atmospheric depth, and each foreground card casts a
- * soft shadow + crisp top specular rim over the card directly behind it.
+ * soft shadow + crisp top specular rim over the card directly behind it. All motion runs inside
+ * `graphicsLayer` and cached brushes so scrolling and pressing stay locked at frame cadence.
  */
 @Composable
 private fun TaperedCardStack(cards: List<CardInsight>, onSelect: (String) -> Unit) {
@@ -276,9 +281,9 @@ private fun TaperedCardStack(cards: List<CardInsight>, onSelect: (String) -> Uni
   val stackHeight = BACK_PEEK * (cards.size - 1) + STACK_FRONT_HEIGHT
   val shape = MaterialTheme.shapes.medium
   val dpSpring: FiniteAnimationSpec<Dp> =
-    if (enabled) spring(dampingRatio = 0.76f, stiffness = 320f) else snap()
+    remember(enabled) { if (enabled) spring(dampingRatio = 0.80f, stiffness = 340f) else snap() }
   val floatSpring: FiniteAnimationSpec<Float> =
-    if (enabled) spring(dampingRatio = 0.76f, stiffness = 320f) else snap()
+    remember(enabled) { if (enabled) spring(dampingRatio = 0.80f, stiffness = 340f) else snap() }
 
   Box(Modifier.fillMaxWidth().padding(top = 6.dp).height(stackHeight)) {
     cards.forEachIndexed { i, card ->
@@ -305,28 +310,33 @@ private fun TaperedCardStack(cards: List<CardInsight>, onSelect: (String) -> Uni
           Box(
             modifier =
               Modifier.fillMaxWidth()
-                .offset(y = y - 14.dp)
                 .height(28.dp)
                 .zIndex(i - 0.1f)
                 .graphicsLayer {
+                  translationY = (y - 14.dp).toPx()
                   scaleX = behindScale
                   transformOrigin = TransformOrigin(0.5f, 1f)
                 }
-                .drawBehind {
-                  drawRoundRect(
-                    brush =
-                      Brush.verticalGradient(
-                        colors =
-                          listOf(
-                            Color.Transparent,
-                            Color.Black.copy(alpha = 0.28f),
-                            Color.Black.copy(alpha = 0.44f),
-                          )
-                      ),
-                    topLeft = Offset.Zero,
-                    size = Size(size.width, size.height),
-                    cornerRadius = CornerRadius(18.dp.toPx(), 18.dp.toPx()),
-                  )
+                .drawWithCache {
+                  val shadowBrush =
+                    Brush.verticalGradient(
+                      colors =
+                        listOf(
+                          Color.Transparent,
+                          Color.Black.copy(alpha = 0.28f),
+                          Color.Black.copy(alpha = 0.44f),
+                        )
+                    )
+                  val cr = CornerRadius(18.dp.toPx(), 18.dp.toPx())
+                  val rectSize = Size(size.width, size.height)
+                  onDrawBehind {
+                    drawRoundRect(
+                      brush = shadowBrush,
+                      topLeft = Offset.Zero,
+                      size = rectSize,
+                      cornerRadius = cr,
+                    )
+                  }
                 }
           )
         }
@@ -334,9 +344,9 @@ private fun TaperedCardStack(cards: List<CardInsight>, onSelect: (String) -> Uni
         Box(
           modifier =
             Modifier.fillMaxWidth()
-              .offset(y = y)
               .zIndex(i.toFloat())
               .graphicsLayer {
+                translationY = y.toPx()
                 scaleX = scale
                 scaleY = scale
                 rotationX = tiltX
@@ -356,23 +366,23 @@ private fun TaperedCardStack(cards: List<CardInsight>, onSelect: (String) -> Uni
               ) {
                 onSelect(card.cardId)
               }
-              .drawWithContent {
-                drawContent()
-                if (dimAlpha > 0.005f) {
-                  drawRect(Color.Black.copy(alpha = dimAlpha))
-                }
-                // Subtle top specular rim so dark cards separate naturally over dark cards behind.
+              .drawWithCache {
                 val cr = CornerRadius(18.dp.toPx(), 18.dp.toPx())
-                drawRoundRect(
-                  brush =
-                    Brush.verticalGradient(
-                      colors = listOf(Color.White.copy(alpha = 0.22f), Color.Transparent),
-                      startY = 0f,
-                      endY = size.height * 0.45f,
-                    ),
-                  cornerRadius = cr,
-                  style = Stroke(width = 1.dp.toPx()),
-                )
+                val rimStroke = Stroke(width = 1.dp.toPx())
+                val rimBrush =
+                  Brush.verticalGradient(
+                    colors = listOf(Color(0xFFF3F3F7).copy(alpha = 0.22f), Color.Transparent),
+                    startY = 0f,
+                    endY = size.height * 0.45f,
+                  )
+                onDrawWithContent {
+                  drawContent()
+                  if (dimAlpha > 0.005f) {
+                    drawRect(Color.Black.copy(alpha = dimAlpha))
+                  }
+                  // Subtle top specular rim so dark cards separate naturally over dark cards behind.
+                  drawRoundRect(brush = rimBrush, cornerRadius = cr, style = rimStroke)
+                }
               }
         ) {
           CardArt(
@@ -396,7 +406,7 @@ private fun TaperedCardStack(cards: List<CardInsight>, onSelect: (String) -> Uni
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CardStats(card: CardInsight) {
-  val spatial = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+  val spatial = AppMotion.spatial<Float>()
   Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -404,16 +414,21 @@ private fun CardStats(card: CardInsight) {
           if (card.capTotal == null || card.capTotal <= 0.0) 0f
           else ((card.capUsed ?: 0.0) / card.capTotal).toFloat().coerceIn(0f, 1f)
         val cap by animateFloatAsState(capFraction, spatial, label = "cap-ring")
+        val animatedCapUsed by animateCountUp(card.capUsed ?: 0.0, durationMs = 450)
         if (card.capTotal != null) {
           Box(contentAlignment = Alignment.Center) {
             CircularWavyProgressIndicator(progress = { cap }, modifier = Modifier.size(44.dp))
-            Text("${(capFraction * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+            Text(
+              "${(cap * 100f).roundToInt().coerceIn(0, 100)}%",
+              style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+              textAlign = TextAlign.Center,
+            )
           }
         }
         Text(
           if (card.capTotal == null) stringResource(Res.string.insights_no_cap)
-          else stringResource(Res.string.insights_cap, formatRupees(card.capUsed ?: 0.0), formatRupees(card.capTotal, paise = false)),
-          style = MaterialTheme.typography.bodyMedium,
+          else stringResource(Res.string.insights_cap, formatRupees(animatedCapUsed.toDouble()), formatRupees(card.capTotal, paise = false)),
+          style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
           fontWeight = FontWeight.Medium,
         )
       }
@@ -422,7 +437,7 @@ private fun CardStats(card: CardInsight) {
         LinearWavyProgressIndicator(progress = { next }, modifier = Modifier.fillMaxWidth())
         Text(
           card.next?.text() ?: stringResource(Res.string.insights_all_reached),
-          style = MaterialTheme.typography.bodySmall,
+          style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
@@ -435,7 +450,7 @@ private fun CardStats(card: CardInsight) {
             stringResource(Res.string.insights_waiver, formatRupees(w.spent, paise = false), formatRupees(w.target, paise = false)) +
               " · " + pluralStringResource(Res.plurals.insights_days_left, w.daysLeft, w.daysLeft.toString())
         },
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }

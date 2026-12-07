@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -27,7 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -65,44 +65,44 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ScanActions(onScan: () -> Unit, onPickImage: () -> Unit, onPaste: () -> Unit) {
   val s = MaterialTheme.colorScheme
-  val warmHalo = s.primary.shiftHueLuminance(hueDeltaDegrees = 16f, lightnessDelta = 0.08f)
-  val coolHalo = s.tertiary.shiftHueLuminance(hueDeltaDegrees = -14f, lightnessDelta = 0.06f)
+  val warmHalo = remember(s.primary) { s.primary.shiftHueLuminance(hueDeltaDegrees = 16f, lightnessDelta = 0.08f) }
+  val coolHalo = remember(s.tertiary) { s.tertiary.shiftHueLuminance(hueDeltaDegrees = -14f, lightnessDelta = 0.06f) }
   Surface(
     shape = MaterialTheme.shapes.extraLarge,
     color = s.surfaceContainerLow,
     modifier =
-      Modifier.fillMaxWidth().drawWithContent {
-        drawContent()
+      Modifier.fillMaxWidth().drawWithCache {
         val cr = CornerRadius(28.dp.toPx(), 28.dp.toPx())
-        drawRoundRect(
-          brush =
-            Brush.linearGradient(
-              colors = listOf(warmHalo.copy(alpha = 0.36f), Color.Transparent, coolHalo.copy(alpha = 0.28f))
-            ),
-          cornerRadius = cr,
-          style = Stroke(width = 1.dp.toPx()),
-        )
+        val stroke = Stroke(width = 1.dp.toPx())
+        val rimBrush =
+          Brush.linearGradient(
+            colors = listOf(warmHalo.copy(alpha = 0.36f), Color.Transparent, coolHalo.copy(alpha = 0.28f))
+          )
+        onDrawWithContent {
+          drawContent()
+          drawRoundRect(brush = rimBrush, cornerRadius = cr, style = stroke)
+        }
       },
   ) {
     Column(
-      Modifier.drawBehind {
-          // Translucent "1 + 1 = 3" ambient entry wash in the app's own domain seed hues.
-          drawRect(
-            brush =
-              Brush.radialGradient(
-                colors = listOf(warmHalo.copy(alpha = 0.14f), Color.Transparent),
-                center = Offset(size.width * 0.18f, size.height * 0.15f),
-                radius = size.maxDimension * 0.72f,
-              )
-          )
-          drawRect(
-            brush =
-              Brush.radialGradient(
-                colors = listOf(coolHalo.copy(alpha = 0.12f), Color.Transparent),
-                center = Offset(size.width * 0.85f, size.height * 0.88f),
-                radius = size.maxDimension * 0.65f,
-              )
-          )
+      Modifier.drawWithCache {
+          // Cached translucent "1 + 1 = 3" ambient entry wash in the app's own domain seed hues.
+          val warmBrush =
+            Brush.radialGradient(
+              colors = listOf(warmHalo.copy(alpha = 0.14f), Color.Transparent),
+              center = Offset(size.width * 0.18f, size.height * 0.15f),
+              radius = (size.maxDimension * 0.72f).coerceAtLeast(1f),
+            )
+          val coolBrush =
+            Brush.radialGradient(
+              colors = listOf(coolHalo.copy(alpha = 0.12f), Color.Transparent),
+              center = Offset(size.width * 0.85f, size.height * 0.88f),
+              radius = (size.maxDimension * 0.65f).coerceAtLeast(1f),
+            )
+          onDrawBehind {
+            drawRect(brush = warmBrush)
+            drawRect(brush = coolBrush)
+          }
         }
         .padding(14.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -128,7 +128,7 @@ internal fun ScanActions(onScan: () -> Unit, onPickImage: () -> Unit, onPaste: (
         FilledTonalButton(
           onClick = onPickImage,
           shapes = ButtonDefaults.shapes(),
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).heightIn(min = 48.dp),
         ) {
           Icon(
             painterResource(Res.drawable.rounded_image_24),
@@ -140,7 +140,7 @@ internal fun ScanActions(onScan: () -> Unit, onPickImage: () -> Unit, onPaste: (
         FilledTonalButton(
           onClick = onPaste,
           shapes = ButtonDefaults.shapes(),
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).heightIn(min = 48.dp),
         ) {
           Icon(
             painterResource(Res.drawable.ic_link_filled),
@@ -179,6 +179,7 @@ internal fun SetupCard(onWallet: () -> Unit) {
         shapes = ButtonDefaults.shapes(),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = s.onTertiaryContainer),
         border = BorderStroke(1.dp, s.onTertiaryContainer.copy(alpha = 0.45f)),
+        modifier = Modifier.heightIn(min = 48.dp),
       ) {
         Text(stringResource(Res.string.home_setup_action))
       }
@@ -201,7 +202,7 @@ internal fun MonthCard(state: HomeUiState, onClick: () -> Unit) {
       Text(
         formatRupees(counted.toDouble()),
         Modifier.spokenAs(speech.speak(state.earnedThisMonth)),
-        style = MaterialTheme.typography.displaySmall,
+        style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.Bold,
       )
       Text(
@@ -212,7 +213,7 @@ internal fun MonthCard(state: HomeUiState, onClick: () -> Unit) {
             state.paymentsThisMonth,
             state.paymentsThisMonth.toString(),
           ),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
       )
     }
   }

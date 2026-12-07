@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -68,14 +69,19 @@ internal fun SetupCards(state: OnboardingState, onEvent: (OnboardingEvent) -> Un
       }
     }
     val catalog = state.catalog
+    val ownedById = remember(state.wallet.cards) { state.wallet.cards.associateBy { it.cardId } }
     items(state.cards, key = { "card-${it.group ?: it.id}" }) { card ->
       Box(Modifier.animateItem()) {
         if (catalog != null) {
+          val group = remember(catalog, card.group) { catalog.group(card.group) }
+          val variants = remember(catalog, card.id, card.group) { catalog.variantsOf(card) }
+          val owned = variants.firstNotNullOfOrNull { ownedById[it.id] }
           GroupedCardRow(
             shown = card,
-            catalog = catalog,
-            wallet = state.wallet,
-            spent = { 0.0 },
+            group = group,
+            variants = variants,
+            owned = owned,
+            yearSpend = 0.0,
             onEvent = onWallet,
             onSource = onSource,
             onEdit = { editing = it },
@@ -83,7 +89,7 @@ internal fun SetupCards(state: OnboardingState, onEvent: (OnboardingEvent) -> Un
         } else {
           CardRow(
             card = card,
-            owned = state.wallet.cards.firstOrNull { it.cardId == card.id },
+            owned = ownedById[card.id],
             spent = 0.0,
             onEvent = onWallet,
             onSource = onSource,

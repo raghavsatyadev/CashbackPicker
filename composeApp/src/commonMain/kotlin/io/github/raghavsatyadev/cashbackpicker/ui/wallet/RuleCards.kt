@@ -4,8 +4,8 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,8 +46,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Trust
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
-import io.github.raghavsatyadev.cashbackpicker.ui.components.text
-import kotlinx.coroutines.flow.map
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -98,10 +97,10 @@ internal fun RuleSection(
   val s = MaterialTheme.colorScheme
   Surface(shape = MaterialTheme.shapes.extraLarge, color = s.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
     Column(
-      Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()).padding(16.dp),
+      Modifier.animateContentSize(AppMotion.effects()).padding(16.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Text(title, style = MaterialTheme.typography.titleMedium)
+      Text(title, style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"))
       Text(
         if (rule.viaApps.isEmpty()) stringResource(Res.string.detail_any_app)
         else stringResource(Res.string.detail_via, viaLabel(rule, appNames)),
@@ -121,7 +120,7 @@ internal fun RuleSection(
       if (rule.tiersRetroactive) Fact(stringResource(Res.string.detail_tier_retro))
       rule.note?.let { Fact(it) }
       TrustRow(Trust.of(rule, card), onSource)
-      TextButton(onClick = { onReport(index) }) {
+      TextButton(onClick = { onReport(index) }, modifier = Modifier.heightIn(min = 48.dp)) {
         Icon(painterResource(Res.drawable.ic_error_outline_filled), null, Modifier.padding(end = 4.dp))
         Text(stringResource(Res.string.detail_report))
       }
@@ -166,5 +165,5 @@ private fun windowRes(period: CapPeriod): StringResource =
 
 @Composable
 internal fun Fact(text: String) {
-  Text("• $text", style = MaterialTheme.typography.bodyMedium)
+  Text("• $text", style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"))
 }

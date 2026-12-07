@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -90,21 +91,27 @@ fun HomeScreen(
       msg?.let { snackbar.showSnackbar(getString(it)) }
     }
   }
-  val onScan = {
-    if (settingsStore.settings.value.scanExplained) bridge.scanWithCamera() else explainScan = true
-  }
-  val onPaste = {
-    val text = PasteCheck.upiText(bridge.clipboardText())
-    if (text == null) {
-      scope.launch { snackbar.showSnackbar(getString(Res.string.home_paste_empty)) }
-    } else {
-      onQrText(text)
+  val onScan =
+    remember(bridge, settingsStore) {
+      {
+        if (settingsStore.settings.value.scanExplained) bridge.scanWithCamera() else explainScan = true
+      }
     }
-  }
+  val onPaste =
+    remember(bridge, scope, snackbar, onQrText) {
+      {
+        val text = PasteCheck.upiText(bridge.clipboardText())
+        if (text == null) {
+          scope.launch { snackbar.showSnackbar(getString(Res.string.home_paste_empty)) }
+        } else {
+          onQrText(text)
+        }
+      }
+    }
   HomeEntryEffect(
     entry,
     onScan = onScan,
-    onPaste = { onPaste() },
+    onPaste = onPaste,
     onPhoto = bridge::pickQrImage,
     onHandled = onEntryHandled,
   )
@@ -114,7 +121,7 @@ fun HomeScreen(
     snackbar = snackbar,
     onScan = onScan,
     onPickImage = bridge::pickQrImage,
-    onPaste = { onPaste() },
+    onPaste = onPaste,
     onWallet = onWallet,
     onHistory = onHistory,
     onInsights = onInsights,
@@ -239,7 +246,7 @@ fun HomeContent(
               style = MaterialTheme.typography.titleMedium,
               modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onHistory, shapes = ButtonDefaults.shapes()) {
+            TextButton(onClick = onHistory, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) {
               Text(stringResource(Res.string.home_see_all))
             }
           }

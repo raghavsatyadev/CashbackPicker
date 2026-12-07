@@ -1,18 +1,20 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
-import androidx.compose.ui.draw.rotate
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -23,14 +25,17 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
@@ -41,6 +46,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.filter_verified
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_chevron_right
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_add_more
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_apps
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_browse_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_catalog
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_empty_body
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_empty_title
@@ -50,8 +56,6 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_cards_empty
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
-import io.github.raghavsatyadev.cashbackpicker.ui.filter.label
-import io.github.raghavsatyadev.cashbackpicker.ui.components.text
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ChipRow
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.NoMatch
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
@@ -59,16 +63,17 @@ import io.github.raghavsatyadev.cashbackpicker.ui.filter.SortChip
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ToggleChip
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletSort
+import io.github.raghavsatyadev.cashbackpicker.ui.filter.label
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.core.module.dsl.viewModel
 
 @Composable
 fun WalletScreen(viewModel: WalletViewModel, onBack: () -> Unit, onCard: (String) -> Unit = {}) {
@@ -113,8 +118,27 @@ fun WalletContent(
       )
     }
     var addOpen by rememberSaveable { mutableStateOf(addMoreInitiallyOpen ?: state.wallet.cards.isEmpty()) }
-    val onQuery = { next: WalletQuery -> onEvent(WalletEvent.Query(next)) }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val onQuery = remember(onEvent) { { next: WalletQuery -> onEvent(WalletEvent.Query(next)) } }
+    val onEdit = remember { { id: String -> editing = id } }
+    val ownedById = remember(state.wallet.cards) { state.wallet.cards.associateBy { it.cardId } }
+    val appsById = remember(state.wallet.apps) { state.wallet.apps.associateBy { it.appId } }
+    val itemFade = AppMotion.effects<Float>()
+    val itemPlace = AppMotion.spatial<IntOffset>()
+    val walletEmpty = state.wallet.cards.isEmpty() && state.wallet.apps.isEmpty()
+    val jumpToCatalog: () -> Unit =
+      remember(scope, listState, walletEmpty) {
+        {
+          addOpen = true
+          scope.launch {
+            val idx = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "add-more" }?.index
+            listState.animateScrollToItem(idx ?: if (walletEmpty) 2 else 1)
+          }
+        }
+      }
     LazyColumn(
+      state = listState,
       contentPadding =
         PaddingValues(
           start = 16.dp,
@@ -124,34 +148,45 @@ fun WalletContent(
         ),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      if (state.wallet.cards.isEmpty() && state.wallet.apps.isEmpty()) {
+      if (walletEmpty) {
         item(key = "empty-wallet") {
           EmptyState(
             lottie = LottieFiles.EMPTY_WALLET,
             title = stringResource(Res.string.wallet_empty_title),
             body = stringResource(Res.string.wallet_empty_body),
+            action = stringResource(Res.string.wallet_browse_cards),
+            onAction = jumpToCatalog,
           )
         }
       }
       item(key = "your-cards-title") { SectionTitle(Res.string.wallet_your_cards) }
-      if (state.ownedCards.isEmpty()) {
-        item(key = "your-cards-empty") { WalletHint(stringResource(Res.string.wallet_your_cards_empty)) }
+      if (state.ownedCards.isEmpty() && !walletEmpty) {
+        item(key = "your-cards-empty") {
+          WalletCardsEmptyCard(onBrowse = jumpToCatalog)
+        }
       }
       items(state.ownedCards, key = { "owned-${it.id}" }) { card ->
-        val owned = state.wallet.cards.first { it.cardId == card.id }
-        Box(Modifier.animateItem().sharedContainer(cardContainerKey(card.id))) {
+        val owned = ownedById[card.id] ?: return@items
+        val onOpenCard = remember(onCard, card.id) { { onCard(card.id) } }
+        val onEditOwned = remember(card.custom, card.id) { if (card.custom) ({ editing = card.id }) else null }
+        Box(Modifier.animateItem(fadeInSpec = itemFade, placementSpec = itemPlace, fadeOutSpec = itemFade)) {
           OwnedCardRow(
             title = card.name,
             card = card,
             owned = owned,
             spent = state.yearSpend[card.id] ?: 0.0,
-            onOpen = { onCard(card.id) },
-            onEdit = if (card.custom) ({ editing = card.id }) else null,
+            onOpen = onOpenCard,
+            onEdit = onEditOwned,
           )
         }
       }
       item(key = "add-more") {
-        AddMoreHeader(count = state.cards.size, open = addOpen, onToggle = { addOpen = !addOpen }, Modifier.animateItem())
+        AddMoreHeader(
+          count = state.cards.size,
+          open = addOpen,
+          onToggle = { addOpen = !addOpen },
+          modifier = Modifier.animateItem(fadeInSpec = itemFade, placementSpec = itemPlace, fadeOutSpec = itemFade),
+        )
       }
       if (addOpen) {
         item(key = "search") {
@@ -172,27 +207,35 @@ fun WalletContent(
           item(key = "no-match") { NoMatch(onReset = { onQuery(WalletQuery()) }) }
         }
         items(state.cards, key = { "card-${it.group ?: it.id}" }) { card ->
-          Box(Modifier.animateItem()) {
+          val group = remember(catalog, card.group) { catalog.group(card.group) }
+          val variants = remember(catalog, card.id, card.group) { catalog.variantsOf(card) }
+          Box(Modifier.animateItem(fadeInSpec = itemFade, placementSpec = itemPlace, fadeOutSpec = itemFade)) {
             GroupedCardRow(
               shown = card,
-              catalog = catalog,
-              wallet = state.wallet,
-              spent = { state.yearSpend[it] ?: 0.0 },
+              group = group,
+              variants = variants,
+              owned = null,
+              yearSpend = 0.0,
               onEvent = onEvent,
               onSource = onSource,
               onDetails = onCard,
-              onEdit = { editing = it },
+              onEdit = onEdit,
             )
           }
         }
-        item(key = "add-card") { AddCardTile(onAdd = { editing = CustomCardDraft.NEW }, Modifier.animateItem()) }
+        item(key = "add-card") {
+          AddCardTile(
+            onAdd = { editing = CustomCardDraft.NEW },
+            modifier = Modifier.animateItem(fadeInSpec = itemFade, placementSpec = itemPlace, fadeOutSpec = itemFade),
+          )
+        }
       }
       if (state.apps.isNotEmpty()) {
         item(key = "apps-title") { SectionTitle(Res.string.wallet_apps) }
       }
       items(state.apps, key = { "app-${it.id}" }) { app ->
-        val owned = state.wallet.apps.firstOrNull { it.appId == app.id }
-        Box(Modifier.animateItem()) {
+        val owned = appsById[app.id]
+        Box(Modifier.animateItem(fadeInSpec = itemFade, placementSpec = itemPlace, fadeOutSpec = itemFade)) {
           AppRow(
             app = app,
             owned = owned != null,
@@ -207,7 +250,7 @@ fun WalletContent(
       item(key = "catalog") {
         Text(
           stringResource(Res.string.wallet_catalog, catalog.updatedOn),
-          style = MaterialTheme.typography.labelMedium,
+          style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.padding(top = 8.dp, start = 4.dp),
         )
@@ -258,26 +301,57 @@ private fun SectionTitle(text: StringResource) {
 }
 
 @Composable
-private fun WalletHint(text: String) {
-  Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+private fun WalletCardsEmptyCard(onBrowse: () -> Unit) {
+  val s = MaterialTheme.colorScheme
+  Surface(
+    shape = MaterialTheme.shapes.extraLarge,
+    color = s.surfaceContainerLow,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      Text(
+        stringResource(Res.string.wallet_your_cards_empty),
+        style = MaterialTheme.typography.bodyMedium,
+        color = s.onSurfaceVariant,
+      )
+      FilledTonalButton(
+        onClick = onBrowse,
+        shapes = ButtonDefaults.shapes(),
+        modifier = Modifier.heightIn(min = 48.dp),
+      ) {
+        Text(stringResource(Res.string.wallet_browse_cards))
+      }
+    }
+  }
 }
 
 /** "Add more cards (n)": collapses the catalogue so the owned cards lead. */
 @Composable
 private fun AddMoreHeader(count: Int, open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
   val s = MaterialTheme.colorScheme
-  Surface(onClick = onToggle, shape = MaterialTheme.shapes.large, color = s.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
-    Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+  val chevronRotation by
+    animateFloatAsState(
+      targetValue = if (open) 90f else 0f,
+      animationSpec = AppMotion.spatial(fast = true),
+      label = "add-more-chevron",
+    )
+  Surface(
+    onClick = onToggle,
+    shape = MaterialTheme.shapes.large,
+    color = s.surfaceContainerHigh,
+    modifier = modifier.fillMaxWidth().heightIn(min = 52.dp),
+  ) {
+    Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
       Text(
         stringResource(Res.string.wallet_add_more, count),
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.weight(1f),
       )
       Icon(
         painterResource(Res.drawable.ic_chevron_right),
         null,
-        Modifier.rotate(if (open) 90f else 0f),
+        Modifier.graphicsLayer { rotationZ = chevronRotation },
       )
     }
   }

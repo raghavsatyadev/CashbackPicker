@@ -15,8 +15,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.scene.Scene
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
@@ -32,9 +36,13 @@ val LocalSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?
 val LocalEntryVisibilityScope = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
 
 private const val GROWS = "cashback.containerTransform"
+private const val CARD_HOST = "cashback.cardHost"
 
 /** Entry metadata: a screen that grows out of the card that opened it. */
 val growsFromCard: Map<String, Any> = mapOf(GROWS to true)
+
+/** Entry metadata: a screen whose items can open [growsFromCard] via shared card bounds. */
+val cardHost: Map<String, Any> = mapOf(CARD_HOST to true)
 
 /**
  * True for a single-pane scene whose screen grows out of a card. In the two-pane layout the list
@@ -42,12 +50,32 @@ val growsFromCard: Map<String, Any> = mapOf(GROWS to true)
  */
 fun Scene<*>.grows(): Boolean = entries.size == 1 && entries.single().metadata[GROWS] == true
 
-/** The container of card [cardId]: its row in the wallet and its detail screen. */
+/** True when this scene contains cards wired with [cardContainerKey] shared bounds. */
+fun Scene<*>.hostsCard(): Boolean = entries.any { it.metadata[CARD_HOST] == true }
+
+/** The outer container of card [cardId]: its card tile and its full detail screen. */
 fun cardContainerKey(cardId: String): String = "card-$cardId"
 
-private const val DURATION = 400
+/** The card artwork shared between a card item and the Card Details hero. */
+fun cardArtKey(cardId: String): String = "card-$cardId-art"
+
+/** The card title shared between a card item and the Card Details header. */
+fun cardTitleKey(cardId: String): String = "card-$cardId-title"
+
+/** The reward-rate badge shared between a card item and the Card Details hero. */
+fun cardBadgeKey(cardId: String): String = "card-$cardId-badge"
+
+internal const val CONTAINER_DURATION_MS = 260
+internal const val HOLD_DELAY_MS = 180
+internal const val HOLD_FADE_MS = 80
+
 private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 private val CardCorner: Dp = 24.dp
+private val ContainerBoundsTransform = BoundsTransform { _, _ -> tween(CONTAINER_DURATION_MS, easing = Emphasized) }
+private val FullScreenEnter = fadeIn(tween(120))
+private val FullScreenExit = fadeOut(tween(90, delayMillis = 140))
+private val CardEnter = fadeIn(tween(90, delayMillis = 140))
+private val CardExit = fadeOut(tween(80))
 
 /**
  * A container transform: the wallet card and the detail screen mark their containers with the same
@@ -55,36 +83,112 @@ private val CardCorner: Dp = 24.dp
  * arrow, the Back key and the edge swipe alike (NavDisplay seeks it under the finger).
  *
  * Each side keeps its own final layout, clipped by the moving bounds, so text never reflows
- * mid-flight. The [fullScreen] side rounds its corners from the card's to square as it opens.
- * Does nothing outside the nav host, in the two-pane layout, or with animations off.
+ * mid-flight. The [fullScreen] side rounds its corners from [corner] to square as it opens.
+ * Never suppresses shared bounds during predictive back; does nothing outside the nav host, in the
+ * two-pane layout, or with animations off.
  */
 @Composable
-fun Modifier.sharedContainer(key: String, fullScreen: Boolean = false): Modifier {
+fun Modifier.sharedContainer(
+  key: String,
+  fullScreen: Boolean = false,
+  corner: Dp = CardCorner,
+): Modifier {
   val transition = LocalSharedTransitionScope.current ?: return this
   val visibility = LocalEntryVisibilityScope.current ?: return this
   if (!LocalAnimationsEnabled.current) return this
-  // The screen stays opaque while it shrinks and fades only at the end, where the card fades
-  // back in; on open the card fades out fast and the screen fades in.
-  val enter = if (fullScreen) fadeIn(tween(150)) else fadeIn(tween(90, delayMillis = 240))
-  val exit = if (fullScreen) fadeOut(tween(90, delayMillis = 240)) else fadeOut(tween(90))
-  val corner by
+  val animatedCorner by
     visibility.transition.animateDp(
-      transitionSpec = { tween(DURATION, easing = Emphasized) },
-      label = "container corner",
+      transitionSpec = { tween(CONTAINER_DURATION_MS, easing = Emphasized) },
+      label = "container-corner",
     ) {
-      if (fullScreen && it == EnterExitState.Visible) 0.dp else CardCorner
+      if (fullScreen && it == EnterExitState.Visible) 0.dp else corner
     }
   return with(transition) {
     this@sharedContainer.sharedBounds(
         sharedContentState = rememberSharedContentState(key = key),
         animatedVisibilityScope = visibility,
-        enter = enter,
-        exit = exit,
-        boundsTransform = BoundsTransform { _, _ -> tween(DURATION, easing = Emphasized) },
+        enter = if (fullScreen) FullScreenEnter else CardEnter,
+        exit = if (fullScreen) FullScreenExit else CardExit,
+        boundsTransform = ContainerBoundsTransform,
         resizeMode =
           SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillWidth, Alignment.TopCenter),
-        clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(corner)),
+        clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(animatedCorner)),
       )
       .skipToLookaheadSize()
   }
+}
+
+/**
+ * Shared card artwork flying on top of [sharedContainer] between a card item and Card Details.
+ * Scales smoothly with `ContentScale.Fit` so small tiles and the hero card morph without distortion.
+ */
+@Composable
+fun Modifier.sharedCardArt(cardId: String, corner: Dp = 12.dp): Modifier {
+  val transition = LocalSharedTransitionScope.current ?: return this
+  val visibility = LocalEntryVisibilityScope.current ?: return this
+  if (!LocalAnimationsEnabled.current) return this
+  return with(transition) {
+    this@sharedCardArt.sharedBounds(
+      sharedContentState = rememberSharedContentState(key = cardArtKey(cardId)),
+      animatedVisibilityScope = visibility,
+      boundsTransform = ContainerBoundsTransform,
+      resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit, Alignment.Center),
+      zIndexInOverlay = 1f,
+      clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(corner)),
+    )
+  }
+}
+
+/**
+ * Shared card title flying on top of [sharedContainer] between a card item and the Card Details
+ * top bar without wrapping or reflowing mid-flight.
+ */
+@Composable
+fun Modifier.sharedCardTitle(cardId: String): Modifier {
+  val transition = LocalSharedTransitionScope.current ?: return this
+  val visibility = LocalEntryVisibilityScope.current ?: return this
+  if (!LocalAnimationsEnabled.current) return this
+  return with(transition) {
+    this@sharedCardTitle.sharedBounds(
+        sharedContentState = rememberSharedContentState(key = cardTitleKey(cardId)),
+        animatedVisibilityScope = visibility,
+        boundsTransform = ContainerBoundsTransform,
+        resizeMode =
+          SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit, Alignment.CenterStart),
+        zIndexInOverlay = 1f,
+        clipInOverlayDuringTransition = NoClip,
+      )
+      .skipToLookaheadSize()
+  }
+}
+
+/**
+ * Shared reward-rate pill flying as a single [sharedElement] on top of [sharedContainer] between a
+ * Wallet card and the Card Details hero.
+ */
+@Composable
+fun Modifier.sharedCardBadge(cardId: String): Modifier {
+  val transition = LocalSharedTransitionScope.current ?: return this
+  val visibility = LocalEntryVisibilityScope.current ?: return this
+  if (!LocalAnimationsEnabled.current) return this
+  return with(transition) {
+    this@sharedCardBadge.sharedElement(
+        sharedContentState = rememberSharedContentState(key = cardBadgeKey(cardId)),
+        animatedVisibilityScope = visibility,
+        boundsTransform = ContainerBoundsTransform,
+        zIndexInOverlay = 1f,
+        clipInOverlayDuringTransition = NoClip,
+      )
+      .skipToLookaheadSize()
+  }
+}
+
+/** No clip in the overlay so flying titles and badges never lose their edges mid-flight. */
+private object NoClip : SharedTransitionScope.OverlayClip {
+  override fun getClipPath(
+    sharedContentState: SharedTransitionScope.SharedContentState,
+    bounds: Rect,
+    layoutDirection: LayoutDirection,
+    density: Density,
+  ): Path? = null
 }

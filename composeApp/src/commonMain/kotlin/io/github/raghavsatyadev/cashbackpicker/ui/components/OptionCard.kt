@@ -170,12 +170,15 @@ private fun CompactHeader(option: PayOption) {
       Text(
         option.headline(),
         Modifier.spokenAs(rememberRupeeSpeech().speakIn(option.headline())),
-        style = MaterialTheme.typography.titleLarge,
+        style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.Bold,
         color = s.onSurface,
       )
       if (option.rewardRupees != null) {
-        Text(stringResource(Res.string.option_rate, formatRate(option.ratePercent)), style = MaterialTheme.typography.labelMedium)
+        Text(
+          stringResource(Res.string.option_rate, formatRate(option.ratePercent)),
+          style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+        )
       }
     }
   }
@@ -212,13 +215,16 @@ private fun HeroHeader(option: PayOption, onSource: (String) -> Unit) {
       Text(
         option.headline(),
         Modifier.spokenAs(rememberRupeeSpeech().speakIn(option.headline())),
-        style = MaterialTheme.typography.headlineMedium,
+        style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.Bold,
         // onPrimaryContainer: primary-on-primaryContainer misses AA (4.5:1) in some dynamic schemes.
         color = s.onPrimaryContainer,
       )
       if (option.rewardRupees != null) {
-        Text(stringResource(Res.string.option_rate, formatRate(option.ratePercent)), style = MaterialTheme.typography.labelMedium)
+        Text(
+          stringResource(Res.string.option_rate, formatRate(option.ratePercent)),
+          style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+        )
       }
     }
     option.note?.let {
