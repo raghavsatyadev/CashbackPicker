@@ -3,13 +3,17 @@ package io.github.raghavsatyadev.cashbackpicker.baselineprofile
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 
 /** The app under test: the `benchmark` build passed in by the Gradle plugin. */
 val targetPackage: String
-  get() = InstrumentationRegistry.getArguments().getString("targetAppId")
-    ?: error("targetAppId missing; run through the baselineprofile Gradle tasks")
+  get() =
+    InstrumentationRegistry.getArguments().getString("targetAppId")
+      ?: error("targetAppId missing; run through the baselineprofile Gradle tasks")
 
 /** Cold start to the first frame of whatever the app opens on (onboarding on a fresh install). */
 fun MacrobenchmarkScope.coldStart() {
@@ -38,30 +42,63 @@ fun MacrobenchmarkScope.swipeOnboarding(pages: Int = 4) {
 
 /** The first-run intro is skippable at every step; a fresh benchmark install always opens on it. */
 fun MacrobenchmarkScope.skipOnboardingIfShown() {
-  device.wait(Until.findObject(By.text("Skip")), 2_000)?.click()
+  if (device.wait(Until.hasObject(By.text("Skip")), 2_000)) onFresh(By.text("Skip")) { it.click() }
   device.waitForIdle()
 }
 
-/** Taps a tab of the floating tab bar / rail by its label (the bar exposes it as the content description). */
+/**
+ * Taps a tab of the floating tab bar / rail by its label (the bar exposes it as the content
+ * description).
+ */
 fun MacrobenchmarkScope.openTab(label: String) {
-  val tab = device.wait(Until.findObject(By.desc(label)), 3_000) ?: device.findObject(By.text(label))
-  tab?.click()
+  val selector =
+    if (device.wait(Until.hasObject(By.desc(label)), 3_000)) By.desc(label) else By.text(label)
+  onFresh(selector) { it.click() }
   device.waitForIdle()
 }
 
-/** Scrolls whatever list the screen has down and back up; falls back to raw swipes when none is exposed. */
+/**
+ * Scrolls whatever list the screen has down and back up; falls back to raw swipes when none is
+ * exposed.
+ */
 fun MacrobenchmarkScope.scrollScreen(repeats: Int = 2) {
-  val list = device.findObject(By.scrollable(true))
-  if (list != null) {
-    list.setGestureMargin(device.displayWidth / 5)
-    repeat(repeats) { list.fling(Direction.DOWN); device.waitForIdle() }
-    repeat(repeats) { list.fling(Direction.UP); device.waitForIdle() }
-  } else {
+  repeat(repeats) { scrollOnce(Direction.DOWN) }
+  repeat(repeats) { scrollOnce(Direction.UP) }
+}
+
+private fun MacrobenchmarkScope.scrollOnce(direction: Direction) {
+  val flung =
+    onFresh(By.scrollable(true)) {
+      it.setGestureMargin(device.displayWidth / 5)
+      it.fling(direction)
+    }
+  if (!flung) {
     val x = device.displayWidth / 2
     val h = device.displayHeight
-    repeat(repeats) { device.swipe(x, h * 3 / 4, x, h / 4, 20); device.waitForIdle() }
-    repeat(repeats) { device.swipe(x, h / 4, x, h * 3 / 4, 20); device.waitForIdle() }
+    val (from, to) = if (direction == Direction.DOWN) h * 3 / 4 to h / 4 else h / 4 to h * 3 / 4
+    device.swipe(x, from, x, to, 20)
   }
+  device.waitForIdle()
+}
+
+/**
+ * Finds the object afresh for every try: a recomposition or screen transition between the find and
+ * the gesture leaves a held UiObject2 stale. False when nothing matches.
+ */
+private fun MacrobenchmarkScope.onFresh(
+  selector: BySelector,
+  action: (UiObject2) -> Unit,
+): Boolean {
+  repeat(3) {
+    val target = device.findObject(selector) ?: return false
+    try {
+      action(target)
+      return true
+    } catch (_: StaleObjectException) {
+      device.waitForIdle()
+    }
+  }
+  return false
 }
 
 /** CUJ 1: Home, then the Wallet tab, each scrolled (the two list screens people live in). */
@@ -72,18 +109,20 @@ fun MacrobenchmarkScope.homeAndWalletScrollJourney() {
   scrollScreen()
 }
 
-/** CUJ 2: Payments history, its sort / filter chips, then back to Home (the merchant/category list path). */
+/**
+ * CUJ 2: Payments history, its sort / filter chips, then back to Home (the merchant/category list
+ * path).
+ */
 fun MacrobenchmarkScope.paymentsFilterJourney() {
   openTab("Payments")
   scrollScreen()
   // Sort chip text is "Sort: <current>"; open its menu and pick the first other option, if any.
-  device.findObject(By.textStartsWith("Sort"))?.let { chip ->
-    chip.click()
+  if (onFresh(By.textStartsWith("Sort")) { it.click() }) {
     device.waitForIdle()
     device.pressBack()
     device.waitForIdle()
   }
-  device.findObject(By.clickable(true).checkable(true))?.click()
+  onFresh(By.clickable(true).checkable(true)) { it.click() }
   device.waitForIdle()
   openTab("Home")
 }
