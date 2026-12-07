@@ -97,7 +97,7 @@ fun HomeScreen(
         if (settingsStore.settings.value.scanExplained) bridge.scanWithCamera() else explainScan = true
       }
     }
-  val onPaste =
+  val onPaste: () -> Unit =
     remember(bridge, scope, snackbar, onQrText) {
       {
         val text = PasteCheck.upiText(bridge.clipboardText())
@@ -106,6 +106,7 @@ fun HomeScreen(
         } else {
           onQrText(text)
         }
+        Unit
       }
     }
   HomeEntryEffect(

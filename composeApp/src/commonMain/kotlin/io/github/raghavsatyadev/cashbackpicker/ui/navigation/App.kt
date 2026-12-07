@@ -326,7 +326,7 @@ fun App(bridge: PlatformBridge, onFirstContentLoaded: () -> Unit = {}, onDarkCha
         }
         }
         val animateChrome = LocalAnimationsEnabled.current
-        AnimatedVisibility(
+        androidx.compose.animation.AnimatedVisibility(
           visible = bottomBar,
           enter =
             if (animateChrome) slideInVertically(AppMotion.spatial<IntOffset>()) { it } + fadeIn(AppMotion.effects<Float>())

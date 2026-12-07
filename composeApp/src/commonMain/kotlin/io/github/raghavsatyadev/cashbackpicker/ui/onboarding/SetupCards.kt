@@ -49,6 +49,7 @@ internal fun SetupCards(state: OnboardingState, onEvent: (OnboardingEvent) -> Un
     }
     onEvent(OnboardingEvent.Wallet(e))
   }
+  val ownedById = remember(state.wallet.cards) { state.wallet.cards.associateBy { it.cardId } }
   LazyColumn(
     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -69,7 +70,6 @@ internal fun SetupCards(state: OnboardingState, onEvent: (OnboardingEvent) -> Un
       }
     }
     val catalog = state.catalog
-    val ownedById = remember(state.wallet.cards) { state.wallet.cards.associateBy { it.cardId } }
     items(state.cards, key = { "card-${it.group ?: it.id}" }) { card ->
       Box(Modifier.animateItem()) {
         if (catalog != null) {
