@@ -33,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
+import io.github.raghavsatyadev.cashbackpicker.data.ThemeMode
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -46,6 +47,7 @@ import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction
 import io.github.raghavsatyadev.cashbackpicker.surfaces.PasteCheck
 import io.github.raghavsatyadev.cashbackpicker.ui.components.PaymentRow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ScanHero
+import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemeToggleButton
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
@@ -74,6 +76,7 @@ fun HomeScreen(
   var seeingDiff by remember { mutableStateOf(false) }
   val settingsStore = koinInject<SettingsStore>()
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val settings by settingsStore.settings.collectAsStateWithLifecycle()
   val snackbar = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
   LaunchedEffect(Unit) {
@@ -118,6 +121,8 @@ fun HomeScreen(
     onReview = { reviewing = true },
     onManual = { addingManual = true },
     onDiff = { seeingDiff = true },
+    themeMode = settings.themeMode,
+    onThemeMode = { mode -> settingsStore.update { it.copy(themeMode = mode) } },
   )
   val diff = state.catalogDiff
   if (seeingDiff && diff != null) {
@@ -182,11 +187,14 @@ fun HomeContent(
   onReview: () -> Unit = {},
   onManual: () -> Unit = {},
   onDiff: () -> Unit = {},
+  themeMode: ThemeMode = ThemeMode.SYSTEM,
+  onThemeMode: (ThemeMode) -> Unit = {},
 ) {
   Scaffold(
     topBar = {
       TopAppBar(
         title = { Text(stringResource(Res.string.app_name), fontWeight = FontWeight.SemiBold) },
+        actions = { ThemeToggleButton(themeMode, onThemeMode) },
       )
     },
     snackbarHost = { SnackbarHost(snackbar) },
