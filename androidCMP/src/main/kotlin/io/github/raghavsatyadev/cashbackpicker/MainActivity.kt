@@ -2,9 +2,9 @@ package io.github.raghavsatyadev.cashbackpicker
 
 import android.content.ContentResolver
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
-import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -19,7 +19,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import io.github.raghavsatyadev.cashbackpicker.devserver.LocalNetworkPrompt
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalReminderAccess
@@ -47,6 +51,9 @@ class MainActivity : ComponentActivity() {
   private val opens = Channel<BridgeEvent>(Channel.BUFFERED)
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    // Before super: swaps the Starting theme (animated coin) for the app theme once the first frame
+    // draws.
+    installSplashScreen()
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     GoogleGmailAuth.attach(this)
@@ -66,7 +73,10 @@ class MainActivity : ComponentActivity() {
         LocalReminderAccess provides rememberAndroidReminderAccess(),
         LocalSurfaceAccess provides rememberAndroidSurfaceAccess(),
       ) {
-        Box(Modifier.fillMaxSize()) {
+        // Test tags double as resource ids, so UiAutomator journeys find controls in any language.
+        @OptIn(ExperimentalComposeUiApi::class)
+        val root = Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }
+        Box(root) {
           App(
             rememberAndroidPlatformBridge(flow, openFlow, imageFlow),
             onFirstContentLoaded = { firstContentLoaded = true },
@@ -97,7 +107,8 @@ class MainActivity : ComponentActivity() {
     val card = intent?.getStringExtra(ReminderNotifier.EXTRA_CARD)
     when {
       card != null -> opens.trySend(BridgeEvent.OpenCard(card))
-      intent?.getBooleanExtra(ReminderNotifier.EXTRA_WALLET, false) == true -> opens.trySend(BridgeEvent.OpenWallet)
+      intent?.getBooleanExtra(ReminderNotifier.EXTRA_WALLET, false) == true ->
+        opens.trySend(BridgeEvent.OpenWallet)
     }
     // A recreated activity keeps its intent; don't open the card again.
     intent?.removeExtra(ReminderNotifier.EXTRA_CARD)
@@ -110,19 +121,23 @@ class MainActivity : ComponentActivity() {
       sharedImage(intent)?.let(images::trySend)
       return
     }
-    intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()?.takeIf { it.isNotEmpty() }?.let(shared::trySend)
+    intent
+      .getStringExtra(Intent.EXTRA_TEXT)
+      ?.trim()
+      ?.takeIf { it.isNotEmpty() }
+      ?.let(shared::trySend)
   }
 
   /** A shared image stream: content:// from another app only, never our own files. */
   private fun sharedImage(intent: Intent): Uri? {
     val uri =
       runCatching {
-          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-          } else {
-            @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
-          }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+          intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        } else {
+          @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
         }
+      }
         .getOrNull() ?: return null
     if (uri.scheme != ContentResolver.SCHEME_CONTENT) return null
     val authority = uri.authority ?: return null

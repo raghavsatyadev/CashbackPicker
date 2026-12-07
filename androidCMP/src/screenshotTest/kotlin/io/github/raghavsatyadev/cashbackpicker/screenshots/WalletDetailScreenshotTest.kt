@@ -1,30 +1,43 @@
 package io.github.raghavsatyadev.cashbackpicker.screenshots
 
 import android.content.res.Configuration
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewWalletFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CardDetailContent
-import io.github.raghavsatyadev.cashbackpicker.ui.wallet.WalletContent
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.ManageWalletContent
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.sampleMultiRuleDetailState
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.sampleUnownedDetailState
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.sampleWalletState
 
-/** Wallet with "Add more cards" expanded: search, sort, and the catalogue rows to add. */
+/**
+ * Manage wallet: owned cards, then search, sort, and the catalogue rows to add, and the UPI apps.
+ */
 @PreviewTest
 @ScreenPreviews
 @Composable
 fun WalletAddMoreScreenshot() {
-  ScreenHost { WalletContent(sampleWalletState(), onEvent = {}, onBack = {}, onSource = {}, addMoreInitiallyOpen = true) }
+  ScreenHost { ManageWalletContent(sampleWalletState(), onEvent = {}, onBack = {}, onSource = {}) }
 }
 
-/** Card detail for a lifetime-free card with a limit-based cap: owned settings, net value, and each rule by category. */
+/**
+ * Card detail for a lifetime-free card with a limit-based cap: owned settings, net value, and each
+ * rule by category.
+ */
 @PreviewTest
 @ScreenPreviews
 @Composable
 fun CardDetailLifetimeFreeScreenshot() {
-  ScreenHost { CardDetailContent(sampleMultiRuleDetailState(), onBack = {}, onSource = {}, onReport = {}, onEvent = {}) }
+  ScreenHost {
+    CardDetailContent(
+      sampleMultiRuleDetailState(),
+      onBack = {},
+      onSource = {},
+      onReport = {},
+      onEvent = {},
+    )
+  }
 }
 
 /** Card detail at the full fee with no credit limit yet, so the limit cap asks for one. */
@@ -48,10 +61,21 @@ fun CardDetailFeeNoLimitScreenshot() {
 @ScreenPreviews
 @Composable
 fun CardDetailNotOwnedScreenshot() {
-  ScreenHost { CardDetailContent(sampleUnownedDetailState(), onBack = {}, onSource = {}, onReport = {}, onEvent = {}) }
+  ScreenHost {
+    CardDetailContent(
+      sampleUnownedDetailState(),
+      onBack = {},
+      onSource = {},
+      onReport = {},
+      onEvent = {},
+    )
+  }
 }
 
-/** The multi-rule detail taller than a phone, so the rules, exclusions and milestones below the fold are in the golden. */
+/**
+ * The multi-rule detail taller than a phone, so the rules, exclusions and milestones below the fold
+ * are in the golden.
+ */
 @PreviewTest
 @Preview(name = "tall-light", showBackground = true, widthDp = 412, heightDp = 2600)
 @Preview(
@@ -63,5 +87,13 @@ fun CardDetailNotOwnedScreenshot() {
 )
 @Composable
 fun CardDetailTallScreenshot() {
-  ScreenHost { CardDetailContent(sampleMultiRuleDetailState(), onBack = {}, onSource = {}, onReport = {}, onEvent = {}) }
+  ScreenHost {
+    CardDetailContent(
+      sampleMultiRuleDetailState(),
+      onBack = {},
+      onSource = {},
+      onReport = {},
+      onEvent = {},
+    )
+  }
 }

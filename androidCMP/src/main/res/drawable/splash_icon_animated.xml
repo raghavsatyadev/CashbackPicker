@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Splash icon: the launcher coin, scaled into the 288dp splash canvas so it stays inside the
+  192dp icon mask. It pops in with a slight turn, then the rupee strokes itself (880 ms in all).
+  Every animator sets valueFrom, so the static drawable (no animation, API < 31) is the finished coin.
+-->
+<animated-vector
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:aapt="http://schemas.android.com/aapt">
+  <aapt:attr name="android:drawable">
+    <vector
+      android:width="288dp"
+      android:height="288dp"
+      android:viewportWidth="288"
+      android:viewportHeight="288">
+      <!-- Maps the 108-unit launcher art onto the canvas centre: radius 26 becomes about 68. -->
+      <group
+        android:name="place"
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="2.6"
+        android:scaleY="2.6"
+        android:translateX="90"
+        android:translateY="90">
+        <group
+          android:name="coin"
+          android:pivotX="54"
+          android:pivotY="54">
+          <path android:name="rim" android:fillColor="#E0A100" android:pathData="M54,28a26,26 0,1 1,0 52a26,26 0,1 1,0 -52z" />
+          <path android:name="face" android:fillColor="#FFF4CC" android:pathData="M54,33a21,21 0,1 1,0 42a21,21 0,1 1,0 -42z" />
+          <path
+            android:name="rupee"
+            android:strokeColor="#1B1B1F"
+            android:strokeWidth="4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M45,43h18M45,50h18M51,43c9,0 9,14 0,14h-6l14,11" />
+        </group>
+      </group>
+    </vector>
+  </aapt:attr>
+  <target android:name="coin">
+    <aapt:attr name="android:animation">
+      <set android:ordering="together">
+        <objectAnimator
+          android:propertyName="scaleX"
+          android:valueFrom="0.55"
+          android:valueTo="1"
+          android:valueType="floatType"
+          android:duration="520"
+          android:interpolator="@android:interpolator/overshoot" />
+        <objectAnimator
+          android:propertyName="scaleY"
+          android:valueFrom="0.55"
+          android:valueTo="1"
+          android:valueType="floatType"
+          android:duration="520"
+          android:interpolator="@android:interpolator/overshoot" />
+        <objectAnimator
+          android:propertyName="rotation"
+          android:valueFrom="-24"
+          android:valueTo="0"
+          android:valueType="floatType"
+          android:duration="560"
+          android:interpolator="@android:interpolator/fast_out_slow_in" />
+      </set>
+    </aapt:attr>
+  </target>
+  <target android:name="rim">
+    <aapt:attr name="android:animation">
+      <objectAnimator
+        android:propertyName="fillAlpha"
+        android:valueFrom="0"
+        android:valueTo="1"
+        android:valueType="floatType"
+        android:duration="200"
+        android:interpolator="@android:interpolator/linear" />
+    </aapt:attr>
+  </target>
+  <target android:name="face">
+    <aapt:attr name="android:animation">
+      <objectAnimator
+        android:propertyName="fillAlpha"
+        android:valueFrom="0"
+        android:valueTo="1"
+        android:valueType="floatType"
+        android:duration="240"
+        android:interpolator="@android:interpolator/linear" />
+    </aapt:attr>
+  </target>
+  <target android:name="rupee">
+    <aapt:attr name="android:animation">
+      <!-- Hold the stroke hidden for 360 ms (a plain startOffset would show the finished rupee first). -->
+      <set android:ordering="sequentially">
+        <objectAnimator
+          android:propertyName="trimPathEnd"
+          android:valueFrom="0"
+          android:valueTo="0"
+          android:valueType="floatType"
+          android:duration="360" />
+        <objectAnimator
+          android:propertyName="trimPathEnd"
+          android:valueFrom="0"
+          android:valueTo="1"
+          android:valueType="floatType"
+          android:duration="520"
+          android:interpolator="@android:interpolator/fast_out_slow_in" />
+      </set>
+    </aapt:attr>
+  </target>
+</animated-vector>

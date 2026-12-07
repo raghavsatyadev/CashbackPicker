@@ -14,6 +14,9 @@ import kotlinx.serialization.modules.subclass
 
 @Serializable data object WalletRoute : NavKey
 
+/** Add or remove cards, custom cards and UPI apps; the Wallet tab itself shows only the cards. */
+@Serializable data object ManageWalletRoute : NavKey
+
 @Serializable data class CardDetailRoute(val cardId: String) : NavKey
 
 @Serializable data object HistoryRoute : NavKey
@@ -32,6 +35,7 @@ val navConfig = SavedStateConfiguration {
       subclass(HomeRoute::class)
       subclass(RecommendRoute::class)
       subclass(WalletRoute::class)
+      subclass(ManageWalletRoute::class)
       subclass(CardDetailRoute::class)
       subclass(HistoryRoute::class)
       subclass(InsightsRoute::class)

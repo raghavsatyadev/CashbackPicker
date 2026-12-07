@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -27,11 +29,11 @@ import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
+import io.github.raghavsatyadev.cashbackpicker.ui.components.cardPress
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardBadge
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardTitle
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewWalletFixtures
@@ -41,7 +43,7 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * A card the user owns, as a row in "Your cards": its art, nickname or name, headline rate pill,
  * last four digits and this year's spend. Tapping opens its detail via shared container + art +
- * title + badge transitions. [onEdit] is set only for a custom card, which is edited in its sheet.
+ * badge transitions. [onEdit] is set only for a custom card, which is edited in its sheet.
  */
 @Composable
 internal fun OwnedCardRow(
@@ -54,11 +56,16 @@ internal fun OwnedCardRow(
 ) {
   val s = MaterialTheme.colorScheme
   val (headline, _) = cardRateParts(card, spent)
+  val press = remember { MutableInteractionSource() }
   Surface(
     onClick = onOpen,
     shape = MaterialTheme.shapes.extraLarge,
     color = s.surfaceContainerLow,
-    modifier = Modifier.fillMaxWidth().sharedContainer(cardContainerKey(card.id), corner = 32.dp),
+    interactionSource = press,
+    modifier =
+      Modifier.fillMaxWidth()
+        .sharedContainer(cardContainerKey(card.id), corner = 32.dp)
+        .cardPress(press),
   ) {
     Row(
       Modifier.padding(14.dp),
@@ -74,7 +81,7 @@ internal fun OwnedCardRow(
         sheen = true,
         last4 = owned.last4,
         cardId = card.id,
-        modifier = Modifier.sharedCardArt(card.id),
+        modifier = Modifier.sharedCardArt(card.id, corner = CardArtSize.S.corner),
       )
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
@@ -82,7 +89,6 @@ internal fun OwnedCardRow(
           style = MaterialTheme.typography.titleMedium,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.sharedCardTitle(card.id),
         )
         Text(
           listOfNotNull(
@@ -130,8 +136,21 @@ internal fun OwnedCardRow(
 private fun OwnedCardRowLightPreview() {
   PreviewHost(dark = false) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-      OwnedCardRow("Sample Multi Rule Card", PreviewWalletFixtures.multiRuleCard, PreviewWalletFixtures.multiRuleOwnedLifetimeFree, 142_000.0, onOpen = {})
-      OwnedCardRow("Sample Multi Rule Card", PreviewWalletFixtures.multiRuleCard, PreviewWalletFixtures.multiRuleOwnedFee, 42_000.0, onOpen = {}, onEdit = {})
+      OwnedCardRow(
+        "Sample Multi Rule Card",
+        PreviewWalletFixtures.multiRuleCard,
+        PreviewWalletFixtures.multiRuleOwnedLifetimeFree,
+        142_000.0,
+        onOpen = {},
+      )
+      OwnedCardRow(
+        "Sample Multi Rule Card",
+        PreviewWalletFixtures.multiRuleCard,
+        PreviewWalletFixtures.multiRuleOwnedFee,
+        42_000.0,
+        onOpen = {},
+        onEdit = {},
+      )
     }
   }
 }
@@ -141,7 +160,13 @@ private fun OwnedCardRowLightPreview() {
 private fun OwnedCardRowDarkPreview() {
   PreviewHost(dark = true) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-      OwnedCardRow("Travel card", PreviewWalletFixtures.multiRuleCard, PreviewWalletFixtures.multiRuleOwnedFee, 42_000.0, onOpen = {})
+      OwnedCardRow(
+        "Travel card",
+        PreviewWalletFixtures.multiRuleCard,
+        PreviewWalletFixtures.multiRuleOwnedFee,
+        42_000.0,
+        onOpen = {},
+      )
     }
   }
 }

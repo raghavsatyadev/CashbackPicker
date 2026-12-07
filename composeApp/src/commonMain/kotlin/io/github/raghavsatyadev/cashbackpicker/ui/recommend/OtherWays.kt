@@ -75,35 +75,57 @@ fun CardGroupCard(
   val first = group.first
   // Warnings that name one app (not installed) stay on its chip; the rest describe the card.
   val cardWarnings =
-    group.options.flatMap { it.warnings }.filter { it != OptionWarning.NOT_INSTALLED }.distinct().toPersistentList()
+    group.options
+      .flatMap { it.warnings }
+      .filter { it != OptionWarning.NOT_INSTALLED }
+      .distinct()
+      .toPersistentList()
   Card(
     modifier = modifier.fillMaxWidth(),
     shape = MaterialTheme.shapes.large,
-    colors = CardDefaults.cardColors(containerColor = s.surfaceContainer, contentColor = s.onSurface),
+    colors =
+      CardDefaults.cardColors(containerColor = s.surfaceContainer, contentColor = s.onSurface),
   ) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         val cardName = first.cardName
-        val issuer = first.cardIssuer
-        if (cardName != null && issuer != null) {
-          CardArt(cardName, issuer, first.cardNetwork ?: "RuPay", first.cardArtColor, size = CardArtSize.S, cardId = first.cardId)
-          Spacer(Modifier.width(12.dp))
-        }
+        val bankLabel = stringResource(Res.string.other_bank_account)
+        // Every row leads with artwork: the card's own, a drawn face when the issuer is unknown, or
+        // a
+        // plain bank-account face, so no row opens on a blank tile.
+        CardArt(
+          name = cardName ?: bankLabel,
+          issuer = first.cardIssuer ?: first.appName ?: "UPI",
+          network = first.cardNetwork ?: if (cardName == null) "UPI" else "RuPay",
+          artColor = first.cardArtColor,
+          size = CardArtSize.S,
+          cardId = first.cardId.takeIf { cardName != null },
+        )
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
           Text(
-            cardName ?: stringResource(Res.string.other_bank_account),
+            cardName ?: bankLabel,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
           )
-          first.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = s.onSurfaceVariant) }
+          first.note?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = s.onSurfaceVariant)
+          }
         }
         Spacer(Modifier.width(8.dp))
         Column(horizontalAlignment = Alignment.End) {
-          Text(first.headline(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+          Text(
+            first.headline(),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+          )
           if (first.rewardRupees != null) {
-            Text(stringResource(Res.string.option_rate, formatRate(first.ratePercent)), style = MaterialTheme.typography.labelMedium)
+            Text(
+              stringResource(Res.string.option_rate, formatRate(first.ratePercent)),
+              style = MaterialTheme.typography.labelMedium,
+            )
           }
         }
         first.sourceUrl?.let { url ->
@@ -117,9 +139,16 @@ fun CardGroupCard(
       }
       if (cardWarnings.isNotEmpty()) WarningChips(cardWarnings)
       MilestoneLine(first.next, first.milestoneBonus)
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
         for (option in group.options) {
-          FilterChip(selected = false, onClick = { onPay(option) }, label = { Text(option.chipLabel(), maxLines = 1) })
+          FilterChip(
+            selected = false,
+            onClick = { onPay(option) },
+            label = { Text(option.chipLabel(), maxLines = 1) },
+          )
         }
       }
     }
@@ -129,7 +158,8 @@ fun CardGroupCard(
 @Composable
 private fun PayOption.chipLabel(): String =
   when {
-    OptionWarning.NOT_INSTALLED in warnings -> stringResource(Res.string.option_chip_not_installed, appLabel())
+    OptionWarning.NOT_INSTALLED in warnings ->
+      stringResource(Res.string.option_chip_not_installed, appLabel())
     mode == PayMode.SCAN -> stringResource(Res.string.option_chip_scan, appLabel())
     else -> appLabel()
   }
@@ -159,7 +189,10 @@ private fun OtherWaysPreviewList() {
   }
 }
 
-/** Preview and screenshot fixture: two cards, each paid through several apps (one scan-in-app, one not installed). */
+/**
+ * Preview and screenshot fixture: two cards, each paid through several apps (one scan-in-app, one
+ * not installed).
+ */
 fun sampleOtherWays(): List<PayOption> {
   val kiwi = PreviewFixtures.sampleRecommendation.options[0]
   val neu = PreviewFixtures.sampleRecommendation.options[1]
@@ -176,6 +209,11 @@ fun sampleOtherWays(): List<PayOption> {
     kiwi.via("PhonePe", PayMode.HANDOFF),
     kiwi.via("Paytm", PayMode.SCAN),
     neu.via("Google Pay", PayMode.HANDOFF),
-    neu.via("Amazon Pay", PayMode.HANDOFF, OptionWarning.NOT_INSTALLED, OptionWarning.SMALL_SHOP_LIMIT),
+    neu.via(
+      "Amazon Pay",
+      PayMode.HANDOFF,
+      OptionWarning.NOT_INSTALLED,
+      OptionWarning.SMALL_SHOP_LIMIT,
+    ),
   )
 }

@@ -57,7 +57,7 @@ object PreviewFixtures {
 
   val kiwiCard =
     CardProduct(
-      id = "yes-kiwi-klick",
+      id = "kiwi_yes_rupay",
       name = "Kiwi Yes Bank Klick",
       issuer = "YES Bank",
       upiRules =
@@ -71,7 +71,8 @@ object PreviewFixtures {
             note = "Scan & Pay inside Kiwi app",
             source = verifiedSource,
             lastVerified = "2026-11-28",
-            tiers = listOf(RateTier(50_000.0, 3.0), RateTier(100_000.0, 4.0), RateTier(150_000.0, 5.0)),
+            tiers =
+              listOf(RateTier(50_000.0, 3.0), RateTier(100_000.0, 4.0), RateTier(150_000.0, 5.0)),
             tiersRetroactive = true,
           )
         ),
@@ -104,7 +105,8 @@ object PreviewFixtures {
       excluded = listOf(Category.FUEL, Category.RENT, Category.JEWELLERY),
       source = verifiedSource,
       annualFee = 1499.0,
-      milestones = listOf(Milestone(300_000.0, MilestoneKind.FEE_WAIVER, note = "Annual fee reversed")),
+      milestones =
+        listOf(Milestone(300_000.0, MilestoneKind.FEE_WAIVER, note = "Annual fee reversed")),
       artColor = "#3E2B6D",
       capPeriod = CapPeriod.MONTH,
       pointValueRupees = 1.0,
@@ -137,7 +139,8 @@ object PreviewFixtures {
 
   val kiwiApp = PayApp("kiwi", "Kiwi", packages = listOf("in.gokiwi.kiwitpap"))
   val phonePeApp = PayApp("phonepe", "PhonePe", packages = listOf("com.phonepe.app"))
-  val gpayApp = PayApp("gpay", "Google Pay", packages = listOf("com.google.android.apps.nbu.paisa.user"))
+  val gpayApp =
+    PayApp("gpay", "Google Pay", packages = listOf("com.google.android.apps.nbu.paisa.user"))
 
   val cards = persistentListOf(kiwiCard, tataNeuCard, pixelCard)
   val apps = persistentListOf(kiwiApp, phonePeApp, gpayApp)
@@ -147,8 +150,21 @@ object PreviewFixtures {
     Wallet(
       cards =
         listOf(
-          OwnedCard(cardId = kiwiCard.id, yearStartMonth = 4, spentElsewhere = 42_000.0, spentElsewhereYear = "2026-04", last4 = "4821", creditLimit = 100_000.0),
-          OwnedCard(cardId = tataNeuCard.id, yearStartMonth = 1, spentElsewhere = 85_000.0, spentElsewhereYear = "2026-01", last4 = "9104"),
+          OwnedCard(
+            cardId = kiwiCard.id,
+            yearStartMonth = 4,
+            spentElsewhere = 42_000.0,
+            spentElsewhereYear = "2026-04",
+            last4 = "4821",
+            creditLimit = 100_000.0,
+          ),
+          OwnedCard(
+            cardId = tataNeuCard.id,
+            yearStartMonth = 1,
+            spentElsewhere = 85_000.0,
+            spentElsewhereYear = "2026-01",
+            last4 = "9104",
+          ),
         ),
       apps = listOf(OwnedApp(kiwiApp.id), OwnedApp(phonePeApp.id)),
     )
@@ -259,7 +275,7 @@ object PreviewFixtures {
       options =
         persistentListOf(
           PayOption(
-            key = "rupay:yes-kiwi-klick:kiwi:scan",
+            key = "rupay:kiwi_yes_rupay:kiwi:scan",
             funding = Funding.RUPAY_CREDIT,
             cardId = kiwiCard.id,
             cardName = kiwiCard.name,
@@ -304,7 +320,14 @@ object PreviewFixtures {
     )
 
   val sampleMonthSummary =
-    MonthSummary(month = "2026-11", count = 18, spent = 24_650.0, earned = 612.5, missed = 34.0, hitRate = 0.89)
+    MonthSummary(
+      month = "2026-11",
+      count = 18,
+      spent = 24_650.0,
+      earned = 612.5,
+      missed = 34.0,
+      hitRate = 0.89,
+    )
 
   val sampleCardInsights =
     persistentListOf(
@@ -336,7 +359,8 @@ object PreviewFixtures {
         next = NextMilestone(spendLeft = 158_000.0, kind = MilestoneKind.FEE_WAIVER),
         nextFraction = 0.47f,
         hasMilestones = false,
-        feeWaiver = FeeWaiver(spent = 142_000.0, target = 300_000.0, daysLeft = 45, reached = false),
+        feeWaiver =
+          FeeWaiver(spent = 142_000.0, target = 300_000.0, daysLeft = 45, reached = false),
       ),
     )
 
@@ -376,7 +400,14 @@ object PreviewFixtures {
       skipped = WhatIfSkips(noMerchantCode = 12, markedPerson = 3),
     )
 
-  val sampleFeeValue = FeeValue(rewards = 2840.0, bonuses = 0.0, fee = 1499.0, waived = false, waiverSpendLeft = 158_000.0)
+  val sampleFeeValue =
+    FeeValue(
+      rewards = 2840.0,
+      bonuses = 0.0,
+      fee = 1499.0,
+      waived = false,
+      waiverSpendLeft = 158_000.0,
+    )
 
   val sampleNames =
     persistentMapOf(

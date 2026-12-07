@@ -98,6 +98,17 @@
   <string name="wallet_empty_title">आपका वॉलेट खाली है</string>
   <string name="wallet_empty_body">अपने कार्ड और UPI ऐप चालू करें। सुझाव सिर्फ़ वॉलेट में मौजूद चीज़ों से बनते हैं।</string>
   <string name="wallet_browse_cards">RuPay कार्ड देखें</string>
+  <string name="wallet_manage_title">वॉलेट संभालें</string>
+  <string name="wallet_manage_action">कार्ड और ऐप जोड़ें या हटाएँ</string>
+  <string name="wallet_add_cards">कार्ड जोड़ें</string>
+  <string name="wallet_view_details">विवरण देखें</string>
+  <string name="wallet_all_cards">सभी (%1$d)</string>
+  <string name="wallet_all_cards_label">सभी %1$d कार्ड दिखाएँ</string>
+  <string name="wallet_quick_actions">त्वरित कार्य</string>
+  <string name="wallet_action_details">कार्ड विवरण</string>
+  <string name="wallet_action_edit">कार्ड बदलें</string>
+  <string name="wallet_action_remove">कार्ड हटाएँ</string>
+  <string name="wallet_deck_position">%2$d में से कार्ड %1$d</string>
   <string name="wallet_cards">RuPay क्रेडिट कार्ड</string>
   <string name="wallet_apps">UPI ऐप</string>
   <string name="wallet_own_rate">आपकी दर %</string>

@@ -1,11 +1,10 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.insights
 
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
-import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,9 +37,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.insights_export_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_exported
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_prev
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_title
+import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
@@ -63,7 +64,11 @@ fun InsightsScreen(
   LaunchedEffect(Unit) {
     bridge.events.collect { event ->
       if (event is BridgeEvent.TextSaved) {
-        snackbar.showSnackbar(getString(if (event.ok) Res.string.insights_exported else Res.string.insights_export_failed))
+        snackbar.showSnackbar(
+          getString(
+            if (event.ok) Res.string.insights_exported else Res.string.insights_export_failed
+          )
+        )
       }
     }
   }
@@ -135,7 +140,8 @@ fun InsightsContent(
         item(key = "empty") {
           val emptyAction: Pair<String, () -> Unit>? =
             when {
-              !state.hasAnyPayments && onScan != null -> stringResource(Res.string.home_scan) to onScan
+              !state.hasAnyPayments && onScan != null ->
+                stringResource(Res.string.home_scan) to onScan
               state.hasAnyPayments && state.canGoBack ->
                 stringResource(Res.string.insights_prev) to { onEvent(InsightsEvent.PrevMonth) }
               onScan != null -> stringResource(Res.string.home_scan) to onScan
@@ -144,7 +150,10 @@ fun InsightsContent(
           EmptyState(
             lottie = LottieFiles.EMPTY_HISTORY,
             title =
-              stringResource(if (state.hasAnyPayments) Res.string.insights_empty_month_title else Res.string.empty_history_title),
+              stringResource(
+                if (state.hasAnyPayments) Res.string.insights_empty_month_title
+                else Res.string.empty_history_title
+              ),
             body = stringResource(Res.string.empty_history_body),
             action = emptyAction?.first,
             onAction = emptyAction?.second ?: {},
@@ -154,8 +163,12 @@ fun InsightsContent(
       } else {
         item(key = "summary") { MonthSummaryCard(summary, Modifier.animateItem().staggerIn(0)) }
         if (state.categories.isNotEmpty()) {
-          item(key = "categories-title") { SectionTitle(stringResource(Res.string.insights_categories)) }
-          item(key = "categories") { CategoryChart(state.categories, Modifier.animateItem().staggerIn(1)) }
+          item(key = "categories-title") {
+            SectionTitle(stringResource(Res.string.insights_categories))
+          }
+          item(key = "categories") {
+            CategoryChart(state.categories, Modifier.animateItem().staggerIn(1))
+          }
         }
       }
       if (state.hasAnyPayments) {
@@ -170,7 +183,10 @@ fun InsightsContent(
       }
       if (state.cards.isNotEmpty()) {
         item(key = "cards-title") { SectionTitle(stringResource(Res.string.insights_cards)) }
-        item(key = "cards") { CardCarousel(state.cards, onCard, Modifier.animateItem().staggerIn(3)) }
+        // One analytics row per owned card; each grows into its Card Details.
+        items(state.cards, key = { "card-${it.cardId}" }) { card ->
+          CardAnalyticsRow(card, onCard, Modifier.animateItem().staggerIn(3))
+        }
       }
       if (state.hasAnyPayments) {
         item(key = "what-if") { WhatIfEntry(onWhatIf, Modifier.animateItem().staggerIn(4)) }

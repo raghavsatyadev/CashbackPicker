@@ -1,7 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,30 +34,33 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlin.math.abs
 
-/** ID-1 card proportions (85.6 × 53.98 mm). */
-const val CARD_ASPECT = 1.586f
+/** ID-1 card proportions (85.6 × 53.98 mm), the exact 1200 × 756 of every bundled face. */
+const val CARD_ASPECT = 1200f / 756f
 
 /** Soft off-white ink on virtual card faces to avoid pure `#FFF` halation on small labels. */
 private val CardInk = Color(0xFFF3F3F7)
 
 /**
- * The three card sizes. [S] (72 dp) and [M] (104 dp) are for rows, chips and pickers, and show the
- * short issuer and the network. [L] fills the width its parent gives it (cap it with `widthIn`) and
- * shows the full issuer, name and last four.
+ * The four card sizes, all at [CARD_ASPECT] with a corner that scales with them. [XS] (48 dp) is
+ * the Wallet dock thumbnail, [S] (84 dp) row thumbs, [M] (140 dp) grid and recommendation tiles.
+ * [L] fills the width its parent gives it (cap it with `widthIn`) and shows the full issuer, name
+ * and last four.
  */
-enum class CardArtSize(val width: Dp) {
-  S(72.dp),
-  M(104.dp),
-  L(240.dp),
+enum class CardArtSize(val width: Dp, val corner: Dp) {
+  XS(48.dp, 4.dp),
+  S(84.dp, 8.dp),
+  M(140.dp, 12.dp),
+  L(240.dp, 16.dp),
 }
 
 /**
- * A card face in one of three [CardArtSize]s. Catalogue cards with bundled art ([CardImages]) show
- * the real card, upright; others get a drawn face: the catalogue colour (or one derived from the
- * issuer) as a rich gradient, engraved Guilloché contour arcs, a tactile metallic EMV chip and
- * contactless wave, the issuer and name, and the network. Never shows a full card number. [sheen]
- * sweeps a slow highlight across owned cards and stops when animations are off. [peekHeight] crops
- * the card to its top strip, used by stacked cards.
+ * The one canonical card face, used on every screen. Catalogue cards with bundled art
+ * ([CardImages]) show the real horizontal card; others get a drawn face: the catalogue colour (or
+ * one derived from the issuer) as a rich gradient, engraved Guilloché contour arcs, a metallic EMV
+ * chip and contactless wave, the issuer and name, and the network. Every face shares [cardSurface]
+ * (shadow, specular rim, hairline) and never shows a full card number. [sheen] sweeps a slow
+ * highlight across owned cards. [decorative] drops the face's own label when a parent node already
+ * describes the card.
  */
 @Composable
 fun CardArt(
@@ -70,34 +72,47 @@ fun CardArt(
   size: CardArtSize = CardArtSize.M,
   sheen: Boolean = false,
   last4: String? = null,
-  peekHeight: Dp? = null,
   cardId: String? = null,
   bordered: Boolean = true,
   shadowElevation: Dp = 0.dp,
+  decorative: Boolean = false,
 ) {
   val sizedModifier =
-    if (size != CardArtSize.L) modifier.width(size.width)
-    else modifier.cardSlotWidth(size.width)
-  CardFace(
+    if (size != CardArtSize.L) modifier.width(size.width) else modifier.cardSlotWidth(size.width)
+  val image = CardImages.forId(cardId)
+  if (image != null) {
+    CardImage(
+      image = image,
+      name = name,
+      modifier = sizedModifier,
+      corner = size.corner,
+      sheen = sheen,
+      last4 = last4.takeIf { size == CardArtSize.L },
+      bordered = bordered,
+      shadowElevation = shadowElevation,
+      decorative = decorative,
+    )
+    return
+  }
+  DrawnCardFace(
     name = name,
     issuer = issuer,
     network = network,
     artColor = artColor,
     modifier = sizedModifier,
-    compact = size != CardArtSize.L,
-    wave = size != CardArtSize.S,
+    size = size,
     sheen = sheen,
     last4 = last4,
-    peekHeight = peekHeight,
-    cardId = cardId,
     bordered = bordered,
     shadowElevation = shadowElevation,
+    decorative = decorative,
   )
 }
 
 /**
  * Fills the parent's bounded max width (or falls back to [fallback] when unconstrained) without
- * `BoxWithConstraints` subcomposition, keeping scroll and `SharedTransitionLayout` lookahead smooth.
+ * `BoxWithConstraints` subcomposition, keeping scroll and `SharedTransitionLayout` lookahead
+ * smooth.
  */
 private fun Modifier.cardSlotWidth(fallback: Dp): Modifier = layout { measurable, constraints ->
   val targetW =
@@ -107,40 +122,25 @@ private fun Modifier.cardSlotWidth(fallback: Dp): Modifier = layout { measurable
   layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
 }
 
+/** The drawn face for cards without bundled art. [CardArtSize.XS] keeps only colour and pattern. */
 @Composable
-private fun CardFace(
+private fun DrawnCardFace(
   name: String,
   issuer: String,
   network: String,
   artColor: String?,
   modifier: Modifier,
-  compact: Boolean,
-  wave: Boolean,
+  size: CardArtSize,
   sheen: Boolean,
   last4: String?,
-  peekHeight: Dp?,
-  cardId: String?,
   bordered: Boolean,
   shadowElevation: Dp,
+  decorative: Boolean,
 ) {
-  val image = CardImages.forId(cardId)
-  if (image != null) {
-    CardImage(
-      image = image,
-      name = name,
-      modifier = modifier,
-      sheen = sheen,
-      last4 = last4.takeUnless { compact },
-      peekHeight = peekHeight,
-      cardId = cardId,
-      bordered = bordered,
-      shadowElevation = shadowElevation,
-    )
-    return
-  }
+  val compact = size != CardArtSize.L
+  val tiny = size == CardArtSize.XS
   val base = remember(artColor, issuer) { Color(ArtColors.forCard(artColor, issuer).toInt()) }
   val ink = CardInk
-  val shape = MaterialTheme.shapes.medium
   val patternSeed = remember(issuer, name) { abs((issuer + ":" + name).hashCode()) }
 
   val backgroundBrush =
@@ -155,45 +155,37 @@ private fun CardFace(
     }
   val coolLobe =
     remember(base) {
-      base.shiftHueLuminance(hueDeltaDegrees = -16f, lightnessDelta = 0.10f, saturationDelta = 0.06f)
-    }
-
-  val shadowMod =
-    if (shadowElevation > 0.dp) {
-      Modifier.graphicsLayer {
-        this.shadowElevation = shadowElevation.toPx()
-        this.shape = shape
-        clip = false
-        ambientShadowColor = Color.Black
-        spotShadowColor = Color.Black
-      }
-    } else {
-      Modifier
+      base.shiftHueLuminance(
+        hueDeltaDegrees = -16f,
+        lightnessDelta = 0.10f,
+        saturationDelta = 0.06f,
+      )
     }
 
   Box(
     modifier
-      .then(
-        if (peekHeight != null) Modifier.height(peekHeight) else Modifier.aspectRatio(CARD_ASPECT)
-      )
-      .then(shadowMod)
-      .clip(shape)
+      .aspectRatio(CARD_ASPECT)
+      .then(if (decorative) Modifier else Modifier.semantics { contentDescription = name })
+      .cardSurface(corner = size.corner, elevation = shadowElevation, hairline = bordered)
       .background(backgroundBrush)
-      .then(if (bordered) Modifier.border(width = 1.dp, color = ink.copy(alpha = 0.16f), shape = shape) else Modifier)
       .then(if (sheen) Modifier.sheen() else Modifier)
   ) {
     // Cached translucent "1 + 1 = 3" hue-shifted geometry + engraved Guilloché security contours
     Spacer(
       Modifier.fillMaxSize().drawWithCache {
-        val layer = buildCachedCardLayers(patternSeed, warmLobe, coolLobe, size)
+        val layer = buildCachedCardLayers(patternSeed, warmLobe, coolLobe, this.size)
         onDrawBehind {
           drawCachedLuminousLayers(layer)
           drawGuillocheContours(seed = patternSeed, compact = compact, ink = ink)
         }
       }
     )
+    // A 48 dp dock thumbnail has no room for type: colour and pattern identify it.
+    if (tiny) return@Box
 
-    Column(Modifier.fillMaxSize().padding(if (compact) 8.dp else 14.dp)) {
+    // An 84 dp face is ~53 dp tall: tighter padding and no bottom gap keep the chip inside it.
+    val small = size == CardArtSize.S
+    Column(Modifier.fillMaxSize().padding(if (small) 5.dp else if (compact) 8.dp else 14.dp)) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -219,16 +211,11 @@ private fun CardFace(
           overflow = TextOverflow.Ellipsis,
         )
       }
-      if (peekHeight == null) {
-        Spacer(Modifier.weight(1f))
-        // Tactile metallic EMV chip + contactless wave mark in the card's middle band
-        EmvChipAndWave(compact = compact, wave = wave, ink = ink)
-        Spacer(Modifier.height(if (compact) 16.dp else 26.dp))
-      }
+      Spacer(Modifier.weight(1f))
+      // Tactile metallic EMV chip + contactless wave mark in the card's middle band
+      EmvChipAndWave(compact = compact, wave = size != CardArtSize.S, ink = ink)
+      Spacer(Modifier.height(if (small) 0.dp else if (compact) 16.dp else 26.dp))
     }
-
-    // A peek strip shows only the top of the card: issuer and name.
-    if (peekHeight != null) return@Box
 
     if (last4 != null && !compact) {
       Text(
@@ -273,19 +260,37 @@ private fun CardArtDarkPreview() {
   PreviewHost(dark = true) { CardArtSizesPreview() }
 }
 
-/** S and M rows from the fixtures, then L with the last four, bundled art and drawn face. */
+/** XS, S and M rows from the fixtures, then L with the last four, bundled art and drawn face. */
 @Composable
 private fun CardArtSizesPreview() {
   val cards = PreviewFixtures.cards
   val kiwi = PreviewFixtures.kiwiCard
   Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+      cards.forEach {
+        CardArt(it.name, it.issuer, it.network, it.artColor, size = CardArtSize.XS, cardId = it.id)
+      }
+      CardArt("Gold Rewards", "Sample Bank", "RuPay", null, size = CardArtSize.XS)
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-      cards.take(3).forEach { CardArt(it.name, it.issuer, it.network, it.artColor, size = CardArtSize.S, cardId = it.id) }
+      cards.take(3).forEach {
+        CardArt(it.name, it.issuer, it.network, it.artColor, size = CardArtSize.S, cardId = it.id)
+      }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
-      cards.take(2).forEach { CardArt(it.name, it.issuer, it.network, it.artColor, size = CardArtSize.M, cardId = it.id) }
+      cards.take(2).forEach {
+        CardArt(it.name, it.issuer, it.network, it.artColor, size = CardArtSize.M, cardId = it.id)
+      }
     }
-    CardArt(kiwi.name, kiwi.issuer, kiwi.network, kiwi.artColor, size = CardArtSize.L, last4 = "4821", cardId = kiwi.id)
+    CardArt(
+      kiwi.name,
+      kiwi.issuer,
+      kiwi.network,
+      kiwi.artColor,
+      size = CardArtSize.L,
+      last4 = "4821",
+      cardId = kiwi.id,
+    )
     CardArt("Gold Rewards", "Sample Bank", "RuPay", null, size = CardArtSize.L, last4 = "1234")
   }
 }

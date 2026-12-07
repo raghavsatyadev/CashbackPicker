@@ -44,10 +44,7 @@ private fun Home(state: HomeUiState) {
 }
 
 /** Home: scan hero, this month's card and recent payments. */
-@PreviewTest
-@ScreenPreviews
-@Composable
-fun HomeScreenshot() = Home(sampleHomeState())
+@PreviewTest @ScreenPreviews @Composable fun HomeScreenshot() = Home(sampleHomeState())
 
 /** Home before any card is added: the set-up prompt. */
 @PreviewTest
@@ -61,7 +58,14 @@ fun HomeEmptyWalletScreenshot() = Home(HomeUiState(walletEmpty = true))
 @Composable
 fun RecommendScreenshot() {
   ScreenHost {
-    RecommendContent(sampleRecommendState(), isDebug = false, onEvent = {}, onBack = {}, onWallet = {}, onSource = {})
+    RecommendContent(
+      sampleRecommendState(),
+      isDebug = false,
+      onEvent = {},
+      onBack = {},
+      onWallet = {},
+      onSource = {},
+    )
   }
 }
 
@@ -82,12 +86,12 @@ fun RecommendInvalidQrScreenshot() {
   }
 }
 
-/** Wallet: card rows with year spend and the UPI app tiles. */
+/** Wallet: the card deck with the focused card on top and the rest stacked below. */
 @PreviewTest
 @ScreenPreviews
 @Composable
 fun WalletScreenshot() {
-  ScreenHost { WalletContent(sampleWalletState(), onEvent = {}, onBack = {}, onSource = {}) }
+  ScreenHost { WalletContent(sampleWalletState(), onBack = {}, onManage = {}) }
 }
 
 /** Card detail: art hero, progress, rules and sources. */
@@ -95,16 +99,30 @@ fun WalletScreenshot() {
 @ScreenPreviews
 @Composable
 fun CardDetailScreenshot() {
-  ScreenHost { CardDetailContent(sampleCardDetailState(), onBack = {}, onSource = {}, onReport = {}, onEvent = {}) }
+  ScreenHost {
+    CardDetailContent(
+      sampleCardDetailState(),
+      onBack = {},
+      onSource = {},
+      onReport = {},
+      onEvent = {},
+    )
+  }
 }
 
-/** Insights: month summary, streak, card carousel and categories. */
+/** Insights: month summary, streak, per-card analytics and categories. */
 @PreviewTest
 @ScreenPreviews
 @Composable
 fun InsightsScreenshot() {
   ScreenHost {
-    InsightsContent(sampleInsightsState(), remember { SnackbarHostState() }, onEvent = {}, onExport = {}, onBack = {})
+    InsightsContent(
+      sampleInsightsState(),
+      remember { SnackbarHostState() },
+      onEvent = {},
+      onExport = {},
+      onBack = {},
+    )
   }
 }
 
@@ -136,7 +154,9 @@ fun HistoryEmptyScreenshot() {
 @ScreenPreviews
 @Composable
 fun SettingsScreenshot() {
-  ScreenHost { SettingsContent(PreviewFixtures.sampleSettings, onEvent = {}, onBack = {}, onEditWallet = {}) }
+  ScreenHost {
+    SettingsContent(PreviewFixtures.sampleSettings, onEvent = {}, onBack = {}, onEditWallet = {})
+  }
 }
 
 /** Onboarding: the first page, and the pick-your-cards page. */
@@ -144,7 +164,9 @@ fun SettingsScreenshot() {
 @ScreenPreviews
 @Composable
 fun OnboardingWelcomeScreenshot() {
-  ScreenHost { OnboardingContent(sampleOnboardingState(), onEvent = {}, onSource = {}, onDone = {}) }
+  ScreenHost {
+    OnboardingContent(sampleOnboardingState(), onEvent = {}, onSource = {}, onDone = {})
+  }
 }
 
 @PreviewTest

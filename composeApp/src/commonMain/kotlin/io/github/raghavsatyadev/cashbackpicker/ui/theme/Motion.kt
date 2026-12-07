@@ -2,9 +2,9 @@ package io.github.raghavsatyadev.cashbackpicker.ui.theme
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,7 +20,9 @@ import kotlinx.coroutines.launch
 val LocalAnimationsEnabled = staticCompositionLocalOf { true }
 
 object AppMotion {
-  /** Spatial spring from the expressive motion scheme (bouncy), or a snap when animations are off. */
+  /**
+   * Spatial spring from the expressive motion scheme (bouncy), or a snap when animations are off.
+   */
   @Composable
   fun <T> spatial(fast: Boolean = false): FiniteAnimationSpec<T> {
     if (!LocalAnimationsEnabled.current) return snap()
@@ -40,26 +42,43 @@ object AppMotion {
   const val STAGGER_MS = 55L
 }
 
+/** Count-up spring stiffness: settles visually in about half a second for any figure size. */
+const val COUNT_UP_STIFFNESS = 120f
+
 /**
  * Counts smoothly from 0 up to [target] on mount, and rolls smoothly from the current displayed
  * figure whenever [target] changes (never resetting back to 0 mid-session). With animations off it
  * shows the final value straight away.
  */
 @Composable
-fun animateCountUp(target: Double, start: Boolean = true, durationMs: Int = 900): State<Float> {
+fun animateCountUp(
+  target: Double,
+  start: Boolean = true,
+  stiffness: Float = COUNT_UP_STIFFNESS,
+): State<Float> {
   val enabled = LocalAnimationsEnabled.current
   val anim = remember { Animatable(if (enabled) 0f else target.toFloat()) }
   LaunchedEffect(target, start, enabled) {
     if (!start) return@LaunchedEffect
     if (!enabled) anim.snapTo(target.toFloat())
-    else anim.animateTo(target.toFloat(), tween(durationMs, easing = LinearOutSlowInEasing))
+    // Critically damped: no overshoot past the real figure, and a retarget mid-roll keeps its
+    // velocity.
+    else
+      anim.animateTo(
+        target.toFloat(),
+        spring(
+          dampingRatio = Spring.DampingRatioNoBouncy,
+          stiffness = stiffness,
+          visibilityThreshold = 0.5f,
+        ),
+      )
   }
   return anim.asState()
 }
 
 /**
- * Rises and fades the element in, [index] steps after the first. Used for the ranked options so
- * the best pick lands first.
+ * Rises and fades the element in, [index] steps after the first. Used for the ranked options so the
+ * best pick lands first.
  */
 @Composable
 fun Modifier.staggerIn(index: Int): Modifier {

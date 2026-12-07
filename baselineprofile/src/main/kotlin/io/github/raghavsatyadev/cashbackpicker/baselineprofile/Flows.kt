@@ -101,12 +101,46 @@ private fun MacrobenchmarkScope.onFresh(
   return false
 }
 
-/** CUJ 1: Home, then the Wallet tab, each scrolled (the two list screens people live in). */
+/** Mirrors `WALLET_MANAGE_TAG` in the app's wallet dock; exposed as a resource id on Android. */
+private const val WALLET_MANAGE_TAG = "wallet_manage_action"
+
+/**
+ * CUJ 1: Home scrolled, then the Wallet tab: open and close the hero card's quick actions, unfold
+ * and re-stack the card deck, then open Manage wallet (the long add/remove list) and scroll it.
+ */
 fun MacrobenchmarkScope.homeAndWalletScrollJourney() {
   openTab("Home")
   scrollScreen()
   openTab("Wallet")
-  scrollScreen()
+  swipeDeck()
+  // The "+" action's test tag (any locale), else its English label; skipped if neither is found.
+  val manage =
+    By.res(WALLET_MANAGE_TAG).takeIf { device.hasObject(it) }
+      ?: By.desc("Add or remove cards and apps")
+  if (onFresh(manage) { it.click() }) {
+    device.waitForIdle()
+    scrollScreen()
+    device.pressBack()
+    device.waitForIdle()
+  }
+}
+
+/**
+ * Swipes the wallet hero card left (quick actions) and back, then scrolls the deck up to unfold it
+ * and down to re-stack it (no-op when the deck is empty).
+ */
+private fun MacrobenchmarkScope.swipeDeck() {
+  val h = device.displayHeight
+  val w = device.displayWidth
+  val heroY = h / 4
+  device.swipe(w * 4 / 5, heroY, w / 5, heroY, 12)
+  device.waitForIdle()
+  device.swipe(w / 5, heroY, w * 4 / 5, heroY, 12)
+  device.waitForIdle()
+  device.swipe(w / 2, h * 3 / 5, w / 2, h / 5, 20)
+  device.waitForIdle()
+  device.swipe(w / 2, h / 5, w / 2, h * 4 / 5, 20)
+  device.waitForIdle()
 }
 
 /**
@@ -127,7 +161,7 @@ fun MacrobenchmarkScope.paymentsFilterJourney() {
   openTab("Home")
 }
 
-/** CUJ 3: Insights (charts + card carousel), then Settings. */
+/** CUJ 3: Insights (charts + per-card analytics), then Settings. */
 fun MacrobenchmarkScope.insightsAndSettingsJourney() {
   openTab("Insights")
   scrollScreen()

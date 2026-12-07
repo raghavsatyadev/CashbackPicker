@@ -1,7 +1,5 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.history
 
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
-import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,24 +22,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_body
+import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_title
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_bank
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_search_history
-import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_body
-import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_title
 import io.github.raghavsatyadev.cashbackpicker.resources.history_deleted
 import io.github.raghavsatyadev.cashbackpicker.resources.history_summary
 import io.github.raghavsatyadev.cashbackpicker.resources.history_title
 import io.github.raghavsatyadev.cashbackpicker.resources.history_undo
 import io.github.raghavsatyadev.cashbackpicker.resources.home_scan
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
+import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
@@ -55,11 +54,11 @@ import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.SortChip
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ToggleChip
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.label
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
-import androidx.compose.ui.unit.IntOffset
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
@@ -82,7 +81,11 @@ fun HistoryScreen(
       viewModel.onEvent(HistoryEvent.Delete(p))
       scope.launch {
         snackbar.currentSnackbarData?.dismiss()
-        val result = snackbar.showSnackbar(getString(Res.string.history_deleted), getString(Res.string.history_undo))
+        val result =
+          snackbar.showSnackbar(
+            getString(Res.string.history_deleted),
+            getString(Res.string.history_undo),
+          )
         if (result == SnackbarResult.ActionPerformed) viewModel.onEvent(HistoryEvent.Restore(p))
       }
     },
@@ -101,7 +104,10 @@ fun HistoryContent(
   onScan: (() -> Unit)? = null,
 ) {
   val q = state.query
-  val days = remember(state.payments, q.sort) { if (q.sort.groupsByDay()) paymentDays(state.payments) else emptyList() }
+  val days =
+    remember(state.payments, q.sort) {
+      if (q.sort.groupsByDay()) paymentDays(state.payments) else emptyList()
+    }
   val itemFade = AppMotion.effects<Float>()
   val itemPlace = AppMotion.spatial<IntOffset>()
   Scaffold(
@@ -111,7 +117,7 @@ fun HistoryContent(
         title = { Text(stringResource(Res.string.history_title)) },
         navigationIcon = { BackArrow(onBack) },
       )
-    }
+    },
   ) { padding ->
     LazyColumn(
       contentPadding =
@@ -137,7 +143,11 @@ fun HistoryContent(
         return@LazyColumn
       }
       item(key = "search") {
-        SearchField(q.text, { onQuery(q.copy(text = it)) }, stringResource(Res.string.filter_search_history))
+        SearchField(
+          q.text,
+          { onQuery(q.copy(text = it)) },
+          stringResource(Res.string.filter_search_history),
+        )
       }
       item(key = "chips") {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -169,7 +179,11 @@ fun HistoryContent(
               p,
               state.names,
               onDelete,
-              Modifier.animateItem(fadeInSpec = itemFade, placementSpec = itemPlace, fadeOutSpec = itemFade),
+              Modifier.animateItem(
+                fadeInSpec = itemFade,
+                placementSpec = itemPlace,
+                fadeOutSpec = itemFade,
+              ),
             )
           }
         }
@@ -179,7 +193,11 @@ fun HistoryContent(
             p,
             state.names,
             onDelete,
-            Modifier.animateItem(fadeInSpec = itemFade, placementSpec = itemPlace, fadeOutSpec = itemFade),
+            Modifier.animateItem(
+              fadeInSpec = itemFade,
+              placementSpec = itemPlace,
+              fadeOutSpec = itemFade,
+            ),
           )
         }
       }
@@ -220,15 +238,20 @@ fun sampleHistoryState() =
   )
 
 @Composable
-private fun FundingChip(funding: Funding, label: String, q: HistoryQuery, onQuery: (HistoryQuery) -> Unit) {
+private fun FundingChip(
+  funding: Funding,
+  label: String,
+  q: HistoryQuery,
+  onQuery: (HistoryQuery) -> Unit,
+) {
   val on = q.funding == funding
   ToggleChip(on, label) { onQuery(q.copy(funding = if (on) null else funding)) }
 }
 
 @Composable
 private fun Summary(state: HistoryUiState) {
-  val animatedSpent by animateCountUp(state.totalSpent, durationMs = 450)
-  val animatedEarned by animateCountUp(state.totalEarned, durationMs = 450)
+  val animatedSpent by animateCountUp(state.totalSpent)
+  val animatedEarned by animateCountUp(state.totalEarned)
   Surface(
     color = MaterialTheme.colorScheme.primaryContainer,
     shape = MaterialTheme.shapes.extraLarge,

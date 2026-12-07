@@ -9,8 +9,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -21,9 +19,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -47,7 +43,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -67,12 +62,11 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Source
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ArtColors
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
-import io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages
+import io.github.raghavsatyadev.cashbackpicker.ui.components.cardPress
 import io.github.raghavsatyadev.cashbackpicker.ui.components.shiftHueLuminance
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardBadge
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardTitle
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
@@ -82,7 +76,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private val StageCardShape = RoundedCornerShape(8.dp)
 private val PillShape = RoundedCornerShape(50)
 private val AddBtnPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
 
@@ -90,7 +83,7 @@ private val AddBtnPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
  * Showcase card tile for the Wallet catalogue: an ambient tinted card stage on top (handles both
  * portrait and landscape card art cleanly alongside the headline reward rate and verification
  * badge) and full-width card title + expressive Add/Added pill button below. Tapping the tile opens
- * card details through a shared container + art + title + badge transform.
+ * card details through a shared container + art + badge transform.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -116,13 +109,23 @@ internal fun WalletCardTile(
       AppMotion.effects(),
       label = "card-tile-bg",
     )
-  val cardTint = remember(card.artColor, card.issuer) { Color(ArtColors.forCard(card.artColor, card.issuer).toInt()) }
+  val cardTint =
+    remember(card.artColor, card.issuer) {
+      Color(ArtColors.forCard(card.artColor, card.issuer).toInt())
+    }
   val targetStageBase =
     remember(owned, s.secondaryContainer, s.surfaceContainerHigh, cardTint) {
-      lerp(if (owned) s.secondaryContainer else s.surfaceContainerHigh, cardTint, if (owned) 0.22f else 0.14f)
+      lerp(
+        if (owned) s.secondaryContainer else s.surfaceContainerHigh,
+        cardTint,
+        if (owned) 0.22f else 0.14f,
+      )
     }
-  val stageBase by animateColorAsState(targetStageBase, AppMotion.effects(), label = "card-tile-stage")
-  val glowColor = remember(cardTint) { cardTint.shiftHueLuminance(hueDeltaDegrees = 16f, lightnessDelta = 0.12f) }
+  val stageBase by
+    animateColorAsState(targetStageBase, AppMotion.effects(), label = "card-tile-stage")
+  val glowColor =
+    remember(cardTint) { cardTint.shiftHueLuminance(hueDeltaDegrees = 16f, lightnessDelta = 0.12f) }
+  val press = remember { MutableInteractionSource() }
 
   Surface(
     onClick = {
@@ -131,9 +134,14 @@ internal fun WalletCardTile(
     },
     shape = RoundedCornerShape(corner),
     color = container,
-    modifier = Modifier.fillMaxWidth().sharedContainer(cardContainerKey(card.id), corner = targetCorner),
+    interactionSource = press,
+    modifier =
+      Modifier.fillMaxWidth()
+        .sharedContainer(cardContainerKey(card.id), corner = targetCorner)
+        .cardPress(press),
   ) {
-    // Critically damped effects spec prevents vertical overshoot/clipping flicker inside LazyColumn.
+    // Critically damped effects spec prevents vertical overshoot/clipping flicker inside
+    // LazyColumn.
     Column(Modifier.animateContentSize(AppMotion.effects())) {
       // Top ambient showcase stage (uniform height & fixed art rail for portrait & landscape cards)
       Row(
@@ -184,7 +192,8 @@ internal fun WalletCardTile(
         }
       }
 
-      // Bottom details bar: full-width title + press-animated Add / Added pill button (>= 48dp target)
+      // Bottom details bar: full-width title + press-animated Add / Added pill button (>= 48dp
+      // target)
       Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -198,7 +207,6 @@ internal fun WalletCardTile(
             color = if (owned) s.onSecondaryContainer else s.onSurface,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.sharedCardTitle(card.id),
           )
         }
         AddToggleButton(
@@ -243,52 +251,20 @@ internal fun RatePill(text: String, modifier: Modifier = Modifier) {
   }
 }
 
+/** The tile's card on the shared M size (140x88, 12dp corners), flying into Card Details. */
 @Composable
 private fun StageCardArt(card: CardProduct, owned: Boolean) {
-  val image = CardImages.forId(card.id)
-  val placeholderBg = MaterialTheme.colorScheme.surfaceContainerHighest
-  // Fixed 112x78 slot keeps portrait, landscape, and drawn cards aligned on one vertical rail.
-  Box(
-    modifier = Modifier.width(112.dp).height(78.dp),
-    contentAlignment = Alignment.Center,
-  ) {
-    if (image != null) {
-      val painter = painterResource(image)
-      val intrinsic = painter.intrinsicSize
-      val ready = CardImages.isLoaded(intrinsic)
-      val aspect = CardImages.resolvedAspect(card.id, intrinsic)
-      val portrait = aspect < 1f
-      Image(
-        painter = painter,
-        contentDescription = card.name,
-        contentScale = ContentScale.FillBounds,
-        modifier =
-          (if (portrait) Modifier.height(74.dp) else Modifier.width(110.dp))
-            .aspectRatio(aspect)
-            .sharedCardArt(card.id, corner = 8.dp)
-            .graphicsLayer {
-              shadowElevation = 6.dp.toPx()
-              shape = StageCardShape
-              clip = true
-              ambientShadowColor = Color.Black
-              spotShadowColor = Color.Black
-            }
-            .then(if (!ready) Modifier.background(placeholderBg) else Modifier),
-      )
-    } else {
-      CardArt(
-        card.name,
-        card.issuer,
-        card.network,
-        card.artColor,
-        size = CardArtSize.M,
-        sheen = owned,
-        cardId = card.id,
-        shadowElevation = 6.dp,
-        modifier = Modifier.sharedCardArt(card.id, corner = 12.dp),
-      )
-    }
-  }
+  CardArt(
+    card.name,
+    card.issuer,
+    card.network,
+    card.artColor,
+    size = CardArtSize.M,
+    sheen = owned,
+    cardId = card.id,
+    shadowElevation = 6.dp,
+    modifier = Modifier.sharedCardArt(card.id, corner = CardArtSize.M.corner),
+  )
 }
 
 @Composable
@@ -305,7 +281,11 @@ private fun VerifiedPill(verified: Boolean) {
       horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
       if (verified) {
-        Icon(painterResource(Res.drawable.ic_check_filled), contentDescription = null, modifier = Modifier.size(12.dp))
+        Icon(
+          painterResource(Res.drawable.ic_check_filled),
+          contentDescription = null,
+          modifier = Modifier.size(12.dp),
+        )
       }
       Text(
         stringResource(if (verified) Res.string.wallet_verified else Res.string.wallet_unverified),
@@ -354,7 +334,8 @@ internal fun AddToggleButton(added: Boolean, itemTitle: String, onToggle: () -> 
   Button(
     onClick = onToggle,
     shapes = ButtonDefaults.shapes(),
-    colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
+    colors =
+      ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
     interactionSource = interaction,
     contentPadding = AddBtnPadding,
     modifier =

@@ -1,7 +1,5 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
-import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieLine
-import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +34,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_spent_year
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_year_start
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieLine
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.text
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ChipRow
@@ -50,7 +50,12 @@ import org.jetbrains.compose.resources.stringResource
  * made through it, so the user can add what they spent elsewhere this year.
  */
 @Composable
-internal fun CardProgressPanel(card: CardProduct, owned: OwnedCard, spent: Double, onEvent: (WalletEvent) -> Unit) {
+internal fun CardProgressPanel(
+  card: CardProduct,
+  owned: OwnedCard,
+  spent: Double,
+  onEvent: (WalletEvent) -> Unit,
+) {
   val progress = remember(card, spent) { Milestones.progress(card, spent) }
   val goal = progress.steps.lastOrNull()?.spend ?: return
   val fraction by
@@ -59,13 +64,22 @@ internal fun CardProgressPanel(card: CardProduct, owned: OwnedCard, spent: Doubl
       AppMotion.spatial(),
       label = "card-progress",
     )
-  val animatedSpent by animateCountUp(spent, durationMs = 450)
+  val animatedSpent by animateCountUp(spent)
   val rule = remember(card) { card.upiRules.firstOrNull { it.tiers.isNotEmpty() } }
   val next = remember(card, rule, spent) { Milestones.next(card, rule, spent) }
-  Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = MaterialTheme.shapes.large) {
-    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+  Surface(
+    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    shape = MaterialTheme.shapes.large,
+  ) {
+    Column(
+      Modifier.fillMaxWidth().padding(14.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
       Text(
-        stringResource(Res.string.wallet_spent_year, formatRupees(animatedSpent.toDouble(), paise = false)),
+        stringResource(
+          Res.string.wallet_spent_year,
+          formatRupees(animatedSpent.toDouble(), paise = false),
+        ),
         style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.SemiBold,
       )
@@ -83,17 +97,29 @@ internal fun CardProgressPanel(card: CardProduct, owned: OwnedCard, spent: Doubl
         progress.steps.forEach { step ->
           AssistChip(
             onClick = {},
-            label = { Text(step.text(), style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum")) },
+            label = {
+              Text(
+                step.text(),
+                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+              )
+            },
             leadingIcon =
               if (!step.reached) null
               else {
-                { Icon(painterResource(Res.drawable.ic_check_filled), null, Modifier.size(AssistChipDefaults.IconSize)) }
+                {
+                  Icon(
+                    painterResource(Res.drawable.ic_check_filled),
+                    null,
+                    Modifier.size(AssistChipDefaults.IconSize),
+                  )
+                }
               },
           )
         }
       }
       YearStartChip(owned.yearStartMonth) { onEvent(WalletEvent.YearStart(card.id, it)) }
-      val start = remember(owned.yearStartMonth) { Milestones.cardYearStart(nowMs(), owned.yearStartMonth) }
+      val start =
+        remember(owned.yearStartMonth) { Milestones.cardYearStart(nowMs(), owned.yearStartMonth) }
       AmountField(
         Res.string.wallet_spent_elsewhere,
         owned.spentElsewhere.takeIf { owned.spentElsewhereYear == start },
@@ -110,7 +136,10 @@ private fun YearStartChip(month: Int?, onMonth: (Int) -> Unit) {
   var open by remember { mutableStateOf(false) }
   val current = names.getOrNull((month ?: 1) - 1).orEmpty()
   Box {
-    AssistChip(onClick = { open = true }, label = { Text(stringResource(Res.string.wallet_year_start, current)) })
+    AssistChip(
+      onClick = { open = true },
+      label = { Text(stringResource(Res.string.wallet_year_start, current)) },
+    )
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
       names.forEachIndexed { i, name ->
         DropdownMenuItem(

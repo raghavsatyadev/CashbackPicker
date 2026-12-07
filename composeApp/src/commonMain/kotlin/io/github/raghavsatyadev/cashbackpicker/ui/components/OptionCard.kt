@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_open_in_new
@@ -42,9 +43,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.option_any_app
 import io.github.raghavsatyadev.cashbackpicker.resources.option_bank_via
 import io.github.raghavsatyadev.cashbackpicker.resources.option_best
 import io.github.raghavsatyadev.cashbackpicker.resources.option_card_via
+import io.github.raghavsatyadev.cashbackpicker.resources.option_info
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_handoff
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_scan
-import io.github.raghavsatyadev.cashbackpicker.resources.option_info
 import io.github.raghavsatyadev.cashbackpicker.resources.option_pay_in
 import io.github.raghavsatyadev.cashbackpicker.resources.option_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.option_source
@@ -59,13 +60,13 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The app's display name, or "any UPI app" for the system chooser. */
-@Composable
-fun PayOption.appLabel(): String = appName ?: stringResource(Res.string.option_any_app)
+@Composable fun PayOption.appLabel(): String = appName ?: stringResource(Res.string.option_any_app)
 
 @Composable
 private fun PayOption.title(): String =
   when (funding) {
-    Funding.RUPAY_CREDIT -> stringResource(Res.string.option_card_via, cardName.orEmpty(), appLabel())
+    Funding.RUPAY_CREDIT ->
+      stringResource(Res.string.option_card_via, cardName.orEmpty(), appLabel())
     Funding.BANK_ACCOUNT -> stringResource(Res.string.option_bank_via, appLabel())
   }
 
@@ -80,7 +81,8 @@ private fun PayOption.modeLine(): String =
 @Composable
 internal fun PayOption.headline(): String =
   (if (approx) "≈ " else "") +
-    (rewardRupees?.let(::formatRupees) ?: stringResource(Res.string.option_rate, formatRate(ratePercent)))
+    (rewardRupees?.let(::formatRupees)
+      ?: stringResource(Res.string.option_rate, formatRate(ratePercent)))
 
 /**
  * One way to pay. The top pick ([hero]) is a large primary-container card with its full card name,
@@ -129,7 +131,11 @@ fun OptionCard(
             Text(label, style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight))
           }
         } else {
-          FilledTonalButton(onClick = onPay, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f)) {
+          FilledTonalButton(
+            onClick = onPay,
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.weight(1f),
+          ) {
             Text(label)
           }
         }
@@ -163,7 +169,11 @@ private fun CompactHeader(option: PayOption) {
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
       )
-      Text(option.modeLine(), style = MaterialTheme.typography.bodyMedium, color = s.onSurfaceVariant)
+      Text(
+        option.modeLine(),
+        style = MaterialTheme.typography.bodyMedium,
+        color = s.onSurfaceVariant,
+      )
     }
     Spacer(Modifier.width(12.dp))
     Column(horizontalAlignment = Alignment.End) {
@@ -185,8 +195,9 @@ private fun CompactHeader(option: PayOption) {
 }
 
 /**
- * The best pick's header: the card art beside the full card name (it wraps, never truncates), then
- * the reward. The caveat behind the info icon expands in place.
+ * The best pick's header: the card art beside the card name (up to two lines, then an ellipsis so a
+ * long variant name never pushes the reward off screen), then the reward. The caveat behind the
+ * info icon expands in place.
  */
 @Composable
 private fun HeroHeader(option: PayOption, onSource: (String) -> Unit) {
@@ -206,8 +217,18 @@ private fun HeroHeader(option: PayOption, onSource: (String) -> Unit) {
       Spacer(Modifier.width(14.dp))
     }
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-      Text(option.title(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-      Text(option.modeLine(), style = MaterialTheme.typography.bodyMedium, color = s.onPrimaryContainer.copy(alpha = 0.8f))
+      Text(
+        option.title(),
+        style = MaterialTheme.typography.titleMedium.copy(lineHeight = 22.sp),
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+      )
+      Text(
+        option.modeLine(),
+        style = MaterialTheme.typography.bodyMedium,
+        color = s.onPrimaryContainer.copy(alpha = 0.8f),
+      )
     }
   }
   Row(verticalAlignment = Alignment.CenterVertically) {
@@ -217,7 +238,8 @@ private fun HeroHeader(option: PayOption, onSource: (String) -> Unit) {
         Modifier.spokenAs(rememberRupeeSpeech().speakIn(option.headline())),
         style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.Bold,
-        // onPrimaryContainer: primary-on-primaryContainer misses AA (4.5:1) in some dynamic schemes.
+        // onPrimaryContainer: primary-on-primaryContainer misses AA (4.5:1) in some dynamic
+        // schemes.
         color = s.onPrimaryContainer,
       )
       if (option.rewardRupees != null) {
@@ -236,7 +258,10 @@ private fun HeroHeader(option: PayOption, onSource: (String) -> Unit) {
       }
     }
   }
-  if (caveatOpen) option.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.animateContentSize()) }
+  if (caveatOpen)
+    option.note?.let {
+      Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.animateContentSize())
+    }
 }
 
 @Composable
@@ -275,7 +300,10 @@ private fun OptionCardDarkPreview() {
 
 @Composable
 private fun BestPickLabel() {
-  Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
     Icon(
       painterResource(Res.drawable.ic_star_filled),
       contentDescription = null,

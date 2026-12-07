@@ -48,8 +48,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifier) {
   val counted by animateCountUp(summary.earned)
-  val animatedSpent by animateCountUp(summary.spent, durationMs = 500)
-  val animatedMissed by animateCountUp(summary.missed, durationMs = 500)
+  val animatedSpent by animateCountUp(summary.spent)
+  val animatedMissed by animateCountUp(summary.missed)
   val animatedHitRate by
     animateFloatAsState(
       targetValue = (summary.hitRate ?: 0.0).toFloat(),
@@ -57,11 +57,16 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
       label = "hit-rate",
     )
   val spoken = rememberRupeeSpeech().speak(summary.earned)
-  val progress = if (summary.earned <= 0.0) 1f else (counted / summary.earned.toFloat()).coerceIn(0f, 1f)
+  val progress =
+    if (summary.earned <= 0.0) 1f else (counted / summary.earned.toFloat()).coerceIn(0f, 1f)
   // Swell: weight 400 -> 800 with the count; size peaks mid-way and settles.
   val weight = FontWeight(400 + (400 * progress).toInt())
   val swell = 1f + 0.08f * (1f - (2f * progress - 1f) * (2f * progress - 1f))
-  Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.extraLarge, modifier = modifier.fillMaxWidth()) {
+  Surface(
+    color = MaterialTheme.colorScheme.primaryContainer,
+    shape = MaterialTheme.shapes.extraLarge,
+    modifier = modifier.fillMaxWidth(),
+  ) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
       Text(stringResource(Res.string.insights_earned), style = MaterialTheme.typography.titleSmall)
       Text(
@@ -69,11 +74,12 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
         style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
         fontWeight = weight,
         color = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = Modifier.spokenAs(spoken).graphicsLayer {
-          scaleX = swell
-          scaleY = swell
-          transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
-        },
+        modifier =
+          Modifier.spokenAs(spoken).graphicsLayer {
+            scaleX = swell
+            scaleY = swell
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+          },
       )
       Text(
         pluralStringResource(
@@ -84,7 +90,10 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
         ),
         style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
       )
-      Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      Row(
+        Modifier.fillMaxWidth().padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
         Stat(
           stringResource(Res.string.insights_missed),
           formatRupees(animatedMissed.toDouble()),
@@ -128,30 +137,59 @@ private fun Stat(label: String, value: String, modifier: Modifier) {
  * ([celebrate]); otherwise the scene rests on its last frame.
  */
 @Composable
-internal fun StreakCard(streak: Int, celebrate: Int?, onCelebrated: (Int) -> Unit, modifier: Modifier = Modifier) {
-  Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.extraLarge, modifier = modifier.fillMaxWidth()) {
-    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+internal fun StreakCard(
+  streak: Int,
+  celebrate: Int?,
+  onCelebrated: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    shape = MaterialTheme.shapes.extraLarge,
+    modifier = modifier.fillMaxWidth(),
+  ) {
+    Row(
+      Modifier.padding(16.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
       Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
         if (celebrate != null) {
           // A fresh key restarts the one-shot for each new milestone.
           androidx.compose.runtime.key(celebrate) {
-            ThemedLottie(LottieFiles.STREAK, Modifier.size(72.dp), loop = false, onEnd = { onCelebrated(celebrate) })
+            ThemedLottie(
+              LottieFiles.STREAK,
+              Modifier.size(72.dp),
+              loop = false,
+              onEnd = { onCelebrated(celebrate) },
+            )
           }
         } else {
           ThemedLottie(LottieFiles.STREAK, Modifier.size(72.dp), loop = false)
         }
       }
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(stringResource(Res.string.insights_streak_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+          stringResource(Res.string.insights_streak_title),
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Text(
           if (streak == 0) stringResource(Res.string.insights_streak_none)
           else pluralStringResource(Res.plurals.insights_streak, streak, streak.toString()),
-          style = if (streak == 0) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleLarge,
+          style =
+            if (streak == 0) MaterialTheme.typography.bodyMedium
+            else MaterialTheme.typography.titleLarge,
           fontWeight = if (streak == 0) null else FontWeight.SemiBold,
         )
-        Insights.STREAK_MILESTONES.firstOrNull { it > streak }?.let {
-          Text(stringResource(Res.string.insights_streak_next, it.toString()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        Insights.STREAK_MILESTONES.firstOrNull { it > streak }
+          ?.let {
+            Text(
+              stringResource(Res.string.insights_streak_next, it.toString()),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
       }
     }
   }

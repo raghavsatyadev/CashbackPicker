@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Dark app theme once the splash ends, on the app's dark background. -->
+  <color name="cashback_window_background">#13141D</color>
+  <style name="Theme.CashbackPicker" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/cashback_window_background</item>
+  </style>
+
+  <!-- Dark launch theme: same coin animation on the app's dark background. -->
+  <style name="Theme.CashbackPicker.Starting" parent="Theme.SplashScreen">
+    <item name="windowSplashScreenBackground">#13141D</item>
+    <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_animated</item>
+    <item name="windowSplashScreenAnimationDuration">880</item>
+    <item name="postSplashScreenTheme">@style/Theme.CashbackPicker</item>
+  </style>
+</resources>
