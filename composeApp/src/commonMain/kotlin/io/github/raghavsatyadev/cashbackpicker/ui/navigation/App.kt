@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionLayout
@@ -149,7 +148,6 @@ fun App(
         }
         // A shortcut, tile or widget tap waits here until Home is on screen to run it.
         var entry by remember { mutableStateOf<EntryAction?>(null) }
-        val motion = rememberNavMotion()
         LaunchedEffect(bridge) {
           bridge.events.collect {
             when (it) {
@@ -184,6 +182,8 @@ fun App(
           val navChromeNow = rememberUpdatedState(rail || !onboarding)
           val twoPane = width >= 840.dp
           val strategies = remember(twoPane) { listOf(ListDetailStrategy(twoPane)) }
+          // Two-pane drops the shared scope, so container transforms fall back to plain slides.
+          val motion = rememberNavMotion(containerTransforms = !twoPane)
           // A top-level tab root has no back arrow: the rail or bottom bar switches tabs directly.
           @Composable
           fun RailRoot(route: NavKey, content: @Composable () -> Unit) {
@@ -333,7 +333,7 @@ fun App(
                                 )
                               }
                             }
-                            entry<InsightsRoute>(metadata = tabRoot + cardHost) {
+                            entry<InsightsRoute>(metadata = tabRoot + cardHost + whatIfHost) {
                               RailRoot(InsightsRoute) {
                                 CompositionLocalProvider(
                                   LocalEntryVisibilityScope provides
@@ -352,7 +352,7 @@ fun App(
                                 }
                               }
                             }
-                            entry<WhatIfRoute>(metadata = listPane + cardHost) {
+                            entry<WhatIfRoute>(metadata = listPane + cardHost + growsFromWhatIf) {
                               CompositionLocalProvider(
                                 LocalEntryVisibilityScope provides
                                   LocalNavAnimatedContentScope.current

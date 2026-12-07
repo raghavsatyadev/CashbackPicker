@@ -14,6 +14,9 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_entry_body
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_entry_title
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CONTAINER_KEY
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CORNER
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import org.jetbrains.compose.resources.stringResource
 
@@ -29,11 +32,19 @@ fun WhatIfEntry(onClick: () -> Unit, modifier: Modifier = Modifier) {
     shape = MaterialTheme.shapes.extraLarge,
     color = MaterialTheme.colorScheme.secondaryContainer,
     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-    modifier = modifier.fillMaxWidth(),
+    modifier =
+      modifier.fillMaxWidth().sharedContainer(WHAT_IF_CONTAINER_KEY, corner = WHAT_IF_CORNER),
   ) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-      Text(stringResource(Res.string.whatif_entry_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-      Text(stringResource(Res.string.whatif_entry_body), style = MaterialTheme.typography.bodyMedium)
+      Text(
+        stringResource(Res.string.whatif_entry_title),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+      )
+      Text(
+        stringResource(Res.string.whatif_entry_body),
+        style = MaterialTheme.typography.bodyMedium,
+      )
     }
   }
 }

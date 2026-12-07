@@ -4,12 +4,12 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -56,12 +56,13 @@ private const val TAB_ROOT = "cashback.tabRoot"
 /** Entry metadata: Home and the bar/rail tab roots, which fade through to each other. */
 val tabRoot: Map<String, Any> = mapOf(TAB_ROOT to true)
 
-private fun Scene<NavKey>.isTabRoot(): Boolean = entries.lastOrNull()?.metadata?.get(TAB_ROOT) == true
+private fun Scene<NavKey>.isTabRoot(): Boolean =
+  entries.lastOrNull()?.metadata?.get(TAB_ROOT) == true
 
 /** M3 fade-through: the old tab fades out fast, then the new one fades in from 92% scale. */
 private fun fadeThrough(): ContentTransform =
-  (fadeIn(tween(210, delayMillis = 90)) + scaleIn(tween(210, delayMillis = 90), initialScale = 0.92f)) togetherWith
-    fadeOut(tween(90))
+  (fadeIn(tween(210, delayMillis = 90)) +
+    scaleIn(tween(210, delayMillis = 90), initialScale = 0.92f)) togetherWith fadeOut(tween(90))
 
 /**
  * Container-transform scene hold: keeps the entering transition running for the full shared-bounds
@@ -72,13 +73,25 @@ private fun hold(): ContentTransform =
   fadeIn(tween(CONTAINER_DURATION_MS), initialAlpha = 0.99f) togetherWith
     fadeOut(tween(HOLD_FADE_MS, delayMillis = HOLD_DELAY_MS))
 
+/**
+ * True when this single-pane scene is a container transform out of an item on [host]: Card Details
+ * from a wallet or What-if card row, or the What-if screen from the Insights What-if card. Push
+ * checks `target.shrinksInto(initial)`; pop and predictive pop check `initial.shrinksInto(target)`.
+ */
+private fun Scene<NavKey>.shrinksInto(host: Scene<NavKey>): Boolean =
+  (grows() && host.hostsCard()) || (growsWhatIf() && host.hostsWhatIf())
+
 private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
+/**
+ * [containerTransforms] is false when no shared scope is installed (the two-pane layout): a hold
+ * without shared bounds would play as a cut, so those changes slide like any other push or pop.
+ */
 @Composable
-fun rememberNavMotion(): NavMotion {
+fun rememberNavMotion(containerTransforms: Boolean = true): NavMotion {
   val animationsEnabled = LocalAnimationsEnabled.current
-  return remember(animationsEnabled) {
-    if (animationsEnabled) slideMotion() else noMotion()
+  return remember(animationsEnabled, containerTransforms) {
+    if (animationsEnabled) slideMotion(containerTransforms) else noMotion()
   }
 }
 
@@ -87,20 +100,21 @@ private fun noMotion(): NavMotion {
   return NavMotion(none, none) { ContentTransform(EnterTransition.None, ExitTransition.None) }
 }
 
-private fun slideMotion(): NavMotion {
+private fun slideMotion(containerTransforms: Boolean): NavMotion {
   val slide = tween<IntOffset>(DURATION, easing = Emphasized)
   // Top screen slides off to the right, the one below drifts back from -1/4.
   fun reverse(spec: FiniteAnimationSpec<IntOffset>): ContentTransform =
     slideInHorizontally(spec) { -it / 4 } togetherWith slideOutHorizontally(spec) { it }
   val popTransform: NavSpec = {
-    if (initialState.grows() && targetState.hostsCard()) hold() else reverse(slide)
+    if (containerTransforms && initialState.shrinksInto(targetState)) hold() else reverse(slide)
   }
   return NavMotion(
     push = {
       when {
-        targetState.grows() && initialState.hostsCard() -> hold()
+        containerTransforms && targetState.shrinksInto(initialState) -> hold()
         initialState.isTabRoot() && targetState.isTabRoot() -> fadeThrough()
-        else -> slideInHorizontally(slide) { it } togetherWith slideOutHorizontally(slide) { -it / 4 }
+        else ->
+          slideInHorizontally(slide) { it } togetherWith slideOutHorizontally(slide) { -it / 4 }
       }
     },
     pop = popTransform,

@@ -183,13 +183,14 @@ fun InsightsContent(
       }
       if (state.cards.isNotEmpty()) {
         item(key = "cards-title") { SectionTitle(stringResource(Res.string.insights_cards)) }
-        // One analytics row per owned card; each grows into its Card Details.
+        // One analytics row per owned card; each grows into its Card Details. No staggerIn on
+        // shared containers: it replays on return and would hide the landing target.
         items(state.cards, key = { "card-${it.cardId}" }) { card ->
-          CardAnalyticsRow(card, onCard, Modifier.animateItem().staggerIn(3))
+          CardAnalyticsRow(card, onCard, Modifier.animateItem())
         }
       }
       if (state.hasAnyPayments) {
-        item(key = "what-if") { WhatIfEntry(onWhatIf, Modifier.animateItem().staggerIn(4)) }
+        item(key = "what-if") { WhatIfEntry(onWhatIf, Modifier.animateItem()) }
       }
     }
   }

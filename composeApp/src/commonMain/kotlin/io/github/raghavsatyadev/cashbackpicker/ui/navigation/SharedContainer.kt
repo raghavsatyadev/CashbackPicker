@@ -19,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -30,7 +29,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.scene.Scene
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 
 /** The [SharedTransitionScope] around the nav host, or null outside it (previews, two-pane). */
@@ -45,6 +43,8 @@ val LocalEntryVisibilityScope = staticCompositionLocalOf<AnimatedVisibilityScope
 
 private const val GROWS = "cashback.containerTransform"
 private const val CARD_HOST = "cashback.cardHost"
+private const val GROWS_WHAT_IF = "cashback.whatIfTransform"
+private const val WHAT_IF_HOST = "cashback.whatIfHost"
 
 /** Entry metadata: a screen that grows out of the card that opened it. */
 val growsFromCard: Map<String, Any> = mapOf(GROWS to true)
@@ -61,6 +61,22 @@ fun Scene<*>.grows(): Boolean = entries.size == 1 && entries.single().metadata[G
 /** True when this scene contains cards wired with [cardContainerKey] shared bounds. */
 fun Scene<*>.hostsCard(): Boolean = entries.any { it.metadata[CARD_HOST] == true }
 
+/** Entry metadata: the What-if screen, which grows out of the Insights What-if card. */
+val growsFromWhatIf: Map<String, Any> = mapOf(GROWS_WHAT_IF to true)
+
+/** Entry metadata: a screen holding the What-if card wired with [WHAT_IF_CONTAINER_KEY]. */
+val whatIfHost: Map<String, Any> = mapOf(WHAT_IF_HOST to true)
+
+/** True for a single-pane scene whose screen grows out of the What-if card (see [grows]). */
+fun Scene<*>.growsWhatIf(): Boolean =
+  entries.size == 1 && entries.single().metadata[GROWS_WHAT_IF] == true
+
+/** True when this scene contains the What-if card wired with [WHAT_IF_CONTAINER_KEY]. */
+fun Scene<*>.hostsWhatIf(): Boolean = entries.any { it.metadata[WHAT_IF_HOST] == true }
+
+/** The outer container shared by the Insights What-if card and the What-if screen. */
+const val WHAT_IF_CONTAINER_KEY = "what-if-entry"
+
 /** The outer container of card [cardId]: its card tile and its full detail screen. */
 fun cardContainerKey(cardId: String): String = "card-$cardId"
 
@@ -74,8 +90,20 @@ internal const val CONTAINER_DURATION_MS = 260
 internal const val HOLD_DELAY_MS = 180
 internal const val HOLD_FADE_MS = 80
 
+/**
+ * Fixed-length fade for non-shared content. A spring has no duration, so a predictive back gesture
+ * (which seeks the transition by duration) could not scrub it under the finger.
+ */
+private const val CONTENT_FADE_MS = 90
+
 private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 private val CardCorner: Dp = 24.dp
+
+/**
+ * Corner of the Insights What-if card (`MaterialTheme.shapes.extraLarge`) and its screen's start.
+ */
+val WHAT_IF_CORNER: Dp = 32.dp
+
 private val ContainerBoundsTransform = BoundsTransform { _, _ ->
   tween(CONTAINER_DURATION_MS, easing = Emphasized)
 }
@@ -111,11 +139,14 @@ fun Modifier.sharedContainer(
       if (fullScreen && it == EnterExitState.Visible) 0.dp else corner
     }
   // The screen side clips to the same moving corner and paints an opaque backdrop, so a predictive
-  // back gesture never shows the screen's square edges or the scene behind through gaps.
+  // back gesture never shows the screen's square edges or the scene behind through gaps. The clip
+  // only applies while a matching card is on the other side; screen-to-screen and tab transitions
+  // keep square corners. Read in the draw phase, so the corner never recomposes the screen.
   val backdrop = MaterialTheme.colorScheme.background
   return with(transition) {
+    val sharedState = rememberSharedContentState(key = key)
     this@sharedContainer.sharedBounds(
-        sharedContentState = rememberSharedContentState(key = key),
+        sharedContentState = sharedState,
         animatedVisibilityScope = visibility,
         enter = if (fullScreen) FullScreenEnter else CardEnter,
         exit = if (fullScreen) FullScreenExit else CardExit,
@@ -129,8 +160,17 @@ fun Modifier.sharedContainer(
       )
       .skipToLookaheadSize()
       .then(
-        if (fullScreen) Modifier.clip(RoundedCornerShape(animatedCorner)).background(backdrop)
-        else Modifier
+        if (fullScreen) {
+          Modifier.graphicsLayer {
+              if (sharedState.isMatchFound && animatedCorner > 0.dp) {
+                shape = RoundedCornerShape(animatedCorner)
+                clip = true
+              }
+            }
+            .background(backdrop)
+        } else {
+          Modifier
+        }
       )
   }
 }
@@ -144,7 +184,7 @@ fun Modifier.sharedContainer(
 fun Modifier.entryContentFade(): Modifier {
   val visibility = LocalEntryVisibilityScope.current ?: return this
   if (!LocalAnimationsEnabled.current) return this
-  val spec = AppMotion.effects<Float>(fast = true)
+  val spec = tween<Float>(CONTENT_FADE_MS)
   val alpha by
     visibility.transition.animateFloat(transitionSpec = { spec }, label = "entry-content-fade") {
       if (it == EnterExitState.Visible) 1f else 0f
@@ -163,7 +203,7 @@ fun Modifier.entryContentFade(): Modifier {
 fun entryFadeColor(visible: Color, leaving: Color): () -> Color {
   val visibility = LocalEntryVisibilityScope.current ?: return { visible }
   if (!LocalAnimationsEnabled.current) return { visible }
-  val spec = AppMotion.effects<Color>(fast = true)
+  val spec = tween<Color>(CONTENT_FADE_MS)
   val color =
     visibility.transition.animateColor(transitionSpec = { spec }, label = "entry-color-fade") {
       if (it == EnterExitState.Visible) visible else leaving

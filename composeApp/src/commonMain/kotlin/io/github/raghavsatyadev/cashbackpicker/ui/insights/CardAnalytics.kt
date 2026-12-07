@@ -70,7 +70,7 @@ fun CardAnalyticsRow(card: CardInsight, onCard: (String) -> Unit, modifier: Modi
     modifier =
       modifier
         .fillMaxWidth()
-        .sharedContainer(cardContainerKey(card.cardId), corner = 28.dp)
+        .sharedContainer(cardContainerKey(card.cardId), corner = 32.dp)
         .cardPress(press),
   ) {
     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

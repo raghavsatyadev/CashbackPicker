@@ -50,6 +50,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.cardPress
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CONTAINER_KEY
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CORNER
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
@@ -69,12 +71,14 @@ fun WhatIfScreen(viewModel: WhatIfViewModel, onBack: () -> Unit, onCard: (String
 @Composable
 fun WhatIfContent(state: WhatIfUiState, onBack: () -> Unit, onCard: (String) -> Unit) {
   Scaffold(
+    modifier =
+      Modifier.sharedContainer(WHAT_IF_CONTAINER_KEY, fullScreen = true, corner = WHAT_IF_CORNER),
     topBar = {
       TopAppBar(
         title = { Text(stringResource(Res.string.whatif_title)) },
         navigationIcon = { BackArrow(onBack) },
       )
-    }
+    },
   ) { padding ->
     val result = state.result
     LazyColumn(
@@ -118,7 +122,7 @@ fun WhatIfContent(state: WhatIfUiState, onBack: () -> Unit, onCard: (String) -> 
               card,
               rank = i + 1,
               onClick = { onCard(card.cardId) },
-              modifier = Modifier.animateItem(placementSpec = place).staggerIn(i + 1),
+              modifier = Modifier.animateItem(placementSpec = place),
             )
           }
           item(key = "neutral") { Note(stringResource(Res.string.whatif_neutral)) }
