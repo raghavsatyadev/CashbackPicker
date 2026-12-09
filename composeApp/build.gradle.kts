@@ -50,6 +50,12 @@ kotlin {
       implementation(libs.work.runtime)
       implementation(libs.glance.appwidget)
       implementation(libs.glance.material3)
+      // Android runs ahead of CMP: androidx Navigation 3 alpha and Compose Animation alpha bring
+      // SharedContentConfig / DeferredTransitionBehavior.SeekToTarget for predictive back.
+      implementation(libs.navigation3.ui)
+      implementation(libs.navigation3.runtime)
+      implementation(libs.lifecycle.viewmodel.navigation3)
+      implementation(libs.compose.animation)
     }
   }
 

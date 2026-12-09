@@ -144,7 +144,7 @@ fun Modifier.sharedContainer(
   // keep square corners. Read in the draw phase, so the corner never recomposes the screen.
   val backdrop = MaterialTheme.colorScheme.background
   return with(transition) {
-    val sharedState = rememberSharedContentState(key = key)
+    val sharedState = rememberSeekableSharedContentState(key = key)
     this@sharedContainer.sharedBounds(
         sharedContentState = sharedState,
         animatedVisibilityScope = visibility,
@@ -223,7 +223,7 @@ fun Modifier.sharedCardArt(cardId: String, corner: Dp = 12.dp): Modifier {
   if (!LocalAnimationsEnabled.current) return this
   return with(transition) {
     this@sharedCardArt.sharedBounds(
-      sharedContentState = rememberSharedContentState(key = cardArtKey(cardId)),
+      sharedContentState = rememberSeekableSharedContentState(key = cardArtKey(cardId)),
       animatedVisibilityScope = visibility,
       boundsTransform = ContainerBoundsTransform,
       resizeMode =
@@ -245,7 +245,7 @@ fun Modifier.sharedCardBadge(cardId: String): Modifier {
   if (!LocalAnimationsEnabled.current) return this
   return with(transition) {
     this@sharedCardBadge.sharedElement(
-        sharedContentState = rememberSharedContentState(key = cardBadgeKey(cardId)),
+        sharedContentState = rememberSeekableSharedContentState(key = cardBadgeKey(cardId)),
         animatedVisibilityScope = visibility,
         boundsTransform = ContainerBoundsTransform,
         zIndexInOverlay = 1f,

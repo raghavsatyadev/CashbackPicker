@@ -16,16 +16,39 @@ plugins {
 // runtime (NoClassDefFoundError: ComposeUiFlags), so keep every androidx Compose core group on one.
 val composeUi: String = libs.versions.compose.ui.get()
 val alignedComposeGroups =
-  setOf("androidx.compose.animation", "androidx.compose.foundation", "androidx.compose.runtime", "androidx.compose.ui")
+  setOf(
+    "androidx.compose.animation",
+    "androidx.compose.foundation",
+    "androidx.compose.runtime",
+    "androidx.compose.ui",
+  )
+
+// Scoped to Android: app/test modules align every configuration, KMP modules only their android*
+// configurations, so future Desktop/iOS targets keep the Compose Multiplatform versions they
+// expect.
+fun Configuration.alignAndroidCompose() {
+  resolutionStrategy.eachDependency {
+    val alignRipple =
+      requested.group == "androidx.compose.material" && requested.name.startsWith("material-ripple")
+    if (requested.group in alignedComposeGroups || alignRipple) {
+      useVersion(composeUi)
+      because("one androidx Compose version across CMP and androidx tooling")
+    }
+  }
+}
 
 subprojects {
-  configurations.configureEach {
-    resolutionStrategy.eachDependency {
-      val alignRipple = requested.group == "androidx.compose.material" && requested.name.startsWith("material-ripple")
-      if (requested.group in alignedComposeGroups || alignRipple) {
-        useVersion(composeUi)
-        because("one androidx Compose version across CMP and androidx tooling")
+  pluginManager.withPlugin("com.android.application") {
+    configurations.configureEach { alignAndroidCompose() }
+  }
+  pluginManager.withPlugin("com.android.test") {
+    configurations.configureEach { alignAndroidCompose() }
+  }
+  pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {
+    configurations
+      .matching { it.name.startsWith("android", ignoreCase = true) }
+      .configureEach {
+        alignAndroidCompose()
       }
-    }
   }
 }
