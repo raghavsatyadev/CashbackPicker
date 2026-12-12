@@ -82,6 +82,7 @@ internal fun OwnedCardRow(
           card.network,
           card.artColor,
           artAccentColor = card.artAccentColor,
+          artMotif = card.artMotif,
           portrait = card.portrait,
           size = CardArtSize.S,
           sheen = true,

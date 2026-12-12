@@ -37,6 +37,15 @@ enum class SpendChannel {
   ONLINE,
 }
 
+/** Visual surface treatment for drawn card faces, matched to each real card's industrial design. */
+@Serializable
+enum class CardMotif {
+  CLASSIC,
+  PRISM,
+  METAL,
+  SPLIT,
+}
+
 /** What kind of wallet instrument a [CardProduct] represents. */
 @Serializable
 enum class CardKind {
@@ -155,6 +164,8 @@ data class CardProduct(
   val artColor: String? = null,
   /** Optional secondary gradient stop `#RRGGBB` for dual-tone card faces (e.g. HSBC Live+). */
   val artAccentColor: String? = null,
+  /** Surface motif for drawn card faces (prism facets, brushed metal, diagonal split, or guilloché). */
+  val artMotif: CardMotif = CardMotif.CLASSIC,
   /** What a rule's monthly cap resets on. */
   val capPeriod: CapPeriod = CapPeriod.MONTH,
   /** Rupee value of one reward point; null for straight cashback. */

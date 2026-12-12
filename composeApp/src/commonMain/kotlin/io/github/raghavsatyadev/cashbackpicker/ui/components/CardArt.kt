@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlin.math.abs
@@ -79,6 +80,7 @@ fun CardArt(
   artColor: String?,
   modifier: Modifier = Modifier,
   artAccentColor: String? = null,
+  artMotif: CardMotif = CardMotif.CLASSIC,
   portrait: Boolean = false,
   size: CardArtSize = CardArtSize.M,
   sheen: Boolean = false,
@@ -114,6 +116,7 @@ fun CardArt(
     network = network,
     artColor = artColor,
     artAccentColor = artAccentColor,
+    artMotif = artMotif,
     portrait = usePortrait,
     modifier = sizedModifier,
     size = size,
@@ -147,6 +150,7 @@ private fun DrawnCardFace(
   network: String,
   artColor: String?,
   artAccentColor: String?,
+  artMotif: CardMotif,
   portrait: Boolean,
   modifier: Modifier,
   size: CardArtSize,
@@ -215,10 +219,21 @@ private fun DrawnCardFace(
         val layer = buildCachedCardLayers(patternSeed, warmLobe, coolLobe, this.size)
         onDrawBehind {
           drawCachedLuminousLayers(layer)
-          if (accent != null && portrait) {
-            drawPrismFacetRays(ink = ink)
+          val effectiveMotif =
+            if (artMotif == CardMotif.CLASSIC && accent != null && portrait) CardMotif.PRISM
+            else artMotif
+          when (effectiveMotif) {
+            CardMotif.PRISM -> {
+              drawPrismFacetRays(ink = ink)
+              drawGuillocheContours(seed = patternSeed, compact = compact, ink = ink)
+            }
+            CardMotif.METAL -> drawBrushedMetalFinish(ink = ink, accent = accent, compact = compact)
+            CardMotif.SPLIT -> {
+              drawDiagonalSplitBlock(accent = accent ?: coolLobe, ink = ink)
+              drawGuillocheContours(seed = patternSeed, compact = compact, ink = ink)
+            }
+            CardMotif.CLASSIC -> drawGuillocheContours(seed = patternSeed, compact = compact, ink = ink)
           }
-          drawGuillocheContours(seed = patternSeed, compact = compact, ink = ink)
         }
       }
     )
@@ -244,9 +259,9 @@ private fun DrawnCardFace(
         Spacer(Modifier.weight(1f))
         if (!small) {
           Text(
-            if (compact) shortCardTitle(name, issuer) else name,
+            shortCardTitle(name, issuer),
             color = ink,
-            style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
+            style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             maxLines = if (compact) 1 else 2,
             overflow = TextOverflow.Ellipsis,

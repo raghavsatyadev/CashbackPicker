@@ -251,6 +251,7 @@ private fun WhatIfRow(
         card.network,
         card.artColor,
         artAccentColor = card.artAccentColor,
+        artMotif = card.artMotif,
         portrait = card.portrait,
         size = CardArtSize.S,
         cardId = card.cardId,

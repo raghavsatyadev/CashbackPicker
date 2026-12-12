@@ -11,6 +11,7 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.GuessReason
 import io.github.raghavsatyadev.cashbackpicker.merchant.MccCategories
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
+import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
@@ -30,6 +31,7 @@ data class WhatIfCard(
   val network: String,
   val artColor: String?,
   val artAccentColor: String? = null,
+  val artMotif: CardMotif = CardMotif.CLASSIC,
   val portrait: Boolean = false,
   /** Cashback the card would have paid, caps and tiers included. */
   val wouldEarn: Double,
@@ -189,6 +191,7 @@ object WhatIf {
       network = card.network,
       artColor = card.artColor,
       artAccentColor = card.artAccentColor,
+      artMotif = card.artMotif,
       portrait = card.portrait,
       wouldEarn = earned,
       annualFee = card.feeWithGst,

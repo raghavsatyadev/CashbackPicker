@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
+import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.rules.CatalogDiff
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
@@ -37,6 +38,7 @@ data class CardChoice(
   val artColor: String?,
   val last4: String?,
   val artAccentColor: String? = null,
+  val artMotif: CardMotif = CardMotif.CLASSIC,
   val portrait: Boolean = false,
 )
 
@@ -95,7 +97,7 @@ class HomeViewModel(
             wallet.cards
               .mapNotNull { owned ->
                 catalog.card(owned.cardId)?.let {
-                  CardChoice(it.id, it.name, it.issuer, it.network, it.artColor, owned.last4, it.artAccentColor, it.portrait)
+                  CardChoice(it.id, it.name, it.issuer, it.network, it.artColor, owned.last4, it.artAccentColor, it.artMotif, it.portrait)
                 }
               }
               .toImmutableList(),

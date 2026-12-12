@@ -98,7 +98,7 @@ fun WalletFilterSheetScreenshot() {
   ScreenHost {
     val state = sampleWalletState()
     WalletFilterSheetContent(
-      initialTab = FilterTab.PROVIDER,
+      initialTab = FilterTab.BANK,
       query = state.query.copy(networks = setOf("RuPay")),
       facets = state.facets,
       onQuery = {},

@@ -195,6 +195,7 @@ object RewardEngine {
       cardIssuer = card.issuer,
       cardArtColor = card.artColor,
       cardArtAccentColor = card.artAccentColor,
+      cardArtMotif = card.artMotif,
       cardNetwork = card.network,
       cardPortrait = card.portrait,
       appId = appId,
