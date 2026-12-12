@@ -105,6 +105,7 @@ fun CardGroupCard(
           artAccentColor = first.cardArtAccentColor,
           artMotif = first.cardArtMotif,
           portrait = first.cardPortrait,
+          kind = if (cardName == null) io.github.raghavsatyadev.cashbackpicker.rules.CardKind.BANK_ACCOUNT else first.cardKind,
           size = CardArtSize.S,
           cardId = first.cardId.takeIf { cardName != null },
         )

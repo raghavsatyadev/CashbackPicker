@@ -1,20 +1,28 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -22,6 +30,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,7 +43,10 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_add_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_empty_body
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_empty_title
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_manage_action
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_tab_credit_count
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_tab_debit_count
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_title
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
@@ -41,6 +56,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import org.jetbrains.compose.resources.painterResource
@@ -77,7 +93,21 @@ fun WalletContent(
   onCard: (String) -> Unit = {},
   onEvent: (WalletEvent) -> Unit = {},
 ) {
-  val cards = remember(state.ownedCards, state.wallet.cards) { state.deckCards() }
+  val creditCards = remember(state.ownedCards, state.wallet.cards) { state.deckCards(CardKind.CREDIT) }
+  val debitCards = remember(state.ownedCards, state.wallet.cards) { state.deckCards(CardKind.DEBIT) }
+  val availableKinds =
+    remember(creditCards.size, debitCards.size) {
+      buildList {
+        if (creditCards.isNotEmpty()) add(CardKind.CREDIT to creditCards.size)
+        if (debitCards.isNotEmpty()) add(CardKind.DEBIT to debitCards.size)
+      }
+    }
+  var selectedKindName by rememberSaveable { mutableStateOf(CardKind.CREDIT.name) }
+  val activeKind =
+    availableKinds.firstOrNull { it.first.name == selectedKindName }?.first
+      ?: availableKinds.firstOrNull()?.first
+      ?: CardKind.CREDIT
+
   val tabInset = LocalTabBarInset.current
   var editingCustomId by rememberSaveable { mutableStateOf<String?>(null) }
   editingCustomId?.let { id ->
@@ -88,6 +118,7 @@ fun WalletContent(
       onDismiss = { editingCustomId = null },
     )
   }
+  val hasDock = availableKinds.isNotEmpty()
   Scaffold(
     topBar = {
       TopAppBar(
@@ -95,7 +126,7 @@ fun WalletContent(
         navigationIcon = { BackArrow(onBack) },
         actions = {
           // The deck's dock carries the add action; keep it here only while there is no dock.
-          if (state.catalog == null || cards.isEmpty()) {
+          if (state.catalog == null || !hasDock) {
             val label = stringResource(Res.string.wallet_manage_action)
             IconTooltip(label) {
               IconButton(onClick = onManage, modifier = Modifier.testTag(WALLET_MANAGE_TAG)) {
@@ -112,7 +143,7 @@ fun WalletContent(
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
           LoadingIndicator()
         }
-      cards.isEmpty() ->
+      availableKinds.isEmpty() ->
         Column(
           Modifier.fillMaxSize()
             .verticalScroll(rememberScrollState())
@@ -129,18 +160,78 @@ fun WalletContent(
           )
         }
       else ->
-        Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
-          WalletCardDeck(
-            cards = cards,
-            onCard = onCard,
-            onManage = onManage,
-            onEditCard = { editingCustomId = it },
-            onEvent = onEvent,
-            // The floating tab bar sits above the system navigation bar, so the dock clears both.
-            bottomInset = padding.calculateBottomPadding() + tabInset,
-            modifier = Modifier.fillMaxSize(),
+        Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+          WalletKindSwitcher(
+            availableKinds = availableKinds,
+            selected = activeKind,
+            onSelect = { selectedKindName = it.name },
           )
+          Box(Modifier.weight(1f).fillMaxWidth()) {
+            val activeDeck = if (activeKind == CardKind.DEBIT) debitCards else creditCards
+            key("deck-${activeKind.name}") {
+              WalletCardDeck(
+                cards = activeDeck,
+                onCard = onCard,
+                onManage = onManage,
+                onEditCard = { editingCustomId = it },
+                onEvent = onEvent,
+                bottomInset = padding.calculateBottomPadding() + tabInset,
+                modifier = Modifier.fillMaxSize(),
+              )
+            }
+          }
         }
+    }
+  }
+}
+
+/**
+ * Connected Material 3 Expressive segmented selector separating owned Credit cards and Debit cards
+ * on the Wallet tab whenever the user holds both.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun WalletKindSwitcher(
+  availableKinds: List<Pair<CardKind, Int>>,
+  selected: CardKind,
+  onSelect: (CardKind) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  if (availableKinds.size <= 1) return
+  val haptics = rememberAppHaptics()
+  Row(
+    modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+  ) {
+    availableKinds.forEachIndexed { index, (kind, count) ->
+      val label =
+        when (kind) {
+          CardKind.DEBIT -> stringResource(Res.string.wallet_tab_debit_count, count)
+          else -> stringResource(Res.string.wallet_tab_credit_count, count)
+        }
+      ToggleButton(
+        checked = kind == selected,
+        onCheckedChange = {
+          if (kind != selected) {
+            haptics.tick()
+            onSelect(kind)
+          }
+        },
+        shapes =
+          when (index) {
+            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+            availableKinds.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+          },
+        modifier = Modifier.weight(1f).heightIn(min = 42.dp).semantics { role = Role.Tab },
+      ) {
+        Text(
+          label,
+          style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
     }
   }
 }

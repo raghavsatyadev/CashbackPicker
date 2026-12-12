@@ -269,6 +269,7 @@ internal fun DeckSlot(
         artAccentColor = card.artAccentColor,
         artMotif = card.artMotif,
         portrait = card.portrait,
+        kind = card.kind,
         modifier = Modifier.fillMaxWidth().sharedCardArt(card.id, corner = DeckCardCorner),
         size = CardArtSize.L,
         sheen = rank == 0,

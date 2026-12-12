@@ -47,7 +47,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.custom_bonus_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_bonus_title
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_cap
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_cap_period
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_debit_tier
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_delete
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_delete_account
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_edit_title
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_excluded
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_fee
@@ -55,7 +57,6 @@ import io.github.raghavsatyadev.cashbackpicker.resources.custom_form
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_form_physical
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_form_virtual
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_kind
-import io.github.raghavsatyadev.cashbackpicker.resources.custom_kind_bank
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_kind_credit
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_kind_debit
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_name
@@ -72,6 +73,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.custom_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_rate_hint
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_rupay_hint
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_save
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_save_account
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_credit_card_add
 import io.github.raghavsatyadev.cashbackpicker.rules.CapPeriod
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
@@ -190,9 +192,6 @@ internal fun CustomCardForm(
       ToggleChip(draft.kind == CardKind.DEBIT, stringResource(Res.string.custom_kind_debit)) {
         onDraft(draft.copy(kind = CardKind.DEBIT))
       }
-      ToggleChip(draft.kind == CardKind.BANK_ACCOUNT, stringResource(Res.string.custom_kind_bank)) {
-        onDraft(draft.copy(kind = CardKind.BANK_ACCOUNT))
-      }
     }
     FormText(Res.string.custom_name, draft.name, words = true) { onDraft(draft.copy(name = it)) }
     FormText(Res.string.custom_bank, draft.bank, words = true) { onDraft(draft.copy(bank = it)) }
@@ -202,10 +201,29 @@ internal fun CustomCardForm(
         suggestions.forEach { b -> ToggleChip(false, b) { onDraft(draft.copy(bank = b)) } }
       }
     }
+    if (draft.kind == CardKind.DEBIT) {
+      Text(stringResource(Res.string.custom_debit_tier), style = MaterialTheme.typography.titleSmall)
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        CustomCardDraft.debitTiers.forEach { tier ->
+          val shortTier = tier.substringBefore(" /")
+          val selected = draft.name.contains(shortTier, ignoreCase = true)
+          ToggleChip(selected, tier) {
+            val nextNet = if (tier.contains("Select") && !draft.network.contains("RuPay")) "RuPay Select" else draft.network
+            val nextName =
+              if (draft.name.isBlank()) {
+                listOfNotNull(draft.bank.takeIf { it.isNotBlank() }, shortTier, "debit card").joinToString(" ")
+              } else draft.name
+            onDraft(draft.copy(name = nextName, network = nextNet))
+          }
+        }
+      }
+    }
     if (draft.kind != CardKind.BANK_ACCOUNT) {
       Text(stringResource(Res.string.custom_network), style = MaterialTheme.typography.titleSmall)
+      val netChoices =
+        if (draft.kind == CardKind.DEBIT) CustomCardDraft.debitNetworks else CustomCardDraft.networks
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CustomCardDraft.networks.forEach { net ->
+        netChoices.forEach { net ->
           ToggleChip(draft.network == net, net) { onDraft(draft.copy(network = net)) }
         }
       }
@@ -262,10 +280,18 @@ internal fun CustomCardForm(
       horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
       verticalAlignment = Alignment.CenterVertically,
     ) {
+      val isAccount = draft.kind == CardKind.BANK_ACCOUNT
       if (onDelete != null) {
-        TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.custom_delete), color = s.error) }
+        TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 48.dp)) {
+          Text(
+            stringResource(if (isAccount) Res.string.custom_delete_account else Res.string.custom_delete),
+            color = s.error,
+          )
+        }
       }
-      Button(onClick = onSave, enabled = draft.canSave, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.custom_save)) }
+      Button(onClick = onSave, enabled = draft.canSave, modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(stringResource(if (isAccount) Res.string.custom_save_account else Res.string.custom_save))
+      }
     }
   }
 }

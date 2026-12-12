@@ -160,53 +160,52 @@ internal fun DrawScope.drawPrismFacetRays(ink: Color) {
 
 /** Brushed anodized metal micro-grain hairlines and subtle metallic sheen band for metal flagships. */
 internal fun DrawScope.drawBrushedMetalFinish(ink: Color, accent: Color?, compact: Boolean) {
-  val lines = if (compact) 14 else 26
+  val lines = if (compact) 12 else 22
   val step = size.height / (lines + 1)
   val grainColor = (accent ?: ink).copy(alpha = 0.055f)
   for (i in 1..lines) {
     val y = i * step
-    val w = if (i % 3 == 0) 1.4f else 0.8f
+    val w = if (i % 3 == 0) 1.3f else 0.8f
     drawLine(grainColor, Offset(0f, y), Offset(size.width, y), strokeWidth = w)
   }
-  val glint = (accent ?: ink).copy(alpha = 0.14f)
-  drawLine(
-    brush =
-      Brush.linearGradient(
-        colors = listOf(Color.Transparent, glint, Color.Transparent),
-        start = Offset(0f, size.height * 0.15f),
-        end = Offset(size.width, size.height * 0.85f),
-      ),
-    start = Offset(0f, size.height * 0.82f),
-    end = Offset(size.width, size.height * 0.18f),
-    strokeWidth = size.minDimension * 0.24f,
-  )
+  val baseGlint = accent ?: ink
+  val bandStart = Offset(0f, size.height * 0.82f)
+  val bandEnd = Offset(size.width, size.height * 0.18f)
+  drawLine(baseGlint.copy(alpha = 0.06f), bandStart, bandEnd, strokeWidth = size.minDimension * 0.18f)
+  drawLine(baseGlint.copy(alpha = 0.13f), bandStart, bandEnd, strokeWidth = 1.6f)
 }
 
 /** Bold diagonal colour-block polygon with a crisp specular seam for co-branded split card designs. */
-internal fun DrawScope.drawDiagonalSplitBlock(accent: Color, ink: Color) {
-  val path =
-    Path().apply {
-      moveTo(size.width * 0.54f, 0f)
-      lineTo(size.width, 0f)
-      lineTo(size.width, size.height)
-      lineTo(size.width * 0.28f, size.height)
-      close()
-    }
-  drawPath(
-    path = path,
-    brush =
-      Brush.linearGradient(
-        colors = listOf(accent.copy(alpha = 0.58f), accent.darken(0.75f).copy(alpha = 0.72f)),
-        start = Offset(size.width * 0.35f, 0f),
-        end = Offset(size.width, size.height),
-      ),
-  )
+internal fun DrawScope.drawDiagonalSplitBlock(splitPath: Path, accent: Color, ink: Color) {
+  drawPath(path = splitPath, color = accent.darken(0.82f).copy(alpha = 0.56f))
   drawLine(
-    color = ink.copy(alpha = 0.28f),
+    color = ink.copy(alpha = 0.26f),
     start = Offset(size.width * 0.54f, 0f),
     end = Offset(size.width * 0.28f, size.height),
     strokeWidth = 1.4f,
   )
+}
+
+/** Subtle architectural pediment & columns drawn on [CardKind.BANK_ACCOUNT] passbook faces. */
+internal fun DrawScope.drawBankVaultColumns(ink: Color, compact: Boolean) {
+  val alpha = if (compact) 0.18f else 0.22f
+  val colColor = ink.copy(alpha = alpha)
+  val left = size.width * 0.10f
+  val width = if (compact) 22.dp.toPx() else 36.dp.toPx()
+  val top = size.height * (if (compact) 0.48f else 0.50f)
+  val bottom = size.height * 0.82f
+  val roofApexY = top - (bottom - top) * 0.40f
+  val stroke = Stroke(width = (if (compact) 1.2.dp else 1.8.dp).toPx(), cap = StrokeCap.Round)
+  // Pediment triangle
+  drawLine(colColor, Offset(left, top), Offset(left + width / 2f, roofApexY), stroke.width)
+  drawLine(colColor, Offset(left + width / 2f, roofApexY), Offset(left + width, top), stroke.width)
+  drawLine(colColor, Offset(left, top), Offset(left + width, top), stroke.width)
+  // Three pillars + base plinth
+  for (i in 0..2) {
+    val x = left + width * (0.2f + i * 0.3f)
+    drawLine(colColor, Offset(x, top + stroke.width), Offset(x, bottom - stroke.width), stroke.width)
+  }
+  drawLine(colColor, Offset(left - stroke.width * 0.5f, bottom), Offset(left + width + stroke.width * 0.5f, bottom), stroke.width)
 }
 
 /** True for credit/debit card networks that carry a physical EMV contact chip; false for bank accounts. */
@@ -319,9 +318,10 @@ internal class CachedCardLayers(
   val coolBrush: Brush,
   val coolCenter: Offset,
   val coolRadius: Float,
+  val splitPath: Path,
 )
 
-/** Precomputes the translucent radial gradient lobes once per draw-cache size. */
+/** Precomputes the translucent radial gradient lobes and split geometry once per draw-cache size. */
 internal fun buildCachedCardLayers(
   seed: Int,
   warmLobe: Color,
@@ -334,6 +334,14 @@ internal fun buildCachedCardLayers(
   val warmRadius = (size.maxDimension * 0.62f).coerceAtLeast(1f)
   val coolCenter = Offset(size.width * (0.78f - driftX), size.height * (0.82f - driftY))
   val coolRadius = (size.maxDimension * 0.58f).coerceAtLeast(1f)
+  val splitPath =
+    Path().apply {
+      moveTo(size.width * 0.54f, 0f)
+      lineTo(size.width, 0f)
+      lineTo(size.width, size.height)
+      lineTo(size.width * 0.28f, size.height)
+      close()
+    }
   return CachedCardLayers(
     warmBrush =
       Brush.radialGradient(
@@ -351,6 +359,7 @@ internal fun buildCachedCardLayers(
       ),
     coolCenter = coolCenter,
     coolRadius = coolRadius,
+    splitPath = splitPath,
   )
 }
 

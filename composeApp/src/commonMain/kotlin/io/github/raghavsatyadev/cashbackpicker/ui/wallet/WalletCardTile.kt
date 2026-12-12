@@ -263,6 +263,7 @@ private fun StageCardArt(card: CardProduct, owned: Boolean) {
       artAccentColor = card.artAccentColor,
       artMotif = card.artMotif,
       portrait = card.portrait,
+      kind = card.kind,
       size = CardArtSize.M,
       sheen = owned,
       cardId = card.id,

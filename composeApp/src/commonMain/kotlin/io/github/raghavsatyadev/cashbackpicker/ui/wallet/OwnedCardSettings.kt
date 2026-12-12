@@ -23,7 +23,9 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_remove
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_your_bank_account
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_your_card
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_your_debit_card
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_credit_limit
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_credit_limit_hint
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_due_day
@@ -57,7 +59,13 @@ internal fun OwnedCardSettings(
   val s = MaterialTheme.colorScheme
   Surface(shape = MaterialTheme.shapes.extraLarge, color = s.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-      Text(stringResource(Res.string.detail_your_card), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+      val headingRes =
+        when (card.kind) {
+          CardKind.CREDIT -> Res.string.detail_your_card
+          CardKind.DEBIT -> Res.string.detail_your_debit_card
+          CardKind.BANK_ACCOUNT -> Res.string.detail_your_bank_account
+        }
+      Text(stringResource(headingRes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
       if (variants.size > 1) {
         VariantPicker(variantKind, variants, owned.cardId) { onEvent(WalletEvent.SelectVariant(owned.cardId, it)) }
       }

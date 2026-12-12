@@ -178,6 +178,7 @@ private fun CompactHeader(option: PayOption) {
         artAccentColor = option.cardArtAccentColor,
         artMotif = option.cardArtMotif,
         portrait = option.cardPortrait,
+        kind = option.cardKind,
         size = CardArtSize.S,
         cardId = option.cardId,
       )
@@ -235,6 +236,7 @@ private fun HeroHeader(option: PayOption, onSource: (String) -> Unit) {
         artAccentColor = option.cardArtAccentColor,
         artMotif = option.cardArtMotif,
         portrait = option.cardPortrait,
+        kind = option.cardKind,
         size = CardArtSize.M,
         sheen = true,
         cardId = option.cardId,

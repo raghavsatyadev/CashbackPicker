@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_quick_actions
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
@@ -72,16 +73,18 @@ data class WalletDeckCard(
   val artAccentColor: String? = null,
   val artMotif: CardMotif = CardMotif.CLASSIC,
   val portrait: Boolean = false,
+  val kind: CardKind = CardKind.CREDIT,
   /**
    * A card the user added by hand; its quick action reads "Edit card" instead of "Manage wallet".
    */
   val custom: Boolean = false,
 )
 
-/** The owned cards in wallet order, titled by the user's nickname where set. */
-fun WalletUiState.deckCards(): ImmutableList<WalletDeckCard> {
+/** The owned cards in wallet order (optionally filtered to [kind]), titled by the user's nickname where set. */
+fun WalletUiState.deckCards(kind: CardKind? = null): ImmutableList<WalletDeckCard> {
   val owned = wallet.cards.associateBy { it.cardId }
   return ownedCards
+    .filter { kind == null || it.kind == kind }
     .mapNotNull { card ->
       val o = owned[card.id] ?: return@mapNotNull null
       WalletDeckCard(
@@ -94,6 +97,7 @@ fun WalletUiState.deckCards(): ImmutableList<WalletDeckCard> {
         artAccentColor = card.artAccentColor,
         artMotif = card.artMotif,
         portrait = card.portrait,
+        kind = card.kind,
         custom = card.custom,
       )
     }

@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="wallet_your_cards">Your cards</string>
+  <string name="wallet_your_credit_cards">Credit cards (%1$d)</string>
+  <string name="wallet_your_debit_cards">Debit cards (%1$d)</string>
+  <string name="wallet_your_bank_accounts">Bank accounts (%1$d)</string>
+  <string name="wallet_tab_credit_count">Credit (%1$d)</string>
+  <string name="wallet_tab_debit_count">Debit (%1$d)</string>
+  <string name="wallet_tab_accounts_count">Accounts (%1$d)</string>
+  <string name="wallet_account_linked_upi">Linked for UPI QR &amp; person payments</string>
+  <string name="badge_debit_short">DEBIT</string>
+  <string name="badge_account_short">ACCOUNT</string>
+  <string name="detail_your_debit_card">Your debit card</string>
+  <string name="detail_your_bank_account">Your bank account</string>
   <string name="wallet_your_cards_empty">No cards yet. Add the ones you hold under Add more cards. Each gets its own page with rules and this year's progress.</string>
   <string name="wallet_browse_cards">Browse RuPay cards</string>
   <string name="wallet_add_more">Add more cards (%1$d)</string>

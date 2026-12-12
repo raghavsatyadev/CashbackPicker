@@ -38,6 +38,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_catalog
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_manage_title
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_cards_empty
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_credit_cards
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_debit_cards
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.NoMatch
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
@@ -120,6 +123,8 @@ fun ManageWalletContent(
     val appsById = remember(state.wallet.apps) { state.wallet.apps.associateBy { it.appId } }
     val itemFade = AppMotion.effects<Float>()
     val itemPlace = AppMotion.spatial<IntOffset>()
+    val ownedCredit = remember(state.ownedCards) { state.ownedCards.filter { it.kind == CardKind.CREDIT } }
+    val ownedDebit = remember(state.ownedCards) { state.ownedCards.filter { it.kind == CardKind.DEBIT } }
     LazyColumn(
       contentPadding =
         PaddingValues(
@@ -130,30 +135,42 @@ fun ManageWalletContent(
         ),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      item(key = "your-cards-title") { SectionTitle(stringResource(Res.string.wallet_your_cards)) }
       if (state.ownedCards.isEmpty()) {
+        item(key = "your-cards-title") { SectionTitle(stringResource(Res.string.wallet_your_cards)) }
         item(key = "your-cards-empty") { WalletCardsEmptyNote() }
-      }
-      items(state.ownedCards, key = { "owned-${it.id}" }) { card ->
-        val owned = ownedById[card.id] ?: return@items
-        val onOpenCard = remember(onCard, card.id) { { onCard(card.id) } }
-        val onEditOwned =
-          remember(card.custom, card.id) { if (card.custom) ({ editing = card.id }) else null }
-        Box(
-          Modifier.animateItem(
-            fadeInSpec = itemFade,
-            placementSpec = itemPlace,
-            fadeOutSpec = itemFade,
+      } else {
+        val sections =
+          listOf(
+            Triple("credit", Res.string.wallet_your_credit_cards, ownedCredit),
+            Triple("debit", Res.string.wallet_your_debit_cards, ownedDebit),
           )
-        ) {
-          OwnedCardRow(
-            title = card.name,
-            card = card,
-            owned = owned,
-            spent = state.yearSpend[card.id] ?: 0.0,
-            onOpen = onOpenCard,
-            onEdit = onEditOwned,
-          )
+        for ((keyPrefix, titleRes, groupCards) in sections) {
+          if (groupCards.isEmpty()) continue
+          item(key = "your-$keyPrefix-title") {
+            SectionTitle(stringResource(titleRes, groupCards.size))
+          }
+          items(groupCards, key = { "owned-${it.id}" }) { card ->
+            val owned = ownedById[card.id] ?: return@items
+            val onOpenCard = remember(onCard, card.id) { { onCard(card.id) } }
+            val onEditOwned =
+              remember(card.custom, card.id) { if (card.custom) ({ editing = card.id }) else null }
+            Box(
+              Modifier.animateItem(
+                fadeInSpec = itemFade,
+                placementSpec = itemPlace,
+                fadeOutSpec = itemFade,
+              )
+            ) {
+              OwnedCardRow(
+                title = card.name,
+                card = card,
+                owned = owned,
+                spent = state.yearSpend[card.id] ?: 0.0,
+                onOpen = onOpenCard,
+                onEdit = onEditOwned,
+              )
+            }
+          }
         }
       }
       item(key = "add-more") {

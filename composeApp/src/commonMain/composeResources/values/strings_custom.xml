@@ -1,18 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <!-- Cards the user builds when the catalogue doesn't list theirs -->
-  <string name="custom_add_title">Card or account not listed?</string>
-  <string name="custom_add_body">Add any credit card, debit card, or bank account with its reward rules. It's ranked like every other item in your wallet.</string>
-  <string name="custom_add_button">Add card or account</string>
-  <string name="custom_new_title">Add card or account</string>
-  <string name="custom_edit_title">Edit card or account</string>
+  <string name="custom_add_title">Card not listed?</string>
+  <string name="custom_add_body">Add any credit card or debit card with its reward rules. It's ranked like every other card in your wallet.</string>
+  <string name="custom_add_button">Add your own card</string>
+  <string name="custom_new_title">Add card</string>
+  <string name="custom_edit_title">Edit card</string>
   <string name="custom_edit">Edit</string>
   <string name="custom_badge">Added by you</string>
-  <string name="custom_rupay_hint">Supports Credit cards, Debit cards, and Bank accounts across RuPay, Visa, Mastercard, Amex and Diners Club.</string>
+  <string name="custom_rupay_hint">Supports Credit cards and Debit cards across RuPay, Visa, Mastercard, Amex and Diners Club.</string>
   <string name="custom_kind">Type</string>
   <string name="custom_kind_credit">Credit card</string>
   <string name="custom_kind_debit">Debit card</string>
   <string name="custom_kind_bank">Bank account</string>
+  <string name="custom_debit_tier">Debit card tier</string>
+  <string name="custom_save_account">Save account</string>
+  <string name="custom_delete_account">Delete account</string>
   <string name="custom_form">Card form</string>
   <string name="custom_form_physical">Physical card</string>
   <string name="custom_form_virtual">Online-only (Virtual)</string>
