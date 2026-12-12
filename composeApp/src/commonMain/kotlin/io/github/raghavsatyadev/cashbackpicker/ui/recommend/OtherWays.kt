@@ -103,6 +103,7 @@ fun CardGroupCard(
           network = first.cardNetwork ?: if (cardName == null) "UPI" else "RuPay",
           artColor = first.cardArtColor,
           artAccentColor = first.cardArtAccentColor,
+          artMotif = first.cardArtMotif,
           portrait = first.cardPortrait,
           size = CardArtSize.S,
           cardId = first.cardId.takeIf { cardName != null },

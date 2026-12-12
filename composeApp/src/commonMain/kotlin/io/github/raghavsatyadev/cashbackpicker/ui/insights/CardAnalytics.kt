@@ -84,6 +84,7 @@ fun CardAnalyticsRow(card: CardInsight, onCard: (String) -> Unit, modifier: Modi
           network = card.network,
           artColor = card.artColor,
           artAccentColor = card.artAccentColor,
+          artMotif = card.artMotif,
           portrait = card.portrait,
           size = CardArtSize.S,
           sheen = true,

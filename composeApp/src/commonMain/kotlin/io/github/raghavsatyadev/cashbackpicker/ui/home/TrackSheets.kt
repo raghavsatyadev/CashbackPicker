@@ -376,6 +376,7 @@ private fun CardPickItem(card: CardChoice, selected: Boolean, onPick: () -> Unit
       card.network,
       card.artColor,
       artAccentColor = card.artAccentColor,
+      artMotif = card.artMotif,
       portrait = card.portrait,
       size = CardArtSize.M,
       last4 = card.last4,

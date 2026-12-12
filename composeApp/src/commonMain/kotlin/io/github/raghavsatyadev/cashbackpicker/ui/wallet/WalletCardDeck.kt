@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_quick_actions
+import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
@@ -69,6 +70,7 @@ data class WalletDeckCard(
   val network: String,
   val artColor: String?,
   val artAccentColor: String? = null,
+  val artMotif: CardMotif = CardMotif.CLASSIC,
   val portrait: Boolean = false,
   /**
    * A card the user added by hand; its quick action reads "Edit card" instead of "Manage wallet".
@@ -90,6 +92,7 @@ fun WalletUiState.deckCards(): ImmutableList<WalletDeckCard> {
         network = card.network,
         artColor = card.artColor,
         artAccentColor = card.artAccentColor,
+        artMotif = card.artMotif,
         portrait = card.portrait,
         custom = card.custom,
       )

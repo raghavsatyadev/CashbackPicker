@@ -5,6 +5,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
+import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
 import io.github.raghavsatyadev.cashbackpicker.rules.Fees
@@ -21,6 +22,7 @@ data class CardInsight(
   val network: String,
   val artColor: String?,
   val artAccentColor: String? = null,
+  val artMotif: CardMotif = CardMotif.CLASSIC,
   val portrait: Boolean = false,
   val last4: String?,
   /** Cashback counted against the card's monthly caps this month; null when no rule is capped. */
@@ -69,6 +71,7 @@ object CardInsights {
         network = card.network,
         artColor = card.artColor,
         artAccentColor = card.artAccentColor,
+        artMotif = card.artMotif,
         portrait = card.portrait,
         last4 = owned.last4,
         capUsed = capUsed,

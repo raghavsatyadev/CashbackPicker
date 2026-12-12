@@ -122,7 +122,7 @@ fun WalletFilterSheetContent(
     HorizontalDivider(color = s.outlineVariant.copy(alpha = 0.5f))
 
     Row(Modifier.fillMaxWidth().height(420.dp)) {
-      Column(Modifier.width(126.dp).fillMaxHeight()) {
+      Column(Modifier.width(134.dp).fillMaxHeight()) {
         FilterTab.entries.forEach { t ->
           val selected = tab == t
           val activeInTab = query.activeCountFor(t)
@@ -132,7 +132,7 @@ fun WalletFilterSheetContent(
             modifier = Modifier.fillMaxWidth().clickable { tab = t },
           ) {
             Row(
-              Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
+              Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -140,7 +140,7 @@ fun WalletFilterSheetContent(
                 stringResource(t.titleRes),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = if (selected || activeInTab > 0) FontWeight.Bold else FontWeight.Medium,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
               )

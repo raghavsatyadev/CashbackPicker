@@ -261,6 +261,7 @@ private fun StageCardArt(card: CardProduct, owned: Boolean) {
       card.network,
       card.artColor,
       artAccentColor = card.artAccentColor,
+      artMotif = card.artMotif,
       portrait = card.portrait,
       size = CardArtSize.M,
       sheen = owned,

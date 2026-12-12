@@ -20,6 +20,9 @@ function checkCardRules(card: Record<string, unknown>): void {
   if (card.virtualOnly !== undefined && typeof card.virtualOnly !== "boolean") throw new Error("card virtualOnly");
   if (card.provider !== undefined && typeof card.provider !== "string") throw new Error("card provider");
   if (card.artAccentColor !== undefined && typeof card.artAccentColor !== "string") throw new Error("card artAccentColor");
+  if (card.artMotif !== undefined && !["CLASSIC", "PRISM", "METAL", "SPLIT"].includes(String(card.artMotif))) {
+    throw new Error("card artMotif");
+  }
   for (const k of ["excludedMccs", "excludedWhenMccUnknown"]) {
     const v = card[k];
     if (v !== undefined && !(Array.isArray(v) && (k === "excludedMccs" ? v.every(isMcc) : isStrings(v)))) {

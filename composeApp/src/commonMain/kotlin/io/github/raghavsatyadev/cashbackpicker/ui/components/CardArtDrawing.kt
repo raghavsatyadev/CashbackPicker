@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -155,6 +156,57 @@ internal fun DrawScope.drawPrismFacetRays(ink: Color) {
   drawLine(ink.copy(alpha = 0.48f), beamAStart, beamAEnd, strokeWidth = coreW, cap = StrokeCap.Round)
   drawLine(ink.copy(alpha = 0.14f), beamBStart, beamBEnd, strokeWidth = glowW, cap = StrokeCap.Round)
   drawLine(ink.copy(alpha = 0.42f), beamBStart, beamBEnd, strokeWidth = coreW, cap = StrokeCap.Round)
+}
+
+/** Brushed anodized metal micro-grain hairlines and subtle metallic sheen band for metal flagships. */
+internal fun DrawScope.drawBrushedMetalFinish(ink: Color, accent: Color?, compact: Boolean) {
+  val lines = if (compact) 14 else 26
+  val step = size.height / (lines + 1)
+  val grainColor = (accent ?: ink).copy(alpha = 0.055f)
+  for (i in 1..lines) {
+    val y = i * step
+    val w = if (i % 3 == 0) 1.4f else 0.8f
+    drawLine(grainColor, Offset(0f, y), Offset(size.width, y), strokeWidth = w)
+  }
+  val glint = (accent ?: ink).copy(alpha = 0.14f)
+  drawLine(
+    brush =
+      Brush.linearGradient(
+        colors = listOf(Color.Transparent, glint, Color.Transparent),
+        start = Offset(0f, size.height * 0.15f),
+        end = Offset(size.width, size.height * 0.85f),
+      ),
+    start = Offset(0f, size.height * 0.82f),
+    end = Offset(size.width, size.height * 0.18f),
+    strokeWidth = size.minDimension * 0.24f,
+  )
+}
+
+/** Bold diagonal colour-block polygon with a crisp specular seam for co-branded split card designs. */
+internal fun DrawScope.drawDiagonalSplitBlock(accent: Color, ink: Color) {
+  val path =
+    Path().apply {
+      moveTo(size.width * 0.54f, 0f)
+      lineTo(size.width, 0f)
+      lineTo(size.width, size.height)
+      lineTo(size.width * 0.28f, size.height)
+      close()
+    }
+  drawPath(
+    path = path,
+    brush =
+      Brush.linearGradient(
+        colors = listOf(accent.copy(alpha = 0.58f), accent.darken(0.75f).copy(alpha = 0.72f)),
+        start = Offset(size.width * 0.35f, 0f),
+        end = Offset(size.width, size.height),
+      ),
+  )
+  drawLine(
+    color = ink.copy(alpha = 0.28f),
+    start = Offset(size.width * 0.54f, 0f),
+    end = Offset(size.width * 0.28f, size.height),
+    strokeWidth = 1.4f,
+  )
 }
 
 /** True for credit/debit card networks that carry a physical EMV contact chip; false for bank accounts. */

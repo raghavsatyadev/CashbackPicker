@@ -177,6 +177,7 @@ private fun DockThumb(card: WalletDeckCard, active: Boolean, onClick: () -> Unit
         network = card.network,
         artColor = card.artColor,
         artAccentColor = card.artAccentColor,
+        artMotif = card.artMotif,
         portrait = card.portrait,
         size = CardArtSize.XS,
         cardId = card.id,

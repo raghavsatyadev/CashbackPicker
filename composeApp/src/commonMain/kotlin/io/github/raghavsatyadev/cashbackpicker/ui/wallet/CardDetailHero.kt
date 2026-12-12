@@ -112,6 +112,7 @@ internal fun CardDetailHeroArt(
       card.network,
       card.artColor,
       artAccentColor = card.artAccentColor,
+      artMotif = card.artMotif,
       portrait = card.portrait,
       size = CardArtSize.L,
       modifier =
