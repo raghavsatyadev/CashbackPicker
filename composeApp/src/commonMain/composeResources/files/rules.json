@@ -4787,7 +4787,7 @@
       "name": "ICICI Bank Platinum Chip credit card",
       "issuer": "ICICI Bank",
       "network": "Visa",
-      "artColor": "#2F333D",
+      "artColor": "#121214",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.25,
       "pointProgramme": "ICICI Reward Points",
@@ -4837,7 +4837,8 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#8C301F"
+      "artAccentColor": "#9A9EA6",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "flipkart_axis",
@@ -5861,7 +5862,7 @@
       "name": "Samsung Axis Bank Signature credit card",
       "issuer": "Axis Bank",
       "network": "Visa",
-      "artColor": "#4A4D55",
+      "artColor": "#B4B8C2",
       "capPeriod": "MONTH",
       "annualFee": 500,
       "pointValueRupees": 0.2,
@@ -5923,7 +5924,7 @@
         "verified": false
       },
       "provider": "Samsung",
-      "artAccentColor": "#D1217A",
+      "artAccentColor": "#B0185C",
       "artMotif": "SPLIT"
     },
     {
@@ -6778,7 +6779,7 @@
       "name": "IndiGo IDFC FIRST Dual credit card",
       "issuer": "IDFC FIRST Bank",
       "network": "Mastercard / RuPay",
-      "artColor": "#173470",
+      "artColor": "#0E0E12",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 4999,
       "pointValueRupees": 0.5,
@@ -6839,8 +6840,9 @@
         "verified": false
       },
       "provider": "IndiGo",
-      "artAccentColor": "#3B5998",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#D8312A",
+      "artMotif": "PRISM",
+      "portrait": true
     },
     {
       "id": "kotak_zen_signature",
@@ -7699,7 +7701,7 @@
       "name": "IndusInd Bank Samman RuPay credit card",
       "issuer": "IndusInd Bank",
       "network": "RuPay",
-      "artColor": "#1B3360",
+      "artColor": "#F2EEE8",
       "capPeriod": "STATEMENT_CYCLE",
       "excluded": [
         "FUEL",
@@ -7730,7 +7732,8 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#8A202B"
+      "artAccentColor": "#D2452A",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "indusind_pioneer_heritage",
@@ -9174,7 +9177,7 @@
       "name": "RBL Bank World Safari credit card",
       "issuer": "RBL Bank",
       "network": "Mastercard",
-      "artColor": "#18233D",
+      "artColor": "#141418",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 3000,
       "pointValueRupees": 0.25,
@@ -9247,7 +9250,8 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#7A6330"
+      "artAccentColor": "#C8CCD2",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "indianoil_rbl_rupay",
@@ -10186,7 +10190,7 @@
       "name": "Roarbank Unity SFB RuPay credit card",
       "issuer": "Unity Small Finance Bank",
       "network": "RuPay",
-      "artColor": "#16171E",
+      "artColor": "#0E0E10",
       "capPeriod": "MONTH",
       "excluded": [
         "FUEL",
@@ -10206,8 +10210,8 @@
         "verified": true
       },
       "provider": "Roarbank",
-      "artAccentColor": "#8A6520",
-      "artMotif": "PRISM"
+      "artAccentColor": "#3A3A3E",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "suryoday_rupay_select",
@@ -10928,8 +10932,8 @@
       "kind": "DEBIT",
       "group": "icici_gemstone_debit",
       "variant": "Coral",
-      "artColor": "#7D2620",
-      "artAccentColor": "#A3471F",
+      "artColor": "#C21E1E",
+      "artAccentColor": "#E8541E",
       "artMotif": "PRISM",
       "capPeriod": "MONTH",
       "annualFee": 599,
@@ -11569,9 +11573,9 @@
       "issuer": "State Bank of India",
       "network": "RuPay",
       "kind": "DEBIT",
-      "artColor": "#171E2E",
-      "artAccentColor": "#8A6421",
-      "artMotif": "PRISM",
+      "artColor": "#141416",
+      "artAccentColor": "#5A5C62",
+      "artMotif": "CLASSIC",
       "capPeriod": "MONTH",
       "annualFee": null,
       "pointValueRupees": 0.25,
