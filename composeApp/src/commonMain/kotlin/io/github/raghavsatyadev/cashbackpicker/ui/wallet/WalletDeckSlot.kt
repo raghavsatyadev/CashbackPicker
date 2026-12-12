@@ -148,7 +148,7 @@ internal fun Density.deckGeometry(
   val topPad = 12.dp.toPx()
   val pill = DeckPillBlock.toPx()
   val pitch = cardHeight + pill + 16.dp.toPx()
-  val peek = 12.dp.toPx()
+  val peek = 16.dp.toPx()
   val stackTop =
     max(
       viewport - dockTotal - STACK_FRONT_SHOWN * landscapeHeight,
@@ -177,8 +177,8 @@ internal fun Density.deckGeometry(
  * layout and draw phases only, so scrolling never recomposes. [cardModifier] carries the hero's
  * swipe and accessibility actions.
  *
- * [interactive] is false for the 12dp peeks of a folded stack: they are too thin to tap and are
- * hidden from TalkBack (the front stacked card and the dock reach every card). [pillShown] is false
+ * [interactive] is false for slots that cannot take a tap: stacked cards past the two visible peeks,
+ * and the stack while the hero's quick actions are open. [pillShown] is false
  * while the "View details" pill is invisible, so it takes no taps and is not read out.
  */
 @Composable
