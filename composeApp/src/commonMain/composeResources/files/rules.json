@@ -127,9 +127,9 @@
         "verified": true
       },
       "provider": "super.money",
-      "artColor": "#12101A",
-      "artAccentColor": "#A61C80",
-      "artMotif": "SPLIT"
+      "artColor": "#0B0B0F",
+      "artAccentColor": "#B0208A",
+      "artMotif": "PRISM"
     },
     {
       "id": "tata_neu_plus_rupay",
@@ -193,9 +193,9 @@
       "group": "tata_neu_hdfc",
       "variant": "Plus",
       "provider": "Tata Neu",
-      "artColor": "#18357A",
-      "artAccentColor": "#5E2B9E",
-      "artMotif": "PRISM"
+      "artColor": "#2A70D8",
+      "artAccentColor": "#6A3FC8",
+      "portrait": true
     },
     {
       "id": "tata_neu_infinity",
@@ -261,9 +261,9 @@
       "group": "tata_neu_hdfc",
       "variant": "Infinity",
       "provider": "Tata Neu",
-      "artColor": "#2B1154",
-      "artAccentColor": "#7E2CC2",
-      "artMotif": "PRISM"
+      "artColor": "#4B1F78",
+      "artAccentColor": "#9B4DE0",
+      "portrait": true
     },
     {
       "id": "kiwi_neon_rupay",
@@ -526,8 +526,8 @@
       "pointValueRupees": 0.25,
       "pointProgramme": "BOBCARD Rewards",
       "annualFee": 2499,
-      "artColor": "#101F33",
-      "artAccentColor": "#B08528",
+      "artColor": "#041B3D",
+      "artAccentColor": "#B08A35",
       "artMotif": "PRISM"
     },
     {
@@ -1173,7 +1173,7 @@
       "name": "HSBC Live+ credit card",
       "issuer": "HSBC",
       "network": "Visa",
-      "artColor": "#B81840",
+      "artColor": "#B62646",
       "capPeriod": "MONTH",
       "annualFee": 999,
       "milestones": [
@@ -1244,7 +1244,7 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#1B3A6B",
+      "artAccentColor": "#2B4A86",
       "portrait": true,
       "artMotif": "PRISM"
     },
@@ -1253,7 +1253,7 @@
       "name": "HSBC RuPay Cashback credit card",
       "issuer": "HSBC",
       "network": "RuPay",
-      "artColor": "#232733",
+      "artColor": "#0B0203",
       "capPeriod": "MONTH",
       "annualFee": 499,
       "milestones": [
@@ -1319,7 +1319,7 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#B01830",
+      "artAccentColor": "#B81C2E",
       "portrait": true,
       "artMotif": "PRISM"
     },
@@ -1328,7 +1328,7 @@
       "name": "HSBC TravelOne credit card",
       "issuer": "HSBC",
       "network": "Mastercard",
-      "artColor": "#14161D",
+      "artColor": "#151011",
       "capPeriod": "MONTH",
       "annualFee": 4999,
       "pointValueRupees": 1,
@@ -1392,15 +1392,15 @@
         "verified": true
       },
       "portrait": true,
-      "artAccentColor": "#2E3546",
-      "artMotif": "PRISM"
+      "artAccentColor": "#777778",
+      "artMotif": "SPLIT"
     },
     {
       "id": "hsbc_visa_platinum",
       "name": "HSBC Visa Platinum credit card",
       "issuer": "HSBC",
       "network": "Visa",
-      "artColor": "#424957",
+      "artColor": "#475D7E",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.25,
       "pointProgramme": "HSBC Reward Points",
@@ -1442,15 +1442,15 @@
         "verified": true
       },
       "portrait": true,
-      "artAccentColor": "#282E3B",
-      "artMotif": "PRISM"
+      "artAccentColor": "#8590A0",
+      "artMotif": "METAL"
     },
     {
       "id": "hsbc_premier_mc",
       "name": "HSBC Premier Mastercard credit card",
       "issuer": "HSBC",
       "network": "Mastercard",
-      "artColor": "#14151B",
+      "artColor": "#2B2C2E",
       "capPeriod": "MONTH",
       "annualFee": 20000,
       "pointValueRupees": 1,
@@ -1482,7 +1482,7 @@
         "verified": true
       },
       "portrait": true,
-      "artAccentColor": "#6E1729",
+      "artAccentColor": "#393A3C",
       "artMotif": "METAL"
     },
     {
@@ -1490,7 +1490,7 @@
       "name": "HDFC Bank Millennia credit card",
       "issuer": "HDFC Bank",
       "network": "Visa / Mastercard / Diners Club",
-      "artColor": "#132C5C",
+      "artColor": "#1F528B",
       "capPeriod": "MONTH",
       "annualFee": 1000,
       "pointValueRupees": 1,
@@ -1551,8 +1551,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#285299",
-      "artMotif": "PRISM"
+      "artAccentColor": "#205E9E"
     },
     {
       "id": "swiggy_hdfc",
@@ -1819,7 +1818,7 @@
       "name": "HDFC Bank Infinia Metal Edition credit card",
       "issuer": "HDFC Bank",
       "network": "Visa / Mastercard",
-      "artColor": "#132347",
+      "artColor": "#15345D",
       "capPeriod": "MONTH",
       "annualFee": 12500,
       "pointValueRupees": 1,
@@ -1860,15 +1859,15 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#2D4B82",
-      "artMotif": "METAL"
+      "artAccentColor": "#3E6AA8",
+      "artMotif": "PRISM"
     },
     {
       "id": "hdfc_dcb_metal",
       "name": "HDFC Bank Diners Club Black Metal Edition",
       "issuer": "HDFC Bank",
       "network": "Diners Club",
-      "artColor": "#16181E",
+      "artColor": "#0E0F12",
       "capPeriod": "MONTH",
       "annualFee": 10000,
       "pointValueRupees": 1,
@@ -1927,7 +1926,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#323A4D",
+      "artAccentColor": "#5A6578",
       "artMotif": "METAL"
     },
     {
@@ -2245,7 +2244,7 @@
       "name": "HDFC Bank PIXEL Go credit card",
       "issuer": "HDFC Bank",
       "network": "RuPay / Visa",
-      "artColor": "#16387D",
+      "artColor": "#0061F2",
       "capPeriod": "MONTH",
       "annualFee": 250,
       "pointValueRupees": 1,
@@ -2296,16 +2295,14 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#2E62C2",
-      "artMotif": "PRISM",
-      "portrait": true
+      "artAccentColor": "#4C8FF5"
     },
     {
       "id": "hdfc_pixel_play",
       "name": "HDFC Bank PIXEL Play credit card",
       "issuer": "HDFC Bank",
       "network": "Visa / RuPay",
-      "artColor": "#2E1654",
+      "artColor": "#DA1374",
       "capPeriod": "MONTH",
       "annualFee": 500,
       "pointValueRupees": 1,
@@ -2389,9 +2386,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#C21B68",
-      "artMotif": "SPLIT",
-      "portrait": true
+      "artAccentColor": "#F054A0"
     },
     {
       "id": "marriott_bonvoy_hdfc",
@@ -2570,7 +2565,7 @@
       "name": "CASHBACK SBI Card",
       "issuer": "SBI Card",
       "network": "Visa / Mastercard",
-      "artColor": "#3C267A",
+      "artColor": "#5B2D8E",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 999,
       "milestones": [
@@ -2632,8 +2627,7 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#1B3B7A",
-      "artMotif": "PRISM",
+      "artAccentColor": "#AA8707",
       "portrait": true
     },
     {
@@ -3408,7 +3402,7 @@
       "name": "SBI Card MILES",
       "issuer": "SBI Card",
       "network": "Mastercard / RuPay",
-      "artColor": "#2B364D",
+      "artColor": "#896884",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 1499,
       "pointValueRupees": 0.5,
@@ -3473,7 +3467,7 @@
         "verified": true
       },
       "portrait": true,
-      "artAccentColor": "#465678",
+      "artAccentColor": "#7A5A74",
       "artMotif": "PRISM"
     },
     {
@@ -3481,7 +3475,7 @@
       "name": "SBI Card MILES PRIME",
       "issuer": "SBI Card",
       "network": "Mastercard / RuPay",
-      "artColor": "#182B54",
+      "artColor": "#4171B9",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 2999,
       "pointValueRupees": 0.5,
@@ -3546,7 +3540,7 @@
         "verified": true
       },
       "portrait": true,
-      "artAccentColor": "#2B4A87",
+      "artAccentColor": "#1E509A",
       "artMotif": "PRISM"
     },
     {
@@ -3554,7 +3548,7 @@
       "name": "SBI Card MILES ELITE",
       "issuer": "SBI Card",
       "network": "Mastercard / RuPay",
-      "artColor": "#151821",
+      "artColor": "#936C26",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 4999,
       "pointValueRupees": 0.5,
@@ -3625,7 +3619,7 @@
         "verified": true
       },
       "portrait": true,
-      "artAccentColor": "#7D5D24",
+      "artAccentColor": "#B9833A",
       "artMotif": "PRISM"
     },
     {
@@ -3959,7 +3953,6 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "portrait": true,
       "provider": "Flipkart",
       "artAccentColor": "#946812",
       "artMotif": "SPLIT"
@@ -4084,7 +4077,7 @@
       "name": "Amazon Pay ICICI Bank credit card",
       "issuer": "ICICI Bank",
       "network": "Visa",
-      "artColor": "#1C222B",
+      "artColor": "#0A0A0A",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 1,
       "pointProgramme": "Amazon Pay Balance",
@@ -4158,8 +4151,7 @@
         "verified": false
       },
       "provider": "Amazon Pay",
-      "artAccentColor": "#B5580E",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#D9531E"
     },
     {
       "id": "icici_coral_visa",
@@ -4316,7 +4308,7 @@
       "name": "ICICI Bank Sapphiro credit card",
       "issuer": "ICICI Bank",
       "network": "Visa / Mastercard / Amex",
-      "artColor": "#152954",
+      "artColor": "#152C89",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 3500,
       "pointValueRupees": 0.25,
@@ -4382,7 +4374,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#2D4C8A",
+      "artAccentColor": "#3A5FBF",
       "artMotif": "PRISM"
     },
     {
@@ -4390,7 +4382,7 @@
       "name": "ICICI Bank Emeralde Private Metal credit card",
       "issuer": "ICICI Bank",
       "network": "Mastercard",
-      "artColor": "#163D1E",
+      "artColor": "#11501E",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 12499,
       "pointValueRupees": 1,
@@ -4442,15 +4434,15 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#8C6A22",
-      "artMotif": "METAL"
+      "artAccentColor": "#0F7523",
+      "artMotif": "PRISM"
     },
     {
       "id": "icici_hpcl_super_saver",
       "name": "ICICI Bank HPCL Super Saver credit card",
       "issuer": "ICICI Bank",
       "network": "Visa / Mastercard / RuPay",
-      "artColor": "#18356B",
+      "artColor": "#303D6B",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 500,
       "pointValueRupees": 0.25,
@@ -4530,9 +4522,7 @@
         "verified": false
       },
       "provider": "HPCL",
-      "artAccentColor": "#94281E",
-      "artMotif": "SPLIT",
-      "portrait": true
+      "artAccentColor": "#673F62"
     },
     {
       "id": "makemytrip_icici",
@@ -5120,7 +5110,7 @@
       "name": "Fibe Axis Bank RuPay credit card",
       "issuer": "Axis Bank",
       "network": "RuPay",
-      "artColor": "#15141A",
+      "artColor": "#0A0A0A",
       "capPeriod": "STATEMENT_CYCLE",
       "excluded": [
         "FUEL",
@@ -5177,7 +5167,7 @@
         "verified": false
       },
       "provider": "Fibe",
-      "artAccentColor": "#A8245C",
+      "artAccentColor": "#E0457B",
       "artMotif": "PRISM"
     },
     {
@@ -5265,7 +5255,7 @@
       "name": "Axis Bank Atlas credit card",
       "issuer": "Axis Bank",
       "network": "Visa",
-      "artColor": "#141318",
+      "artColor": "#0B0B0E",
       "capPeriod": "MONTH",
       "annualFee": 5000,
       "pointValueRupees": 1,
@@ -5337,14 +5327,15 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#96194C"
+      "artAccentColor": "#B0185C",
+      "artMotif": "PRISM"
     },
     {
       "id": "axis_horizon",
       "name": "Axis Bank Horizon credit card",
       "issuer": "Axis Bank",
       "network": "Visa",
-      "artColor": "#131016",
+      "artColor": "#1A0A12",
       "capPeriod": "MONTH",
       "annualFee": 3000,
       "pointValueRupees": 1,
@@ -5398,7 +5389,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#9C184B",
+      "artAccentColor": "#B0185A",
       "artMotif": "PRISM"
     },
     {
@@ -5406,7 +5397,7 @@
       "name": "Axis Bank Magnus credit card",
       "issuer": "Axis Bank",
       "network": "Visa / Mastercard",
-      "artColor": "#161419",
+      "artColor": "#111111",
       "capPeriod": "MONTH",
       "annualFee": 12500,
       "pointValueRupees": 0.4,
@@ -5450,8 +5441,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#A3194B",
-      "artMotif": "METAL",
+      "artAccentColor": "#D0185F",
       "portrait": true
     },
     {
@@ -5459,7 +5449,7 @@
       "name": "Axis Bank Reserve credit card",
       "issuer": "Axis Bank",
       "network": "Visa",
-      "artColor": "#16171C",
+      "artColor": "#2A2A2D",
       "capPeriod": "MONTH",
       "annualFee": 50000,
       "pointValueRupees": 0.4,
@@ -5502,7 +5492,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#961949",
+      "artAccentColor": "#E0188A",
       "artMotif": "METAL",
       "portrait": true
     },
@@ -5857,7 +5847,7 @@
       "name": "Samsung Axis Bank Signature credit card",
       "issuer": "Axis Bank",
       "network": "Visa",
-      "artColor": "#1E222E",
+      "artColor": "#4A4D55",
       "capPeriod": "MONTH",
       "annualFee": 500,
       "pointValueRupees": 0.2,
@@ -5919,7 +5909,7 @@
         "verified": false
       },
       "provider": "Samsung",
-      "artAccentColor": "#A81958",
+      "artAccentColor": "#D1217A",
       "artMotif": "SPLIT"
     },
     {
@@ -6545,7 +6535,7 @@
       "name": "IDFC FIRST Ashva metal credit card",
       "issuer": "IDFC FIRST Bank",
       "network": "Visa",
-      "artColor": "#541822",
+      "artColor": "#682D35",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 2999,
       "pointValueRupees": 0.4,
@@ -6601,16 +6591,15 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#8C6A22",
-      "artMotif": "METAL",
-      "portrait": true
+      "artAccentColor": "#8C8C99",
+      "artMotif": "METAL"
     },
     {
       "id": "idfc_first_mayura",
       "name": "IDFC FIRST Mayura metal credit card",
       "issuer": "IDFC FIRST Bank",
       "network": "Mastercard",
-      "artColor": "#183668",
+      "artColor": "#1E1A4A",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 5999,
       "pointValueRupees": 0.5,
@@ -6672,9 +6661,8 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#8C6A22",
-      "artMotif": "METAL",
-      "portrait": true
+      "artAccentColor": "#AF8A36",
+      "artMotif": "METAL"
     },
     {
       "id": "idfc_power_rupay",
@@ -8026,7 +8014,8 @@
         "verified": false
       },
       "artAccentColor": "#AD4318",
-      "artMotif": "SPLIT"
+      "artMotif": "SPLIT",
+      "portrait": true
     },
     {
       "id": "au_altura",
@@ -8242,7 +8231,7 @@
       "name": "AU Zenith+ metal credit card",
       "issuer": "AU Small Finance Bank",
       "network": "Visa / RuPay",
-      "artColor": "#1C1E24",
+      "artColor": "#1E3B24",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 4999,
       "pointValueRupees": 1,
@@ -8310,8 +8299,7 @@
         "verified": false
       },
       "portrait": true,
-      "artAccentColor": "#7A6236",
-      "artMotif": "METAL"
+      "artAccentColor": "#B08A35"
     },
     {
       "id": "yes_marquee",
@@ -8378,15 +8366,14 @@
         "verified": false
       },
       "portrait": true,
-      "artAccentColor": "#8C6A22",
-      "artMotif": "PRISM"
+      "artAccentColor": "#D4143A"
     },
     {
       "id": "yes_reserv",
       "name": "YES Bank Reserv credit card",
       "issuer": "YES Bank",
       "network": "Mastercard / Visa",
-      "artColor": "#162645",
+      "artColor": "#0F1A3D",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 1999,
       "pointValueRupees": 0.25,
@@ -8447,15 +8434,16 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#9E1F32",
-      "artMotif": "PRISM"
+      "artAccentColor": "#2E4FB8",
+      "artMotif": "PRISM",
+      "portrait": true
     },
     {
       "id": "yes_pop_club_rupay",
       "name": "YES Bank POP-Club RuPay credit card",
       "issuer": "YES Bank",
       "network": "RuPay",
-      "artColor": "#8F1B45",
+      "artColor": "#111114",
       "capPeriod": "MONTH",
       "annualFee": 399,
       "pointValueRupees": 0.1,
@@ -8532,8 +8520,8 @@
         "verified": false
       },
       "provider": "POP",
-      "artAccentColor": "#B54218",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#4A4FA8",
+      "portrait": true
     },
     {
       "id": "yes_paisasave",
@@ -10167,7 +10155,8 @@
       },
       "provider": "Slice",
       "artAccentColor": "#78246C",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "portrait": true
     },
     {
       "id": "roarbank_unity_rupay",
@@ -10873,9 +10862,8 @@
       "issuer": "ICICI Bank",
       "network": "Mastercard / Visa",
       "kind": "DEBIT",
-      "artColor": "#2C303A",
-      "artAccentColor": "#8F321B",
-      "artMotif": "PRISM",
+      "artColor": "#C54B18",
+      "artAccentColor": "#C74C3B",
       "capPeriod": "MONTH",
       "annualFee": null,
       "pointValueRupees": 0.25,
@@ -11128,7 +11116,6 @@
       "issuer": "Kotak Mahindra Bank",
       "network": "Visa / RuPay",
       "kind": "DEBIT",
-      "virtualOnly": true,
       "artColor": "#181C2B",
       "artAccentColor": "#A81B2E",
       "artMotif": "SPLIT",
@@ -12023,7 +12010,6 @@
       "network": "Mastercard",
       "kind": "DEBIT",
       "provider": "Airtel",
-      "virtualOnly": true,
       "artColor": "#8F1722",
       "artAccentColor": "#26141B",
       "artMotif": "SPLIT",
@@ -12370,7 +12356,6 @@
       "issuer": "HSBC",
       "network": "Visa",
       "kind": "DEBIT",
-      "portrait": true,
       "artColor": "#1C1B24",
       "artAccentColor": "#8F1830",
       "artMotif": "PRISM",

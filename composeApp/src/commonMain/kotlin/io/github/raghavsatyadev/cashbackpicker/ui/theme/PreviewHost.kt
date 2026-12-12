@@ -107,7 +107,9 @@ object PreviewFixtures {
       annualFee = 1499.0,
       milestones =
         listOf(Milestone(300_000.0, MilestoneKind.FEE_WAIVER, note = "Annual fee reversed")),
-      artColor = "#3E2B6D",
+      artColor = "#4B1F78",
+      artAccentColor = "#9B4DE0",
+      portrait = true,
       capPeriod = CapPeriod.MONTH,
       pointValueRupees = 1.0,
       pointProgramme = "NeuCoins",

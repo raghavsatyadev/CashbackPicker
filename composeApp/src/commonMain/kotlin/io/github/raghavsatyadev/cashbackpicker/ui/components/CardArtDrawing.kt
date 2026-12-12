@@ -44,12 +44,11 @@ internal fun EmvChipAndWave(compact: Boolean, wave: Boolean, ink: Color, vertica
       Modifier.size(width = chipW, height = chipH).drawWithCache {
         val r = min(size.width, size.height) * 0.22f
         val cornerRadius = CornerRadius(r, r)
-        val goldBrush =
-          Brush.linearGradient(
-            colors = ChipGoldColors,
-            start = Offset.Zero,
-            end = Offset(size.width, size.height),
-          )
+        // Flat gold tones, no gradient shader: a per-card chip gradient across a long list of drawn
+        // faces crashes the emulator's SwiftShader renderer (baseline-profile CI, Manage wallet fling).
+        val highlight = Size(size.width, size.height * 0.42f)
+        val shade = Size(size.width, size.height * 0.30f)
+        val shadeTop = Offset(0f, size.height - shade.height)
         val etch = ChipEtch.copy(alpha = 0.42f)
         val lineW = (min(size.width, size.height) * 0.055f).coerceAtLeast(0.8f)
         val stroke = Stroke(width = lineW)
@@ -58,7 +57,9 @@ internal fun EmvChipAndWave(compact: Boolean, wave: Boolean, ink: Color, vertica
         val y1 = size.height * 0.34f
         val y2 = size.height * 0.66f
         onDrawBehind {
-          drawRoundRect(brush = goldBrush, cornerRadius = cornerRadius)
+          drawRoundRect(color = ChipGoldMid, cornerRadius = cornerRadius)
+          drawRoundRect(color = ChipGoldLight.copy(alpha = 0.7f), size = highlight, cornerRadius = cornerRadius)
+          drawRoundRect(color = ChipGoldDeep.copy(alpha = 0.6f), topLeft = shadeTop, size = shade, cornerRadius = cornerRadius)
           drawRoundRect(color = etch, cornerRadius = cornerRadius, style = stroke)
           if (vertical) {
             // Rotated EMV pad grid for vertical (portrait) cards
@@ -141,7 +142,6 @@ private val ChipGoldLight = Color(0xFFF7E2A4)
 private val ChipGoldMid = Color(0xFFDAB057)
 private val ChipGoldDeep = Color(0xFFB88930)
 private val ChipEtch = Color(0xFF593E0A)
-private val ChipGoldColors = listOf(ChipGoldLight, ChipGoldMid, ChipGoldDeep, ChipGoldLight)
 private val SheenColors = listOf(Color.Transparent, Color(0xFFF3F3F7).copy(alpha = 0.22f), Color.Transparent)
 
 /** Diagonal intersecting luminous prism beams on dual-tone vertical cards (e.g. HSBC Live+). */
