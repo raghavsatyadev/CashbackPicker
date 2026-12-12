@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.rules.CapPeriod
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
+import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.RewardRule
 import kotlinx.serialization.Serializable
 
@@ -16,6 +17,7 @@ data class CustomCardDraft(
   val id: String? = null,
   val name: String = "",
   val bank: String = "",
+  val network: String = "RuPay",
   val rate: String = "",
   val cap: String = "",
   val capPeriod: CapPeriod = CapPeriod.MONTH,
@@ -37,12 +39,16 @@ data class CustomCardDraft(
 
   fun toCard(newId: String): CardProduct? {
     if (!canSave) return null
+    val modes =
+      if (network.contains("RuPay", ignoreCase = true)) listOf(PayMode.SCAN, PayMode.HANDOFF, PayMode.CARD)
+      else listOf(PayMode.CARD)
     val rules = buildList {
-      rateValue?.takeIf { it > 0.0 }?.let { add(RewardRule(ratePercent = it, monthlyCap = cap.positive())) }
+      rateValue?.takeIf { it > 0.0 }?.let { add(RewardRule(ratePercent = it, modes = modes, monthlyCap = cap.positive())) }
       bonusValue?.takeIf { it > 0.0 && bonusCategories.isNotEmpty() }?.let {
         add(
           RewardRule(
             ratePercent = it,
+            modes = modes,
             categories = Category.entries.filter { c -> c in bonusCategories },
             monthlyCap = bonusCap.positive(),
           )
@@ -53,6 +59,7 @@ data class CustomCardDraft(
       id = id ?: newId,
       name = name.trim(),
       issuer = bank.trim(),
+      network = network.trim().ifEmpty { "RuPay" },
       upiRules = rules,
       excluded = Category.entries.filter { it in excluded },
       annualFee = annualFee.positive(),
@@ -65,14 +72,19 @@ data class CustomCardDraft(
     /** Categories a user can pick; OTHER is the catch-all and never named in card terms. */
     val pickable: List<Category> = Category.entries.filter { it != Category.OTHER }
 
-    /** Banks that issue RuPay credit cards, most common first; named so bank alerts can match. */
+    val networks: List<String> = listOf("RuPay", "Visa", "Mastercard", "Amex", "Diners Club")
+
+    /** Major Indian credit-card issuers across all networks; named so bank alerts can match. */
     val banks: List<String> =
       listOf(
-        "HDFC Bank", "SBI Card", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "IDFC FIRST Bank",
-        "YES Bank", "IndusInd Bank", "Bank of Baroda (BOBCARD)", "AU Small Finance Bank", "Federal Bank",
-        "RBL Bank", "Punjab National Bank", "Union Bank of India", "Canara Bank", "Bank of India",
-        "Indian Bank", "IDBI Bank", "CSB Bank", "South Indian Bank", "Central Bank of India",
-        "Indian Overseas Bank", "UCO Bank", "Bank of Maharashtra", "Karnataka Bank", "Saraswat Bank",
+        "HDFC Bank", "SBI Card", "ICICI Bank", "Axis Bank", "HSBC", "American Express",
+        "Kotak Mahindra Bank", "IDFC FIRST Bank", "YES Bank", "IndusInd Bank",
+        "Bank of Baroda (BOBCARD)", "AU Small Finance Bank", "Standard Chartered", "Federal Bank",
+        "RBL Bank", "OneCard", "Slice Small Finance Bank", "Unity Small Finance Bank",
+        "Suryoday Small Finance Bank", "Punjab National Bank", "Union Bank of India", "Canara Bank",
+        "Bank of India", "Indian Bank", "IDBI Bank", "CSB Bank", "South Indian Bank", "DBS Bank",
+        "Central Bank of India", "Indian Overseas Bank", "UCO Bank", "Bank of Maharashtra",
+        "Karnataka Bank", "Saraswat Bank",
       )
 
     /** Sentinel for "the sheet is open for a new card". */
@@ -85,6 +97,7 @@ data class CustomCardDraft(
         id = card.id,
         name = card.name,
         bank = card.issuer,
+        network = card.network,
         rate = base?.ratePercent?.let(::plain).orEmpty(),
         cap = base?.monthlyCap?.let(::whole).orEmpty(),
         capPeriod = card.capPeriod,

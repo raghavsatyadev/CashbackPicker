@@ -16,14 +16,16 @@ enum class PayMode {
   SCAN,
   /** This app hands the payment link to the partner app. */
   HANDOFF,
+  /** Direct card payment: tap or swipe at POS, or enter card details online or in-app. */
+  CARD,
 }
 
 @Serializable
 data class RewardRule(
   val ratePercent: Double,
-  /** Partner app ids that earn this rate; empty means any UPI app. */
+  /** Partner app ids that earn this rate; empty means any UPI app (or any merchant for [PayMode.CARD]). */
   val viaApps: List<String> = emptyList(),
-  val modes: List<PayMode> = PayMode.entries,
+  val modes: List<PayMode> = UPI_MODES,
   /** Empty means every category the card doesn't exclude. */
   val categories: List<Category> = emptyList(),
   val minAmount: Double? = null,
@@ -35,6 +37,11 @@ data class RewardRule(
    * cashback in the statement cycle, never below ₹100). See [Cycles.effectiveCap].
    */
   val capMatchesOtherCashback: Boolean = false,
+  /**
+   * Dynamic cap as a multiple of the card's base cashback earned on non-dynamic rules in the same
+   * window (Airtel Axis: 25% Airtel bills capped at 2.0× base cashback; 10% utilities at 1.0×).
+   */
+  val capMultiplierOfOtherCashback: Double? = null,
   val note: String? = null,
   val source: Source? = null,
   /** `yyyy-MM-dd` the rate was last checked against the issuer's page. */
@@ -65,6 +72,10 @@ data class RewardRule(
   fun appliesTo(mcc: String?, category: Category?): Boolean =
     if (mccs.isNotEmpty() && mcc != null) mcc in mccs
     else categories.isEmpty() || category in categories
+
+  companion object {
+    val UPI_MODES: List<PayMode> = listOf(PayMode.SCAN, PayMode.HANDOFF)
+  }
 }
 
 /** From [fromSpend] rupees spent in the card year, the rule pays [ratePercent]. */
@@ -126,6 +137,12 @@ data class CardProduct(
   val feeWithGst: Double?
     get() = annualFee?.let { it * (1 + GST_RATE) }
 
+  /** True when the card can pay a UPI QR (RuPay network or an explicit UPI rule). */
+  val supportsUpi: Boolean
+    get() =
+      network.contains("RuPay", ignoreCase = true) ||
+        upiRules.any { r -> r.modes.any { it != PayMode.CARD } }
+
   /** True when this card earns nothing at a shop in [category] paid to [mcc] (4 digits, or null if unknown). */
   fun excludesShop(category: Category?, mcc: String?): Boolean =
     (category != null && category in excluded) ||
@@ -153,6 +170,7 @@ data class CardGroup(val id: String, val name: String, val kind: VariantKind = V
 enum class CapPeriod {
   MONTH,
   STATEMENT_CYCLE,
+  QUARTER,
   CARD_YEAR,
 }
 
@@ -168,7 +186,7 @@ data class AppOffer(
   val funding: Funding,
   val payees: List<PayeeKind> = PayeeKind.entries,
   val ratePercent: Double,
-  val modes: List<PayMode> = PayMode.entries,
+  val modes: List<PayMode> = RewardRule.UPI_MODES,
   val minAmount: Double? = null,
   val monthlyCap: Double? = null,
   val note: String? = null,

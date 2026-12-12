@@ -77,6 +77,13 @@ data class AlertTemplates(
             SenderRule("ICICI", listOf("ICICIB", "ICICIT"), listOf("com.csam.icici.bank.imobile"), listOf("ICICI")),
             SenderRule("SBI", listOf("SBICRD", "SBIINB", "SBMSMS"), listOf("com.sbicard.mobile"), listOf("SBI")),
             SenderRule("KOTAK", listOf("KOTAKB", "KMBANK"), listOf("com.msf.kbank.mobile"), listOf("KOTAK")),
+            SenderRule("HSBC", listOf("HSBCIN", "HSBCBK"), listOf("in.co.hsbc.hsbcindia"), listOf("HSBC")),
+            SenderRule("AMEX", listOf("AMEXIN", "AMEXEP"), listOf("com.americanexpress.android.acctsvcs.in"), listOf("AMERICAN EXPRESS", "AMEX")),
+            SenderRule("INDUSIND", listOf("INDUSB", "INDBNK"), listOf("com.indusind.indie"), listOf("INDUSIND")),
+            SenderRule("AU", listOf("AUBANK", "AUSFBK"), listOf("com.aubank.aupay.bhimupi"), listOf("AU SMALL FINANCE", "AU BANK")),
+            SenderRule("SC", listOf("SCBANK", "STANCH"), listOf("com.scb.breezebanking.in"), listOf("STANDARD CHARTERED")),
+            SenderRule("RBL", listOf("RBLBNK", "RBLCRD"), listOf("com.rblbank.mycard"), listOf("RBL")),
+            SenderRule("ONECARD", listOf("ONECARD", "FPLTEC"), listOf("app.onecard"), listOf("ONECARD")),
           ),
         genericPackages =
           listOf(

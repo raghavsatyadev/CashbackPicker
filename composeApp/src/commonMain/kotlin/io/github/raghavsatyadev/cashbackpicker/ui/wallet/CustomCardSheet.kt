@@ -52,9 +52,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.custom_edit_title
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_excluded
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_fee
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_name
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_network
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_new_title
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_period_cycle
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_period_month
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_period_quarter
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_period_year
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_rate_hint
@@ -175,6 +177,12 @@ internal fun CustomCardForm(
     if (suggestions.isNotEmpty()) {
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         suggestions.forEach { b -> ToggleChip(false, b) { onDraft(draft.copy(bank = b)) } }
+      }
+    }
+    Text(stringResource(Res.string.custom_network), style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      CustomCardDraft.networks.forEach { net ->
+        ToggleChip(draft.network == net, net) { onDraft(draft.copy(network = net)) }
       }
     }
     FormNumber(Res.string.custom_rate, draft.rate, suffix = "%", decimal = true) { onDraft(draft.copy(rate = it)) }
@@ -299,5 +307,6 @@ private fun CapPeriod.label(): StringResource =
   when (this) {
     CapPeriod.MONTH -> Res.string.custom_period_month
     CapPeriod.STATEMENT_CYCLE -> Res.string.custom_period_cycle
+    CapPeriod.QUARTER -> Res.string.custom_period_quarter
     CapPeriod.CARD_YEAR -> Res.string.custom_period_year
   }

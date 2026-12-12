@@ -7,10 +7,11 @@
   <string name="custom_edit_title">अपना कार्ड बदलें</string>
   <string name="custom_edit">कार्ड बदलें</string>
   <string name="custom_badge">आपने जोड़ा</string>
-  <string name="custom_rupay_hint">UPI पर सिर्फ़ RuPay क्रेडिट कार्ड से भुगतान होता है। Visa और Mastercard कार्ड से नहीं होता, इसलिए वे सूची में नहीं हैं।</string>
+  <string name="custom_rupay_hint">RuPay, Visa, Mastercard, Amex और Diners Club समर्थित हैं। UPI पर सिर्फ़ RuPay कार्ड चलते हैं; बाकी नेटवर्क सीधे कार्ड भुगतान के रूप में रैंक होते हैं।</string>
   <string name="custom_name">कार्ड का नाम</string>
   <string name="custom_bank">बैंक</string>
-  <string name="custom_rate">UPI पर रिवॉर्ड</string>
+  <string name="custom_network">नेटवर्क</string>
+  <string name="custom_rate">आधार रिवॉर्ड</string>
   <string name="custom_rate_hint">पॉइंट के लिए उनकी क़ीमत डालें: ₹100 पर 2 पॉइंट, हर पॉइंट ₹0.25 का, यानी 0.5%।</string>
   <string name="custom_cap">हर अवधि में अधिकतम रिवॉर्ड (वैकल्पिक)</string>
   <string name="custom_bonus_title">कुछ ख़र्चों पर ज़्यादा रिवॉर्ड (वैकल्पिक)</string>
@@ -19,6 +20,7 @@
   <string name="custom_cap_period">सीमा हर बार रीसेट होती है</string>
   <string name="custom_period_month">महीना</string>
   <string name="custom_period_cycle">स्टेटमेंट साइकिल</string>
+  <string name="custom_period_quarter">तिमाही</string>
   <string name="custom_period_year">कार्ड वर्ष</string>
   <string name="custom_excluded">इन पर रिवॉर्ड नहीं</string>
   <string name="custom_fee">सालाना फ़ीस, GST से पहले (वैकल्पिक)</string>

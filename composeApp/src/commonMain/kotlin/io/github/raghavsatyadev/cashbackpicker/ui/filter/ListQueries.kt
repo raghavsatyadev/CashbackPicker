@@ -74,10 +74,12 @@ data class WalletQuery(
   val mineOnly: Boolean = false,
   val installedOnly: Boolean = false,
   val verifiedOnly: Boolean = false,
+  /** Optional card network filter (e.g. "RuPay", "Visa", "Mastercard", "Amex", "Diners Club"). */
+  val network: String? = null,
   val sort: WalletSort = WalletSort.NAME,
 ) {
   val isActive: Boolean
-    get() = text.isNotBlank() || mineOnly || installedOnly || verifiedOnly
+    get() = text.isNotBlank() || mineOnly || installedOnly || verifiedOnly || network != null
 
   /** Installed-only applies to apps; cards are never installed, so it leaves them alone. */
   fun cards(cards: List<CardProduct>, wallet: Wallet, groups: List<CardGroup> = emptyList()): List<CardProduct> {
@@ -85,10 +87,11 @@ data class WalletQuery(
     val ownedGroups = cards.filter { it.group != null && wallet.ownsCard(it.id) }.mapNotNull { it.group }.toSet()
     val kept =
       cards.filter { c ->
-        matches(text, c.name, c.issuer, c.variant, CardGroups.title(c, groups).takeIf { c.group != null }) &&
+        matches(text, c.name, c.issuer, c.network, c.variant, CardGroups.title(c, groups).takeIf { c.group != null }) &&
           (c.id != LEGACY_OTHER_CARD || wallet.ownsCard(c.id)) &&
           (!mineOnly || wallet.ownsCard(c.id) || c.group in ownedGroups) &&
-          (!verifiedOnly || c.source?.verified == true)
+          (!verifiedOnly || c.source?.verified == true) &&
+          (network == null || c.matchesNetwork(network))
       }
     val sorted =
       when (sort) {
@@ -111,7 +114,18 @@ data class WalletQuery(
       WalletSort.RATE -> kept.sortedByDescending { a -> a.offers.maxOfOrNull { it.ratePercent } ?: 0.0 }
     }
   }
+
+  companion object {
+    val networks: List<String> = listOf("RuPay", "Visa", "Mastercard", "Amex", "Diners Club")
+  }
 }
+
+private fun CardProduct.matchesNetwork(target: String): Boolean =
+  network.split('/', ',', '+').any { part ->
+    val clean = part.trim()
+    clean.equals(target, ignoreCase = true) ||
+      (target.equals("Diners Club", ignoreCase = true) && clean.startsWith("Diners", ignoreCase = true))
+  }
 
 enum class HistorySort {
   NEWEST,

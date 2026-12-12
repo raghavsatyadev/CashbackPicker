@@ -72,6 +72,22 @@ fun CardDetailNotOwnedScreenshot() {
   }
 }
 
+/** Card detail for a non-RuPay Visa card (HSBC Live+) showing drawn Visa art and card-only rules. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun CardDetailNonRupayScreenshot() {
+  ScreenHost {
+    CardDetailContent(
+      sampleUnownedDetailState(PreviewWalletFixtures.hsbcLivePlusCard),
+      onBack = {},
+      onSource = {},
+      onReport = {},
+      onEvent = {},
+    )
+  }
+}
+
 /**
  * The multi-rule detail taller than a phone, so the rules, exclusions and milestones below the fold
  * are in the golden.

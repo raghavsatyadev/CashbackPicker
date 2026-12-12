@@ -46,10 +46,15 @@
   <string name="option_rate">%1$s% back</string>
   <string name="option_mode_handoff">We open %1$s with the payment filled in</string>
   <string name="option_mode_scan">Open %1$s and scan the QR there</string>
+  <string name="option_mode_card">Pay directly by card (tap, swipe or online)</string>
+  <string name="option_mode_card_app">Pay by card inside %1$s</string>
   <string name="option_pay_in">Pay in %1$s</string>
+  <string name="option_pay_card">Log card payment</string>
   <string name="option_source">Source</string>
   <string name="option_info">About this reward</string>
   <string name="option_chip_scan">%1$s (scan in app)</string>
+  <string name="option_chip_card">Card (tap / online)</string>
+  <string name="option_chip_card_app">%1$s (by card)</string>
   <string name="option_chip_not_installed">%1$s (not installed)</string>
   <string name="other_bank_account">Bank account</string>
   <string name="recover_body">Scan the QR again, pick its photo, or paste the UPI link.</string>
@@ -80,6 +85,7 @@
   <string name="pay_waiting">Waiting for %1$s…</string>
   <string name="pay_did_it_go">Did the payment go through?</string>
   <string name="pay_scan_prompt">Paid in %1$s? Tell us so we can log the reward.</string>
+  <string name="pay_card_prompt">Paid with %1$s? Tell us so we can log the reward.</string>
   <string name="pay_i_paid">I paid</string>
   <string name="pay_not_paid">Not paid</string>
   <string name="pay_failed">The payment failed. Nothing was logged.</string>

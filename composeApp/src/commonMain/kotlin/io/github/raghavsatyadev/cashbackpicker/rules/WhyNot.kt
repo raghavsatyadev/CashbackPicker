@@ -77,9 +77,11 @@ object WhyNot {
       return when {
         min != null -> item(LossReason.BELOW_MINIMUM, min)
         card.upiRules.isEmpty() && (userRate == null || userRate <= 0.0) -> item(LossReason.NO_UPI_RATE)
-        card.upiRules.isNotEmpty() && card.upiRules.flatMap { it.viaApps }.let { ids ->
-          ids.isNotEmpty() && ids.all { input.catalog.app(it)?.acceptsRupayCredit == false }
-        } -> item(LossReason.APP_NO_CREDIT)
+        card.upiRules.isNotEmpty() &&
+          card.supportsUpi &&
+          card.upiRules.filter { r -> r.modes.any { it != PayMode.CARD } }.flatMap { it.viaApps }.let { ids ->
+            ids.isNotEmpty() && ids.all { input.catalog.app(it)?.acceptsRupayCredit == false }
+          } -> item(LossReason.APP_NO_CREDIT)
         else -> item(LossReason.NO_UPI_RATE)
       }
     }
