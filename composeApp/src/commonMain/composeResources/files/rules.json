@@ -5116,7 +5116,7 @@
         "verified": false
       },
       "provider": "Google Pay",
-      "artAccentColor": "#8F1D5E",
+      "artAccentColor": "#A8185E",
       "artMotif": "PRISM"
     },
     {
@@ -6372,7 +6372,7 @@
       "name": "IDFC FIRST Select credit card",
       "issuer": "IDFC FIRST Bank",
       "network": "Visa / Mastercard",
-      "artColor": "#6E1A24",
+      "artColor": "#8E1F2E",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.25,
       "pointProgramme": "IDFC FIRST Rewards",
@@ -6425,7 +6425,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#3D1622",
+      "artAccentColor": "#D8604A",
       "artMotif": "PRISM"
     },
     {
@@ -7370,7 +7370,7 @@
       "name": "EazyDiner IndusInd Bank Platinum credit card",
       "issuer": "IndusInd Bank",
       "network": "Visa / RuPay",
-      "artColor": "#8A2E10",
+      "artColor": "#E8602A",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.2,
       "pointProgramme": "EazyDiner IndusInd Reward Points",
@@ -7424,8 +7424,8 @@
         "verified": true
       },
       "provider": "EazyDiner",
-      "artAccentColor": "#3D4352",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#F2A050",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "eazydiner_indusind_signature",
@@ -8822,7 +8822,7 @@
       "name": "Standard Chartered Smart credit card",
       "issuer": "Standard Chartered",
       "network": "Visa",
-      "artColor": "#173870",
+      "artColor": "#D8DCE2",
       "capPeriod": "MONTH",
       "annualFee": 499,
       "milestones": [
@@ -8859,8 +8859,8 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#236B2E",
-      "artMotif": "PRISM"
+      "artAccentColor": "#8E959F",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "sc_ultimate",
@@ -9846,7 +9846,7 @@
       "name": "IRCTC BOBCARD RuPay credit card",
       "issuer": "Bank of Baroda (BOBCARD)",
       "network": "RuPay",
-      "artColor": "#1A3669",
+      "artColor": "#E9ECF0",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 350,
       "pointValueRupees": 0.25,
@@ -9922,8 +9922,8 @@
         "verified": true
       },
       "provider": "IRCTC",
-      "artAccentColor": "#9E3816",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#2A3F7A",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "onecard_metal_visa",
@@ -10651,9 +10651,9 @@
       "issuer": "HDFC Bank",
       "network": "Visa / Mastercard",
       "kind": "DEBIT",
-      "artColor": "#152D63",
-      "artAccentColor": "#2B54A3",
-      "artMotif": "PRISM",
+      "artColor": "#2058C0",
+      "artAccentColor": "#3F7AE0",
+      "artMotif": "CLASSIC",
       "capPeriod": "MONTH",
       "annualFee": 500,
       "excluded": [
@@ -11311,8 +11311,8 @@
       "kind": "DEBIT",
       "group": "axis_wealth_debit",
       "variant": "Priority",
-      "artColor": "#282B34",
-      "artAccentColor": "#8C173C",
+      "artColor": "#EDE8EA",
+      "artAccentColor": "#9A1446",
       "capPeriod": "MONTH",
       "annualFee": null,
       "pointValueRupees": 0.2,
@@ -11344,7 +11344,8 @@
         "url": "https://www.axisbank.com/retail/cards/debit-cards/priority-debit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "artMotif": "PRISM"
     },
     {
       "id": "axis_burgundy_debit",
@@ -11941,9 +11942,9 @@
       "network": "Visa",
       "kind": "DEBIT",
       "provider": "Jupiter",
-      "artColor": "#8C3020",
-      "artAccentColor": "#261E3D",
-      "artMotif": "PRISM",
+      "artColor": "#F07A6A",
+      "artAccentColor": "#D9534A",
+      "artMotif": "CLASSIC",
       "capPeriod": "MONTH",
       "annualFee": null,
       "pointValueRupees": 0.2,
@@ -11975,7 +11976,8 @@
         "url": "https://jupiter.money/pro-salary-account/",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true
     },
     {
       "id": "fi_federal_infinite_debit",
