@@ -26,12 +26,16 @@ import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_multiplier
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_shared
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_window
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_card_only
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_card_online_only
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_card_pos_only
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_handoff_only
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_mcc_count
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_min
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_report
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_all_spends
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_card_general
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_card_online_general
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_card_pos_general
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_else
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_general
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_merchants
@@ -40,6 +44,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.detail_tier
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_tier_retro
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_via
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_via_card
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_via_card_online
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_via_card_pos
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_window_month
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_window_quarter
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_window_statement
@@ -72,8 +78,10 @@ internal fun ruleTitles(card: CardProduct, appNames: Map<String, String>): List<
         r.categories.isNotEmpty() -> r.categories.map { stringResource(it.label()).replaceFirstChar { c -> c.uppercase() } }.joinToString(", ")
         r.mccs.isNotEmpty() -> stringResource(Res.string.detail_rule_merchants)
         anySpecific -> stringResource(Res.string.detail_rule_else)
-        r.modes == listOf(PayMode.CARD) -> stringResource(Res.string.detail_rule_card_general)
-        PayMode.CARD in r.modes -> stringResource(Res.string.detail_rule_all_spends)
+        r.modes == listOf(PayMode.CARD_ONLINE) -> stringResource(Res.string.detail_rule_card_online_general)
+        r.modes == listOf(PayMode.CARD_POS) -> stringResource(Res.string.detail_rule_card_pos_general)
+        r.modes.all { it.isCard } -> stringResource(Res.string.detail_rule_card_general)
+        r.modes.any { it.isCard } -> stringResource(Res.string.detail_rule_all_spends)
         else -> stringResource(Res.string.detail_rule_general)
       }
     }
@@ -90,8 +98,10 @@ internal fun ruleTitles(card: CardProduct, appNames: Map<String, String>): List<
 internal fun viaLabel(rule: RewardRule, appNames: Map<String, String>): String =
   when {
     rule.viaApps.isNotEmpty() -> rule.viaApps.joinToString(", ") { appNames[it] ?: it }
-    rule.modes == listOf(PayMode.CARD) -> stringResource(Res.string.detail_via_card)
-    PayMode.CARD in rule.modes -> stringResource(Res.string.detail_any_upi_or_card)
+    rule.modes == listOf(PayMode.CARD_ONLINE) -> stringResource(Res.string.detail_via_card_online)
+    rule.modes == listOf(PayMode.CARD_POS) -> stringResource(Res.string.detail_via_card_pos)
+    rule.modes.all { it.isCard } -> stringResource(Res.string.detail_via_card)
+    rule.modes.any { it.isCard } -> stringResource(Res.string.detail_any_upi_or_card)
     else -> stringResource(Res.string.detail_any_app)
   }
 
@@ -120,14 +130,18 @@ internal fun RuleSection(
         style = MaterialTheme.typography.bodyMedium,
         color = s.onSurfaceVariant,
       )
-      rule.modes.singleOrNull()?.let { mode ->
+      if (rule.modes.size == 1) {
         val modeRes =
-          when (mode) {
+          when (rule.modes.single()) {
             PayMode.SCAN -> Res.string.detail_scan_only
             PayMode.HANDOFF -> Res.string.detail_handoff_only
             PayMode.CARD -> Res.string.detail_card_only
+            PayMode.CARD_ONLINE -> Res.string.detail_card_online_only
+            PayMode.CARD_POS -> Res.string.detail_card_pos_only
           }
         Fact(stringResource(modeRes))
+      } else if (rule.modes.all { it.isCard }) {
+        Fact(stringResource(Res.string.detail_card_only))
       }
       rule.minAmount?.let { Fact(stringResource(Res.string.detail_min, formatRupees(it, paise = false))) }
       rule.blockRupees?.let { Fact(stringResource(Res.string.detail_block, formatRupees(it, paise = false))) }

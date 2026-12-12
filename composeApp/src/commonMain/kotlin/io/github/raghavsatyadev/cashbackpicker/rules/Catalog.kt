@@ -9,15 +9,40 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Source(val url: String, val checkedOn: String, val verified: Boolean = false)
 
-/** How the payment reaches the partner app. */
+/** How the payment reaches the partner app or merchant terminal. */
 @Serializable
 enum class PayMode {
   /** The user opens the partner app and scans the QR there. */
   SCAN,
   /** This app hands the payment link to the partner app. */
   HANDOFF,
-  /** Direct card payment: tap or swipe at POS, or enter card details online or in-app. */
+  /** Direct card payment valid both at physical POS (tap/swipe) and online checkout. */
   CARD,
+  /** Online-only card checkout (website or app; does not apply to physical POS swipe/tap). */
+  CARD_ONLINE,
+  /** Physical card swipe or tap at an in-store POS terminal. */
+  CARD_POS;
+
+  val isCard: Boolean
+    get() = this == CARD || this == CARD_ONLINE || this == CARD_POS
+
+  val isUpi: Boolean
+    get() = this == SCAN || this == HANDOFF
+}
+
+/** Whether the user is paying at a physical counter/QR or checking out online. */
+@Serializable
+enum class SpendChannel {
+  IN_STORE,
+  ONLINE,
+}
+
+/** What kind of wallet instrument a [CardProduct] represents. */
+@Serializable
+enum class CardKind {
+  CREDIT,
+  DEBIT,
+  BANK_ACCOUNT,
 }
 
 @Serializable
@@ -73,6 +98,15 @@ data class RewardRule(
     if (mccs.isNotEmpty() && mcc != null) mcc in mccs
     else categories.isEmpty() || category in categories
 
+  /** Whether this rule applies to [mode], treating [PayMode.CARD] as both POS and online card spend. */
+  fun matchesMode(mode: PayMode, virtualOnly: Boolean = false): Boolean =
+    when (mode) {
+      PayMode.SCAN, PayMode.HANDOFF -> mode in modes
+      PayMode.CARD -> modes.any { it.isCard }
+      PayMode.CARD_ONLINE -> PayMode.CARD_ONLINE in modes || PayMode.CARD in modes
+      PayMode.CARD_POS -> !virtualOnly && (PayMode.CARD_POS in modes || PayMode.CARD in modes)
+    }
+
   companion object {
     val UPI_MODES: List<PayMode> = listOf(PayMode.SCAN, PayMode.HANDOFF)
   }
@@ -119,13 +153,23 @@ data class CardProduct(
   val milestones: List<Milestone> = emptyList(),
   /** Card art colour as `#RRGGBB`; derived from the issuer when null. */
   val artColor: String? = null,
+  /** Optional secondary gradient stop `#RRGGBB` for dual-tone card faces (e.g. HSBC Live+). */
+  val artAccentColor: String? = null,
   /** What a rule's monthly cap resets on. */
   val capPeriod: CapPeriod = CapPeriod.MONTH,
   /** Rupee value of one reward point; null for straight cashback. */
   val pointValueRupees: Double? = null,
   val pointProgramme: String? = null,
-  /** Network wordmark on the card art. */
+  /** Network wordmark on the card art (or "UPI / IMPS" for a bank account). */
   val network: String = "RuPay",
+  /** Instrument type: credit card, debit card, or bank account. */
+  val kind: CardKind = CardKind.CREDIT,
+  /** True when the real card face is printed vertically (portrait 53.98 × 85.6 mm). */
+  val portrait: Boolean = false,
+  /** True for online-only / virtual-only cards issued with no physical plastic or metal card. */
+  val virtualOnly: Boolean = false,
+  /** Co-brand or fintech partner (e.g. "Kiwi", "Jupiter", "Swiggy", "Tata Neu", "Amazon Pay"). */
+  val provider: String? = null,
   /** True for a card the user built in the app: its numbers are theirs, not a source's. */
   val custom: Boolean = false,
   /** [CardGroup] id when this card is one version of a product; a wallet holds one version at a time. */
@@ -137,11 +181,15 @@ data class CardProduct(
   val feeWithGst: Double?
     get() = annualFee?.let { it * (1 + GST_RATE) }
 
-  /** True when the card can pay a UPI QR (RuPay network or an explicit UPI rule). */
+  /** True when the card or account can pay a UPI QR. */
   val supportsUpi: Boolean
     get() =
-      network.contains("RuPay", ignoreCase = true) ||
-        upiRules.any { r -> r.modes.any { it != PayMode.CARD } }
+      kind == CardKind.BANK_ACCOUNT ||
+        (kind == CardKind.CREDIT && network.contains("RuPay", ignoreCase = true)) ||
+        upiRules.any { r -> r.modes.any { it.isUpi } }
+
+  val funding: Funding
+    get() = if (kind == CardKind.CREDIT) Funding.RUPAY_CREDIT else Funding.BANK_ACCOUNT
 
   /** True when this card earns nothing at a shop in [category] paid to [mcc] (4 digits, or null if unknown). */
   fun excludesShop(category: Category?, mcc: String?): Boolean =

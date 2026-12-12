@@ -14,6 +14,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.rules.PayApp
+import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletFacets
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletQuery
 import kotlin.time.Clock
 import kotlinx.collections.immutable.ImmutableList
@@ -44,6 +45,8 @@ data class WalletUiState(
   /** Catalogue cards not owned (no version of the group either), after search, filters and sort. */
   val cards: ImmutableList<CardProduct> = persistentListOf(),
   val apps: ImmutableList<PayApp> = persistentListOf(),
+  /** Live shopping-app faceted counts for every filter dimension. */
+  val facets: WalletFacets = WalletFacets(),
   /** Spend on each owned card this card year, logged plus entered. */
   val yearSpend: ImmutableMap<String, Double> = persistentMapOf(),
 )
@@ -124,6 +127,7 @@ class WalletViewModel(
           .orEmpty()
           .toImmutableList(),
       apps = c?.let { q.apps(it.apps, w, ids) }.orEmpty().toImmutableList(),
+      facets = c?.let { WalletFacets.compute(it, w, ids, q) } ?: WalletFacets(),
       yearSpend = Milestones.yearSpend(w.cards, payments, Clock.System.now().toEpochMilliseconds()).toImmutableMap(),
     )
   }

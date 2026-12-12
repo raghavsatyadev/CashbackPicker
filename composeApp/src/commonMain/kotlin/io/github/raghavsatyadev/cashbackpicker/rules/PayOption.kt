@@ -52,7 +52,9 @@ data class PayOption(
   /** For the card art: issuer name and the catalogue colour, when this pays by card. */
   val cardIssuer: String? = null,
   val cardArtColor: String? = null,
+  val cardArtAccentColor: String? = null,
   val cardNetwork: String? = null,
+  val cardPortrait: Boolean = false,
   /** True when the reward is points valued in rupees, shown with "≈". */
   val approx: Boolean = false,
 )

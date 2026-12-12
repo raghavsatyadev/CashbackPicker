@@ -1,15 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <!-- Cards the user builds when the catalogue doesn't list theirs -->
-  <string name="custom_add_title">Card not listed?</string>
-  <string name="custom_add_body">Add it yourself with the reward from your card's terms. It's ranked like every other card, and you can add as many as you have.</string>
-  <string name="custom_add_button">Add your card</string>
-  <string name="custom_new_title">Add your card</string>
-  <string name="custom_edit_title">Edit your card</string>
-  <string name="custom_edit">Edit card</string>
+  <string name="custom_add_title">Card or account not listed?</string>
+  <string name="custom_add_body">Add any credit card, debit card, or bank account with its reward rules. It's ranked like every other item in your wallet.</string>
+  <string name="custom_add_button">Add card or account</string>
+  <string name="custom_new_title">Add card or account</string>
+  <string name="custom_edit_title">Edit card or account</string>
+  <string name="custom_edit">Edit</string>
   <string name="custom_badge">Added by you</string>
-  <string name="custom_rupay_hint">Supports RuPay, Visa, Mastercard, Amex and Diners Club. Only RuPay cards pay on UPI; other networks are ranked as direct card payments.</string>
-  <string name="custom_name">Card name</string>
+  <string name="custom_rupay_hint">Supports Credit cards, Debit cards, and Bank accounts across RuPay, Visa, Mastercard, Amex and Diners Club.</string>
+  <string name="custom_kind">Type</string>
+  <string name="custom_kind_credit">Credit card</string>
+  <string name="custom_kind_debit">Debit card</string>
+  <string name="custom_kind_bank">Bank account</string>
+  <string name="custom_form">Card form</string>
+  <string name="custom_form_physical">Physical card</string>
+  <string name="custom_form_virtual">Online-only (Virtual)</string>
+  <string name="custom_orientation">Card orientation</string>
+  <string name="custom_orientation_landscape">Horizontal</string>
+  <string name="custom_orientation_portrait">Vertical</string>
+  <string name="custom_name">Name</string>
   <string name="custom_bank">Bank</string>
   <string name="custom_network">Network</string>
   <string name="custom_rate">Base reward</string>

@@ -36,6 +36,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.badge_bank_account
+import io.github.raghavsatyadev.cashbackpicker.resources.badge_debit_card
+import io.github.raghavsatyadev.cashbackpicker.resources.badge_online_only
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_badge
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_open
@@ -58,6 +61,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_statement_day
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_unverified
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_use_item
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_verified
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
@@ -87,8 +91,11 @@ internal fun CardRow(
   variants: @Composable () -> Unit = {},
 ) {
   val (headline, baseExtra) = cardRateParts(card, spent)
-  val badge = if (card.custom) stringResource(Res.string.custom_badge) else null
-  val stageSubtitle = listOfNotNull(card.issuer, badge, baseExtra).joinToString(" · ")
+  val customBadge = if (card.custom) stringResource(Res.string.custom_badge) else null
+  val kindBadge = cardKindOrFormLabel(card)
+  val stageSubtitle =
+    listOfNotNull(card.issuer, card.provider?.takeIf { !it.equals(card.issuer, true) }, kindBadge, customBadge, baseExtra)
+      .joinToString(" · ")
   WalletCardTile(
     card = card,
     title = title,
@@ -114,21 +121,34 @@ internal fun CardRow(
     if (card.milestones.isNotEmpty() || card.upiRules.any { it.tiers.isNotEmpty() }) {
       CardProgressPanel(Fees.apply(card, owned), owned, spent, onEvent)
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      AmountField(Res.string.wallet_statement_day, owned.statementDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
-        onEvent(WalletEvent.StatementDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
+    if (card.kind == CardKind.CREDIT) {
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        AmountField(Res.string.wallet_statement_day, owned.statementDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
+          onEvent(WalletEvent.StatementDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
+        }
+        AmountField(Res.string.wallet_due_day, owned.dueDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
+          onEvent(WalletEvent.DueDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
+        }
       }
-      AmountField(Res.string.wallet_due_day, owned.dueDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
-        onEvent(WalletEvent.DueDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
-      }
-    }
-    if (card.upiRules.any { it.monthlyCapPercentOfLimit != null }) {
-      AmountField(Res.string.wallet_credit_limit, owned.creditLimit, supporting = Res.string.wallet_credit_limit_hint) {
-        onEvent(WalletEvent.CreditLimit(card.id, it))
+      if (card.upiRules.any { it.monthlyCapPercentOfLimit != null }) {
+        AmountField(Res.string.wallet_credit_limit, owned.creditLimit, supporting = Res.string.wallet_credit_limit_hint) {
+          onEvent(WalletEvent.CreditLimit(card.id, it))
+        }
       }
     }
   }
 }
+
+@Composable
+internal fun cardKindOrFormLabel(card: CardProduct): String? =
+  when {
+    card.kind == CardKind.BANK_ACCOUNT -> stringResource(Res.string.badge_bank_account)
+    card.kind == CardKind.DEBIT && card.virtualOnly ->
+      "${stringResource(Res.string.badge_debit_card)} · ${stringResource(Res.string.badge_online_only)}"
+    card.kind == CardKind.DEBIT -> stringResource(Res.string.badge_debit_card)
+    card.virtualOnly -> stringResource(Res.string.badge_online_only)
+    else -> null
+  }
 
 /**
  * Splits a card's rate into a punchy marigold headline pill (`"Up to 5%"` or `"2% on UPI"`) and an

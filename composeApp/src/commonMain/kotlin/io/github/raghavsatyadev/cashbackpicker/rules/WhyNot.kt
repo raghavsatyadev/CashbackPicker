@@ -69,8 +69,8 @@ object WhyNot {
   ): WhyNotItem {
     fun item(reason: LossReason, min: Double? = null) =
       WhyNotItem(card.name, reason, cardId = card.id, category = input.category, minAmount = min)
-    if (!isShop) return item(LossReason.PERSON_NO_CREDIT)
-    if (card.excludesShop(input.category, input.mcc)) return item(LossReason.EXCLUDED_CATEGORY)
+    if (!isShop && card.kind == CardKind.CREDIT) return item(LossReason.PERSON_NO_CREDIT)
+    if (isShop && card.excludesShop(input.category, input.mcc)) return item(LossReason.EXCLUDED_CATEGORY)
     val top = mine.firstOrNull()
     if (top == null) {
       val min = input.amount?.let { amt -> card.upiRules.mapNotNull { it.minAmount }.filter { amt < it }.minOrNull() }
@@ -79,7 +79,7 @@ object WhyNot {
         card.upiRules.isEmpty() && (userRate == null || userRate <= 0.0) -> item(LossReason.NO_UPI_RATE)
         card.upiRules.isNotEmpty() &&
           card.supportsUpi &&
-          card.upiRules.filter { r -> r.modes.any { it != PayMode.CARD } }.flatMap { it.viaApps }.let { ids ->
+          card.upiRules.filter { r -> r.modes.any { it.isUpi } }.flatMap { it.viaApps }.let { ids ->
             ids.isNotEmpty() && ids.all { input.catalog.app(it)?.acceptsRupayCredit == false }
           } -> item(LossReason.APP_NO_CREDIT)
         else -> item(LossReason.NO_UPI_RATE)

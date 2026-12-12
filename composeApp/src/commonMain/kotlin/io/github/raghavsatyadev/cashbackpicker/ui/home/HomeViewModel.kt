@@ -36,6 +36,8 @@ data class CardChoice(
   val network: String,
   val artColor: String?,
   val last4: String?,
+  val artAccentColor: String? = null,
+  val portrait: Boolean = false,
 )
 
 @Immutable
@@ -92,7 +94,9 @@ class HomeViewModel(
           cards =
             wallet.cards
               .mapNotNull { owned ->
-                catalog.card(owned.cardId)?.let { CardChoice(it.id, it.name, it.issuer, it.network, it.artColor, owned.last4) }
+                catalog.card(owned.cardId)?.let {
+                  CardChoice(it.id, it.name, it.issuer, it.network, it.artColor, owned.last4, it.artAccentColor, it.portrait)
+                }
               }
               .toImmutableList(),
           catalogDiff = diff,

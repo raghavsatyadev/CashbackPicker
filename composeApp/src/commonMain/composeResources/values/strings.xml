@@ -37,6 +37,8 @@
   <string name="recommend_skipped">%1$s excludes %2$s, so it earns nothing here.</string>
   <string name="recommend_other_options">Other ways</string>
   <string name="recommend_pay_any">Pay without a reward</string>
+  <string name="recommend_channel_instore">In-store / QR</string>
+  <string name="recommend_channel_online">Online checkout</string>
 
   <!-- Option card -->
   <string name="option_best">Best pick</string>
@@ -47,6 +49,8 @@
   <string name="option_mode_handoff">We open %1$s with the payment filled in</string>
   <string name="option_mode_scan">Open %1$s and scan the QR there</string>
   <string name="option_mode_card">Pay directly by card (tap, swipe or online)</string>
+  <string name="option_mode_card_pos">Tap or swipe physical card at POS</string>
+  <string name="option_mode_card_online">Pay online by entering card details</string>
   <string name="option_mode_card_app">Pay by card inside %1$s</string>
   <string name="option_pay_in">Pay in %1$s</string>
   <string name="option_pay_card">Log card payment</string>
@@ -54,6 +58,8 @@
   <string name="option_info">About this reward</string>
   <string name="option_chip_scan">%1$s (scan in app)</string>
   <string name="option_chip_card">Card (tap / online)</string>
+  <string name="option_chip_card_pos">Physical card (POS)</string>
+  <string name="option_chip_card_online">Online card</string>
   <string name="option_chip_card_app">%1$s (by card)</string>
   <string name="option_chip_not_installed">%1$s (not installed)</string>
   <string name="other_bank_account">Bank account</string>
@@ -144,6 +150,27 @@
   <string name="filter_installed">Installed</string>
   <string name="filter_verified">Verified</string>
   <string name="filter_mine">Mine</string>
+  <string name="filter_button">Filters</string>
+  <string name="filter_button_count">Filters (%1$d)</string>
+  <string name="filter_sheet_title">Filters &amp; sort</string>
+  <string name="filter_clear_all">Clear all</string>
+  <string name="filter_show_results">Show %1$d results</string>
+  <string name="filter_tab_sort">Sort by</string>
+  <string name="filter_tab_type">Type</string>
+  <string name="filter_tab_form">Card form</string>
+  <string name="filter_tab_bank">Bank</string>
+  <string name="filter_tab_provider">Provider</string>
+  <string name="filter_tab_network">Network</string>
+  <string name="filter_tab_features">Features</string>
+  <string name="filter_search_banks">Filter banks</string>
+  <string name="filter_search_providers">Filter providers</string>
+  <string name="filter_kind_credit">Credit cards</string>
+  <string name="filter_kind_debit">Debit cards</string>
+  <string name="filter_kind_bank">Bank accounts</string>
+  <string name="filter_form_physical">Physical card</string>
+  <string name="filter_form_online">Online-only (Virtual)</string>
+  <string name="filter_upi_capable">UPI QR eligible</string>
+  <string name="filter_ltf">Lifetime free</string>
   <string name="sort_best">Best</string>
   <string name="sort_rate">Rate</string>
   <string name="sort_app">App</string>

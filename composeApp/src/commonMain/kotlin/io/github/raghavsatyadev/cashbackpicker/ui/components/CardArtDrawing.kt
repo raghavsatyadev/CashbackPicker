@@ -31,17 +31,17 @@ import kotlin.math.min
 /** Drawn parts of a card face: the EMV chip with contactless wave, the guilloche contours, and the sheen. */
 
 @Composable
-internal fun EmvChipAndWave(compact: Boolean, wave: Boolean, ink: Color) {
-  val chipW = if (compact) 19.dp else 34.dp
-  val chipH = if (compact) 14.dp else 25.dp
-  val waveSize = if (compact) 12.dp else 18.dp
+internal fun EmvChipAndWave(compact: Boolean, wave: Boolean, ink: Color, vertical: Boolean = false) {
+  val chipW = if (vertical) (if (compact) 13.dp else 23.dp) else (if (compact) 19.dp else 34.dp)
+  val chipH = if (vertical) (if (compact) 18.dp else 32.dp) else (if (compact) 14.dp else 25.dp)
+  val waveSize = if (compact) 11.dp else 17.dp
   Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp),
   ) {
     Spacer(
       Modifier.size(width = chipW, height = chipH).drawWithCache {
-        val r = size.height * 0.22f
+        val r = min(size.width, size.height) * 0.22f
         val cornerRadius = CornerRadius(r, r)
         val goldBrush =
           Brush.linearGradient(
@@ -50,7 +50,7 @@ internal fun EmvChipAndWave(compact: Boolean, wave: Boolean, ink: Color) {
             end = Offset(size.width, size.height),
           )
         val etch = ChipEtch.copy(alpha = 0.42f)
-        val lineW = (size.height * 0.055f).coerceAtLeast(0.8f)
+        val lineW = (min(size.width, size.height) * 0.055f).coerceAtLeast(0.8f)
         val stroke = Stroke(width = lineW)
         val x1 = size.width * 0.34f
         val x2 = size.width * 0.66f
@@ -59,13 +59,23 @@ internal fun EmvChipAndWave(compact: Boolean, wave: Boolean, ink: Color) {
         onDrawBehind {
           drawRoundRect(brush = goldBrush, cornerRadius = cornerRadius)
           drawRoundRect(color = etch, cornerRadius = cornerRadius, style = stroke)
-          // Classic EMV contact pad grid
-          drawLine(etch, Offset(x1, 0f), Offset(x1, size.height), lineW)
-          drawLine(etch, Offset(x2, 0f), Offset(x2, size.height), lineW)
-          drawLine(etch, Offset(0f, y1), Offset(x1, y1), lineW)
-          drawLine(etch, Offset(x2, y1), Offset(size.width, y1), lineW)
-          drawLine(etch, Offset(0f, y2), Offset(x1, y2), lineW)
-          drawLine(etch, Offset(x2, y2), Offset(size.width, y2), lineW)
+          if (vertical) {
+            // Rotated EMV pad grid for vertical (portrait) cards
+            drawLine(etch, Offset(0f, y1), Offset(size.width, y1), lineW)
+            drawLine(etch, Offset(0f, y2), Offset(size.width, y2), lineW)
+            drawLine(etch, Offset(x1, 0f), Offset(x1, y1), lineW)
+            drawLine(etch, Offset(x1, y2), Offset(x1, size.height), lineW)
+            drawLine(etch, Offset(x2, 0f), Offset(x2, y1), lineW)
+            drawLine(etch, Offset(x2, y2), Offset(x2, size.height), lineW)
+          } else {
+            // Classic horizontal EMV contact pad grid
+            drawLine(etch, Offset(x1, 0f), Offset(x1, size.height), lineW)
+            drawLine(etch, Offset(x2, 0f), Offset(x2, size.height), lineW)
+            drawLine(etch, Offset(0f, y1), Offset(x1, y1), lineW)
+            drawLine(etch, Offset(x2, y1), Offset(size.width, y1), lineW)
+            drawLine(etch, Offset(0f, y2), Offset(x1, y2), lineW)
+            drawLine(etch, Offset(x2, y2), Offset(size.width, y2), lineW)
+          }
         }
       }
     )
@@ -132,6 +142,68 @@ private val ChipGoldDeep = Color(0xFFB88930)
 private val ChipEtch = Color(0xFF593E0A)
 private val ChipGoldColors = listOf(ChipGoldLight, ChipGoldMid, ChipGoldDeep, ChipGoldLight)
 private val SheenColors = listOf(Color.Transparent, Color(0xFFF3F3F7).copy(alpha = 0.22f), Color.Transparent)
+
+/** Diagonal intersecting luminous prism beams on dual-tone vertical cards (e.g. HSBC Live+). */
+internal fun DrawScope.drawPrismFacetRays(ink: Color) {
+  val beamAStart = Offset(0f, size.height * 0.36f)
+  val beamAEnd = Offset(size.width * 0.46f, size.height)
+  val beamBStart = Offset(0f, size.height * 0.72f)
+  val beamBEnd = Offset(size.width, size.height * 0.50f)
+  val glowW = (size.width * 0.09f).coerceAtLeast(4f)
+  val coreW = (size.width * 0.022f).coerceAtLeast(1.2f)
+  drawLine(ink.copy(alpha = 0.16f), beamAStart, beamAEnd, strokeWidth = glowW, cap = StrokeCap.Round)
+  drawLine(ink.copy(alpha = 0.48f), beamAStart, beamAEnd, strokeWidth = coreW, cap = StrokeCap.Round)
+  drawLine(ink.copy(alpha = 0.14f), beamBStart, beamBEnd, strokeWidth = glowW, cap = StrokeCap.Round)
+  drawLine(ink.copy(alpha = 0.42f), beamBStart, beamBEnd, strokeWidth = coreW, cap = StrokeCap.Round)
+}
+
+/** True for credit/debit card networks that carry a physical EMV contact chip; false for bank accounts. */
+internal fun networkHasEmvChip(network: String): Boolean =
+  listOf("rupay", "visa", "mastercard", "amex", "american express", "diners").any {
+    network.contains(it, ignoreCase = true)
+  }
+
+/** Formats multi-network strings ("Visa / Mastercard / RuPay") onto one crisp badge that never wraps. */
+internal fun compactNetworkLabel(network: String, size: CardArtSize, portrait: Boolean): String {
+  val parts =
+    network
+      .split('/', ',', '+')
+      .map { it.trim() }
+      .filter { it.isNotEmpty() }
+      .map { raw ->
+        when {
+          raw.equals("Mastercard", ignoreCase = true) -> if (size == CardArtSize.L && !portrait) "Mastercard" else "MC"
+          raw.startsWith("Diners", ignoreCase = true) -> "Diners"
+          raw.equals("American Express", ignoreCase = true) -> "Amex"
+          else -> raw
+        }
+      }
+  if (parts.isEmpty()) return network
+  if (parts.size == 1) return parts[0]
+  return when {
+    size == CardArtSize.S || (portrait && size != CardArtSize.L) -> "${parts[0]} +${parts.size - 1}"
+    size == CardArtSize.M && parts.size == 2 -> "${parts[0]} · ${parts[1]}"
+    size == CardArtSize.M -> "${parts[0]} +${parts.size - 1}"
+    parts.size <= 3 -> parts.joinToString(" · ")
+    else -> "${parts[0]} · ${parts[1]} +${parts.size - 2}"
+  }
+}
+
+/** Strips issuer prefix and "credit/debit card" suffix so mid-card labels ("Live+", "Atlas") read cleanly. */
+internal fun shortCardTitle(name: String, issuer: String): String {
+  val shortBank = shortIssuer(issuer)
+  var cleaned =
+    name
+      .replace(Regex("(?i)\\b(credit|debit)\\s+card\\b"), "")
+      .replace(Regex("(?i)\\bbank\\b"), "")
+      .trim()
+  if (cleaned.startsWith(issuer, ignoreCase = true)) {
+    cleaned = cleaned.drop(issuer.length).trim()
+  } else if (cleaned.startsWith(shortBank, ignoreCase = true)) {
+    cleaned = cleaned.drop(shortBank.length).trim()
+  }
+  return cleaned.trim('-', '·', ' ').ifEmpty { shortBank }
+}
 
 /** "Axis Bank" -> "Axis", "Bank of Baroda (BOBCARD)" -> "BoB". */
 internal fun shortIssuer(issuer: String): String {

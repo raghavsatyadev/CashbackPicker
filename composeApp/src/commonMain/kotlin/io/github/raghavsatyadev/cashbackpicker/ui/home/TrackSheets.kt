@@ -370,7 +370,17 @@ private fun CardPickItem(card: CardChoice, selected: Boolean, onPick: () -> Unit
       },
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    CardArt(card.name, card.issuer, card.network, card.artColor, size = CardArtSize.M, last4 = card.last4, cardId = card.id)
+    CardArt(
+      card.name,
+      card.issuer,
+      card.network,
+      card.artColor,
+      artAccentColor = card.artAccentColor,
+      portrait = card.portrait,
+      size = CardArtSize.M,
+      last4 = card.last4,
+      cardId = card.id,
+    )
     Text(
       card.name,
       style = MaterialTheme.typography.labelMedium,

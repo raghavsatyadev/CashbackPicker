@@ -27,6 +27,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_open_in_new
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_card
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_card_app
+import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_card_online
+import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_card_pos
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_not_installed
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_scan
 import io.github.raghavsatyadev.cashbackpicker.resources.option_rate
@@ -100,6 +102,8 @@ fun CardGroupCard(
           issuer = first.cardIssuer ?: first.appName ?: "UPI",
           network = first.cardNetwork ?: if (cardName == null) "UPI" else "RuPay",
           artColor = first.cardArtColor,
+          artAccentColor = first.cardArtAccentColor,
+          portrait = first.cardPortrait,
           size = CardArtSize.S,
           cardId = first.cardId.takeIf { cardName != null },
         )
@@ -160,10 +164,12 @@ fun CardGroupCard(
 @Composable
 private fun PayOption.chipLabel(): String =
   when {
+    mode == PayMode.CARD_POS && appName == null -> stringResource(Res.string.option_chip_card_pos)
+    mode == PayMode.CARD_ONLINE && appName == null -> stringResource(Res.string.option_chip_card_online)
     mode == PayMode.CARD && appName == null -> stringResource(Res.string.option_chip_card)
     OptionWarning.NOT_INSTALLED in warnings ->
       stringResource(Res.string.option_chip_not_installed, appLabel())
-    mode == PayMode.CARD && appName != null ->
+    mode.isCard && appName != null ->
       stringResource(Res.string.option_chip_card_app, appName)
     mode == PayMode.SCAN -> stringResource(Res.string.option_chip_scan, appLabel())
     else -> appLabel()

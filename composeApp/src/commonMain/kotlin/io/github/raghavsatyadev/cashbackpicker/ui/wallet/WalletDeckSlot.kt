@@ -48,6 +48,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_view_details
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CARD_ASPECT
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages
+import io.github.raghavsatyadev.cashbackpicker.ui.components.PORTRAIT_CARD_ASPECT
 import io.github.raghavsatyadev.cashbackpicker.ui.components.cardPress
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
@@ -93,6 +95,7 @@ private val DeckPillBlock = 8.dp + 48.dp
 internal class DeckGeometry(
   val left: Float,
   val cardWidth: Float,
+  val portraitWidth: Float,
   val cardHeight: Float,
   val topPad: Float,
   val pitch: Float,
@@ -135,16 +138,20 @@ internal fun Density.deckGeometry(
   viewport: Float,
   count: Int,
   dockTotal: Float,
+  hasPortrait: Boolean = false,
 ): DeckGeometry {
   val cardWidth = min(maxWidth - 32.dp.toPx(), 420.dp.toPx()).coerceAtLeast(1f)
-  val cardHeight = cardWidth / CARD_ASPECT
+  val landscapeHeight = cardWidth / CARD_ASPECT
+  val portraitWidth = min(cardWidth * 0.48f, 176.dp.toPx()).coerceAtLeast(1f)
+  val portraitHeight = portraitWidth / PORTRAIT_CARD_ASPECT
+  val cardHeight = if (hasPortrait) max(landscapeHeight, portraitHeight) else landscapeHeight
   val topPad = 12.dp.toPx()
   val pill = DeckPillBlock.toPx()
   val pitch = cardHeight + pill + 16.dp.toPx()
   val peek = 12.dp.toPx()
   val stackTop =
     max(
-      viewport - dockTotal - STACK_FRONT_SHOWN * cardHeight,
+      viewport - dockTotal - STACK_FRONT_SHOWN * landscapeHeight,
       topPad + cardHeight + pill + 24.dp.toPx() + 2 * peek,
     )
   val unfold = if (count > 1) 0.75f * pitch else 0f
@@ -152,6 +159,7 @@ internal fun Density.deckGeometry(
   return DeckGeometry(
     left = (maxWidth - cardWidth) / 2f,
     cardWidth = cardWidth,
+    portraitWidth = portraitWidth,
     cardHeight = cardHeight,
     topPad = topPad,
     pitch = pitch,
@@ -191,7 +199,11 @@ internal fun DeckSlot(
   val spec = AppMotion.spatial<Float>()
   val rankAnim = remember { Animatable(rank.toFloat()) }
   LaunchedEffect(rank) { rankAnim.animateTo(rank.toFloat(), spec) }
-  val widthDp = with(LocalDensity.current) { geometry.cardWidth.toDp() }
+  val localDensity = LocalDensity.current
+  val isPortraitSlot = card.portrait && CardImages.forId(card.id) == null
+  val widthDp = with(localDensity) { geometry.cardWidth.toDp() }
+  val slotCardWidthDp =
+    with(localDensity) { (if (isPortraitSlot) geometry.portraitWidth else geometry.cardWidth).toDp() }
   val position = stringResource(Res.string.wallet_deck_position, rank + 1, count)
   val interaction = remember { MutableInteractionSource() }
   Column(
@@ -224,7 +236,7 @@ internal fun DeckSlot(
   ) {
     Box(
       cardModifier
-        .fillMaxWidth()
+        .width(slotCardWidthDp)
         .sharedContainer(cardContainerKey(card.id), corner = DeckCardCorner)
         .then(
           if (interactive) {
@@ -254,6 +266,8 @@ internal fun DeckSlot(
         issuer = card.issuer,
         network = card.network,
         artColor = card.artColor,
+        artAccentColor = card.artAccentColor,
+        portrait = card.portrait,
         modifier = Modifier.fillMaxWidth().sharedCardArt(card.id, corner = DeckCardCorner),
         size = CardArtSize.L,
         sheen = rank == 0,

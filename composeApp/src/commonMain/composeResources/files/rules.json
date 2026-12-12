@@ -1,5 +1,5 @@
 {
-  "version": 13,
+  "version": 14,
   "updatedOn": "2026-12-12",
   "cards": [
     {
@@ -67,7 +67,9 @@
       "pointValueRupees": 0.25,
       "pointProgramme": "Kiwis",
       "group": "kiwi",
-      "variant": "Standard"
+      "variant": "Standard",
+      "virtualOnly": true,
+      "provider": "Kiwi"
     },
     {
       "id": "axis_supermoney_rupay",
@@ -120,7 +122,8 @@
         "url": "https://www.axis.bank.in/docs/default-source/default-document-library/credit-cards/axis-bank-supermoney-rupay-credit-card.pdf",
         "checkedOn": "2026-11-28",
         "verified": true
-      }
+      },
+      "provider": "super.money"
     },
     {
       "id": "tata_neu_plus_rupay",
@@ -182,7 +185,8 @@
       "pointValueRupees": 1,
       "pointProgramme": "Tata NeuCoins",
       "group": "tata_neu_hdfc",
-      "variant": "Plus"
+      "variant": "Plus",
+      "provider": "Tata Neu"
     },
     {
       "id": "tata_neu_infinity",
@@ -246,7 +250,8 @@
       "pointValueRupees": 1,
       "pointProgramme": "Tata NeuCoins",
       "group": "tata_neu_hdfc",
-      "variant": "Infinity"
+      "variant": "Infinity",
+      "provider": "Tata Neu"
     },
     {
       "id": "kiwi_neon_rupay",
@@ -326,7 +331,9 @@
       },
       "annualFee": 999,
       "group": "kiwi",
-      "variant": "Neon membership"
+      "variant": "Neon membership",
+      "virtualOnly": true,
+      "provider": "Kiwi"
     },
     {
       "id": "idfc_power_plus_rupay",
@@ -391,7 +398,8 @@
       "pointValueRupees": 0.25,
       "pointProgramme": "IDFC FIRST Rewards",
       "group": "idfc_hpcl_power",
-      "variant": "Power+"
+      "variant": "Power+",
+      "provider": "HPCL"
     },
     {
       "id": "bob_eterna_rupay",
@@ -580,7 +588,8 @@
         }
       ],
       "pointValueRupees": 0.25,
-      "pointProgramme": "HDFC CashPoints"
+      "pointProgramme": "HDFC CashPoints",
+      "virtualOnly": true
     },
     {
       "id": "phonepe_hdfc_uno",
@@ -649,7 +658,8 @@
       "pointValueRupees": 1,
       "pointProgramme": "HDFC Reward Points",
       "group": "phonepe_hdfc",
-      "variant": "Uno"
+      "variant": "Uno",
+      "provider": "PhonePe"
     },
     {
       "id": "phonepe_hdfc_ultimo",
@@ -718,7 +728,8 @@
       "pointValueRupees": 1,
       "pointProgramme": "HDFC Reward Points",
       "group": "phonepe_hdfc",
-      "variant": "Ultimo"
+      "variant": "Ultimo",
+      "provider": "PhonePe"
     },
     {
       "id": "gpay_flex_axis",
@@ -758,7 +769,9 @@
         "verified": true
       },
       "pointValueRupees": 1,
-      "pointProgramme": "Google Pay Stars"
+      "pointProgramme": "Google Pay Stars",
+      "virtualOnly": true,
+      "provider": "Google Pay"
     },
     {
       "id": "scapia_federal_rupay",
@@ -787,7 +800,8 @@
         "verified": false
       },
       "pointValueRupees": 0.2,
-      "pointProgramme": "Scapia coins"
+      "pointProgramme": "Scapia coins",
+      "provider": "Scapia"
     },
     {
       "id": "jupiter_edge_plus_csb",
@@ -820,7 +834,8 @@
         "verified": false
       },
       "pointValueRupees": 0.2,
-      "pointProgramme": "Jupiter Jewels"
+      "pointProgramme": "Jupiter Jewels",
+      "provider": "Jupiter"
     },
     {
       "id": "icici_coral_rupay",
@@ -923,7 +938,8 @@
       },
       "annualFee": 199,
       "pointValueRupees": 0.25,
-      "pointProgramme": "IDFC FIRST Rewards"
+      "pointProgramme": "IDFC FIRST Rewards",
+      "virtualOnly": true
     },
     {
       "id": "sbi_simplysave_upi_rupay",
@@ -995,7 +1011,8 @@
         }
       ],
       "pointValueRupees": 0.25,
-      "pointProgramme": "SBI Card Reward Points"
+      "pointProgramme": "SBI Card Reward Points",
+      "virtualOnly": true
     },
     {
       "id": "phonepe_sbi_purple",
@@ -1046,7 +1063,8 @@
       "pointValueRupees": 1,
       "pointProgramme": "SBI Card Reward Points",
       "group": "phonepe_sbi",
-      "variant": "PURPLE"
+      "variant": "PURPLE",
+      "provider": "PhonePe"
     },
     {
       "id": "phonepe_sbi_select_black",
@@ -1097,14 +1115,15 @@
       "pointValueRupees": 1,
       "pointProgramme": "SBI Card Reward Points",
       "group": "phonepe_sbi",
-      "variant": "SELECT BLACK"
+      "variant": "SELECT BLACK",
+      "provider": "PhonePe"
     },
     {
       "id": "hsbc_live_plus_visa",
       "name": "HSBC Live+ credit card",
       "issuer": "HSBC",
       "network": "Visa",
-      "artColor": "#1E1F26",
+      "artColor": "#C41E48",
       "capPeriod": "MONTH",
       "annualFee": 999,
       "milestones": [
@@ -1139,7 +1158,8 @@
         {
           "ratePercent": 10,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -1158,7 +1178,8 @@
         {
           "ratePercent": 1.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "note": "1.5% unlimited cashback on all other eligible domestic retail card spends. Fuel, rent, wallet loads, insurance, education and EMI earn nothing.",
           "source": {
@@ -1172,14 +1193,16 @@
         "url": "https://www.hsbc.bank.in/credit-cards/products/live-plus/",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "artAccentColor": "#1B3A6B",
+      "portrait": true
     },
     {
       "id": "hsbc_rupay_cashback",
       "name": "HSBC RuPay Cashback credit card",
       "issuer": "HSBC",
       "network": "RuPay",
-      "artColor": "#8C1D24",
+      "artColor": "#9E1B32",
       "capPeriod": "MONTH",
       "annualFee": 499,
       "milestones": [
@@ -1206,7 +1229,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -1226,7 +1250,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "monthlyCap": 400,
           "capGroup": "hsbc_rupay_cb",
@@ -1242,7 +1267,9 @@
         "url": "https://www.hsbc.bank.in/credit-cards/products/rupay-cashback-credit-card/",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "artAccentColor": "#1D2432",
+      "portrait": true
     },
     {
       "id": "hsbc_travelone_mc",
@@ -1278,7 +1305,8 @@
         {
           "ratePercent": 4,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -1294,7 +1322,8 @@
         {
           "ratePercent": 2,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 Reward Points per ₹100 on all other eligible card spends.",
@@ -1309,7 +1338,8 @@
         "url": "https://www.hsbc.bank.in/credit-cards/products/travelone/",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "portrait": true
     },
     {
       "id": "hsbc_visa_platinum",
@@ -1334,7 +1364,8 @@
         {
           "ratePercent": 0.3333,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "tiers": [
@@ -1355,7 +1386,8 @@
         "url": "https://www.hsbc.bank.in/credit-cards/products/visa-platinum/",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "portrait": true
     },
     {
       "id": "hsbc_premier_mc",
@@ -1376,7 +1408,8 @@
         {
           "ratePercent": 3,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "3 Reward Points per ₹100 across eligible spends (1 point = ₹1 on HSBC Travel with Points, Apple Imagine/Unicorn and 1:1 airline/hotel partners). ₹20,000 annual renewal fee is waived while HSBC Premier status is maintained. Utilities, insurance, government, education and wallet loads share a ₹1 lakh/month spend cap.",
@@ -1391,7 +1424,8 @@
         "url": "https://www.hsbc.bank.in/credit-cards/products/premier/",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "portrait": true
     },
     {
       "id": "hdfc_millennia",
@@ -1421,7 +1455,7 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -1441,7 +1475,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "monthlyCap": 1000,
@@ -1489,7 +1524,7 @@
         {
           "ratePercent": 10,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -1506,7 +1541,7 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -1525,7 +1560,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "monthlyCap": 500,
           "note": "1% statement cashback on offline POS and other eligible spends, up to ₹500 per billing cycle.",
@@ -1540,6 +1576,98 @@
         "url": "https://www.hdfc.bank.in/credit-cards/swiggy-hdfc-bank-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
+      },
+      "provider": "Swiggy",
+      "group": "swiggy_hdfc",
+      "variant": "Standard"
+    },
+    {
+      "id": "swiggy_hdfc_blck",
+      "name": "Swiggy BLCK HDFC Bank credit card",
+      "issuer": "HDFC Bank",
+      "network": "Mastercard / Visa",
+      "provider": "Swiggy",
+      "group": "swiggy_hdfc",
+      "variant": "BLCK",
+      "artColor": "#16161C",
+      "artAccentColor": "#D85A18",
+      "capPeriod": "STATEMENT_CYCLE",
+      "annualFee": 1000,
+      "milestones": [
+        {
+          "spend": 200000,
+          "kind": "FEE_WAIVER",
+          "note": "₹1,000 renewal fee waived at ₹2 lakh annual spend; includes 3-month Swiggy BLCK membership on activation."
+        }
+      ],
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "FINANCIAL",
+        "GOVERNMENT",
+        "INSURANCE",
+        "EDUCATION",
+        "JEWELLERY",
+        "GAMBLING"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 10,
+          "modes": [
+            "CARD_ONLINE"
+          ],
+          "categories": [
+            "DINING",
+            "GROCERY"
+          ],
+          "minAmount": 249,
+          "monthlyCap": 1500,
+          "note": "10% cashback on Swiggy food delivery, Instamart, Dineout and Genie orders (min ₹249), capped at ₹1,500 per statement cycle.",
+          "source": {
+            "url": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
+            "checkedOn": "2026-12-12",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 5,
+          "modes": [
+            "CARD_ONLINE"
+          ],
+          "categories": [
+            "SHOPPING",
+            "ELECTRONICS",
+            "ENTERTAINMENT",
+            "HEALTH"
+          ],
+          "minAmount": 100,
+          "monthlyCap": 1500,
+          "note": "5% cashback on eligible online shopping MCCs across apparel, electronics, department stores and entertainment (min ₹100), capped at ₹1,500 per statement cycle.",
+          "source": {
+            "url": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
+            "checkedOn": "2026-12-12",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 1,
+          "modes": [
+            "CARD_POS",
+            "CARD_ONLINE"
+          ],
+          "monthlyCap": 1000,
+          "note": "1% cashback on other eligible offline POS and online spends, capped at ₹1,000 per statement cycle.",
+          "source": {
+            "url": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
+            "checkedOn": "2026-12-12",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
+        "checkedOn": "2026-12-12",
+        "verified": true
       }
     },
     {
@@ -1582,7 +1710,8 @@
         {
           "ratePercent": 6.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -1600,7 +1729,8 @@
         {
           "ratePercent": 1.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "5 RP per ₹200 (effective 15 May 2026) on all other eligible retail card spends. Grocery RP capped at 2,000 RP/month.",
@@ -1645,7 +1775,8 @@
         {
           "ratePercent": 3.3333,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "monthlyCap": 200000,
@@ -1691,7 +1822,8 @@
         {
           "ratePercent": 6.6667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING"
@@ -1708,7 +1840,8 @@
         {
           "ratePercent": 3.3333,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "monthlyCap": 75000,
@@ -1754,7 +1887,8 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -1772,7 +1906,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "4 RP per ₹200 (effective 15 May 2026) on other eligible spends. Also gives a ₹1,500 brand voucher per calendar quarter on ₹1.5 lakh quarterly spend.",
@@ -1817,7 +1952,8 @@
         {
           "ratePercent": 2.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -1838,7 +1974,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "2 CashPoints per ₹200 on other retail spends (and UPI on the RuPay variant). ₹500 voucher per quarter on ₹50,000 quarterly spend.",
@@ -1883,7 +2020,8 @@
         {
           "ratePercent": 0.75,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "GROCERY",
@@ -1905,7 +2043,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "1 CashPoint per ₹200 (₹0.15/CP) on other card spends and RuPay UPI.",
@@ -1949,7 +2088,8 @@
         {
           "ratePercent": 4.8,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "FUEL"
@@ -1965,7 +2105,8 @@
         {
           "ratePercent": 4.8,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "GROCERY"
@@ -1982,7 +2123,8 @@
         {
           "ratePercent": 4.8,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES"
@@ -2001,7 +2143,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "1 Fuel Point per ₹150 on all other spends (and non-fuel UPI on the RuPay variant).",
@@ -2016,7 +2159,8 @@
         "url": "https://www.hdfc.bank.in/credit-cards/indianoil-hdfc-bank-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "IndianOil"
     },
     {
       "id": "hdfc_pixel_go_rupay",
@@ -2059,7 +2203,7 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "note": "1% unlimited CashPoints on eligible card spends (5% on SmartBuy up to 500 CP/month).",
           "source": {
@@ -2073,14 +2217,15 @@
         "url": "https://hdfc.bank.in/credit-cards/pixel-go-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "virtualOnly": true
     },
     {
       "id": "hdfc_pixel_play",
       "name": "HDFC Bank PIXEL Play credit card",
       "issuer": "HDFC Bank",
       "network": "Visa / RuPay",
-      "artColor": "#3A2875",
+      "artColor": "#5B2C83",
       "capPeriod": "MONTH",
       "annualFee": 500,
       "pointValueRupees": 1,
@@ -2109,7 +2254,7 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -2130,7 +2275,7 @@
         {
           "ratePercent": 3,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING"
@@ -2148,7 +2293,7 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_ONLINE"
           ],
           "monthlyCap": 15000,
           "note": "1% CashPoints on other card spends and RuPay UPI, capped at 15,000 CP/month.",
@@ -2163,7 +2308,9 @@
         "url": "https://hdfc.bank.in/credit-cards/pixel-play-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "artAccentColor": "#C2185B",
+      "virtualOnly": true
     },
     {
       "id": "marriott_bonvoy_hdfc",
@@ -2208,7 +2355,8 @@
         {
           "ratePercent": 2.6667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -2225,7 +2373,8 @@
         {
           "ratePercent": 1.3333,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -2242,7 +2391,8 @@
         {
           "ratePercent": 0.6667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "2 Marriott Bonvoy Points per ₹150 on all other eligible spends.",
@@ -2257,7 +2407,8 @@
         "url": "https://www.hdfc.bank.in/credit-cards/marriott-bonvoy-hdfc-bank-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "Marriott Bonvoy"
     },
     {
       "id": "irctc_hdfc_rupay",
@@ -2288,7 +2439,8 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -2310,7 +2462,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 (₹1 value on train redemptions) on all other retail spends and RuPay UPI.",
@@ -2325,7 +2478,8 @@
         "url": "https://www.hdfc.bank.in/credit-cards/irctc-hdfc-bank-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "IRCTC"
     },
     {
       "id": "sbi_cashback",
@@ -2365,7 +2519,7 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "monthlyCap": 2000,
           "note": "5% direct statement cashback on eligible online card spends across merchants without partner restriction (capped at ₹2,000 per statement cycle from 1 Apr 2026). Excludes railways (4112), utilities, insurance, fuel, rent, school, jewellery and EMI.",
@@ -2378,7 +2532,7 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS"
           ],
           "monthlyCap": 2000,
           "note": "1% direct statement cashback on offline POS spends, separately capped at ₹2,000 per statement cycle (from 1 Apr 2026).",
@@ -2436,7 +2590,8 @@
         {
           "ratePercent": 2.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -2456,7 +2611,8 @@
         {
           "ratePercent": 1.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "monthlyCap": 2500,
@@ -2508,7 +2664,8 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES"
@@ -2525,7 +2682,8 @@
         {
           "ratePercent": 2.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -2547,7 +2705,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 RP per ₹100 (0.5%) on all other retail spends (and UPI on the RuPay variant). Points redeem as statement cash at 4 RP = ₹1.",
@@ -2616,7 +2775,8 @@
         {
           "ratePercent": 2.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -2635,7 +2795,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 RP per ₹100 on all other eligible retail spends.",
@@ -2683,7 +2844,8 @@
         {
           "ratePercent": 3.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "FUEL"
@@ -2700,7 +2862,8 @@
         {
           "ratePercent": 1.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "GROCERY",
@@ -2720,7 +2883,8 @@
         {
           "ratePercent": 0.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 on other non-fuel retail spends.",
@@ -2735,7 +2899,8 @@
         "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "provider": "BPCL"
     },
     {
       "id": "bpcl_sbi_octane",
@@ -2774,7 +2939,8 @@
         {
           "ratePercent": 6.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "FUEL"
@@ -2791,7 +2957,8 @@
         {
           "ratePercent": 2.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -2813,7 +2980,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 (0.25%) on other retail spends and non-fuel RuPay UPI.",
@@ -2828,7 +2996,8 @@
         "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "provider": "BPCL"
     },
     {
       "id": "irctc_sbi_rupay",
@@ -2853,7 +3022,8 @@
         {
           "ratePercent": 10,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -2873,7 +3043,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 125,
           "note": "1 RP per ₹125 (0.8% rail ticket value) on other non-fuel retail and RuPay UPI spends.",
@@ -2888,7 +3059,8 @@
         "url": "https://www.sbicard.com/en/personal/credit-cards/travel/irctc-sbi-card-on-rupay-platform.page",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "IRCTC"
     },
     {
       "id": "irctc_sbi_premier",
@@ -2920,7 +3092,8 @@
         {
           "ratePercent": 10,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -2938,7 +3111,8 @@
         {
           "ratePercent": 2.4,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -2957,7 +3131,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 125,
           "note": "1 RP per ₹125 (0.8%) on all other retail and RuPay UPI spends.",
@@ -2972,7 +3147,8 @@
         "url": "https://www.sbicard.com/en/personal/credit-cards/travel/irctc-sbi-card-premier.page",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "IRCTC"
     },
     {
       "id": "paytm_sbi",
@@ -3001,7 +3177,8 @@
             "paytm"
           ],
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL",
@@ -3020,7 +3197,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1% cashback on other eligible card spends (and UPI on the RuPay variant).",
@@ -3035,7 +3213,8 @@
         "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/personal/credit-cards/co-branded/paytm/paytm-sbi-card.pdf",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "Paytm"
     },
     {
       "id": "paytm_sbi_select",
@@ -3083,7 +3262,8 @@
             "paytm"
           ],
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL",
@@ -3102,7 +3282,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1% cashback on all other eligible card spends and RuPay UPI.",
@@ -3117,7 +3298,8 @@
         "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/personal/credit-cards/co-branded/paytm/paytm-sbi-card-select.pdf",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "Paytm"
     },
     {
       "id": "sbi_miles",
@@ -3152,7 +3334,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -3170,7 +3353,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "1 Travel Credit per ₹200 on other eligible retail and RuPay UPI spends.",
@@ -3185,7 +3369,8 @@
         "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "portrait": true
     },
     {
       "id": "sbi_miles_prime",
@@ -3220,7 +3405,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -3238,7 +3424,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "2 Travel Credits per ₹200 on other retail and RuPay UPI spends.",
@@ -3253,7 +3440,8 @@
         "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "portrait": true
     },
     {
       "id": "sbi_miles_elite",
@@ -3294,7 +3482,8 @@
         {
           "ratePercent": 1.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -3312,7 +3501,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "2 Travel Credits per ₹200 on all other eligible retail and RuPay UPI spends.",
@@ -3327,7 +3517,8 @@
         "url": "https://www.sbicard.com/en/most-important-terms-and-conditions.page",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "portrait": true
     },
     {
       "id": "reliance_sbi",
@@ -3359,7 +3550,8 @@
         {
           "ratePercent": 1.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -3379,7 +3571,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 on other retail and RuPay UPI spends.",
@@ -3394,7 +3587,8 @@
         "url": "https://www.sbicard.com/en/personal/credit-cards/shopping/reliance-sbi-card-prime.page",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "Reliance"
     },
     {
       "id": "reliance_sbi_prime",
@@ -3426,7 +3620,8 @@
         {
           "ratePercent": 2.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -3444,7 +3639,8 @@
         {
           "ratePercent": 1.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -3465,7 +3661,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 RP per ₹100 (0.5%) on other retail and RuPay UPI spends.",
@@ -3480,7 +3677,8 @@
         "url": "https://www.sbicard.com/en/personal/credit-cards/shopping/reliance-sbi-card-prime.page",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "Reliance"
     },
     {
       "id": "titan_sbi",
@@ -3512,7 +3710,8 @@
         {
           "ratePercent": 7.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING"
@@ -3528,7 +3727,8 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "JEWELLERY"
@@ -3544,7 +3744,8 @@
         {
           "ratePercent": 1.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "6 RP per ₹100 (1.5% at ₹0.25/RP) on non-Titan card retail spends.",
@@ -3592,7 +3793,7 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -3610,7 +3811,7 @@
         {
           "ratePercent": 4,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -3628,7 +3829,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "note": "1% unlimited statement cashback on all other eligible card spends.",
           "source": {
@@ -3642,7 +3844,9 @@
         "url": "https://www.sbicard.com/sbi-card-en/assets/docs/pdf/personal/credit-cards/co-branded/flipkart/flipkart-sbi-card.pdf",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true,
+      "provider": "Flipkart"
     },
     {
       "id": "sbi_pulse",
@@ -3672,7 +3876,8 @@
         {
           "ratePercent": 2.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "HEALTH",
@@ -3690,7 +3895,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 RP per ₹100 on all other eligible card spends.",
@@ -3735,7 +3941,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "4 AURUM Reward Points per ₹100 (1% at ₹0.25/RP) on eligible spends, plus monthly & annual luxury voucher milestones.",
@@ -3775,7 +3982,7 @@
             "amazonpay"
           ],
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -3795,7 +4002,7 @@
             "amazonpay"
           ],
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -3814,7 +4021,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "note": "1% uncapped Amazon Pay balance on all other eligible domestic and international card spends.",
           "source": {
@@ -3828,7 +4036,8 @@
         "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "Amazon Pay"
     },
     {
       "id": "icici_coral_visa",
@@ -3867,7 +4076,8 @@
         {
           "ratePercent": 0.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -3885,7 +4095,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 RP per ₹100 (0.5% at ₹0.25/RP) on domestic retail spends (grocery capped at ₹20,000 spend/month).",
@@ -3937,7 +4148,8 @@
         {
           "ratePercent": 0.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -3955,7 +4167,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 RP per ₹100 (0.5%) on domestic retail spends; 4 RP per ₹100 (1%) on international spends.",
@@ -4007,7 +4220,8 @@
         {
           "ratePercent": 0.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -4025,7 +4239,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 RP per ₹100 (0.5%; 3 RP/₹100 = 0.75% on dual Amex variant) on domestic retail; 4 RP/₹100 (1%) international.",
@@ -4082,7 +4297,8 @@
         {
           "ratePercent": 3,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "6 RP per ₹200 (3% at ₹1/RP on iShop travel, luxury vouchers & 1:1 airmiles; ₹0.40 cash). Up to 6X flights/vouchers (18%) and 12X hotels (36%) via iShop up to 18,000 bonus RP/month. Grocery, utilities and education capped at 1,000 RP/cycle each.",
@@ -4127,7 +4343,8 @@
         {
           "ratePercent": 4,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "FUEL"
@@ -4144,7 +4361,8 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "GROCERY",
@@ -4164,7 +4382,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 RP per ₹100 (0.5%) on other retail spends (and non-fuel UPI on the RuPay variant).",
@@ -4179,7 +4398,8 @@
         "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/hpcl-super-saver-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "HPCL"
     },
     {
       "id": "makemytrip_icici",
@@ -4210,7 +4430,8 @@
         {
           "ratePercent": 3,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -4228,7 +4449,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1% uncapped myCash on all other retail spends, train bookings and companion RuPay UPI payments.",
@@ -4243,7 +4465,8 @@
         "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/makemytrip-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "MakeMyTrip"
     },
     {
       "id": "adani_one_icici_platinum",
@@ -4276,7 +4499,8 @@
         {
           "ratePercent": 3,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -4292,7 +4516,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -4309,7 +4534,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1% uncapped on other domestic retail spends (1.5% international).",
@@ -4324,7 +4550,8 @@
         "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/adani-one-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "Adani One"
     },
     {
       "id": "adani_one_icici_signature",
@@ -4357,7 +4584,8 @@
         {
           "ratePercent": 7,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -4373,7 +4601,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -4390,7 +4619,8 @@
         {
           "ratePercent": 1.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1.5% uncapped on other domestic retail spends (2% international).",
@@ -4405,7 +4635,8 @@
         "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/adani-one-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "Adani One"
     },
     {
       "id": "icici_platinum_chip",
@@ -4427,7 +4658,8 @@
         {
           "ratePercent": 0.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -4444,7 +4676,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 RP per ₹100 (0.5% at ₹0.25/RP) on domestic retail spends; lifetime free.",
@@ -4492,7 +4725,7 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -4510,7 +4743,7 @@
         {
           "ratePercent": 4,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -4526,7 +4759,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "note": "1% unlimited statement cashback on all other eligible card spends.",
           "source": {
@@ -4540,7 +4774,8 @@
         "url": "https://www.axis.bank.in/retail/cards/credit-card/flipkart-axisbank-credit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "provider": "Flipkart"
     },
     {
       "id": "airtel_axis",
@@ -4571,7 +4806,8 @@
         {
           "ratePercent": 25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TELECOM"
@@ -4587,7 +4823,8 @@
         {
           "ratePercent": 10,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES"
@@ -4603,7 +4840,8 @@
         {
           "ratePercent": 10,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -4624,7 +4862,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "note": "1% unlimited base cashback on all other eligible retail spends (and UPI on the RuPay variant), which also raises the 25% and 10% Airtel Thanks caps.",
           "source": {
@@ -4638,7 +4877,9 @@
         "url": "https://www.axis.bank.in/retail/cards/credit-card/airtel-axis-bank-credit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "portrait": true,
+      "provider": "Airtel"
     },
     {
       "id": "axis_ace",
@@ -4672,7 +4913,8 @@
             "gpay"
           ],
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -4690,7 +4932,8 @@
         {
           "ratePercent": 4,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -4708,7 +4951,8 @@
         {
           "ratePercent": 1.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "note": "1.5% unlimited cashback on all other eligible domestic retail card spends.",
           "source": {
@@ -4722,7 +4966,9 @@
         "url": "https://www.axis.bank.in/retail/cards/credit-card/ace-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true,
+      "provider": "Google Pay"
     },
     {
       "id": "fibe_axis_rupay",
@@ -4748,7 +4994,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -4768,7 +5015,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "note": "1% cashback on all other eligible domestic retail and RuPay UPI spends; lifetime free.",
           "source": {
@@ -4782,7 +5030,8 @@
         "url": "https://www.axis.bank.in/cards/credit-card/fibe-axis-bank-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "Fibe"
     },
     {
       "id": "axis_cashback",
@@ -4813,7 +5062,7 @@
         {
           "ratePercent": 0.75,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -4828,7 +5077,7 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS"
           ],
           "categories": [
             "UTILITIES",
@@ -4845,7 +5094,7 @@
         {
           "ratePercent": 2,
           "modes": [
-            "CARD"
+            "CARD_POS"
           ],
           "monthlyCap": 4000,
           "note": "Tiered online cashback each statement cycle: 2% on first ₹5,000, 5% on ₹5,001–₹40,000 and 7% above ₹40,000, up to ₹4,000/cycle (offline POS earns 0.75%).",
@@ -4906,7 +5155,8 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -4922,7 +5172,8 @@
         {
           "ratePercent": 2,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "note": "2 EDGE Miles per ₹100 on all other eligible retail spends.",
           "source": {
@@ -4936,7 +5187,8 @@
         "url": "https://www.axis.bank.in/retail/cards/credit-card/axis-bank-atlas-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true
     },
     {
       "id": "axis_horizon",
@@ -4962,7 +5214,8 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -4980,7 +5233,8 @@
         {
           "ratePercent": 2,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "note": "2 EDGE Miles per ₹100 on all other eligible card spends.",
           "source": {
@@ -4994,7 +5248,8 @@
         "url": "https://www.axis.bank.in/retail/cards/credit-card/axis-horizon-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true
     },
     {
       "id": "axis_magnus",
@@ -5028,7 +5283,8 @@
         {
           "ratePercent": 2.4,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "12 EDGE Reward Points per ₹200 up to ₹1.5 lakh/month (35 ER/₹200 above ₹1.5 lakh; 60 ER/₹200 on Travel EDGE). Valued at ₹0.40/ER via 5:2 partner transfer (₹0.20 on vouchers; ₹0.80/ER on Magnus for Burgundy 5:4 transfer).",
@@ -5076,7 +5332,8 @@
         {
           "ratePercent": 3,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "15 EDGE Reward Points per ₹200 domestic (30 ER/₹200 international), valued at ₹0.40/ER via 5:2 partner transfer (₹0.20 on vouchers).",
@@ -5128,7 +5385,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "FUEL"
@@ -5148,7 +5406,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 EDGE RP per ₹100 (0.2%) on other eligible spends and RuPay UPI.",
@@ -5163,7 +5422,8 @@
         "url": "https://www.axis.bank.in/retail/cards/credit-card/indianoil-axis-bank-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "IndianOil"
     },
     {
       "id": "indianoil_axis_visa",
@@ -5198,7 +5458,8 @@
         {
           "ratePercent": 4,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "FUEL"
@@ -5216,7 +5477,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -5235,7 +5497,8 @@
         {
           "ratePercent": 0.2,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 EDGE RP per ₹100 on all other eligible card spends.",
@@ -5250,7 +5513,8 @@
         "url": "https://www.axis.bank.in/retail/cards/credit-card/indianoil-axis-bank-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "IndianOil"
     },
     {
       "id": "axis_my_zone",
@@ -5280,7 +5544,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "4 EDGE RP per ₹200 (0.4% at ₹0.20/RP) on eligible retail and RuPay UPI spends. Main perks are ₹120 off Swiggy (2x/month, min ₹500) and BOGO District movies (up to ₹200/month).",
@@ -5324,7 +5589,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "1 EDGE RP per ₹200 (0.1% at ₹0.20/RP) on eligible card and RuPay UPI spends. Often issued lifetime free (turn on Lifetime free if yours is). Includes 40% off Zomato (up to ₹120, 2x/month) and 10% off Blinkit (up to ₹250, 1x/month).",
@@ -5373,7 +5639,8 @@
         {
           "ratePercent": 3.2,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING"
@@ -5401,7 +5668,8 @@
         {
           "ratePercent": 0.32,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 125,
           "note": "2 EDGE RP per ₹125 (0.32%) on other spends + 1,500 bonus ER (₹300) on ₹30,000 monthly spend.",
@@ -5450,7 +5718,8 @@
         {
           "ratePercent": 10,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "ELECTRONICS"
@@ -5466,7 +5735,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "5 EDGE RP per ₹100 (1% at ₹0.20/RP) on other eligible spends (10 ER/₹100 = 2% at BigBasket, Myntra, Tata 1mg, Urban Company and Zomato).",
@@ -5481,7 +5751,9 @@
         "url": "https://www.axis.bank.in/retail/cards/credit-card/samsung-axis-bank-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true,
+      "provider": "Samsung"
     },
     {
       "id": "amex_mrcc",
@@ -5513,7 +5785,8 @@
         {
           "ratePercent": 0.8,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 50,
           "note": "1 MR Point per ₹50 (0.8% at ₹0.40/MR voucher value; ~₹0.55 on 1:1 Marriott). Core value comes from monthly milestones: 1,000 bonus MR on 4 × ₹1,500+ txns/month and 1,000 bonus MR on ₹20,000/month (enrolment required). New applications currently paused in India.",
@@ -5560,7 +5833,8 @@
         {
           "ratePercent": 7,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -5578,7 +5852,8 @@
         {
           "ratePercent": 7,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -5596,7 +5871,8 @@
         {
           "ratePercent": 0.7,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 50,
           "note": "1 MR per ₹50 (0.7% at ₹0.35/MR) on all other eligible spends.",
@@ -5632,7 +5908,8 @@
         {
           "ratePercent": 0.9,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 50,
           "note": "1 MR per ₹50 (0.9% at ₹0.45/MR, including utility bills; 5X = 4.5% on Amex Reward Multiplier vouchers) + 1,000 bonus MR/month on 6 × ₹1,000+ txns. Closed to new applicants; active for existing cardholders.",
@@ -5685,7 +5962,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 50,
           "note": "1 MR per ₹50 (1% at ₹0.50/MR; 3X on Amex Reward Multiplier). Revised milestones at ₹4L and ₹7L annual spend. New applications currently paused in India.",
@@ -5731,7 +6009,8 @@
         {
           "ratePercent": 0.8,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 50,
           "note": "1 MR per ₹50 (0.8% at ₹0.40/MR; 3X on Reward Multiplier) + ₹1,000 voucher in months with ₹50,000+ spend. New applications currently paused in India.",
@@ -5766,7 +6045,8 @@
         {
           "ratePercent": 1.375,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 40,
           "note": "1 MR per ₹40 (1.375% at ₹0.55/MR on 1:1 airline/hotel partners; 5X on Amex Reward Multiplier; 3X overseas).",
@@ -5806,7 +6086,8 @@
         {
           "ratePercent": 0.1667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -5823,7 +6104,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "3 RP per ₹150 (0.5%) on retail spends up to ₹20,000 in a statement cycle, and 10 RP per ₹150 (1.67%) on incremental spends above ₹20,000/cycle and on your birthday. Lifetime free; add IDFC FIRST Digital RuPay for UPI.",
@@ -5863,7 +6145,8 @@
         {
           "ratePercent": 0.1667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -5880,7 +6163,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "3 RP per ₹150 (0.5%) on retail spends up to ₹20,000 in a statement cycle, and 10 RP per ₹150 (1.67%) on incremental spends above ₹20,000/cycle and on your birthday. Lifetime free; add IDFC FIRST Digital RuPay for UPI.",
@@ -5920,7 +6204,8 @@
         {
           "ratePercent": 0.1667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -5937,7 +6222,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "3 RP per ₹150 (0.5%) on retail spends up to ₹20,000 in a statement cycle, and 10 RP per ₹150 (1.67%) on incremental spends above ₹20,000/cycle and on your birthday. Lifetime free; add IDFC FIRST Digital RuPay for UPI.",
@@ -5977,7 +6263,8 @@
         {
           "ratePercent": 0.1667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -5994,7 +6281,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "3 RP per ₹150 (0.5%) on retail spends up to ₹20,000 in a statement cycle, and 10 RP per ₹150 (1.67%) on incremental spends above ₹20,000/cycle and on your birthday. Lifetime free; add IDFC FIRST Digital RuPay for UPI.",
@@ -6031,7 +6319,8 @@
         {
           "ratePercent": 0.1667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -6048,7 +6337,8 @@
         {
           "ratePercent": 0.6667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "4 RP per ₹150 (0.67% at ₹0.25/RP) on card spends, with 0% forex markup and ₹0 annual fee (FD-backed).",
@@ -6091,7 +6381,8 @@
         {
           "ratePercent": 0.2667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -6108,7 +6399,8 @@
         {
           "ratePercent": 1.3333,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "5 RP per ₹150 (1.33% travel value) up to ₹20,000/cycle, and 10 RP per ₹150 (2.67%) on incremental spends above ₹20,000/cycle.",
@@ -6123,7 +6415,8 @@
         "url": "https://www.idfcfirst.bank.in/credit-card/ashva-metal-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true
     },
     {
       "id": "idfc_first_mayura",
@@ -6157,7 +6450,8 @@
         {
           "ratePercent": 0.3333,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -6174,7 +6468,8 @@
         {
           "ratePercent": 1.6667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "5 RP per ₹150 (1.67% travel value, 0% forex markup) up to ₹20,000/cycle and on all international spends; 10 RP per ₹150 (3.33%) above ₹20,000/cycle.",
@@ -6189,7 +6484,8 @@
         "url": "https://www.idfcfirst.bank.in/credit-card/mayura-metal-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true
     },
     {
       "id": "idfc_power_rupay",
@@ -6222,7 +6518,8 @@
         {
           "ratePercent": 3.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "FUEL"
@@ -6241,7 +6538,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "GROCERY",
@@ -6261,7 +6559,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "2 RP per ₹150 (0.33%) on other retail and RuPay UPI spends.",
@@ -6276,7 +6575,9 @@
         "url": "https://www.idfcfirst.bank.in/credit-card/fuel-credit-card/power",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true,
+      "provider": "HPCL"
     },
     {
       "id": "indigo_idfc_first_rupay",
@@ -6295,7 +6596,8 @@
         {
           "ratePercent": 3,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -6311,7 +6613,8 @@
         {
           "ratePercent": 1.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "3 BluChips per ₹100 (1.5% at ₹0.50/BluChip) on general Mastercard spends.",
@@ -6340,7 +6643,8 @@
         "url": "https://www.idfcfirst.bank.in/credit-card/indigo-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "IndiGo"
     },
     {
       "id": "kotak_zen_signature",
@@ -6383,7 +6687,8 @@
         {
           "ratePercent": 1.3333,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -6402,7 +6707,8 @@
         {
           "ratePercent": 0.6667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "monthlyCap": 1300,
@@ -6451,7 +6757,8 @@
         {
           "ratePercent": 0.5333,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL",
@@ -6471,7 +6778,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "tiers": [
@@ -6525,7 +6833,8 @@
         {
           "ratePercent": 4,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "FUEL"
@@ -6542,7 +6851,8 @@
         {
           "ratePercent": 2,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -6562,7 +6872,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "3 RP per ₹150 (0.5%) on other retail and RuPay UPI spends.",
@@ -6577,7 +6888,8 @@
         "url": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/indianoil-kotak-credit-card.html",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "IndianOil"
     },
     {
       "id": "kotak_811_dream_different",
@@ -6599,7 +6911,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "4 RP per ₹100 on online card spends (RuPay variant; ₹0.25/RP assumed). Lifetime free against FD.",
@@ -6614,7 +6927,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 on offline and RuPay UPI spends.",
@@ -6681,7 +6995,8 @@
         {
           "ratePercent": 1.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -6700,7 +7015,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 IndiGo BluChips per ₹100 uncapped on all other spends, including RuPay UPI.",
@@ -6715,7 +7031,9 @@
         "url": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards/indigo-xl-credit-card.html",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true,
+      "provider": "IndiGo"
     },
     {
       "id": "kotak_white",
@@ -6818,7 +7136,8 @@
         {
           "ratePercent": 3,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "3 Air Miles per ₹100 on eligible retail spends (10 Air Miles/₹100 on Kotak Unbox travel up to 1,00,000/cycle; ₹1/mile on travel, ₹0.50 vouchers). Nil fee for Solitaire banking members.",
@@ -6854,7 +7173,8 @@
         {
           "ratePercent": 0.14,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "INSURANCE",
@@ -6875,7 +7195,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 RP per ₹100 (0.4% at ₹0.20/RP) on retail spends (and UPI on the RuPay variant), plus 20% instant discount up to ₹500 on PayEazy (3x/month). Lifetime free.",
@@ -6890,7 +7211,8 @@
         "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/eazydiner-platinum-credit-card.html",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "provider": "EazyDiner"
     },
     {
       "id": "eazydiner_indusind_signature",
@@ -6914,7 +7236,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL",
@@ -6932,7 +7255,8 @@
         {
           "ratePercent": 0.4,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "4 RP per ₹100 (0.4%) on other eligible non-fuel spends.",
@@ -6947,7 +7271,8 @@
         "url": "https://www.indusind.bank.in/in/en/personal/cards/credit-card/eazydiner-credit-card.html",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "provider": "EazyDiner"
     },
     {
       "id": "indusind_tiger",
@@ -6972,7 +7297,8 @@
         {
           "ratePercent": 0.4,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "tiers": [
@@ -7022,7 +7348,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 on weekdays (0.5% at ₹0.50/RP) and 2 RP per ₹100 (1%) on weekends; 0.7 RP/₹100 on utilities, insurance, government and education. Nil annual fee.",
@@ -7058,7 +7385,8 @@
         {
           "ratePercent": 1.125,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -7074,7 +7402,8 @@
         {
           "ratePercent": 0.75,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 (0.75%) on POS spends, and 2.5 RP per ₹100 (1.875%) on online e-commerce spends. Nil recurring annual fee (joining fee applies unless waived).",
@@ -7124,7 +7453,8 @@
         {
           "ratePercent": 0.4,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 (0.4%) on non-UPI card spends (0.7 RP/₹100 on select utility/insurance categories).",
@@ -7160,7 +7490,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "monthlyCap": 200,
           "note": "1% cashback on UPI and card spends, capped at ₹200 per statement cycle (issued to government employees; lifetime free).",
@@ -7196,7 +7527,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 on weekday domestic spends, 2 RP/₹100 on weekends, and 2.5 RP/₹100 international (1 RP = ₹1 cash credit). Nil annual fee for qualifying PIONEER wealth clients.",
@@ -7233,7 +7565,8 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -7249,7 +7582,8 @@
         {
           "ratePercent": 1.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "3 Avios per ₹200 (1.5%) on domestic and international retail spends (5 Avios/₹200 at chosen international POS destination; 1 Avios/₹200 on utilities/insurance).",
@@ -7285,7 +7619,8 @@
         {
           "ratePercent": 0.4,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "1.5 RP per ₹150 (0.4% at ₹0.40/RP cash value; ₹0.60 non-cash value).",
@@ -7327,7 +7662,7 @@
         {
           "ratePercent": 2.5,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -7346,7 +7681,7 @@
         {
           "ratePercent": 1.25,
           "modes": [
-            "CARD"
+            "CARD_POS"
           ],
           "blockRupees": 200,
           "note": "10 RP per ₹200 (1.25%) on online card spends (5 RP/₹200 = 0.625% offline POS). Lifetime free with 0% forex markup.",
@@ -7375,7 +7710,8 @@
         "url": "https://www.au.bank.in/personal/credit-card/ixigo-au-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "ixigo"
     },
     {
       "id": "au_lit",
@@ -7400,7 +7736,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 (0.25% at ₹0.25/RP) base rate on card and RuPay UPI; lifetime free base card with optional paid 90-day 5% cashback / 5X-10X packs in AU 0101.",
@@ -7415,7 +7752,8 @@
         "url": "https://www.au.bank.in/personal/credit-card/lit-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true
     },
     {
       "id": "au_spont_rupay",
@@ -7441,7 +7779,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "monthlyCap": 500,
           "note": "1% back as coins on all eligible spends including UPI via any app (₹500 cycle cap from secondary sources).",
@@ -7456,7 +7795,8 @@
         "url": "https://www.au.bank.in/personal-banking/credit-cards/au-spont-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true
     },
     {
       "id": "au_altura",
@@ -7486,7 +7826,8 @@
         {
           "ratePercent": 2,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "GROCERY",
@@ -7505,7 +7846,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "monthlyCap": 50,
           "note": "1% cashback on other retail spends (capped at ₹50/cycle) + ₹50 bonus cashback on ₹10,000 cycle spend.",
@@ -7552,7 +7894,7 @@
         {
           "ratePercent": 1.5,
           "modes": [
-            "CARD"
+            "CARD_POS"
           ],
           "monthlyCap": 100,
           "note": "1.5% cashback on offline POS retail spends up to ₹100/cycle (2 RP/₹100 = 0.5% on online spends) + 500 bonus RP on ₹20,000 monthly retail spend.",
@@ -7604,7 +7946,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "GROCERY",
@@ -7621,7 +7964,8 @@
         {
           "ratePercent": 0.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -7640,7 +7984,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 RP per ₹100 (0.5%) on other eligible retail and RuPay UPI spends.",
@@ -7692,7 +8037,8 @@
         {
           "ratePercent": 2,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL",
@@ -7711,7 +8057,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 (1% at ₹1/RP) on other domestic retail and RuPay UPI spends + 1,000 bonus RP in months with ₹75,000+ retail spend.",
@@ -7726,7 +8073,8 @@
         "url": "https://www.au.bank.in/personal/credit-card/zenith-plus-metal-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true
     },
     {
       "id": "yes_marquee",
@@ -7756,7 +8104,7 @@
         {
           "ratePercent": 1.25,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -7775,7 +8123,7 @@
         {
           "ratePercent": 2.25,
           "modes": [
-            "CARD"
+            "CARD_POS"
           ],
           "blockRupees": 200,
           "monthlyCap": 25000,
@@ -7791,7 +8139,8 @@
         "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/marquee-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true
     },
     {
       "id": "yes_reserv",
@@ -7821,7 +8170,8 @@
         {
           "ratePercent": 0.75,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "UTILITIES",
@@ -7840,7 +8190,8 @@
         {
           "ratePercent": 1.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "monthlyCap": 9000,
@@ -7890,7 +8241,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "10 POPcoins per ₹100 on online card spends (valued at honest cash redemption 10 POPcoins = ₹1, i.e. ₹0.10/coin; higher discount face value on POPshop D2C store).",
@@ -7921,7 +8273,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 POPcoins per ₹100 (0.2% cash value) on offline POS and other UPI apps.",
@@ -7936,7 +8289,8 @@
         "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-bank-pop-club-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "POP"
     },
     {
       "id": "yes_paisasave",
@@ -7970,7 +8324,8 @@
         {
           "ratePercent": 6,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -7990,7 +8345,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "minAmount": 200,
@@ -8032,7 +8388,8 @@
         {
           "ratePercent": 1.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING"
@@ -8048,7 +8405,8 @@
         {
           "ratePercent": 0.75,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "GROCERY",
@@ -8080,7 +8438,8 @@
         {
           "ratePercent": 0.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "2 RP per ₹200 (0.25%) on other retail card spends.",
@@ -8121,7 +8480,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1% value back as Uni Coins redeemable into 24K Digital Gold or vouchers (up to 5% on Uni Store), with 0% forex markup and ₹0 annual fee.",
@@ -8136,7 +8496,8 @@
         "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/yes-bank-uni-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "Uni"
     },
     {
       "id": "yes_klick_rupay",
@@ -8179,7 +8540,7 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "2 RP per ₹200 (0.25%) base rate.",
@@ -8194,7 +8555,8 @@
         "url": "https://www.paisabazaar.com/yes-bank/klick-credit-card/",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "virtualOnly": true
     },
     {
       "id": "sc_smart",
@@ -8222,7 +8584,7 @@
         {
           "ratePercent": 2,
           "modes": [
-            "CARD"
+            "CARD_ONLINE"
           ],
           "monthlyCap": 1000,
           "note": "2% cashback on eligible online card spends up to ₹1,000/month (1% on offline POS spends up to ₹500/month).",
@@ -8258,7 +8620,8 @@
         {
           "ratePercent": 2,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "GROCERY",
@@ -8279,7 +8642,8 @@
         {
           "ratePercent": 3.3333,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "5 RP per ₹150 (3.33% uncapped at ₹1/RP) on all other domestic and international retail spends (2% forex markup; 5,000 RP on renewal fee payment).",
@@ -8323,7 +8687,8 @@
         {
           "ratePercent": 2.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -8343,7 +8708,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 RP per ₹100 (0.5%) on all other eligible retail spends.",
@@ -8379,7 +8745,8 @@
         {
           "ratePercent": 0.8333,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -8396,7 +8763,8 @@
         {
           "ratePercent": 0.1667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "1 RP per ₹150 (0.17%) on other retail spends.",
@@ -8445,7 +8813,8 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "GROCERY"
@@ -8480,7 +8849,8 @@
         {
           "ratePercent": 0.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 on other eligible retail card spends.",
@@ -8573,7 +8943,8 @@
         {
           "ratePercent": 1.25,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -8589,7 +8960,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 Travel Points per ₹100 (0.5%) on other domestic retail spends.",
@@ -8638,7 +9010,8 @@
         {
           "ratePercent": 5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "FUEL"
@@ -8671,7 +9044,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 Fuel Point per ₹100 on other retail card spends.",
@@ -8686,7 +9060,8 @@
         "url": "https://www.rbl.bank.in/personal-banking/cards/credit-cards/indianoil-rbl-bank-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "IndianOil"
     },
     {
       "id": "indianoil_rbl_xtra",
@@ -8720,7 +9095,8 @@
         {
           "ratePercent": 7.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "FUEL"
@@ -8753,7 +9129,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 Fuel Points per ₹100 (1%) on other retail card spends.",
@@ -8768,7 +9145,8 @@
         "url": "https://www.rbl.bank.in/personal-banking/cards/credit-cards/indianoil-rbl-bank-xtra-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "IndianOil"
     },
     {
       "id": "rbl_irctc_rupay",
@@ -8806,7 +9184,8 @@
         {
           "ratePercent": 0.125,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "1 RP per ₹200 base rate on card spends (higher points on IRCTC train bookings).",
@@ -8821,7 +9200,8 @@
         "url": "https://www.rbl.bank.in/personal-banking/cards/credit-cards/irctc-rbl-bank-credit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "provider": "IRCTC"
     },
     {
       "id": "bob_premier",
@@ -8851,7 +9231,8 @@
         {
           "ratePercent": 2.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL",
@@ -8871,7 +9252,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "Core 2 RP per ₹100 (0.5%) on other card spends and RuPay UPI.",
@@ -8916,7 +9298,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "DINING",
@@ -8936,7 +9319,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "Core 1 RP per ₹100 (0.2% at ₹0.20/RP) on offline spends and RuPay UPI.",
@@ -8981,7 +9365,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -9001,7 +9386,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "Core 1 RP per ₹100 (0.2% at ₹0.20/RP) on other spends and RuPay UPI.",
@@ -9042,7 +9428,8 @@
         {
           "ratePercent": 2.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -9062,7 +9449,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "Core 4 RP per ₹100 (1% auto-credited statement cashback) on all other eligible retail and RuPay UPI spends.",
@@ -9077,7 +9465,8 @@
         "url": "https://www.bobcard.co.in/credit-card-types/snapdeal-bobcard",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "provider": "Snapdeal"
     },
     {
       "id": "hpcl_energie_bobcard_rupay",
@@ -9108,7 +9497,8 @@
         {
           "ratePercent": 4,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "FUEL"
@@ -9125,7 +9515,8 @@
         {
           "ratePercent": 1.6667,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "GROCERY",
@@ -9145,7 +9536,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "Core 2 RP per ₹150 (0.33%) on other spends and RuPay UPI.",
@@ -9160,7 +9552,8 @@
         "url": "https://www.bobcard.co.in/credit-card-types/fuel-credit-card-hpcl-energie",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "provider": "HPCL"
     },
     {
       "id": "irctc_bobcard_rupay",
@@ -9183,7 +9576,8 @@
         {
           "ratePercent": 4,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -9203,7 +9597,8 @@
         {
           "ratePercent": 1,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "GROCERY",
@@ -9223,7 +9618,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "Core 2 RP per ₹100 (0.5%) on other retail spends and RuPay UPI.",
@@ -9238,7 +9634,8 @@
         "url": "https://www.bobcard.co.in/credit-card-types/irctc-credit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "provider": "IRCTC"
     },
     {
       "id": "onecard_metal_visa",
@@ -9263,7 +9660,8 @@
         {
           "ratePercent": 0.2,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 50,
           "note": "1 Point per ₹50 (0.2% at ₹0.10/pt), rising to 5X (1.0%, up to ₹750 bonus/month) on your top 2 monthly spend categories when you spend across 3+ categories. Lifetime free metal card with 1% forex markup and local 'Around You' offers.",
@@ -9278,7 +9676,9 @@
         "url": "https://www.getonecard.app/",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "portrait": true,
+      "provider": "OneCard"
     },
     {
       "id": "federal_signet",
@@ -9302,7 +9702,8 @@
         {
           "ratePercent": 0.375,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "SHOPPING",
@@ -9321,7 +9722,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 200,
           "note": "1 RP per ₹200 (0.125%) on other spends and RuPay UPI; lifetime free.",
@@ -9360,7 +9762,8 @@
         {
           "ratePercent": 0.5,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "HEALTH",
@@ -9379,7 +9782,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "1 RP per ₹150 (0.17%) on other spends and RuPay UPI; lifetime free.",
@@ -9418,7 +9822,8 @@
         {
           "ratePercent": 0.75,
           "modes": [
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "TRAVEL"
@@ -9436,7 +9841,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 (0.25%) on other spends and RuPay UPI; lifetime free.",
@@ -9473,7 +9879,9 @@
         "url": "https://slice.bank.in/rates-and-pricing",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "portrait": true,
+      "provider": "Slice"
     },
     {
       "id": "roarbank_unity_rupay",
@@ -9498,7 +9906,8 @@
         "url": "https://roar.unity.bank.in/en/cashback",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "provider": "Roarbank"
     },
     {
       "id": "suryoday_rupay_select",
@@ -9520,7 +9929,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "monthlyCap": 3000,
           "note": "0.5% cashback on eligible RuPay UPI and card spends, capped at ₹3,000. Lifetime free against FD.",
@@ -9558,7 +9968,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 Reward Points per ₹100 (0.5% at ₹0.25/pt) on merchant UPI and card spends; lifetime free.",
@@ -9604,7 +10015,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "4 Reward Points per ₹100 (1% at ₹0.25/pt; UPI eligibility subject to bank terms).",
@@ -9643,7 +10055,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 150,
           "note": "2 Reward Points per ₹150 (0.67% at ₹0.50/pt) on retail and UPI spends; annual fee waived with quarterly usage.",
@@ -9689,7 +10102,8 @@
           "modes": [
             "SCAN",
             "HANDOFF",
-            "CARD"
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "blockRupees": 100,
           "note": "2 Delight Points per ₹100 (0.5% at ₹0.25/pt assumed) on retail and UPI spends.",
@@ -9712,6 +10126,353 @@
       "issuer": "Any bank",
       "excluded": [],
       "upiRules": []
+    },
+    {
+      "id": "hdfc_classic_platinum_debit",
+      "name": "HDFC Bank Classic Platinum debit card",
+      "issuer": "HDFC Bank",
+      "network": "Visa / Mastercard / RuPay",
+      "kind": "DEBIT",
+      "artColor": "#1A3358",
+      "capPeriod": "MONTH",
+      "annualFee": null,
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "FINANCIAL",
+        "GOVERNMENT",
+        "INSURANCE",
+        "GAMBLING"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 1,
+          "modes": [
+            "CARD_POS",
+            "CARD_ONLINE"
+          ],
+          "categories": [
+            "TELECOM",
+            "UTILITIES"
+          ],
+          "blockRupees": 100,
+          "monthlyCap": 750,
+          "capGroup": "hdfc_plat_debit",
+          "note": "1 CashBack point (worth ₹1) per ₹100 spent on telecom and utilities; shared ₹750 monthly cap across EasyShop Platinum categories (lifetime free with Classic Banking).",
+          "source": {
+            "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/easyshop-classic-platinum-debit-card",
+            "checkedOn": "2026-12-12",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 0.5,
+          "modes": [
+            "CARD_POS",
+            "CARD_ONLINE"
+          ],
+          "categories": [
+            "GROCERY",
+            "DINING",
+            "SHOPPING",
+            "ENTERTAINMENT"
+          ],
+          "blockRupees": 200,
+          "monthlyCap": 750,
+          "capGroup": "hdfc_plat_debit",
+          "note": "1 CashBack point (worth ₹1) per ₹200 spent on groceries, supermarkets, restaurants, apparel and entertainment; within the ₹750 monthly cap.",
+          "source": {
+            "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/easyshop-classic-platinum-debit-card",
+            "checkedOn": "2026-12-12",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/easyshop-classic-platinum-debit-card",
+        "checkedOn": "2026-12-12",
+        "verified": true
+      }
+    },
+    {
+      "id": "hdfc_millennia_debit",
+      "name": "HDFC Bank Millennia debit card",
+      "issuer": "HDFC Bank",
+      "network": "Visa / Mastercard",
+      "kind": "DEBIT",
+      "artColor": "#14284B",
+      "capPeriod": "MONTH",
+      "annualFee": 500,
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "INSURANCE",
+        "GAMBLING"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 1,
+          "modes": [
+            "CARD_ONLINE"
+          ],
+          "minAmount": 400,
+          "monthlyCap": 400,
+          "capGroup": "hdfc_mill_debit",
+          "note": "1% CashBack points on domestic online spends (2.5% via PayZapp & SmartBuy) above ₹400, capped at ₹400 a month (credited after 90 days).",
+          "source": {
+            "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/millennia-debit-card",
+            "checkedOn": "2026-12-12",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 0.25,
+          "modes": [
+            "CARD_POS"
+          ],
+          "minAmount": 400,
+          "monthlyCap": 400,
+          "capGroup": "hdfc_mill_debit",
+          "note": "0.25% CashBack points on domestic offline POS spends above ₹400, within the shared ₹400 monthly cap.",
+          "source": {
+            "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/millennia-debit-card",
+            "checkedOn": "2026-12-12",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/millennia-debit-card",
+        "checkedOn": "2026-12-12",
+        "verified": true
+      }
+    },
+    {
+      "id": "icici_titanium_debit",
+      "name": "ICICI Bank Titanium debit card",
+      "issuer": "ICICI Bank",
+      "network": "Mastercard / Visa",
+      "kind": "DEBIT",
+      "artColor": "#7A2E1D",
+      "capPeriod": "MONTH",
+      "annualFee": null,
+      "pointValueRupees": 0.25,
+      "pointProgramme": "ICICI Bank Reward Points",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "GOVERNMENT",
+        "FINANCIAL",
+        "GAMBLING"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 0.125,
+          "modes": [
+            "CARD_POS",
+            "CARD_ONLINE"
+          ],
+          "blockRupees": 200,
+          "note": "1 ICICI Bank Reward Point (worth ₹0.25) per ₹200 spent on domestic merchant POS and online purchases (lifetime free with ICICI Salary accounts).",
+          "source": {
+            "url": "https://www.icicibank.com/personal-banking/cards/debit-card/titanium-debit-card",
+            "checkedOn": "2026-12-12",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.icicibank.com/personal-banking/cards/debit-card/titanium-debit-card",
+        "checkedOn": "2026-12-12",
+        "verified": true
+      }
+    },
+    {
+      "id": "sbi_platinum_debit",
+      "name": "SBI Platinum International debit card",
+      "issuer": "State Bank of India",
+      "network": "Visa / Mastercard / RuPay",
+      "kind": "DEBIT",
+      "artColor": "#1F3B73",
+      "capPeriod": "MONTH",
+      "annualFee": 300,
+      "pointValueRupees": 0.25,
+      "pointProgramme": "State Bank Rewardz",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "FINANCIAL",
+        "GOVERNMENT",
+        "GAMBLING"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 0.25,
+          "modes": [
+            "CARD_POS",
+            "CARD_ONLINE"
+          ],
+          "blockRupees": 200,
+          "note": "2 State Bank Rewardz points (worth ₹0.25 each = 0.25%) per ₹200 spent on shopping, dining, travel and online purchases.",
+          "source": {
+            "url": "https://sbi.co.in/web/personal-banking/cards/debit-card/sbi-platinum-international-debit-card",
+            "checkedOn": "2026-12-12",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://sbi.co.in/web/personal-banking/cards/debit-card/sbi-platinum-international-debit-card",
+        "checkedOn": "2026-12-12",
+        "verified": true
+      }
+    },
+    {
+      "id": "axis_burgundy_debit",
+      "name": "Axis Bank Burgundy debit card",
+      "issuer": "Axis Bank",
+      "network": "Mastercard / Visa",
+      "kind": "DEBIT",
+      "artColor": "#6D1A36",
+      "capPeriod": "MONTH",
+      "annualFee": null,
+      "pointValueRupees": 0.2,
+      "pointProgramme": "EDGE Reward Points",
+      "excluded": [
+        "FUEL",
+        "RENT",
+        "FINANCIAL",
+        "GOVERNMENT",
+        "GAMBLING"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 0.6,
+          "modes": [
+            "CARD_POS",
+            "CARD_ONLINE"
+          ],
+          "blockRupees": 200,
+          "note": "6 Axis EDGE Reward Points (worth ₹0.20 each = 0.6%) per ₹200 spent on eligible domestic POS and online spends.",
+          "source": {
+            "url": "https://www.axisbank.com/retail/cards/debit-cards/burgundy-debit-card",
+            "checkedOn": "2026-12-12",
+            "verified": true
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.axisbank.com/retail/cards/debit-cards/burgundy-debit-card",
+        "checkedOn": "2026-12-12",
+        "verified": true
+      }
+    },
+    {
+      "id": "indusind_delights_debit",
+      "name": "IndusInd Bank Delights debit card",
+      "issuer": "IndusInd Bank",
+      "network": "Mastercard / Visa",
+      "kind": "DEBIT",
+      "artColor": "#5C1E28",
+      "capPeriod": "MONTH",
+      "annualFee": 499,
+      "excluded": [
+        "RENT",
+        "FINANCIAL",
+        "GOVERNMENT",
+        "GAMBLING"
+      ],
+      "upiRules": [
+        {
+          "ratePercent": 5,
+          "modes": [
+            "CARD_POS",
+            "CARD_ONLINE"
+          ],
+          "categories": [
+            "DINING",
+            "ENTERTAINMENT",
+            "FUEL"
+          ],
+          "monthlyCap": 750,
+          "note": "5% value-back as Delights points across dining, OTT/entertainment and fuel spends, capped at ₹750/month.",
+          "source": {
+            "url": "https://www.indusind.com/in/en/personal/cards/debit-card/delights-debit-card.html",
+            "checkedOn": "2026-12-12",
+            "verified": false
+          }
+        }
+      ],
+      "source": {
+        "url": "https://www.indusind.com/in/en/personal/cards/debit-card/delights-debit-card.html",
+        "checkedOn": "2026-12-12",
+        "verified": false
+      }
+    },
+    {
+      "id": "hdfc_classic_savings",
+      "name": "HDFC Classic Savings",
+      "issuer": "HDFC Bank",
+      "network": "UPI",
+      "kind": "BANK_ACCOUNT",
+      "artColor": "#122B4F",
+      "capPeriod": "MONTH",
+      "annualFee": null,
+      "upiRules": [],
+      "source": {
+        "url": "https://www.hdfcbank.com/personal/save/high-networth-banking/programme-for-individuals/classic-banking",
+        "checkedOn": "2026-12-12",
+        "verified": true
+      }
+    },
+    {
+      "id": "icici_salary_account",
+      "name": "ICICI Salary",
+      "issuer": "ICICI Bank",
+      "network": "UPI",
+      "kind": "BANK_ACCOUNT",
+      "artColor": "#8B321B",
+      "capPeriod": "MONTH",
+      "annualFee": null,
+      "upiRules": [],
+      "source": {
+        "url": "https://www.icicibank.com/personal-banking/accounts/salary-account",
+        "checkedOn": "2026-12-12",
+        "verified": true
+      }
+    },
+    {
+      "id": "sbi_savings_account",
+      "name": "SBI Savings account",
+      "issuer": "State Bank of India",
+      "network": "UPI",
+      "kind": "BANK_ACCOUNT",
+      "artColor": "#1D3A70",
+      "capPeriod": "MONTH",
+      "annualFee": null,
+      "upiRules": [],
+      "source": {
+        "url": "https://sbi.co.in/web/personal-banking/accounts/saving-account",
+        "checkedOn": "2026-12-12",
+        "verified": true
+      }
+    },
+    {
+      "id": "axis_savings_account",
+      "name": "Axis Bank Savings account",
+      "issuer": "Axis Bank",
+      "network": "UPI",
+      "kind": "BANK_ACCOUNT",
+      "artColor": "#781739",
+      "capPeriod": "MONTH",
+      "annualFee": null,
+      "upiRules": [],
+      "source": {
+        "url": "https://www.axisbank.com/retail/accounts/savings-account",
+        "checkedOn": "2026-12-12",
+        "verified": true
+      }
     }
   ],
   "apps": [
@@ -10260,6 +11021,11 @@
     {
       "id": "federal_core",
       "name": "Federal Bank Core credit card",
+      "kind": "ONE_OF"
+    },
+    {
+      "id": "swiggy_hdfc",
+      "name": "Swiggy HDFC Bank credit card",
       "kind": "ONE_OF"
     }
   ]

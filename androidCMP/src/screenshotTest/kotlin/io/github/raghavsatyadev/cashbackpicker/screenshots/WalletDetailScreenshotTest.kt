@@ -6,7 +6,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.android.tools.screenshot.PreviewTest
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewWalletFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CardDetailContent
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.FilterTab
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.ManageWalletContent
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.WalletFilterSheetContent
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.sampleMultiRuleDetailState
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.sampleUnownedDetailState
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.sampleWalletState
@@ -84,6 +86,23 @@ fun CardDetailNonRupayScreenshot() {
       onSource = {},
       onReport = {},
       onEvent = {},
+    )
+  }
+}
+
+/** Shopping-app Filter & Sort sheet showing Bank/Provider facet counts and active selection. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun WalletFilterSheetScreenshot() {
+  ScreenHost {
+    val state = sampleWalletState()
+    WalletFilterSheetContent(
+      initialTab = FilterTab.PROVIDER,
+      query = state.query.copy(networks = setOf("RuPay")),
+      facets = state.facets,
+      onQuery = {},
+      onApply = {},
     )
   }
 }

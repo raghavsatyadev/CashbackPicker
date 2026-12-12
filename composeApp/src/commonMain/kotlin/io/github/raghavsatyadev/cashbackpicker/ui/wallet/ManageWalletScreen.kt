@@ -31,9 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.filter_installed
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_search_wallet
-import io.github.raghavsatyadev.cashbackpicker.resources.filter_verified
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_add_more
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_apps
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_catalog
@@ -41,14 +39,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_manage_title
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_cards_empty
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
-import io.github.raghavsatyadev.cashbackpicker.ui.filter.ChipRow
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.NoMatch
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
-import io.github.raghavsatyadev.cashbackpicker.ui.filter.SortChip
-import io.github.raghavsatyadev.cashbackpicker.ui.filter.ToggleChip
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletQuery
-import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletSort
-import io.github.raghavsatyadev.cashbackpicker.ui.filter.label
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
@@ -103,6 +96,7 @@ fun ManageWalletContent(
     }
     val q = state.query
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    var filterSheetTab by rememberSaveable { mutableStateOf<FilterTab?>(null) }
     editing?.let { id ->
       CustomCardSheet(
         initial = state.wallet.customCards.firstOrNull { it.id == id },
@@ -112,6 +106,15 @@ fun ManageWalletContent(
       )
     }
     val onQuery = remember(onEvent) { { next: WalletQuery -> onEvent(WalletEvent.Query(next)) } }
+    filterSheetTab?.let { openTab ->
+      WalletFilterSheet(
+        initialTab = openTab,
+        query = q,
+        facets = state.facets,
+        onQuery = onQuery,
+        onDismiss = { filterSheetTab = null },
+      )
+    }
     val onEdit = remember { { id: String -> editing = id } }
     val ownedById = remember(state.wallet.cards) { state.wallet.cards.associateBy { it.cardId } }
     val appsById = remember(state.wallet.apps) { state.wallet.apps.associateBy { it.appId } }
@@ -163,25 +166,13 @@ fun ManageWalletContent(
           stringResource(Res.string.filter_search_wallet),
         )
       }
-      item(key = "chips") {
-        ChipRow {
-          SortChip(q.sort, WalletSort.entries, { it.label() }) { onQuery(q.copy(sort = it)) }
-          ToggleChip(q.installedOnly, stringResource(Res.string.filter_installed)) {
-            onQuery(q.copy(installedOnly = !q.installedOnly))
-          }
-          ToggleChip(q.verifiedOnly, stringResource(Res.string.filter_verified)) {
-            onQuery(q.copy(verifiedOnly = !q.verifiedOnly))
-          }
-        }
-      }
-      item(key = "network-chips") {
-        ChipRow {
-          WalletQuery.networks.forEach { net ->
-            ToggleChip(q.network == net, net) {
-              onQuery(q.copy(network = if (q.network == net) null else net))
-            }
-          }
-        }
+      item(key = "filter-bar") {
+        WalletFilterTriggerBar(
+          query = q,
+          facets = state.facets,
+          onQuery = onQuery,
+          onOpenSheet = { filterSheetTab = it },
+        )
       }
       if (state.cards.isEmpty() && q != WalletQuery()) {
         item(key = "no-match") { NoMatch(onReset = { onQuery(WalletQuery()) }) }

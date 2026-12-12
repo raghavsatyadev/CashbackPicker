@@ -2,10 +2,12 @@ package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +27,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_chevron_right
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_lifetime_free
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_spent_year
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
@@ -72,17 +75,21 @@ internal fun OwnedCardRow(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      CardArt(
-        card.name,
-        card.issuer,
-        card.network,
-        card.artColor,
-        size = CardArtSize.S,
-        sheen = true,
-        last4 = owned.last4,
-        cardId = card.id,
-        modifier = Modifier.sharedCardArt(card.id, corner = CardArtSize.S.corner),
-      )
+      Box(Modifier.width(CardArtSize.S.width), contentAlignment = Alignment.Center) {
+        CardArt(
+          card.name,
+          card.issuer,
+          card.network,
+          card.artColor,
+          artAccentColor = card.artAccentColor,
+          portrait = card.portrait,
+          size = CardArtSize.S,
+          sheen = true,
+          last4 = owned.last4,
+          cardId = card.id,
+          modifier = Modifier.sharedCardArt(card.id, corner = CardArtSize.S.effectiveCorner(card.portrait)),
+        )
+      }
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
           owned.nickname ?: title,
@@ -90,11 +97,15 @@ internal fun OwnedCardRow(
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
+        val kindBadge = cardKindOrFormLabel(card)
         Text(
           listOfNotNull(
               card.issuer,
+              kindBadge,
               owned.last4?.let { "•••• $it" },
-              if (owned.lifetimeFree) stringResource(Res.string.wallet_lifetime_free) else null,
+              if (owned.lifetimeFree && card.kind != CardKind.BANK_ACCOUNT)
+                stringResource(Res.string.wallet_lifetime_free)
+              else null,
             )
             .joinToString(" · "),
           style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),

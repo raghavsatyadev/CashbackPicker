@@ -20,6 +20,8 @@ data class CardInsight(
   val issuer: String,
   val network: String,
   val artColor: String?,
+  val artAccentColor: String? = null,
+  val portrait: Boolean = false,
   val last4: String?,
   /** Cashback counted against the card's monthly caps this month; null when no rule is capped. */
   val capUsed: Double?,
@@ -66,6 +68,8 @@ object CardInsights {
         issuer = card.issuer,
         network = card.network,
         artColor = card.artColor,
+        artAccentColor = card.artAccentColor,
+        portrait = card.portrait,
         last4 = owned.last4,
         capUsed = capUsed,
         capTotal = capTotal,

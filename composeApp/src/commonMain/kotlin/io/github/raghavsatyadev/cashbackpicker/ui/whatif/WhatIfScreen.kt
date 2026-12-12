@@ -250,9 +250,11 @@ private fun WhatIfRow(
         card.issuer,
         card.network,
         card.artColor,
+        artAccentColor = card.artAccentColor,
+        portrait = card.portrait,
         size = CardArtSize.S,
         cardId = card.cardId,
-        modifier = Modifier.sharedCardArt(card.cardId, corner = CardArtSize.S.corner),
+        modifier = Modifier.sharedCardArt(card.cardId, corner = CardArtSize.S.effectiveCorner(card.portrait)),
       )
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(

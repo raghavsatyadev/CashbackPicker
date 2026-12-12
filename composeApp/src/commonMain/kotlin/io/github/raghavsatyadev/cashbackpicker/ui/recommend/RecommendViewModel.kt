@@ -23,6 +23,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.cashbackpicker.rules.Recommendation
 import io.github.raghavsatyadev.cashbackpicker.rules.RewardEngine
+import io.github.raghavsatyadev.cashbackpicker.rules.SpendChannel
 import io.github.raghavsatyadev.cashbackpicker.smart.CategoryMemory
 import io.github.raghavsatyadev.cashbackpicker.smart.LastTime
 import io.github.raghavsatyadev.cashbackpicker.smart.MerchantMemory
@@ -83,6 +84,7 @@ data class RecommendUiState(
   /** How this payee was paid before this visit. */
   val lastTime: LastTime? = null,
   val ask: CategoryAsk? = null,
+  val channel: SpendChannel = SpendChannel.IN_STORE,
 ) {
   val amountFixed: Boolean
     get() = qr?.amount != null
@@ -117,6 +119,8 @@ sealed interface RecommendEvent {
   data class PickCategory(val category: Category) : RecommendEvent
 
   data object DismissAsk : RecommendEvent
+
+  data class SetChannel(val channel: SpendChannel) : RecommendEvent
 }
 
 sealed interface RecommendEffect {
@@ -140,6 +144,7 @@ class RecommendViewModel(
   private val installed = MutableStateFlow<List<InstalledApp>>(emptyList())
   private val amount = MutableStateFlow<Double?>(null)
   private val askDismissed = MutableStateFlow(false)
+  private val channel = MutableStateFlow(SpendChannel.IN_STORE)
 
   init {
     when (val parsed = UpiQrParser.parse(raw)) {
@@ -164,7 +169,12 @@ class RecommendViewModel(
       // Only payments from before this visit count as "last time".
       val lastTime = MerchantMemory.last(qr.payeeVpa, paymentLog.payments.value.filter { it.atEpochMs < openedAt }, catalog)
       _state.update { it.copy(lastTime = lastTime) }
-      combine(walletStore.wallet, paymentLog.payments, amount, installed, askDismissed) { wallet, payments, amt, apps, dismissed ->
+      combine(
+          combine(walletStore.wallet, paymentLog.payments, amount) { w, p, a -> Triple(w, p, a) },
+          installed,
+          askDismissed,
+          channel,
+        ) { (wallet, payments, amt), apps, dismissed, ch ->
           // Custom cards follow the live wallet, so adding or editing one shows up here at once.
           val catalog = catalog.copy(cards = catalog.cards.filterNot { it.custom }).withCustom(wallet.customCards)
           val override = wallet.payeeOverrides[qr.payeeVpa.lowercase()]
@@ -181,6 +191,7 @@ class RecommendViewModel(
               earnedInWindow = Cycles.earnedByCap(wallet, catalog, payments, now),
               yearSpend = Milestones.yearSpend(wallet.cards, payments, now),
               mcc = qr.mcc,
+              channel = ch,
             )
           val rec = RewardEngine.recommend(input)
           val ask =
@@ -223,6 +234,10 @@ class RecommendViewModel(
       is RecommendEvent.Preset -> onEvent(RecommendEvent.AmountChanged(event.amount.toLong().toString()))
       is RecommendEvent.PickCategory -> pickCategory(event.category)
       RecommendEvent.DismissAsk -> askDismissed.value = true
+      is RecommendEvent.SetChannel -> {
+        channel.value = event.channel
+        _state.update { it.copy(channel = event.channel) }
+      }
     }
   }
 
@@ -243,7 +258,7 @@ class RecommendViewModel(
         _state.update { it.copy(pending = PendingPayment(option, PayStage.WAITING)) }
         _effects.trySend(RecommendEffect.OpenPayment(Handoff.uri(qr, s.amount), pkg))
       }
-      option.mode == PayMode.CARD -> {
+      option.mode.isCard -> {
         _state.update { it.copy(pending = PendingPayment(option, PayStage.ASK)) }
         if (pkg != null) _effects.trySend(RecommendEffect.OpenApp(pkg))
       }

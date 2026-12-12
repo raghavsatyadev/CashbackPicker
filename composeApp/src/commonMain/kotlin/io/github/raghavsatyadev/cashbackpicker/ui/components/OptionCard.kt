@@ -46,6 +46,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.option_card_via
 import io.github.raghavsatyadev.cashbackpicker.resources.option_info
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_card
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_card_app
+import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_card_online
+import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_card_pos
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_handoff
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_scan
 import io.github.raghavsatyadev.cashbackpicker.resources.option_pay_card
@@ -67,11 +69,10 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 private fun PayOption.title(): String =
-  when (funding) {
-    Funding.RUPAY_CREDIT ->
-      if (mode == PayMode.CARD && appName == null) cardName.orEmpty()
-      else stringResource(Res.string.option_card_via, cardName.orEmpty(), appLabel())
-    Funding.BANK_ACCOUNT -> stringResource(Res.string.option_bank_via, appLabel())
+  when {
+    mode.isCard && appName == null -> cardName.orEmpty()
+    cardName != null -> stringResource(Res.string.option_card_via, cardName, appLabel())
+    else -> stringResource(Res.string.option_bank_via, appLabel())
   }
 
 @Composable
@@ -79,6 +80,12 @@ private fun PayOption.modeLine(): String =
   when (mode) {
     PayMode.HANDOFF -> stringResource(Res.string.option_mode_handoff, appLabel())
     PayMode.SCAN -> stringResource(Res.string.option_mode_scan, appLabel())
+    PayMode.CARD_POS ->
+      if (appName != null) stringResource(Res.string.option_mode_card_app, appName)
+      else stringResource(Res.string.option_mode_card_pos)
+    PayMode.CARD_ONLINE ->
+      if (appName != null) stringResource(Res.string.option_mode_card_app, appName)
+      else stringResource(Res.string.option_mode_card_online)
     PayMode.CARD ->
       if (appName != null) stringResource(Res.string.option_mode_card_app, appName)
       else stringResource(Res.string.option_mode_card)
@@ -128,7 +135,7 @@ fun OptionCard(
       MilestoneLine(option.next, option.milestoneBonus)
       Row(verticalAlignment = Alignment.CenterVertically) {
         val label =
-          if (option.mode == PayMode.CARD && option.appName == null) {
+          if (option.mode.isCard && option.appName == null) {
             stringResource(Res.string.option_pay_card)
           } else {
             stringResource(Res.string.option_pay_in, option.appLabel())
@@ -168,6 +175,8 @@ private fun CompactHeader(option: PayOption) {
         option.cardIssuer,
         option.cardNetwork ?: "RuPay",
         option.cardArtColor,
+        artAccentColor = option.cardArtAccentColor,
+        portrait = option.cardPortrait,
         size = CardArtSize.S,
         cardId = option.cardId,
       )
@@ -222,6 +231,8 @@ private fun HeroHeader(option: PayOption, onSource: (String) -> Unit) {
         option.cardIssuer,
         option.cardNetwork ?: "RuPay",
         option.cardArtColor,
+        artAccentColor = option.cardArtAccentColor,
+        portrait = option.cardPortrait,
         size = CardArtSize.M,
         sheen = true,
         cardId = option.cardId,
