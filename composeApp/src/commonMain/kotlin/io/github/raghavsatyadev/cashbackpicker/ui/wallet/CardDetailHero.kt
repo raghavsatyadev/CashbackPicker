@@ -105,7 +105,10 @@ internal fun CardDetailHeroArt(
         )
         .background(sheet, RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner))
     )
-    val isPortrait = card.portrait && io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages.forId(card.id) == null
+    val isPortrait =
+      card.portrait &&
+        card.kind != CardKind.BANK_ACCOUNT &&
+        io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages.forId(card.id) == null
     CardArt(
       card.name,
       card.issuer,
@@ -114,6 +117,7 @@ internal fun CardDetailHeroArt(
       artAccentColor = card.artAccentColor,
       artMotif = card.artMotif,
       portrait = card.portrait,
+      kind = card.kind,
       size = CardArtSize.L,
       modifier =
         Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = HeroBottom)

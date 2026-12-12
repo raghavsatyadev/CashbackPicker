@@ -199,8 +199,9 @@ fun WalletFilterSheetContent(
             }
           }
           FilterTab.TYPE -> {
+            val selectableKinds = remember { listOf(CardKind.CREDIT, CardKind.DEBIT) }
             LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
-              items(CardKind.entries, key = { it.name }) { k ->
+              items(selectableKinds, key = { it.name }) { k ->
                 val checked = k in query.kinds
                 CheckFacetRow(k.filterLabel(), facets.kinds[k] ?: 0, checked) {
                   onQuery(query.copy(kinds = if (checked) query.kinds - k else query.kinds + k))

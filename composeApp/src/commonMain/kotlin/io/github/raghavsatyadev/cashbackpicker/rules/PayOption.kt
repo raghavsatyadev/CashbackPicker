@@ -56,6 +56,7 @@ data class PayOption(
   val cardArtMotif: CardMotif = CardMotif.CLASSIC,
   val cardNetwork: String? = null,
   val cardPortrait: Boolean = false,
+  val cardKind: CardKind = CardKind.CREDIT,
   /** True when the reward is points valued in rupees, shown with "≈". */
   val approx: Boolean = false,
 )

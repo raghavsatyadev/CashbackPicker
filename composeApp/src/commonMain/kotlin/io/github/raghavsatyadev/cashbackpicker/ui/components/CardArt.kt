@@ -30,10 +30,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.badge_account_short
+import io.github.raghavsatyadev.cashbackpicker.resources.badge_debit_short
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlin.math.abs
+import org.jetbrains.compose.resources.stringResource
 
 /** ID-1 card proportions (85.6 × 53.98 mm), the exact 1200 × 756 of every bundled horizontal face. */
 const val CARD_ASPECT = 1200f / 756f
@@ -82,6 +87,7 @@ fun CardArt(
   artAccentColor: String? = null,
   artMotif: CardMotif = CardMotif.CLASSIC,
   portrait: Boolean = false,
+  kind: CardKind = CardKind.CREDIT,
   size: CardArtSize = CardArtSize.M,
   sheen: Boolean = false,
   last4: String? = null,
@@ -91,7 +97,7 @@ fun CardArt(
   decorative: Boolean = false,
 ) {
   val image = CardImages.forId(cardId)
-  val usePortrait = portrait && image == null
+  val usePortrait = portrait && kind != CardKind.BANK_ACCOUNT && image == null
   val targetWidth = size.effectiveWidth(usePortrait)
   val targetCorner = size.effectiveCorner(usePortrait)
   val sizedModifier =
@@ -118,6 +124,7 @@ fun CardArt(
     artAccentColor = artAccentColor,
     artMotif = artMotif,
     portrait = usePortrait,
+    kind = kind,
     modifier = sizedModifier,
     size = size,
     corner = targetCorner,
@@ -152,6 +159,7 @@ private fun DrawnCardFace(
   artAccentColor: String?,
   artMotif: CardMotif,
   portrait: Boolean,
+  kind: CardKind,
   modifier: Modifier,
   size: CardArtSize,
   corner: Dp,
@@ -171,22 +179,21 @@ private fun DrawnCardFace(
     }
   val ink = CardInk
   val patternSeed = remember(issuer, name) { abs((issuer + ":" + name).hashCode()) }
-  val hasChip = remember(network) { networkHasEmvChip(network) }
+  val hasChip = remember(network, kind) { kind != CardKind.BANK_ACCOUNT && networkHasEmvChip(network) }
   val netBadge = remember(network, size, portrait) { compactNetworkLabel(network, size, portrait) }
+  val kindPill =
+    when (kind) {
+      CardKind.DEBIT -> stringResource(Res.string.badge_debit_short)
+      CardKind.BANK_ACCOUNT -> stringResource(Res.string.badge_account_short)
+      CardKind.CREDIT -> null
+    }
 
   val backgroundBrush =
     remember(base, accent) {
       if (accent != null) {
         val topHigh = base.shiftHueLuminance(hueDeltaDegrees = 8f, lightnessDelta = 0.05f)
-        Brush.linearGradient(
-          colorStops =
-            arrayOf(
-              0.0f to topHigh,
-              0.54f to base.darken(0.92f),
-              0.78f to accent.shiftHueLuminance(hueDeltaDegrees = 10f, lightnessDelta = 0.04f),
-              1.0f to accent.darken(0.84f),
-            )
-        )
+        val accentHigh = accent.shiftHueLuminance(hueDeltaDegrees = 10f, lightnessDelta = 0.04f)
+        Brush.linearGradient(colors = listOf(topHigh, base.darken(0.92f), accentHigh, accent.darken(0.84f)))
       } else {
         val warmHigh = base.shiftHueLuminance(hueDeltaDegrees = 14f, lightnessDelta = 0.04f)
         val deepLow = base.shiftHueLuminance(hueDeltaDegrees = -14f, lightnessDelta = -0.14f)
@@ -229,10 +236,13 @@ private fun DrawnCardFace(
             }
             CardMotif.METAL -> drawBrushedMetalFinish(ink = ink, accent = accent, compact = compact)
             CardMotif.SPLIT -> {
-              drawDiagonalSplitBlock(accent = accent ?: coolLobe, ink = ink)
+              drawDiagonalSplitBlock(splitPath = layer.splitPath, accent = accent ?: coolLobe, ink = ink)
               drawGuillocheContours(seed = patternSeed, compact = compact, ink = ink)
             }
             CardMotif.CLASSIC -> drawGuillocheContours(seed = patternSeed, compact = compact, ink = ink)
+          }
+          if (kind == CardKind.BANK_ACCOUNT && !tiny) {
+            drawBankVaultColumns(ink = ink, compact = compact)
           }
         }
       }
@@ -240,6 +250,23 @@ private fun DrawnCardFace(
     if (tiny) return@Box
 
     val pad = if (small) 5.dp else if (compact) 8.dp else 14.dp
+    if (kindPill != null && (!portrait || !small)) {
+      Surface(
+        shape = MaterialTheme.shapes.extraSmall,
+        color = Color.Black.copy(alpha = 0.34f),
+        contentColor = ink,
+        modifier = Modifier.align(Alignment.TopEnd).padding(if (compact) 4.dp else 12.dp),
+      ) {
+        Text(
+          kindPill,
+          style = MaterialTheme.typography.labelSmall.copy(fontSize = if (compact) 7.5.sp else 9.5.sp, letterSpacing = 0.6.sp),
+          fontWeight = FontWeight.ExtraBold,
+          maxLines = 1,
+          softWrap = false,
+          modifier = Modifier.padding(horizontal = if (small) 3.5.dp else 5.dp, vertical = 1.5.dp),
+        )
+      }
+    }
     if (portrait) {
       Column(Modifier.fillMaxSize().padding(pad)) {
         Text(

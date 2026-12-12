@@ -124,7 +124,9 @@ data class WalletFacets(
       val allProviders = unowned.mapNotNull { it.effectiveProvider() }.distinct()
 
       val kindMap =
-        CardKind.entries.associateWith { k -> countFor(query.copy(kinds = setOf(k))) }.toImmutableMap()
+        listOf(CardKind.CREDIT, CardKind.DEBIT)
+          .associateWith { k -> countFor(query.copy(kinds = setOf(k))) }
+          .toImmutableMap()
       val formMap =
         CardFormFilter.entries
           .associateWith { f -> countFor(query.copy(formFactor = f)) }

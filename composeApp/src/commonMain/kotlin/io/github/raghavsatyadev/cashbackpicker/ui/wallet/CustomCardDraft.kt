@@ -34,12 +34,12 @@ data class CustomCardDraft(
   private val rateValue get() = rate.toDoubleOrNull()?.takeIf { it in 0.0..100.0 }
   private val bonusValue get() = bonusRate.toDoubleOrNull()?.takeIf { it in 0.0..100.0 }
 
-  /** A name, a bank, and (for cards) some way to earn; bank accounts may have 0% base reward. */
+  /** A name, a bank, and (for credit cards) some way to earn; debit cards & bank accounts may have 0% base reward. */
   val canSave: Boolean
     get() =
       name.isNotBlank() &&
         bank.isNotBlank() &&
-        (kind == CardKind.BANK_ACCOUNT ||
+        (kind != CardKind.CREDIT ||
           (rateValue ?: 0.0) > 0.0 ||
           ((bonusValue ?: 0.0) > 0.0 && bonusCategories.isNotEmpty()))
 
@@ -93,11 +93,22 @@ data class CustomCardDraft(
 
     val networks: List<String> = listOf("RuPay", "Visa", "Mastercard", "Amex", "Diners Club")
 
-    /** Major Indian credit-card issuers across all networks; named so bank alerts can match. */
+    val debitNetworks: List<String> = listOf("RuPay", "RuPay Select", "Visa", "Mastercard")
+
+    val debitTiers: List<String> =
+      listOf(
+        "Classic / Standard",
+        "Platinum / Titanium",
+        "Signature / World / Select",
+        "Wealth / Burgundy / Premier",
+        "Zero-Forex / Travel",
+      )
+
+    /** Major Indian card issuers & banks across all networks; named so bank alerts can match. */
     val banks: List<String> =
       listOf(
-        "HDFC Bank", "SBI Card", "ICICI Bank", "Axis Bank", "HSBC", "American Express",
-        "Kotak Mahindra Bank", "IDFC FIRST Bank", "YES Bank", "IndusInd Bank",
+        "HDFC Bank", "State Bank of India", "SBI Card", "ICICI Bank", "Axis Bank", "HSBC",
+        "American Express", "Kotak Mahindra Bank", "IDFC FIRST Bank", "YES Bank", "IndusInd Bank",
         "Bank of Baroda (BOBCARD)", "AU Small Finance Bank", "Standard Chartered", "Federal Bank",
         "RBL Bank", "OneCard", "Slice Small Finance Bank", "Unity Small Finance Bank",
         "Suryoday Small Finance Bank", "Punjab National Bank", "Union Bank of India", "Canara Bank",

@@ -25,6 +25,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_chevron_right
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_account_linked_upi
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_lifetime_free
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_spent_year
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
@@ -84,11 +85,12 @@ internal fun OwnedCardRow(
           artAccentColor = card.artAccentColor,
           artMotif = card.artMotif,
           portrait = card.portrait,
+          kind = card.kind,
           size = CardArtSize.S,
           sheen = true,
           last4 = owned.last4,
           cardId = card.id,
-          modifier = Modifier.sharedCardArt(card.id, corner = CardArtSize.S.effectiveCorner(card.portrait)),
+          modifier = Modifier.sharedCardArt(card.id, corner = CardArtSize.S.effectiveCorner(card.portrait && card.kind != CardKind.BANK_ACCOUNT)),
         )
       }
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -122,7 +124,10 @@ internal fun OwnedCardRow(
             RatePill(headline, Modifier.sharedCardBadge(card.id))
           }
           Text(
-            stringResource(Res.string.wallet_spent_year, formatRupees(spent, paise = false)),
+            if (card.kind == CardKind.BANK_ACCOUNT)
+              stringResource(Res.string.wallet_account_linked_upi)
+            else
+              stringResource(Res.string.wallet_spent_year, formatRupees(spent, paise = false)),
             style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
             color = s.onSurfaceVariant,
             maxLines = 1,
