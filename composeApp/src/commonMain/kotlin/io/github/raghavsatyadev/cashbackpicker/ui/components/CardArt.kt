@@ -34,33 +34,42 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlin.math.abs
 
-/** ID-1 card proportions (85.6 × 53.98 mm), the exact 1200 × 756 of every bundled face. */
+/** ID-1 card proportions (85.6 × 53.98 mm), the exact 1200 × 756 of every bundled horizontal face. */
 const val CARD_ASPECT = 1200f / 756f
+
+/** Vertical ID-1 card proportions (53.98 × 85.6 mm) for portrait physical cards like HSBC Live+. */
+const val PORTRAIT_CARD_ASPECT = 756f / 1200f
 
 /** Soft off-white ink on virtual card faces to avoid pure `#FFF` halation on small labels. */
 private val CardInk = Color(0xFFF3F3F7)
 
 /**
- * The four card sizes, all at [CARD_ASPECT] with a corner that scales with them. [XS] (48 dp) is
- * the Wallet dock thumbnail, [S] (84 dp) row thumbs, [M] (140 dp) grid and recommendation tiles.
- * [L] fills the width its parent gives it (cap it with `widthIn`) and shows the full issuer, name
- * and last four.
+ * The four card sizes, supporting both horizontal ([CARD_ASPECT]) and vertical ([PORTRAIT_CARD_ASPECT])
+ * card faces. [XS] sits in the Wallet dock, [S] in list rows, [M] in stage tiles and hero picks, and
+ * [L] fills the width its parent gives it (cap portrait [L] with `widthIn`).
  */
-enum class CardArtSize(val width: Dp, val corner: Dp) {
-  XS(48.dp, 4.dp),
-  S(84.dp, 8.dp),
-  M(140.dp, 12.dp),
-  L(240.dp, 16.dp),
+enum class CardArtSize(
+  val width: Dp,
+  val portraitWidth: Dp,
+  val corner: Dp,
+  val portraitCorner: Dp,
+) {
+  XS(48.dp, 23.dp, 4.dp, 3.5.dp),
+  S(84.dp, 50.dp, 8.dp, 7.dp),
+  M(140.dp, 76.dp, 12.dp, 10.dp),
+  L(240.dp, 188.dp, 16.dp, 14.dp);
+
+  fun effectiveWidth(portrait: Boolean): Dp = if (portrait) portraitWidth else width
+
+  fun effectiveCorner(portrait: Boolean): Dp = if (portrait) portraitCorner else corner
 }
 
 /**
  * The one canonical card face, used on every screen. Catalogue cards with bundled art
  * ([CardImages]) show the real horizontal card; others get a drawn face: the catalogue colour (or
- * one derived from the issuer) as a rich gradient, engraved Guilloché contour arcs, a metallic EMV
- * chip and contactless wave, the issuer and name, and the network. Every face shares [cardSurface]
- * (shadow, specular rim, hairline) and never shows a full card number. [sheen] sweeps a slow
- * highlight across owned cards. [decorative] drops the face's own label when a parent node already
- * describes the card.
+ * one derived from the issuer) as a rich gradient, optional dual-tone prism rays, engraved Guilloché
+ * contour arcs, a metallic EMV chip and contactless wave, the issuer and name, and a single-line
+ * network badge. Supports vertical ([portrait]) cards natively.
  */
 @Composable
 fun CardArt(
@@ -69,6 +78,8 @@ fun CardArt(
   network: String,
   artColor: String?,
   modifier: Modifier = Modifier,
+  artAccentColor: String? = null,
+  portrait: Boolean = false,
   size: CardArtSize = CardArtSize.M,
   sheen: Boolean = false,
   last4: String? = null,
@@ -77,9 +88,12 @@ fun CardArt(
   shadowElevation: Dp = 0.dp,
   decorative: Boolean = false,
 ) {
-  val sizedModifier =
-    if (size != CardArtSize.L) modifier.width(size.width) else modifier.cardSlotWidth(size.width)
   val image = CardImages.forId(cardId)
+  val usePortrait = portrait && image == null
+  val targetWidth = size.effectiveWidth(usePortrait)
+  val targetCorner = size.effectiveCorner(usePortrait)
+  val sizedModifier =
+    if (size != CardArtSize.L) modifier.width(targetWidth) else modifier.cardSlotWidth(targetWidth)
   if (image != null) {
     CardImage(
       image = image,
@@ -99,8 +113,11 @@ fun CardArt(
     issuer = issuer,
     network = network,
     artColor = artColor,
+    artAccentColor = artAccentColor,
+    portrait = usePortrait,
     modifier = sizedModifier,
     size = size,
+    corner = targetCorner,
     sheen = sheen,
     last4 = last4,
     bordered = bordered,
@@ -129,8 +146,11 @@ private fun DrawnCardFace(
   issuer: String,
   network: String,
   artColor: String?,
+  artAccentColor: String?,
+  portrait: Boolean,
   modifier: Modifier,
   size: CardArtSize,
+  corner: Dp,
   sheen: Boolean,
   last4: String?,
   bordered: Boolean,
@@ -139,23 +159,43 @@ private fun DrawnCardFace(
 ) {
   val compact = size != CardArtSize.L
   val tiny = size == CardArtSize.XS
+  val small = size == CardArtSize.S
   val base = remember(artColor, issuer) { Color(ArtColors.forCard(artColor, issuer).toInt()) }
+  val accent =
+    remember(artAccentColor) {
+      artAccentColor?.let { Color(ArtColors.forCard(it, "").toInt()) }
+    }
   val ink = CardInk
   val patternSeed = remember(issuer, name) { abs((issuer + ":" + name).hashCode()) }
+  val hasChip = remember(network) { networkHasEmvChip(network) }
+  val netBadge = remember(network, size, portrait) { compactNetworkLabel(network, size, portrait) }
 
   val backgroundBrush =
-    remember(base) {
-      val warmHigh = base.shiftHueLuminance(hueDeltaDegrees = 14f, lightnessDelta = 0.04f)
-      val deepLow = base.shiftHueLuminance(hueDeltaDegrees = -14f, lightnessDelta = -0.14f)
-      Brush.linearGradient(colors = listOf(warmHigh, base.darken(0.82f), deepLow.darken(0.68f)))
+    remember(base, accent) {
+      if (accent != null) {
+        val topHigh = base.shiftHueLuminance(hueDeltaDegrees = 8f, lightnessDelta = 0.05f)
+        Brush.linearGradient(
+          colorStops =
+            arrayOf(
+              0.0f to topHigh,
+              0.54f to base.darken(0.92f),
+              0.78f to accent.shiftHueLuminance(hueDeltaDegrees = 10f, lightnessDelta = 0.04f),
+              1.0f to accent.darken(0.84f),
+            )
+        )
+      } else {
+        val warmHigh = base.shiftHueLuminance(hueDeltaDegrees = 14f, lightnessDelta = 0.04f)
+        val deepLow = base.shiftHueLuminance(hueDeltaDegrees = -14f, lightnessDelta = -0.14f)
+        Brush.linearGradient(colors = listOf(warmHigh, base.darken(0.82f), deepLow.darken(0.68f)))
+      }
     }
   val warmLobe =
     remember(base) {
       base.shiftHueLuminance(hueDeltaDegrees = 18f, lightnessDelta = 0.14f, saturationDelta = 0.08f)
     }
   val coolLobe =
-    remember(base) {
-      base.shiftHueLuminance(
+    remember(base, accent) {
+      (accent ?: base).shiftHueLuminance(
         hueDeltaDegrees = -16f,
         lightnessDelta = 0.10f,
         saturationDelta = 0.06f,
@@ -164,57 +204,89 @@ private fun DrawnCardFace(
 
   Box(
     modifier
-      .aspectRatio(CARD_ASPECT)
+      .aspectRatio(if (portrait) PORTRAIT_CARD_ASPECT else CARD_ASPECT)
       .then(if (decorative) Modifier else Modifier.semantics { contentDescription = name })
-      .cardSurface(corner = size.corner, elevation = shadowElevation, hairline = bordered)
+      .cardSurface(corner = corner, elevation = shadowElevation, hairline = bordered)
       .background(backgroundBrush)
       .then(if (sheen) Modifier.sheen() else Modifier)
   ) {
-    // Cached translucent "1 + 1 = 3" hue-shifted geometry + engraved Guilloché security contours
     Spacer(
       Modifier.fillMaxSize().drawWithCache {
         val layer = buildCachedCardLayers(patternSeed, warmLobe, coolLobe, this.size)
         onDrawBehind {
           drawCachedLuminousLayers(layer)
+          if (accent != null && portrait) {
+            drawPrismFacetRays(ink = ink)
+          }
           drawGuillocheContours(seed = patternSeed, compact = compact, ink = ink)
         }
       }
     )
-    // A 48 dp dock thumbnail has no room for type: colour and pattern identify it.
     if (tiny) return@Box
 
-    // An 84 dp face is ~53 dp tall: tighter padding and no bottom gap keep the chip inside it.
-    val small = size == CardArtSize.S
-    Column(Modifier.fillMaxSize().padding(if (small) 5.dp else if (compact) 8.dp else 14.dp)) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-      ) {
-        // Compact art sits beside the full name, so it shows only the issuer's short name.
+    val pad = if (small) 5.dp else if (compact) 8.dp else 14.dp
+    if (portrait) {
+      Column(Modifier.fillMaxSize().padding(pad)) {
         Text(
-          if (compact) shortIssuer(issuer) else issuer,
-          color = ink.copy(alpha = if (compact) 0.96f else 0.84f),
-          style = MaterialTheme.typography.labelMedium,
-          fontWeight = if (compact) FontWeight.Bold else FontWeight.Medium,
+          shortIssuer(issuer),
+          color = ink.copy(alpha = 0.96f),
+          style = if (small) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
+          fontWeight = FontWeight.Bold,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.weight(1f, fill = false),
         )
+        Spacer(Modifier.height(if (small) 4.dp else if (compact) 8.dp else 16.dp))
+        if (hasChip) {
+          Box(Modifier.align(Alignment.CenterHorizontally)) {
+            EmvChipAndWave(compact = compact, wave = !small, ink = ink, vertical = true)
+          }
+        }
+        Spacer(Modifier.weight(1f))
+        if (!small) {
+          Text(
+            if (compact) shortCardTitle(name, issuer) else name,
+            color = ink,
+            style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            maxLines = if (compact) 1 else 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.align(Alignment.End),
+          )
+          Spacer(Modifier.height(if (compact) 18.dp else 28.dp))
+        }
       }
-      if (!compact) {
-        Text(
-          name,
-          color = ink,
-          style = MaterialTheme.typography.titleSmall,
-          fontWeight = FontWeight.Bold,
-          maxLines = 2,
-          overflow = TextOverflow.Ellipsis,
-        )
+    } else {
+      Column(Modifier.fillMaxSize().padding(pad)) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+          Text(
+            if (compact) shortIssuer(issuer) else issuer,
+            color = ink.copy(alpha = if (compact) 0.96f else 0.84f),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (compact) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+          )
+        }
+        if (!compact) {
+          Text(
+            name,
+            color = ink,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+        Spacer(Modifier.weight(1f))
+        if (hasChip) {
+          EmvChipAndWave(compact = compact, wave = !small, ink = ink, vertical = false)
+        }
+        Spacer(Modifier.height(if (small) 0.dp else if (compact) 16.dp else 26.dp))
       }
-      Spacer(Modifier.weight(1f))
-      // Tactile metallic EMV chip + contactless wave mark in the card's middle band
-      EmvChipAndWave(compact = compact, wave = size != CardArtSize.S, ink = ink)
-      Spacer(Modifier.height(if (small) 0.dp else if (compact) 16.dp else 26.dp))
     }
 
     if (last4 != null && !compact) {
@@ -227,6 +299,7 @@ private fun DrawnCardFace(
             letterSpacing = 1.2.sp,
           ),
         fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
         modifier = Modifier.align(Alignment.BottomStart).padding(14.dp),
       )
     }
@@ -234,15 +307,18 @@ private fun DrawnCardFace(
       shape = MaterialTheme.shapes.extraSmall,
       color = ink.copy(alpha = 0.18f),
       contentColor = ink,
-      modifier = Modifier.align(Alignment.BottomEnd).padding(if (compact) 5.dp else 12.dp),
+      modifier = Modifier.align(Alignment.BottomEnd).padding(if (compact) 4.dp else 12.dp),
     ) {
       Text(
-        network,
+        netBadge,
         style =
-          if (compact) MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp)
+          if (compact) MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp)
           else MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(horizontal = if (small) 4.dp else 6.dp, vertical = 2.dp),
       )
     }
   }
@@ -291,6 +367,15 @@ private fun CardArtSizesPreview() {
       last4 = "4821",
       cardId = kiwi.id,
     )
-    CardArt("Gold Rewards", "Sample Bank", "RuPay", null, size = CardArtSize.L, last4 = "1234")
+    CardArt("Gold Rewards", "Sample Bank", "Visa / Mastercard / RuPay", null, size = CardArtSize.L, last4 = "1234")
+    CardArt(
+      "HSBC Live+ credit card",
+      "HSBC",
+      "Visa",
+      "#C41E48",
+      artAccentColor = "#1B3A6B",
+      portrait = true,
+      size = CardArtSize.M,
+    )
   }
 }

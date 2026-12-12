@@ -17,7 +17,9 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
 import io.github.raghavsatyadev.cashbackpicker.rules.EngineInput
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
+import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.RewardEngine
+import io.github.raghavsatyadev.cashbackpicker.rules.SpendChannel
 
 /** One catalogue card the user doesn't hold, replayed over their recent shop payments. */
 @Immutable
@@ -27,6 +29,8 @@ data class WhatIfCard(
   val issuer: String,
   val network: String,
   val artColor: String?,
+  val artAccentColor: String? = null,
+  val portrait: Boolean = false,
   /** Cashback the card would have paid, caps and tiers included. */
   val wouldEarn: Double,
   /** Yearly fee with 18% GST; null for lifetime free. */
@@ -159,6 +163,7 @@ object WhatIf {
             installed = installed,
             earnedInWindow = Cycles.earnedByCap(alone, catalog, simulated, p.atEpochMs),
             yearSpend = Milestones.yearSpend(listOf(owned), simulated, p.atEpochMs),
+            channel = if (p.mode == PayMode.CARD_ONLINE) SpendChannel.ONLINE else null,
           )
         )
       val best = rec.options.firstOrNull { it.cardId == card.id }
@@ -183,6 +188,8 @@ object WhatIf {
       issuer = card.issuer,
       network = card.network,
       artColor = card.artColor,
+      artAccentColor = card.artAccentColor,
+      portrait = card.portrait,
       wouldEarn = earned,
       annualFee = card.feeWithGst,
       feeForPeriod = (card.feeWithGst ?: 0.0) * days / 365.0,

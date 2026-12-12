@@ -36,6 +36,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
+import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletFacets
+import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
@@ -179,6 +181,13 @@ fun sampleWalletState() =
     ownedCards = persistentListOf(PreviewFixtures.kiwiCard, PreviewFixtures.tataNeuCard),
     cards = persistentListOf(PreviewFixtures.pixelCard),
     apps = PreviewFixtures.apps,
+    facets =
+      WalletFacets.compute(
+        PreviewFixtures.catalog,
+        PreviewFixtures.wallet,
+        PreviewFixtures.installedIds,
+        WalletQuery(),
+      ),
     yearSpend =
       persistentMapOf(
         PreviewFixtures.kiwiCard.id to 81_500.0,

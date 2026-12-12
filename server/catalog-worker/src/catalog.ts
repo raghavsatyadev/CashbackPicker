@@ -13,6 +13,13 @@ const isStrings = (v: unknown) => Array.isArray(v) && v.every((s) => typeof s ==
 
 /** Checks the optional rule fields the app reads (block rounding, MCC rules, shared caps, limit caps). */
 function checkCardRules(card: Record<string, unknown>): void {
+  if (card.kind !== undefined && !["CREDIT", "DEBIT", "BANK_ACCOUNT"].includes(String(card.kind))) {
+    throw new Error("card kind");
+  }
+  if (card.portrait !== undefined && typeof card.portrait !== "boolean") throw new Error("card portrait");
+  if (card.virtualOnly !== undefined && typeof card.virtualOnly !== "boolean") throw new Error("card virtualOnly");
+  if (card.provider !== undefined && typeof card.provider !== "string") throw new Error("card provider");
+  if (card.artAccentColor !== undefined && typeof card.artAccentColor !== "string") throw new Error("card artAccentColor");
   for (const k of ["excludedMccs", "excludedWhenMccUnknown"]) {
     const v = card[k];
     if (v !== undefined && !(Array.isArray(v) && (k === "excludedMccs" ? v.every(isMcc) : isStrings(v)))) {

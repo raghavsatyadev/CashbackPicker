@@ -2,22 +2,26 @@ package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.rules.CapPeriod
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.RewardRule
 import kotlinx.serialization.Serializable
 
 /**
- * What the user types into the "add your own card" form. Text stays text so half-typed numbers
- * like "1." survive; [toCard] turns it into an ordinary [CardProduct] the engine ranks like any
- * catalogue card.
+ * What the user types into the "add your own card or account" form. Text stays text so half-typed
+ * numbers like "1." survive; [toCard] turns it into an ordinary [CardProduct] the engine ranks like
+ * any catalogue card or account.
  */
 @Serializable
 data class CustomCardDraft(
   val id: String? = null,
+  val kind: CardKind = CardKind.CREDIT,
   val name: String = "",
   val bank: String = "",
   val network: String = "RuPay",
+  val virtualOnly: Boolean = false,
+  val portrait: Boolean = false,
   val rate: String = "",
   val cap: String = "",
   val capPeriod: CapPeriod = CapPeriod.MONTH,
@@ -30,18 +34,27 @@ data class CustomCardDraft(
   private val rateValue get() = rate.toDoubleOrNull()?.takeIf { it in 0.0..100.0 }
   private val bonusValue get() = bonusRate.toDoubleOrNull()?.takeIf { it in 0.0..100.0 }
 
-  /** A name, a bank, and some way to earn (a base rate or a bonus with its categories). */
+  /** A name, a bank, and (for cards) some way to earn; bank accounts may have 0% base reward. */
   val canSave: Boolean
     get() =
       name.isNotBlank() &&
         bank.isNotBlank() &&
-        ((rateValue ?: 0.0) > 0.0 || ((bonusValue ?: 0.0) > 0.0 && bonusCategories.isNotEmpty()))
+        (kind == CardKind.BANK_ACCOUNT ||
+          (rateValue ?: 0.0) > 0.0 ||
+          ((bonusValue ?: 0.0) > 0.0 && bonusCategories.isNotEmpty()))
 
   fun toCard(newId: String): CardProduct? {
     if (!canSave) return null
+    val cardModes =
+      if (virtualOnly) listOf(PayMode.CARD_ONLINE)
+      else listOf(PayMode.CARD_POS, PayMode.CARD_ONLINE)
     val modes =
-      if (network.contains("RuPay", ignoreCase = true)) listOf(PayMode.SCAN, PayMode.HANDOFF, PayMode.CARD)
-      else listOf(PayMode.CARD)
+      when {
+        kind == CardKind.BANK_ACCOUNT -> listOf(PayMode.SCAN, PayMode.HANDOFF)
+        kind == CardKind.CREDIT && network.contains("RuPay", ignoreCase = true) ->
+          listOf(PayMode.SCAN, PayMode.HANDOFF) + cardModes
+        else -> cardModes
+      }
     val rules = buildList {
       rateValue?.takeIf { it > 0.0 }?.let { add(RewardRule(ratePercent = it, modes = modes, monthlyCap = cap.positive())) }
       bonusValue?.takeIf { it > 0.0 && bonusCategories.isNotEmpty() }?.let {
@@ -55,14 +68,20 @@ data class CustomCardDraft(
         )
       }
     }
+    val effectiveNetwork =
+      if (kind == CardKind.BANK_ACCOUNT) "UPI"
+      else network.trim().ifEmpty { "RuPay" }
     return CardProduct(
       id = id ?: newId,
       name = name.trim(),
       issuer = bank.trim(),
-      network = network.trim().ifEmpty { "RuPay" },
+      network = effectiveNetwork,
+      kind = kind,
+      portrait = kind != CardKind.BANK_ACCOUNT && portrait,
+      virtualOnly = kind != CardKind.BANK_ACCOUNT && virtualOnly,
       upiRules = rules,
       excluded = Category.entries.filter { it in excluded },
-      annualFee = annualFee.positive(),
+      annualFee = if (kind == CardKind.BANK_ACCOUNT) null else annualFee.positive(),
       capPeriod = capPeriod,
       custom = true,
     )
@@ -95,9 +114,12 @@ data class CustomCardDraft(
       val bonus = card.upiRules.firstOrNull { it.categories.isNotEmpty() }
       return CustomCardDraft(
         id = card.id,
+        kind = card.kind,
         name = card.name,
         bank = card.issuer,
         network = card.network,
+        virtualOnly = card.virtualOnly,
+        portrait = card.portrait,
         rate = base?.ratePercent?.let(::plain).orEmpty(),
         cap = base?.monthlyCap?.let(::whole).orEmpty(),
         capPeriod = card.capPeriod,

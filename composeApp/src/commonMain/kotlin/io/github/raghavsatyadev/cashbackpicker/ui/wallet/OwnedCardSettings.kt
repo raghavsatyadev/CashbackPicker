@@ -31,6 +31,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_lifetime_free
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_lifetime_free_hint
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_own_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_statement_day
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.VariantKind
@@ -87,17 +88,19 @@ internal fun OwnedCardSettings(
       if (card.milestones.isNotEmpty() || card.upiRules.any { it.tiers.isNotEmpty() }) {
         CardProgressPanel(Fees.apply(card, owned), owned, spent, onEvent)
       }
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        AmountField(Res.string.wallet_statement_day, owned.statementDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
-          onEvent(WalletEvent.StatementDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
+      if (card.kind == CardKind.CREDIT) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          AmountField(Res.string.wallet_statement_day, owned.statementDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
+            onEvent(WalletEvent.StatementDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
+          }
+          AmountField(Res.string.wallet_due_day, owned.dueDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
+            onEvent(WalletEvent.DueDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
+          }
         }
-        AmountField(Res.string.wallet_due_day, owned.dueDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
-          onEvent(WalletEvent.DueDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
-        }
-      }
-      if (card.upiRules.any { it.monthlyCapPercentOfLimit != null }) {
-        AmountField(Res.string.wallet_credit_limit, owned.creditLimit, supporting = Res.string.wallet_credit_limit_hint) {
-          onEvent(WalletEvent.CreditLimit(card.id, it))
+        if (card.upiRules.any { it.monthlyCapPercentOfLimit != null }) {
+          AmountField(Res.string.wallet_credit_limit, owned.creditLimit, supporting = Res.string.wallet_credit_limit_hint) {
+            onEvent(WalletEvent.CreditLimit(card.id, it))
+          }
         }
       }
       if (card.upiRules.isEmpty()) {

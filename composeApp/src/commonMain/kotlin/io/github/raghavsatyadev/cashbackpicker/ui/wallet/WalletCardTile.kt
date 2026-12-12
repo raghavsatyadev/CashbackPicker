@@ -251,20 +251,24 @@ internal fun RatePill(text: String, modifier: Modifier = Modifier) {
   }
 }
 
-/** The tile's card on the shared M size (140x88, 12dp corners), flying into Card Details. */
+/** The tile's card on the shared M stage rail, centering vertical portrait cards cleanly. */
 @Composable
 private fun StageCardArt(card: CardProduct, owned: Boolean) {
-  CardArt(
-    card.name,
-    card.issuer,
-    card.network,
-    card.artColor,
-    size = CardArtSize.M,
-    sheen = owned,
-    cardId = card.id,
-    shadowElevation = 6.dp,
-    modifier = Modifier.sharedCardArt(card.id, corner = CardArtSize.M.corner),
-  )
+  Box(Modifier.width(CardArtSize.M.width), contentAlignment = Alignment.Center) {
+    CardArt(
+      card.name,
+      card.issuer,
+      card.network,
+      card.artColor,
+      artAccentColor = card.artAccentColor,
+      portrait = card.portrait,
+      size = CardArtSize.M,
+      sheen = owned,
+      cardId = card.id,
+      shadowElevation = 6.dp,
+      modifier = Modifier.sharedCardArt(card.id, corner = CardArtSize.M.effectiveCorner(card.portrait)),
+    )
+  }
 }
 
 @Composable

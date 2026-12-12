@@ -51,9 +51,19 @@ import io.github.raghavsatyadev.cashbackpicker.resources.custom_delete
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_edit_title
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_excluded
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_fee
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_form
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_form_physical
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_form_virtual
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_kind
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_kind_bank
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_kind_credit
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_kind_debit
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_name
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_network
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_new_title
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_orientation
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_orientation_landscape
+import io.github.raghavsatyadev.cashbackpicker.resources.custom_orientation_portrait
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_period_cycle
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_period_month
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_period_quarter
@@ -64,6 +74,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.custom_rupay_hint
 import io.github.raghavsatyadev.cashbackpicker.resources.custom_save
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_credit_card_add
 import io.github.raghavsatyadev.cashbackpicker.rules.CapPeriod
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ToggleChip
@@ -171,6 +182,18 @@ internal fun CustomCardForm(
       style = MaterialTheme.typography.headlineSmall,
     )
     Text(stringResource(Res.string.custom_rupay_hint), style = MaterialTheme.typography.bodyMedium, color = s.onSurfaceVariant)
+    Text(stringResource(Res.string.custom_kind), style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      ToggleChip(draft.kind == CardKind.CREDIT, stringResource(Res.string.custom_kind_credit)) {
+        onDraft(draft.copy(kind = CardKind.CREDIT))
+      }
+      ToggleChip(draft.kind == CardKind.DEBIT, stringResource(Res.string.custom_kind_debit)) {
+        onDraft(draft.copy(kind = CardKind.DEBIT))
+      }
+      ToggleChip(draft.kind == CardKind.BANK_ACCOUNT, stringResource(Res.string.custom_kind_bank)) {
+        onDraft(draft.copy(kind = CardKind.BANK_ACCOUNT))
+      }
+    }
     FormText(Res.string.custom_name, draft.name, words = true) { onDraft(draft.copy(name = it)) }
     FormText(Res.string.custom_bank, draft.bank, words = true) { onDraft(draft.copy(bank = it)) }
     val suggestions = banks.filter { draft.bank.isBlank() || (it.contains(draft.bank.trim(), true) && it != draft.bank) }.take(8)
@@ -179,10 +202,30 @@ internal fun CustomCardForm(
         suggestions.forEach { b -> ToggleChip(false, b) { onDraft(draft.copy(bank = b)) } }
       }
     }
-    Text(stringResource(Res.string.custom_network), style = MaterialTheme.typography.titleSmall)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      CustomCardDraft.networks.forEach { net ->
-        ToggleChip(draft.network == net, net) { onDraft(draft.copy(network = net)) }
+    if (draft.kind != CardKind.BANK_ACCOUNT) {
+      Text(stringResource(Res.string.custom_network), style = MaterialTheme.typography.titleSmall)
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        CustomCardDraft.networks.forEach { net ->
+          ToggleChip(draft.network == net, net) { onDraft(draft.copy(network = net)) }
+        }
+      }
+      Text(stringResource(Res.string.custom_form), style = MaterialTheme.typography.titleSmall)
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ToggleChip(!draft.virtualOnly, stringResource(Res.string.custom_form_physical)) {
+          onDraft(draft.copy(virtualOnly = false))
+        }
+        ToggleChip(draft.virtualOnly, stringResource(Res.string.custom_form_virtual)) {
+          onDraft(draft.copy(virtualOnly = true))
+        }
+      }
+      Text(stringResource(Res.string.custom_orientation), style = MaterialTheme.typography.titleSmall)
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ToggleChip(!draft.portrait, stringResource(Res.string.custom_orientation_landscape)) {
+          onDraft(draft.copy(portrait = false))
+        }
+        ToggleChip(draft.portrait, stringResource(Res.string.custom_orientation_portrait)) {
+          onDraft(draft.copy(portrait = true))
+        }
       }
     }
     FormNumber(Res.string.custom_rate, draft.rate, suffix = "%", decimal = true) { onDraft(draft.copy(rate = it)) }
@@ -208,9 +251,11 @@ internal fun CustomCardForm(
       }
     }
 
-    Text(stringResource(Res.string.custom_excluded), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
-    CategoryChips(draft.excluded) { onDraft(draft.copy(excluded = it)) }
-    FormNumber(Res.string.custom_fee, draft.annualFee, prefix = "₹") { onDraft(draft.copy(annualFee = it)) }
+    if (draft.kind != CardKind.BANK_ACCOUNT) {
+      Text(stringResource(Res.string.custom_excluded), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+      CategoryChips(draft.excluded) { onDraft(draft.copy(excluded = it)) }
+      FormNumber(Res.string.custom_fee, draft.annualFee, prefix = "₹") { onDraft(draft.copy(annualFee = it)) }
+    }
 
     Row(
       Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp),

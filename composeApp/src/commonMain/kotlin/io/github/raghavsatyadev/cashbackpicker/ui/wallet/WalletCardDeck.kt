@@ -68,6 +68,8 @@ data class WalletDeckCard(
   val issuer: String,
   val network: String,
   val artColor: String?,
+  val artAccentColor: String? = null,
+  val portrait: Boolean = false,
   /**
    * A card the user added by hand; its quick action reads "Edit card" instead of "Manage wallet".
    */
@@ -87,6 +89,8 @@ fun WalletUiState.deckCards(): ImmutableList<WalletDeckCard> {
         issuer = card.issuer,
         network = card.network,
         artColor = card.artColor,
+        artAccentColor = card.artAccentColor,
+        portrait = card.portrait,
         custom = card.custom,
       )
     }
@@ -149,9 +153,12 @@ fun WalletCardDeck(
     val density = LocalDensity.current
     val viewportDp = if (constraints.hasBoundedHeight) maxHeight else FallbackViewport
     val dockTotal = DockBarHeight + bottomInset
+    val anyPortrait = remember(cards) { cards.any { it.portrait } }
     val geometry =
-      remember(maxWidth, viewportDp, count, dockTotal, density) {
-        with(density) { deckGeometry(maxWidth.toPx(), viewportDp.toPx(), count, dockTotal.toPx()) }
+      remember(maxWidth, viewportDp, count, dockTotal, anyPortrait, density) {
+        with(density) {
+          deckGeometry(maxWidth.toPx(), viewportDp.toPx(), count, dockTotal.toPx(), anyPortrait)
+        }
       }
     val unfolded by
       remember(geometry) { derivedStateOf { geometry.progress(scroll.value) >= 0.5f } }

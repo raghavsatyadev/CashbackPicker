@@ -38,6 +38,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_add_to_wallet
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_bank_account_no_rules
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_disclaimer
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_excluded
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_excluded_mcc
@@ -46,6 +47,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.detail_milestone_fee
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_milestones
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_no_rules
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_open
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.MilestoneKind
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
@@ -210,7 +212,10 @@ fun CardDetailContent(
         }
         if (card.upiRules.isEmpty()) {
           item(key = "no-rules") {
-            Box(sheetItem.then(contentFade)) { Body(stringResource(Res.string.detail_no_rules)) }
+            val emptyRes =
+              if (card.kind == CardKind.BANK_ACCOUNT) Res.string.detail_bank_account_no_rules
+              else Res.string.detail_no_rules
+            Box(sheetItem.then(contentFade)) { Body(stringResource(emptyRes)) }
           }
         }
         itemsIndexed(card.upiRules, key = { i, _ -> "rule-$i" }) { i, rule ->

@@ -20,6 +20,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -40,6 +43,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -48,6 +52,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.home_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.home_paste_empty
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_channel_instore
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_channel_online
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_options
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_open_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_other_options
@@ -69,6 +75,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvisor
+import io.github.raghavsatyadev.cashbackpicker.rules.SpendChannel
 import io.github.raghavsatyadev.cashbackpicker.upi.PaymentResult
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -200,6 +207,14 @@ fun RecommendContent(
                 onKind = { onEvent(RecommendEvent.SetKind(it)) },
               )
             }
+            if (rec.guess.kind == PayeeKind.SHOP) {
+              item(key = "channel") {
+                SpendChannelToggle(
+                  selected = state.channel,
+                  onSelect = { onEvent(RecommendEvent.SetChannel(it)) },
+                )
+              }
+            }
             state.ask?.let { ask ->
               item(key = "ask-category") {
                 CategoryAskCard(
@@ -255,7 +270,9 @@ fun RecommendContent(
               }
             }
             if (others.size > 2) {
-              item(key = "filters") { OptionFilters(state.query, { onEvent(RecommendEvent.Query(it)) }) }
+              item(key = "filters") {
+                OptionFilters(state.query, others, { onEvent(RecommendEvent.Query(it)) })
+              }
             }
             val shown = state.query.apply(others)
             if (others.isNotEmpty() && shown.isEmpty()) {
@@ -338,6 +355,30 @@ private fun Note(text: String) {
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.padding(16.dp),
     )
+  }
+}
+
+@Composable
+private fun SpendChannelToggle(selected: SpendChannel, onSelect: (SpendChannel) -> Unit) {
+  val channels = SpendChannel.entries
+  SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+    channels.forEachIndexed { index, ch ->
+      SegmentedButton(
+        selected = selected == ch,
+        onClick = { onSelect(ch) },
+        shape = SegmentedButtonDefaults.itemShape(index = index, count = channels.size),
+      ) {
+        Text(
+          stringResource(
+            when (ch) {
+              SpendChannel.IN_STORE -> Res.string.recommend_channel_instore
+              SpendChannel.ONLINE -> Res.string.recommend_channel_online
+            }
+          ),
+          maxLines = 1,
+        )
+      }
+    }
   }
 }
 

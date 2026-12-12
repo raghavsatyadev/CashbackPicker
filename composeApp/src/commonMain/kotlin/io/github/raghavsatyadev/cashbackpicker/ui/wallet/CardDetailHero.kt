@@ -25,10 +25,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.badge_bank_account
+import io.github.raghavsatyadev.cashbackpicker.resources.badge_debit_card
+import io.github.raghavsatyadev.cashbackpicker.resources.badge_online_only
+import io.github.raghavsatyadev.cashbackpicker.resources.badge_physical_card
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_fee
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_fee_free
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_points
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_points_cashback
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
@@ -100,16 +105,19 @@ internal fun CardDetailHeroArt(
         )
         .background(sheet, RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner))
     )
+    val isPortrait = card.portrait && io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages.forId(card.id) == null
     CardArt(
       card.name,
       card.issuer,
       card.network,
       card.artColor,
+      artAccentColor = card.artAccentColor,
+      portrait = card.portrait,
       size = CardArtSize.L,
       modifier =
         Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = HeroBottom)
-          .widthIn(max = 480.dp)
-          .sharedCardArt(card.id, corner = CardArtSize.L.corner),
+          .widthIn(max = if (isPortrait) 204.dp else 480.dp)
+          .sharedCardArt(card.id, corner = CardArtSize.L.effectiveCorner(isPortrait)),
       sheen = owned,
       cardId = card.id,
       shadowElevation = 16.dp,
@@ -138,14 +146,29 @@ internal fun CardDetailSheetHeader(
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     if (headline != null) RatePill(headline, Modifier.sharedCardBadge(card.id))
+    val formLabel =
+      when {
+        card.kind == CardKind.BANK_ACCOUNT -> stringResource(Res.string.badge_bank_account)
+        card.kind == CardKind.DEBIT && card.virtualOnly ->
+          "${stringResource(Res.string.badge_debit_card)} · ${stringResource(Res.string.badge_online_only)}"
+        card.kind == CardKind.DEBIT ->
+          "${stringResource(Res.string.badge_debit_card)} · ${stringResource(Res.string.badge_physical_card)}"
+        card.virtualOnly -> stringResource(Res.string.badge_online_only)
+        else -> stringResource(Res.string.badge_physical_card)
+      }
     Text(
       listOfNotNull(
+          formLabel,
           owned?.last4?.let { "•••• $it" },
-          card.feeWithGst?.let {
-            stringResource(Res.string.detail_fee, formatRupees(it, paise = false))
-          } ?: stringResource(Res.string.detail_fee_free),
-          card.pointProgramme?.let { stringResource(Res.string.detail_points, it) }
-            ?: stringResource(Res.string.detail_points_cashback),
+          if (card.kind == CardKind.BANK_ACCOUNT && card.feeWithGst == null) null
+          else
+            card.feeWithGst?.let {
+              stringResource(Res.string.detail_fee, formatRupees(it, paise = false))
+            } ?: stringResource(Res.string.detail_fee_free),
+          if (card.kind == CardKind.BANK_ACCOUNT && card.upiRules.isEmpty()) null
+          else
+            card.pointProgramme?.let { stringResource(Res.string.detail_points, it) }
+              ?: stringResource(Res.string.detail_points_cashback),
         )
         .joinToString(" · "),
       style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
