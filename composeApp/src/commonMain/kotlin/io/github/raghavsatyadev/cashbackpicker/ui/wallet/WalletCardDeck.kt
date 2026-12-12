@@ -106,8 +106,9 @@ fun WalletUiState.deckCards(kind: CardKind? = null): ImmutableList<WalletDeckCar
 
 /**
  * The owned cards as a CRED-style wallet. At rest the focused card sits full width at the top with
- * a "View details" pill, and the rest wait in a tapered stack above the dock. Scrolling up (or
- * tapping the stack) fans them out into a list of full-size cards; scrolling back to the top
+ * a "View details" pill, and the rest wait in a tapered stack above the dock. Tapping any stacked
+ * card (the front one or a peek behind it) springs it up to the hero spot; tapping the hero opens
+ * it. Scrolling down fans the stack out into a list of full-size cards; scrolling back to the top
  * re-stacks them with a spring. Swiping the hero left tilts it aside to uncover a 2x2 quick-action
  * grid; swiping right or tapping it flattens it again. The dock jumps to any card and, while the
  * deck is unfolded, rings the card nearest the top of the screen.
@@ -251,14 +252,16 @@ fun WalletCardDeck(
                   rank == 0 && actionsShown -> closeActions()
                   rank == 0 || geometry.progress(scroll.value) >= 0.5f -> open(card.id)
                   else -> {
+                    // A tapped stacked card rises to the hero spot, like pulling it from a wallet.
+                    haptics.tick()
                     closeActions()
-                    scope.launch { scroll.animateScrollTo(geometry.unfold.roundToInt(), spatial) }
+                    focusId = card.id
                   }
                 }
               },
               onDetails = { if (rank == 0 && actionsShown) closeActions() else open(card.id) },
               cardModifier = if (rank == 0) heroModifier else Modifier,
-              interactive = rank == 0 || (rank == 1 && !actionsShown) || unfolded,
+              interactive = rank == 0 || (rank <= 3 && !actionsShown) || unfolded,
               pillShown = if (rank == 0) !actionsShown else unfolded,
             )
           }
