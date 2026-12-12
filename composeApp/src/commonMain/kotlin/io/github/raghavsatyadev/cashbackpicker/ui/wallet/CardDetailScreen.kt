@@ -384,10 +384,10 @@ fun sampleMultiRuleDetailState(
     yearSpend = 142_000.0,
   )
 
-fun sampleUnownedDetailState() =
+fun sampleUnownedDetailState(card: io.github.raghavsatyadev.cashbackpicker.rules.CardProduct = PreviewFixtures.pixelCard) =
   CardDetailUiState(
     loading = false,
-    card = PreviewFixtures.pixelCard,
+    card = card,
     appNames = PreviewFixtures.sampleNames,
     catalogVersion = PreviewFixtures.catalog.version,
     variants = persistentListOf(),

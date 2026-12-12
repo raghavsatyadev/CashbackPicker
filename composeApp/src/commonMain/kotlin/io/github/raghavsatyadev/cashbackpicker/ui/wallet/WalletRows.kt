@@ -42,6 +42,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.detail_open
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_open_in_new
+import io.github.raghavsatyadev.cashbackpicker.resources.option_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.option_source
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_auto_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_auto_rate_up_to
@@ -139,7 +140,8 @@ internal fun cardRateParts(card: CardProduct, spent: Double): Pair<String?, Stri
   val general = card.upiRules.filter { it.categories.isEmpty() }.maxOfOrNull { Milestones.tierRate(it, spent) }
   val top = card.upiRules.maxOf { r -> maxOf(r.ratePercent, r.tiers.maxOfOrNull { it.ratePercent } ?: 0.0) }
   val base = general ?: card.upiRules.minOf { it.ratePercent }
-  val baseLine = stringResource(Res.string.wallet_auto_rate, formatRate(base))
+  val baseRes = if (card.supportsUpi) Res.string.wallet_auto_rate else Res.string.option_rate
+  val baseLine = stringResource(baseRes, formatRate(base))
   return if (top > base) {
     val upTo = stringResource(Res.string.wallet_auto_rate_up_to, formatRate(top))
     upTo.replaceFirstChar { it.uppercase() } to baseLine

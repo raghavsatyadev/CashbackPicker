@@ -44,8 +44,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.option_bank_via
 import io.github.raghavsatyadev.cashbackpicker.resources.option_best
 import io.github.raghavsatyadev.cashbackpicker.resources.option_card_via
 import io.github.raghavsatyadev.cashbackpicker.resources.option_info
+import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_card
+import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_card_app
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_handoff
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_scan
+import io.github.raghavsatyadev.cashbackpicker.resources.option_pay_card
 import io.github.raghavsatyadev.cashbackpicker.resources.option_pay_in
 import io.github.raghavsatyadev.cashbackpicker.resources.option_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.option_source
@@ -66,7 +69,8 @@ import org.jetbrains.compose.resources.stringResource
 private fun PayOption.title(): String =
   when (funding) {
     Funding.RUPAY_CREDIT ->
-      stringResource(Res.string.option_card_via, cardName.orEmpty(), appLabel())
+      if (mode == PayMode.CARD && appName == null) cardName.orEmpty()
+      else stringResource(Res.string.option_card_via, cardName.orEmpty(), appLabel())
     Funding.BANK_ACCOUNT -> stringResource(Res.string.option_bank_via, appLabel())
   }
 
@@ -75,6 +79,9 @@ private fun PayOption.modeLine(): String =
   when (mode) {
     PayMode.HANDOFF -> stringResource(Res.string.option_mode_handoff, appLabel())
     PayMode.SCAN -> stringResource(Res.string.option_mode_scan, appLabel())
+    PayMode.CARD ->
+      if (appName != null) stringResource(Res.string.option_mode_card_app, appName)
+      else stringResource(Res.string.option_mode_card)
   }
 
 /** The reward as the headline figure: rupees when the amount is known, the rate otherwise. */
@@ -120,7 +127,12 @@ fun OptionCard(
       if (option.warnings.isNotEmpty()) WarningChips(option.warnings)
       MilestoneLine(option.next, option.milestoneBonus)
       Row(verticalAlignment = Alignment.CenterVertically) {
-        val label = stringResource(Res.string.option_pay_in, option.appLabel())
+        val label =
+          if (option.mode == PayMode.CARD && option.appName == null) {
+            stringResource(Res.string.option_pay_card)
+          } else {
+            stringResource(Res.string.option_pay_in, option.appLabel())
+          }
         if (hero) {
           Button(
             onClick = onPay,

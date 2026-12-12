@@ -8,10 +8,11 @@
   <string name="custom_edit_title">Edit your card</string>
   <string name="custom_edit">Edit card</string>
   <string name="custom_badge">Added by you</string>
-  <string name="custom_rupay_hint">Only RuPay credit cards can pay on UPI. Visa and Mastercard cards can't, so they aren't listed.</string>
+  <string name="custom_rupay_hint">Supports RuPay, Visa, Mastercard, Amex and Diners Club. Only RuPay cards pay on UPI; other networks are ranked as direct card payments.</string>
   <string name="custom_name">Card name</string>
   <string name="custom_bank">Bank</string>
-  <string name="custom_rate">Reward on UPI</string>
+  <string name="custom_network">Network</string>
+  <string name="custom_rate">Base reward</string>
   <string name="custom_rate_hint">For points, enter what they're worth: 2 points per ₹100 at ₹0.25 each is 0.5%.</string>
   <string name="custom_cap">Most reward per period (optional)</string>
   <string name="custom_bonus_title">Higher reward on some spends (optional)</string>
@@ -20,6 +21,7 @@
   <string name="custom_cap_period">Caps reset every</string>
   <string name="custom_period_month">Month</string>
   <string name="custom_period_cycle">Statement cycle</string>
+  <string name="custom_period_quarter">Quarter</string>
   <string name="custom_period_year">Card year</string>
   <string name="custom_excluded">No reward on</string>
   <string name="custom_fee">Annual fee before GST (optional)</string>

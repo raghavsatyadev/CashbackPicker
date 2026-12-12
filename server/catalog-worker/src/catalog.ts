@@ -31,6 +31,10 @@ function checkCardRules(card: Record<string, unknown>): void {
     if (pct !== undefined && !(typeof pct === "number" && pct > 0 && pct <= 100)) {
       throw new Error("rule monthlyCapPercentOfLimit");
     }
+    const mult = rule.capMultiplierOfOtherCashback;
+    if (mult !== undefined && !(typeof mult === "number" && mult > 0)) {
+      throw new Error("rule capMultiplierOfOtherCashback");
+    }
   }
 }
 

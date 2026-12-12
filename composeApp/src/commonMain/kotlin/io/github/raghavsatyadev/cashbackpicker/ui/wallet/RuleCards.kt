@@ -17,16 +17,21 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_any_app
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_any_upi_or_card
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_block
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_limit_set
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_limit_unset
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_matches
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_multiplier
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_shared
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_window
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_card_only
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_handoff_only
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_mcc_count
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_min
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_report
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_all_spends
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_card_general
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_else
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_general
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_rule_merchants
@@ -34,7 +39,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.detail_scan_only
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_tier
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_tier_retro
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_via
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_via_card
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_window_month
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_window_quarter
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_window_statement
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_window_year
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_error_outline_filled
@@ -65,6 +72,8 @@ internal fun ruleTitles(card: CardProduct, appNames: Map<String, String>): List<
         r.categories.isNotEmpty() -> r.categories.map { stringResource(it.label()).replaceFirstChar { c -> c.uppercase() } }.joinToString(", ")
         r.mccs.isNotEmpty() -> stringResource(Res.string.detail_rule_merchants)
         anySpecific -> stringResource(Res.string.detail_rule_else)
+        r.modes == listOf(PayMode.CARD) -> stringResource(Res.string.detail_rule_card_general)
+        PayMode.CARD in r.modes -> stringResource(Res.string.detail_rule_all_spends)
         else -> stringResource(Res.string.detail_rule_general)
       }
     }
@@ -79,10 +88,14 @@ internal fun ruleTitles(card: CardProduct, appNames: Map<String, String>): List<
 /** The app a rule pays through, or "any UPI app". */
 @Composable
 internal fun viaLabel(rule: RewardRule, appNames: Map<String, String>): String =
-  if (rule.viaApps.isEmpty()) stringResource(Res.string.detail_any_app)
-  else rule.viaApps.joinToString(", ") { appNames[it] ?: it }
+  when {
+    rule.viaApps.isNotEmpty() -> rule.viaApps.joinToString(", ") { appNames[it] ?: it }
+    rule.modes == listOf(PayMode.CARD) -> stringResource(Res.string.detail_via_card)
+    PayMode.CARD in rule.modes -> stringResource(Res.string.detail_any_upi_or_card)
+    else -> stringResource(Res.string.detail_any_app)
+  }
 
-/** One UPI rule: its name and rate, where it applies, its limits, and how sure the catalogue is of it. */
+/** One reward rule: its name and rate, where it applies, its limits, and how sure the catalogue is of it. */
 @Composable
 internal fun RuleSection(
   index: Int,
@@ -102,13 +115,19 @@ internal fun RuleSection(
     ) {
       Text(title, style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"))
       Text(
-        if (rule.viaApps.isEmpty()) stringResource(Res.string.detail_any_app)
+        if (rule.viaApps.isEmpty()) viaLabel(rule, appNames)
         else stringResource(Res.string.detail_via, viaLabel(rule, appNames)),
         style = MaterialTheme.typography.bodyMedium,
         color = s.onSurfaceVariant,
       )
       rule.modes.singleOrNull()?.let { mode ->
-        Fact(stringResource(if (mode == PayMode.SCAN) Res.string.detail_scan_only else Res.string.detail_handoff_only))
+        val modeRes =
+          when (mode) {
+            PayMode.SCAN -> Res.string.detail_scan_only
+            PayMode.HANDOFF -> Res.string.detail_handoff_only
+            PayMode.CARD -> Res.string.detail_card_only
+          }
+        Fact(stringResource(modeRes))
       }
       rule.minAmount?.let { Fact(stringResource(Res.string.detail_min, formatRupees(it, paise = false))) }
       rule.blockRupees?.let { Fact(stringResource(Res.string.detail_block, formatRupees(it, paise = false))) }
@@ -137,6 +156,9 @@ private fun CapFacts(rule: RewardRule, card: CardProduct, owned: OwnedCard?) {
     if (rule.capMatchesOtherCashback) Fact(stringResource(Res.string.detail_cap_matches, window, amount))
     else Fact(stringResource(Res.string.detail_cap_window, amount, window))
   }
+  rule.capMultiplierOfOtherCashback?.let { mult ->
+    Fact(stringResource(Res.string.detail_cap_multiplier, formatRate(mult), window))
+  }
   rule.monthlyCapPercentOfLimit?.let { pct ->
     val percent = formatRate(pct) + "%"
     val limit = owned?.creditLimit?.takeIf { it > 0.0 }
@@ -160,6 +182,7 @@ private fun windowRes(period: CapPeriod): StringResource =
   when (period) {
     CapPeriod.MONTH -> Res.string.detail_window_month
     CapPeriod.STATEMENT_CYCLE -> Res.string.detail_window_statement
+    CapPeriod.QUARTER -> Res.string.detail_window_quarter
     CapPeriod.CARD_YEAR -> Res.string.detail_window_year
   }
 

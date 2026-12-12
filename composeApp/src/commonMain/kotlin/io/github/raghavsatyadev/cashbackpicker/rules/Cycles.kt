@@ -34,6 +34,7 @@ object Cycles {
     return when (card?.capPeriod ?: CapPeriod.MONTH) {
       CapPeriod.MONTH -> IndiaTime.startOfDay(y, m, 1)
       CapPeriod.STATEMENT_CYCLE -> cycleStart(nowMs, owned?.statementDay)
+      CapPeriod.QUARTER -> IndiaTime.startOfDay(y, ((m - 1) / 3) * 3 + 1, 1)
       CapPeriod.CARD_YEAR -> {
         val (sy, sm) = Milestones.cardYearStart(nowMs, owned?.yearStartMonth).split('-').map { it.toInt() }
         IndiaTime.startOfDay(sy, sm, 1)
@@ -109,11 +110,18 @@ object Cycles {
    */
   fun effectiveCap(card: CardProduct, ruleIndex: Int, earnedByCap: Map<String, Double>, owned: OwnedCard? = null): Double? {
     val rule = card.upiRules.getOrNull(ruleIndex) ?: return null
-    val floor = limitCap(rule, owned) ?: rule.monthlyCap ?: return null
-    if (!rule.capMatchesOtherCashback) return floor
+    val mult = rule.capMultiplierOfOtherCashback ?: if (rule.capMatchesOtherCashback) 1.0 else null
+    val floor = limitCap(rule, owned) ?: rule.monthlyCap
+    if (mult == null) return floor
+    if (floor == null && earnedByCap.isEmpty()) return null
     val own = capKey(card, ruleIndex)
-    val other = earnedByCap.filterKeys { it != own && it.substringBefore('#') == card.id }.values.sum()
-    return maxOf(floor, other)
+    val dynamicKeys =
+      card.upiRules.indices
+        .filter { i -> card.upiRules[i].let { it.capMatchesOtherCashback || it.capMultiplierOfOtherCashback != null } }
+        .mapTo(HashSet()) { capKey(card, it) }
+    val other = earnedByCap.filterKeys { it != own && it !in dynamicKeys && it.substringBefore('#') == card.id }.values.sum()
+    val scaled = other * mult
+    return if (floor != null) maxOf(floor, scaled) else scaled
   }
 
   private fun limitCap(rule: RewardRule, owned: OwnedCard?): Double? {

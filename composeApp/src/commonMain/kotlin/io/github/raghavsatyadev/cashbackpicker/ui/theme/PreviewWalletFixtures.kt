@@ -87,4 +87,38 @@ object PreviewWalletFixtures {
 
   /** Owned at the full fee, with no limit set yet, so the limit cap asks for one. */
   val multiRuleOwnedFee = OwnedCard(cardId = multiRuleCard.id, statementDay = 12, dueDay = 3, last4 = "7312")
+
+  /** Non-RuPay Visa card fixture covering drawn Visa card art and direct [PayMode.CARD] rules. */
+  val hsbcLivePlusCard =
+    CardProduct(
+      id = "hsbc_live_plus_visa",
+      name = "HSBC Live+ credit card",
+      issuer = "HSBC",
+      network = "Visa",
+      artColor = "#1E1F26",
+      capPeriod = CapPeriod.MONTH,
+      annualFee = 999.0,
+      milestones = listOf(Milestone(200_000.0, MilestoneKind.FEE_WAIVER, note = "Fee waived above ₹2L")),
+      excluded = listOf(Category.FUEL, Category.RENT, Category.FINANCIAL, Category.INSURANCE),
+      upiRules =
+        listOf(
+          RewardRule(
+            ratePercent = 10.0,
+            modes = listOf(PayMode.CARD),
+            categories = listOf(Category.DINING, Category.GROCERY, Category.SHOPPING, Category.UTILITIES),
+            monthlyCap = 1_200.0,
+            note = "10% up to ₹1,200 a month on dining, grocery, shopping and utility card spends.",
+            source = source,
+            lastVerified = "2026-12-12",
+          ),
+          RewardRule(
+            ratePercent = 1.5,
+            modes = listOf(PayMode.CARD),
+            note = "1.5% unlimited cashback on other eligible card spends.",
+            source = source,
+            lastVerified = "2026-12-12",
+          ),
+        ),
+      source = source,
+    )
 }

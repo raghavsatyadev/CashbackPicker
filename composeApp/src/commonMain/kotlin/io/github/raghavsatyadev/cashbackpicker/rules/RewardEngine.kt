@@ -59,7 +59,13 @@ object RewardEngine {
   private fun ranking(byRupees: Boolean): Comparator<PayOption> =
     compareByDescending<PayOption> { if (byRupees) it.rewardRupees ?: 0.0 else it.ratePercent }
       .thenByDescending { it.ratePercent }
-      .thenBy { if (it.mode == PayMode.HANDOFF) 0 else 1 }
+      .thenBy {
+        when (it.mode) {
+          PayMode.HANDOFF -> 0
+          PayMode.SCAN -> 1
+          PayMode.CARD -> 2
+        }
+      }
       .thenBy { if (OptionWarning.NOT_INSTALLED in it.warnings) 1 else 0 }
       .thenBy { if (OptionWarning.UNVERIFIED in it.warnings) 1 else 0 }
 
@@ -67,18 +73,28 @@ object RewardEngine {
     for (owned in input.wallet.cards) {
       val card = input.catalog.card(owned.cardId)?.let { PointValues.apply(it, owned) } ?: continue
       if (card.excludesShop(input.category, input.mcc)) continue
-      val viaApps = card.upiRules.flatMap { it.viaApps }
-      val apps: List<String?> =
-        (viaApps + input.wallet.apps.map { it.appId })
-          .distinct()
-          .filter { input.catalog.app(it)?.acceptsRupayCredit != false }
-          .ifEmpty { listOf(null) }
-      for (appId in apps) {
-        val best =
-          PayMode.entries
-            .mapNotNull { mode -> cardOption(input, card, owned, appId, mode) }
-            .maxWithOrNull(ranking(input.amount != null).reversed())
-        if (best != null) add(best)
+      if (card.supportsUpi) {
+        val viaApps = card.upiRules.filter { r -> r.modes.any { it != PayMode.CARD } }.flatMap { it.viaApps }
+        val apps: List<String?> =
+          (viaApps + input.wallet.apps.map { it.appId })
+            .distinct()
+            .filter { input.catalog.app(it)?.acceptsRupayCredit != false }
+            .ifEmpty { listOf(null) }
+        for (appId in apps) {
+          val best =
+            RewardRule.UPI_MODES
+              .mapNotNull { mode -> cardOption(input, card, owned, appId, mode) }
+              .maxWithOrNull(ranking(input.amount != null).reversed())
+          if (best != null) add(best)
+        }
+      }
+      val hasCardRules = card.upiRules.any { PayMode.CARD in it.modes }
+      if (hasCardRules || (!card.supportsUpi && (owned.userRatePercent ?: 0.0) > 0.0)) {
+        val cardApps: List<String?> =
+          (listOf(null) + card.upiRules.filter { PayMode.CARD in it.modes }.flatMap { it.viaApps }).distinct()
+        for (appId in cardApps) {
+          cardOption(input, card, owned, appId, PayMode.CARD)?.let(::add)
+        }
       }
     }
   }
@@ -128,7 +144,11 @@ object RewardEngine {
       }
       if (card.custom) warnings += OptionWarning.USER_RATE
       else if (source?.verified != true) warnings += OptionWarning.UNVERIFIED
-    } else if (owned.userRatePercent != null && owned.userRatePercent > 0) {
+    } else if (
+      owned.userRatePercent != null &&
+        owned.userRatePercent > 0 &&
+        ((mode == PayMode.CARD && !card.supportsUpi) || (mode != PayMode.CARD && card.supportsUpi))
+    ) {
       rate = owned.userRatePercent
       warnings += OptionWarning.USER_RATE
     } else {
@@ -136,22 +156,25 @@ object RewardEngine {
     }
     val app = appId?.let { input.catalog.app(it) }
     val offers =
-      app?.offers.orEmpty().filter {
-        it.funding == Funding.RUPAY_CREDIT &&
-          PayeeKind.SHOP in it.payees &&
-          mode in it.modes &&
-          (it.minAmount == null || input.amount == null || input.amount >= it.minAmount)
-      }
+      if (mode == PayMode.CARD) emptyList()
+      else
+        app?.offers.orEmpty().filter {
+          it.funding == Funding.RUPAY_CREDIT &&
+            PayeeKind.SHOP in it.payees &&
+            mode in it.modes &&
+            (it.minAmount == null || input.amount == null || input.amount >= it.minAmount)
+        }
     rate += offers.sumOf { it.ratePercent }
     if (rate <= 0.0) return null
     if (input.category == null) warnings += OptionWarning.UNKNOWN_CATEGORY
-    if (input.amount != null && input.amount > SMALL_SHOP_CREDIT_LIMIT) {
+    if (mode != PayMode.CARD && input.amount != null && input.amount > SMALL_SHOP_CREDIT_LIMIT) {
       warnings += OptionWarning.SMALL_SHOP_LIMIT
     }
     val reward = reward(input, rate, capKey, cap, warnings, block)?.plus(bonus)
     val capLeft = if (cap != null && capKey != null) (cap - (input.earnedInWindow[capKey] ?: 0.0)).coerceAtLeast(0.0) else null
+    val keyTarget = appId ?: if (mode == PayMode.CARD) "card" else "any"
     return PayOption(
-      key = "card:${card.id}:${appId ?: "any"}:$mode",
+      key = "card:${card.id}:$keyTarget:$mode",
       funding = Funding.RUPAY_CREDIT,
       cardId = card.id,
       cardName = card.name,

@@ -243,6 +243,10 @@ class RecommendViewModel(
         _state.update { it.copy(pending = PendingPayment(option, PayStage.WAITING)) }
         _effects.trySend(RecommendEffect.OpenPayment(Handoff.uri(qr, s.amount), pkg))
       }
+      option.mode == PayMode.CARD -> {
+        _state.update { it.copy(pending = PendingPayment(option, PayStage.ASK)) }
+        if (pkg != null) _effects.trySend(RecommendEffect.OpenApp(pkg))
+      }
       pkg != null -> {
         _state.update { it.copy(pending = PendingPayment(option, PayStage.ASK)) }
         _effects.trySend(RecommendEffect.OpenApp(pkg))

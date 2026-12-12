@@ -47,10 +47,15 @@
   <string name="option_rate">%1$s% वापस</string>
   <string name="option_mode_handoff">हम %1$s को भुगतान भरकर खोलेंगे</string>
   <string name="option_mode_scan">%1$s खोलें और वहाँ QR स्कैन करें</string>
+  <string name="option_mode_card">सीधे कार्ड से भुगतान करें (टैप, स्वाइप या ऑनलाइन)</string>
+  <string name="option_mode_card_app">%1$s में कार्ड से भुगतान करें</string>
   <string name="option_pay_in">%1$s में भुगतान करें</string>
+  <string name="option_pay_card">कार्ड भुगतान दर्ज करें</string>
   <string name="option_source">स्रोत</string>
   <string name="option_info">इस इनाम के बारे में</string>
   <string name="option_chip_scan">%1$s (ऐप में स्कैन करें)</string>
+  <string name="option_chip_card">कार्ड (टैप / ऑनलाइन)</string>
+  <string name="option_chip_card_app">%1$s (कार्ड से)</string>
   <string name="option_chip_not_installed">%1$s (इंस्टॉल नहीं है)</string>
   <string name="other_bank_account">बैंक खाता</string>
   <string name="recover_body">QR फिर से स्कैन करें, उसकी फ़ोटो चुनें, या UPI लिंक पेस्ट करें।</string>
@@ -81,6 +86,7 @@
   <string name="pay_waiting">%1$s का इंतज़ार…</string>
   <string name="pay_did_it_go">क्या भुगतान हो गया?</string>
   <string name="pay_scan_prompt">%1$s में भुगतान किया? बताइए ताकि हम इनाम दर्ज कर सकें।</string>
+  <string name="pay_card_prompt">%1$s से भुगतान किया? बताइए ताकि हम इनाम दर्ज कर सकें।</string>
   <string name="pay_i_paid">मैंने भुगतान किया</string>
   <string name="pay_not_paid">भुगतान नहीं हुआ</string>
   <string name="pay_failed">भुगतान विफल रहा। कुछ दर्ज नहीं हुआ।</string>

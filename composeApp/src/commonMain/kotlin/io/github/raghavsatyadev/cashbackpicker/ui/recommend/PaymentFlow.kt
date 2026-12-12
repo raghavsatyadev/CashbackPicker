@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_help_outline
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_card_prompt
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_could_not_open
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_did_it_go
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_dismiss
@@ -68,8 +69,11 @@ fun PaymentPanel(
           }
         PayStage.ASK -> {
           val prompt =
-            if (pending.option.mode == PayMode.SCAN) stringResource(Res.string.pay_scan_prompt, app)
-            else stringResource(Res.string.pay_did_it_go)
+            when (pending.option.mode) {
+              PayMode.CARD -> stringResource(Res.string.pay_card_prompt, pending.option.cardName ?: app)
+              PayMode.SCAN -> stringResource(Res.string.pay_scan_prompt, app)
+              PayMode.HANDOFF -> stringResource(Res.string.pay_did_it_go)
+            }
           IconLine(Res.drawable.ic_help_outline, prompt)
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(

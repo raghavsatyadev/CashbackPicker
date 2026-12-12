@@ -25,6 +25,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_open_in_new
+import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_card
+import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_card_app
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_not_installed
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_scan
 import io.github.raghavsatyadev.cashbackpicker.resources.option_rate
@@ -158,8 +160,11 @@ fun CardGroupCard(
 @Composable
 private fun PayOption.chipLabel(): String =
   when {
+    mode == PayMode.CARD && appName == null -> stringResource(Res.string.option_chip_card)
     OptionWarning.NOT_INSTALLED in warnings ->
       stringResource(Res.string.option_chip_not_installed, appLabel())
+    mode == PayMode.CARD && appName != null ->
+      stringResource(Res.string.option_chip_card_app, appName)
     mode == PayMode.SCAN -> stringResource(Res.string.option_chip_scan, appLabel())
     else -> appLabel()
   }

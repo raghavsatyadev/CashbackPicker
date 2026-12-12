@@ -174,6 +174,15 @@ fun ManageWalletContent(
           }
         }
       }
+      item(key = "network-chips") {
+        ChipRow {
+          WalletQuery.networks.forEach { net ->
+            ToggleChip(q.network == net, net) {
+              onQuery(q.copy(network = if (q.network == net) null else net))
+            }
+          }
+        }
+      }
       if (state.cards.isEmpty() && q != WalletQuery()) {
         item(key = "no-match") { NoMatch(onReset = { onQuery(WalletQuery()) }) }
       }
