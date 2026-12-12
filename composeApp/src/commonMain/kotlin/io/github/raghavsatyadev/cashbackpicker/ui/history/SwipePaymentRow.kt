@@ -30,6 +30,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 /** A [PaymentRow] you can swipe left (or use the "Delete payment" accessibility action) to delete it. */
 @Composable
@@ -64,7 +65,8 @@ internal fun SwipePaymentRow(
     state = state,
     enableDismissFromStartToEnd = false,
     modifier =
-      modifier.clip(MaterialTheme.shapes.medium).semantics {
+      // 40dp category circle (20dp radius) about 16dp in.
+      modifier.clip(RoundedCornerShape(36.dp)).semantics {
         customActions = listOf(CustomAccessibilityAction(label) {
           delete(p)
           true

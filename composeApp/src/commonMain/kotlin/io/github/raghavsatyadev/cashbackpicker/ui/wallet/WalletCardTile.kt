@@ -75,6 +75,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.mutedOn
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
 
 private val PillShape = RoundedCornerShape(50)
 private val AddBtnPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
@@ -132,7 +134,8 @@ internal fun WalletCardTile(
       haptics.tick()
       onDetails()
     },
-    shape = RoundedCornerShape(corner),
+    // Top hugs the card art (12dp, 10dp in); bottom hugs the 48dp Add pill (24dp, 10dp in).
+    shape = RoundedCornerShape(topStart = corner, topEnd = corner, bottomStart = 34.dp, bottomEnd = 34.dp),
     color = container,
     interactionSource = press,
     modifier =
@@ -184,7 +187,7 @@ internal fun WalletCardTile(
             Text(
               stageSubtitle,
               style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-              color = if (owned) s.onSecondaryContainer.copy(alpha = 0.80f) else s.onSurfaceVariant,
+              color = if (owned) s.onSecondaryContainer.mutedOn(s.secondaryContainer, 0.80f) else s.onSurfaceVariant,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
             )
@@ -342,6 +345,7 @@ internal fun AddToggleButton(added: Boolean, itemTitle: String, onToggle: () -> 
     shapes = ButtonDefaults.shapes(),
     colors =
       ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
+    border = if (added) null else controlBorder(),
     interactionSource = interaction,
     contentPadding = AddBtnPadding,
     modifier =

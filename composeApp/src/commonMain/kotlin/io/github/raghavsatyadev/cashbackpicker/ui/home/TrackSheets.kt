@@ -100,6 +100,8 @@ import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 /** Home card: alerts waiting for review, plus the "Paid elsewhere" entry point. */
 @Composable
@@ -107,7 +109,8 @@ internal fun TrackRow(pendingCount: Int, onReview: () -> Unit, onManual: () -> U
   if (pendingCount > 0) {
     Surface(
       color = MaterialTheme.colorScheme.tertiaryContainer,
-      shape = MaterialTheme.shapes.large,
+      // 40dp Review button (20dp radius), 20dp in counting its touch-target slack.
+      shape = RoundedCornerShape(40.dp),
       modifier = Modifier.fillMaxWidth(),
     ) {
       Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -130,7 +133,7 @@ internal fun TrackRow(pendingCount: Int, onReview: () -> Unit, onManual: () -> U
       }
     }
   } else {
-    FilledTonalButton(onClick = onManual, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
+    FilledTonalButton(border = controlBorder(), onClick = onManual, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
       Text(stringResource(Res.string.track_paid_elsewhere))
     }
   }

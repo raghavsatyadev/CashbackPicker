@@ -37,6 +37,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
 
 /** "November 2026" from `2026-11`. */
 @Composable
@@ -79,6 +80,7 @@ internal fun MonthSwitcher(
         val source = remember { MutableInteractionSource() }
         IconTooltip(prevText, modifier = Modifier.animateWidth(source)) {
           FilledTonalButton(
+            border = controlBorder(),
             onClick = {
               haptics.tick()
               onPrev()
@@ -101,6 +103,7 @@ internal fun MonthSwitcher(
         val source = remember { MutableInteractionSource() }
         FilledTonalButton(
           onClick = {},
+          border = controlBorder(),
           shapes = ButtonDefaults.shapes(),
           interactionSource = source,
           modifier = Modifier.weight(1f).heightIn(min = 48.dp).animateWidth(source),
@@ -133,6 +136,7 @@ internal fun MonthSwitcher(
         val source = remember { MutableInteractionSource() }
         IconTooltip(nextText, modifier = Modifier.animateWidth(source)) {
           FilledTonalButton(
+            border = controlBorder(),
             onClick = {
               haptics.tick()
               onNext()

@@ -43,6 +43,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_sort
 import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.filterChipEdge
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.assistChipEdge
 
 /** A pill-shaped search box with a clear button once there's text. */
 @Composable
@@ -88,6 +90,7 @@ fun ToggleChip(selected: Boolean, label: String, onClick: () -> Unit) {
     selected = selected,
     onClick = onClick,
     label = { Text(label) },
+    border = filterChipEdge(selected),
     leadingIcon =
       if (!selected) null
       else {
@@ -104,6 +107,7 @@ fun <T> SortChip(selected: T, options: List<T>, label: @Composable (T) -> String
     AssistChip(
       onClick = { open = true },
       label = { Text(stringResource(Res.string.filter_sort, label(selected))) },
+      border = assistChipEdge(),
       leadingIcon = {
         Icon(painterResource(Res.drawable.ic_sort), null, Modifier.size(AssistChipDefaults.IconSize))
       },
