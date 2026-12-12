@@ -10,7 +10,8 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class Backup(
-  val format: String = FORMAT,
+  // No default: a file without this key (such as the settings export) must fail the format check.
+  val format: String = "",
   val version: Int = VERSION,
   val createdAt: Long = 0,
   val wallet: Wallet = Wallet(),
@@ -60,6 +61,7 @@ class BackupService(
   fun export(nowMs: Long): String =
     BackupCodec.encode(
       Backup(
+        format = Backup.FORMAT,
         createdAt = nowMs,
         wallet = wallet.wallet.value,
         payments = payments.payments.value,

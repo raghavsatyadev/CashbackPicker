@@ -65,23 +65,25 @@ class CatalogRepository(
   suspend fun catalog(): Catalog = raw().withCustom(wallet.value.customCards)
 
   /** Bundled or downloaded catalogue only; versions and change lists never see custom cards. */
-  private suspend fun raw(): Catalog =
-    mutex.withLock {
-      current.value
-        ?: run {
-          val base = appJson.decodeFromString(Catalog.serializer(), bundled())
-          val stored =
-            settings.getStringOrNull(REMOTE_KEY)?.let {
-              runCatching { appJson.decodeFromString(Catalog.serializer(), it) }.getOrNull()
-            }
-          CatalogChoice.pick(base, stored).also { current.value = it }
-        }
-    }
+  private suspend fun raw(): Catalog = mutex.withLock { loadedLocked() }
+
+  /** Same as [raw]; the caller must hold [mutex]. */
+  private suspend fun loadedLocked(): Catalog =
+    current.value
+      ?: run {
+        val base = appJson.decodeFromString(Catalog.serializer(), bundled())
+        val stored =
+          settings.getStringOrNull(REMOTE_KEY)?.let {
+            runCatching { appJson.decodeFromString(Catalog.serializer(), it) }.getOrNull()
+          }
+        CatalogChoice.pick(base, stored).also { current.value = it }
+      }
 
   /** Stores [json] when it is a newer catalogue. Returns true when it was taken. */
   suspend fun accept(json: String): Boolean {
-    val old = raw()
     return mutex.withLock {
+      // Read the current catalogue inside the lock, so overlapping accepts compare against each other.
+      val old = loadedLocked()
       val next = CatalogChoice.accept(old, json) ?: return@withLock false
       settings.putString(REMOTE_KEY, json)
       val diff = CatalogDiff.between(old, next)

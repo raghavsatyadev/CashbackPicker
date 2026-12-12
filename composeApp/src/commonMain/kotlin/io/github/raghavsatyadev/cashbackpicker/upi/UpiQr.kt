@@ -110,7 +110,9 @@ object UpiQrParser {
           i++
         }
         c == '%' && i + 2 < text.length -> {
-          val hex = text.substring(i + 1, i + 3).toIntOrNull(16)
+          // Two hex digits only: toIntOrNull(16) would also take a sign ("%-1", "%+5").
+          val hex =
+            text.substring(i + 1, i + 3).takeIf { s -> s.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' } }?.toInt(16)
           if (hex != null) {
             bytes += hex.toByte()
             i += 3

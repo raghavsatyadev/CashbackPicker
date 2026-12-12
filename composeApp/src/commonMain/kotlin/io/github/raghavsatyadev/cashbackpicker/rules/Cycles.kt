@@ -67,9 +67,18 @@ object Cycles {
         capWindowStart(catalog.card(cardId), wallet.cards.firstOrNull { it.cardId == cardId }, nowMs)
       }
     return payments
-      .filter { it.capKey != null && it.atEpochMs <= nowMs && it.atEpochMs >= start(it.capKey!!.substringBefore('#')) }
-      .groupBy { canonicalKey(catalog.card(it.capKey!!.substringBefore('#')), it.capKey!!) }
-      .mapValues { (_, list) -> list.sumOf { it.earned } }
+      .filter { it.capKey != null && it.atEpochMs <= nowMs }
+      .map { it to currentKey(wallet, it.capKey!!) }
+      .filter { (p, key) -> p.atEpochMs >= start(key.substringBefore('#')) }
+      .groupBy { (_, key) -> canonicalKey(catalog.card(key.substringBefore('#')), key) }
+      .mapValues { (_, list) -> list.sumOf { it.first.earned } }
+  }
+
+  /** A logged cap key with its card id moved to the card's current id, so a variant swap keeps its cap usage. */
+  private fun currentKey(wallet: Wallet, key: String): String {
+    val cardId = key.substringBefore('#')
+    val current = wallet.cards.firstOrNull { cardId in it.formerIds }?.cardId ?: cardId
+    return current + key.substring(cardId.length)
   }
 
   /** Spend on [owned] in the current statement cycle. */
@@ -81,10 +90,12 @@ object Cycles {
   /** Cashback still to earn under rule [ruleIndex]'s cap this window; null when it has no cap. */
   fun capLeft(card: CardProduct, ruleIndex: Int, owned: OwnedCard?, payments: List<LoggedPayment>, nowMs: Long): Double? {
     val start = capWindowStart(card, owned, nowMs)
+    // Payments logged under the card's earlier variants count against the same cap.
+    val ids = setOf(card.id) + (owned?.formerIds ?: emptyList())
     val earnedByCap =
       payments
-        .filter { it.capKey?.substringBefore('#') == card.id && it.atEpochMs in start..nowMs }
-        .groupBy { canonicalKey(card, it.capKey!!) }
+        .filter { it.capKey != null && it.capKey!!.substringBefore('#') in ids && it.atEpochMs in start..nowMs }
+        .groupBy { canonicalKey(card, "${card.id}#" + it.capKey!!.substringAfter('#')) }
         .mapValues { (_, list) -> list.sumOf { it.earned } }
     val cap = effectiveCap(card, ruleIndex, earnedByCap, owned) ?: return null
     return (cap - (earnedByCap[capKey(card, ruleIndex)] ?: 0.0)).coerceAtLeast(0.0)

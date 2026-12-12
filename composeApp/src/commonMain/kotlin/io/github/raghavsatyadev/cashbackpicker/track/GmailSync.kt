@@ -75,7 +75,8 @@ class GmailSync(
     val ids = safe { client.listSince(prefs.gmailSyncedAt ?: firstSinceMs) } ?: return null
     var found = 0
     for (id in ids.asReversed()) {
-      val mail = safe { client.get(id) } ?: continue
+      // A failed read leaves syncedAt where it was, so the next run lists this mail again.
+      val mail = safe { client.get(id) } ?: return found
       val alert =
         RawAlert(
           PaymentSource.EMAIL,

@@ -30,7 +30,7 @@ object FeeValues {
   fun of(base: CardProduct, owned: OwnedCard, payments: List<LoggedPayment>, nowMs: Long): FeeValue {
     val card = Fees.apply(base, owned)
     val start = Milestones.cardYearStart(nowMs, owned.yearStartMonth)
-    val rewards = payments.filter { it.cardId == card.id && it.month >= start && it.atEpochMs <= nowMs }.sumOf { it.earned }
+    val rewards = payments.filter { (it.cardId == card.id || it.cardId in owned.formerIds) && it.month >= start && it.atEpochMs <= nowMs }.sumOf { it.earned }
     val spent = Milestones.yearSpend(listOf(owned), payments, nowMs)[card.id] ?: 0.0
     val bonuses = card.milestones.filter { it.kind == MilestoneKind.BONUS && spent >= it.spend }.sumOf { it.valueRupees ?: 0.0 }
     val fee = card.feeWithGst ?: 0.0
