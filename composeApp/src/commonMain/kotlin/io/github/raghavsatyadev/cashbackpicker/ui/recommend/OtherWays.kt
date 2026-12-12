@@ -50,6 +50,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.toPersistentList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.filterChipEdge
 
 private const val BANK_GROUP = "bank-account"
 
@@ -156,6 +157,7 @@ fun CardGroupCard(
             selected = false,
             onClick = { onPay(option) },
             label = { Text(option.chipLabel(), maxLines = 1) },
+            border = filterChipEdge(selected = false),
           )
         }
       }

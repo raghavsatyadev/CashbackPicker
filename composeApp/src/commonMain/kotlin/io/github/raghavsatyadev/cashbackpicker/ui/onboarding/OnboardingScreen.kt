@@ -220,7 +220,7 @@ private fun PageDots(current: Int, count: Int) {
       val size by animateDpAsState(if (on) 14.dp else 8.dp, MaterialTheme.motionScheme.fastSpatialSpec(), label = "dot")
       val colour by
         animateColorAsState(
-          if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+          if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
           MaterialTheme.motionScheme.fastEffectsSpec(),
           label = "dotColour",
         )

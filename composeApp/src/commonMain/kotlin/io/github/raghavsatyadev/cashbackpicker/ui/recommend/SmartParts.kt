@@ -41,6 +41,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.filterChipEdge
 
 /** "Last time: Axis via super.money, ₹12 back", sitting on top of the hero option. */
 @Composable
@@ -85,6 +86,7 @@ fun AmountPresetRow(amount: Double?, onPick: (Double) -> Unit, modifier: Modifie
           onPick(value)
         },
         label = { Text(formatRupees(value, paise = false)) },
+        border = filterChipEdge(on),
         leadingIcon =
           if (on) {
             { Icon(painterResource(Res.drawable.ic_check_filled), null, Modifier.size(FilterChipDefaults.IconSize)) }
@@ -119,6 +121,7 @@ fun CategoryAskCard(ask: CategoryAsk, onPick: (Category) -> Unit, onDismiss: () 
           val isGuess = c == guess
           FilterChip(
             selected = isGuess,
+            border = filterChipEdge(isGuess),
             onClick = {
               haptics.confirm()
               onPick(c)

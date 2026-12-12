@@ -85,13 +85,16 @@ import kotlin.time.Clock
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 /** "Card not listed?" tile at the end of a card list; opens [CustomCardSheet]. */
 @Composable
 internal fun AddCardTile(onAdd: () -> Unit, modifier: Modifier = Modifier) {
   Surface(
     onClick = onAdd,
-    shape = MaterialTheme.shapes.large,
+    // 48dp tonal button (24dp radius) set 16dp in.
+    shape = RoundedCornerShape(40.dp),
     color = MaterialTheme.colorScheme.tertiaryContainer,
     modifier = modifier.fillMaxWidth(),
   ) {
@@ -102,7 +105,7 @@ internal fun AddCardTile(onAdd: () -> Unit, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onTertiaryContainer,
       )
-      FilledTonalButton(onClick = onAdd, modifier = Modifier.heightIn(min = 48.dp)) {
+      FilledTonalButton(border = controlBorder(), onClick = onAdd, modifier = Modifier.heightIn(min = 48.dp)) {
         Icon(painterResource(Res.drawable.ic_credit_card_add), null, Modifier.padding(end = 8.dp))
         Text(stringResource(Res.string.custom_add_button))
       }

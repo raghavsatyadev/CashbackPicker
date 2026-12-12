@@ -37,6 +37,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
 
 /**
  * A catalogue card, or a card group shown as one tile: the group's name outside, its versions
@@ -131,6 +132,7 @@ internal fun VariantPicker(kind: VariantKind, variants: List<CardProduct>, selec
         ToggleButton(
           checked = v.id == selectedId,
           onCheckedChange = { pick(v.id) },
+          border = if (v.id == selectedId) null else controlBorder(),
           shapes =
             when (i) {
               0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()

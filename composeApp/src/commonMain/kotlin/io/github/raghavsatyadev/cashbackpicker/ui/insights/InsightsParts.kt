@@ -40,6 +40,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 /**
  * Earned counts up while its weight swells from regular to heavy and it grows a touch, settling
@@ -64,7 +65,8 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
   val swell = 1f + 0.08f * (1f - (2f * progress - 1f) * (2f * progress - 1f))
   Surface(
     color = MaterialTheme.colorScheme.primaryContainer,
-    shape = MaterialTheme.shapes.extraLarge,
+    // The 24dp stat tiles sit 20dp in.
+    shape = RoundedCornerShape(44.dp),
     modifier = modifier.fillMaxWidth(),
   ) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

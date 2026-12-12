@@ -42,6 +42,8 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
+import androidx.compose.foundation.border
 
 /** Delay share between each quick-action button's entrance. */
 private const val ACTION_STAGGER = 0.12f
@@ -130,7 +132,7 @@ private fun QuickActionButton(
   ) {
     FilledTonalIconButton(
       onClick = action.onClick,
-      modifier = Modifier.size(52.dp),
+      modifier = Modifier.size(52.dp).border(controlBorder(), CircleShape),
       shape = CircleShape,
       colors =
         if (action.destructive) {

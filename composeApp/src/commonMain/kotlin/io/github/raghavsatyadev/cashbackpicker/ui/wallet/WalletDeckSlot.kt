@@ -61,6 +61,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
 
 /** Share of the card width the hero slides left to uncover its quick actions. */
 internal const val QUICK_SHIFT = 0.46f
@@ -310,6 +311,7 @@ internal fun ViewDetailsPill(
     shape = CircleShape,
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
     contentColor = MaterialTheme.colorScheme.onSurface,
+    border = controlBorder(),
   ) {
     Row(
       Modifier.padding(start = 16.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),

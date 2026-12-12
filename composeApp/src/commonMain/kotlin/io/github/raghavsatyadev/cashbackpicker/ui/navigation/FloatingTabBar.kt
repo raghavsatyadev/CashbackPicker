@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.mutedOn
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.UiContrast
 
 /**
  * M3 Expressive floating tab bar for phone widths (< 600.dp), paired with [AdaptiveRail].
@@ -93,7 +95,7 @@ private fun FloatingTab(tab: RailTab, selected: Boolean, onClick: () -> Unit) {
   val fastEffects = AppMotion.effects<Color>(fast = true)
   val container by animateColorAsState(if (selected) colors.primary else Color.Transparent, fastEffects, label = "tab-bg")
   val content by animateColorAsState(
-    if (selected) colors.onPrimary else colors.onPrimaryContainer.copy(alpha = 0.78f),
+    if (selected) colors.onPrimary else colors.onPrimaryContainer.mutedOn(colors.primaryContainer, 0.78f, UiContrast),
     fastEffects,
     label = "tab-fg",
   )
