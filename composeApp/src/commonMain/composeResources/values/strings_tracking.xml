@@ -54,4 +54,21 @@
   <string name="listener_body">Next, Android shows a list of apps with notification access. Turn on CashbackPicker. Only payment notifications from UPI and bank apps are read, on this phone.</string>
   <string name="listener_open">Open settings</string>
   <string name="common_cancel">Cancel</string>
+  <string name="scan_full_start">Start full scan</string>
+  <string name="scan_full_resume">Resume scan</string>
+  <string name="scan_full_rescan">Rescan all</string>
+  <string name="scan_full_pause">Pause</string>
+  <string name="scan_status_idle">Full history scan hasn't run yet.</string>
+  <string name="scan_status_running">%1$s / %2$s scanned · %3$s found</string>
+  <string name="scan_status_running_unknown">%1$s scanned · %2$s found</string>
+  <string name="scan_status_paused">Paused at %1$s / %2$s · %3$s found</string>
+  <string name="scan_status_paused_unknown">Paused at %1$s scanned · %2$s found</string>
+  <string name="scan_status_completed">Completed · %1$s scanned · %2$s found</string>
+  <string name="scan_status_failed">Scan paused on error: %1$s</string>
+  <string name="scan_notif_channel">Alert history scan</string>
+  <string name="scan_notif_channel_body">Shows progress while scanning SMS or Gmail alerts on this phone.</string>
+  <string name="scan_notif_title_sms">Scanning bank SMS</string>
+  <string name="scan_notif_title_gmail">Scanning Gmail alerts</string>
+  <string name="scan_notif_title_both">Scanning SMS &amp; Gmail</string>
+  <string name="scan_notif_pause">Pause</string>
 </resources>

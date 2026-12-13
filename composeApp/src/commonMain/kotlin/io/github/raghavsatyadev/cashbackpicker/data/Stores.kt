@@ -6,13 +6,11 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
-import io.github.raghavsatyadev.cashbackpicker.track.TxnParser
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.KSerializer
-import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
 internal val appJson = Json {
@@ -208,80 +206,6 @@ class WalletStore(settings: Settings) {
     val key = vpa.trim().lowercase()
     if (key.isEmpty()) return@update w
     w.copy(categoryOverrides = if (category == null) w.categoryOverrides - key else w.categoryOverrides + (key to category))
-  }
-}
-
-class PaymentLog(settings: Settings) {
-  private val slot =
-    JsonSlot(settings, "payments.v1", ListSerializer(LoggedPayment.serializer()), emptyList())
-  val payments: StateFlow<List<LoggedPayment>> = slot.flow
-
-  init {
-    scrubInvalidPayees()
-  }
-
-  /** Clears helpline/phone-number payees persisted by older parser versions. */
-  private fun scrubInvalidPayees() {
-    val current = slot.flow.value
-    if (current.none { it.payeeName != null && !TxnParser.isValidMerchant(it.payeeName) }) return
-    slot.update { list ->
-      list.map { p ->
-        if (p.payeeName != null && !TxnParser.isValidMerchant(p.payeeName)) p.copy(payeeName = null) else p
-      }
-    }
-  }
-
-  fun add(payment: LoggedPayment) = slot.update { (listOf(payment) + it).take(MAX_KEPT) }
-
-  /** Adds payments read from alerts, skipping any whose dedupe key is already logged. */
-  fun addAll(new: List<LoggedPayment>): Int {
-    var added = 0
-    slot.update { old ->
-      val keys = old.mapNotNullTo(HashSet()) { it.dedupeKey }
-      val fresh = new.filter { p -> p.dedupeKey == null || keys.add(p.dedupeKey) }
-      added = fresh.size
-      (fresh + old).sortedByDescending { it.atEpochMs }.take(MAX_KEPT)
-    }
-    return added
-  }
-
-  fun update(id: String, transform: (LoggedPayment) -> LoggedPayment) = slot.update { list ->
-    list.map { if (it.id == id) transform(it) else it }
-  }
-
-  /** Replaces the entry with matching [LoggedPayment.id], preserving sort order. */
-  fun update(payment: LoggedPayment) = slot.update { list ->
-    list.map { if (it.id == payment.id) payment else it }
-  }
-
-  /** Applies [updates] keyed by payment id in one atomic write. Returns how many rows changed. */
-  fun updateAll(updates: Map<String, (LoggedPayment) -> LoggedPayment>): Int {
-    if (updates.isEmpty()) return 0
-    var changed = 0
-    slot.update { list ->
-      list.map { p ->
-        val fn = updates[p.id] ?: return@map p
-        val next = fn(p)
-        if (next != p) changed++
-        next
-      }
-    }
-    return changed
-  }
-
-  fun remove(id: String) = slot.update { list -> list.filterNot { it.id == id } }
-
-  /** Puts back a payment the user just deleted, in date order. */
-  fun restore(payment: LoggedPayment) = slot.update { list ->
-    if (list.any { it.id == payment.id }) list else (list + payment).sortedByDescending { it.atEpochMs }.take(MAX_KEPT)
-  }
-
-  // Newest first, like add(): a hand-made or reordered file must not show old payments as recent.
-  fun replaceAll(list: List<LoggedPayment>) = slot.update { list.sortedByDescending { it.atEpochMs }.take(MAX_KEPT) }
-
-  private companion object {
-    /** About two years of daily payments; an SMS backfill can add a cycle at once. */
-    const val MAX_KEPT = 3000
   }
 }
 

@@ -1,0 +1,211 @@
+package io.github.raghavsatyadev.cashbackpicker.track
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.provider.Telephony
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
+import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpoint
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpointDao
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanStatus
+import io.github.raghavsatyadev.cashbackpicker.data.db.toDomain
+import io.github.raghavsatyadev.cashbackpicker.data.db.toEntity
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.cancellation.CancellationException
+
+/**
+ * Reads SMS inbox in chunks of 500 ordered by `_id DESC` (newest first), filtering DLT/bank
+ * senders before parsing and saving a Room [ScanCheckpoint] after every chunk.
+ */
+internal class SmsChunkScanner(
+  private val context: Context,
+  private val tracker: Tracker,
+  private val settingsStore: SettingsStore,
+  private val checkpointDao: ScanCheckpointDao,
+) {
+  suspend fun run(
+    fullScan: Boolean,
+    pauseRequested: AtomicBoolean,
+    onProgress: suspend (ScanCheckpoint) -> Unit,
+  ) {
+    val nowMs = System.currentTimeMillis()
+    val previous = checkpointDao.get(ScanSource.SMS.name)?.toDomain()
+    if (context.checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
+      val failed =
+        (previous ?: ScanCheckpoint(ScanSource.SMS)).copy(
+          status = ScanStatus.FAILED,
+          updatedAtMs = nowMs,
+          lastError = "SMS permission not granted",
+        )
+      checkpointDao.upsert(failed.toEntity())
+      return
+    }
+
+    val resuming =
+      fullScan &&
+        previous != null &&
+        (previous.status == ScanStatus.PAUSED || previous.status == ScanStatus.FAILED) &&
+        previous.lastItemId != null
+    val sinceMs = if (fullScan) null else (previous?.lastItemEpochMs ?: (nowMs - CATCHUP_WINDOW_MS))
+
+    var resumeId = if (resuming) previous.lastItemId?.toLongOrNull() else null
+    var scannedTotal = if (resuming) previous.scannedCount else 0
+    var matchedTotal = if (resuming) previous.matchedCount else 0
+    var newestEpochMs = previous?.lastItemEpochMs
+    var estimatedTotal =
+      if (resuming && previous.estimatedTotal > 0) previous.estimatedTotal
+      else estimateCount(context, sinceMs, resumeId)
+
+    var checkpoint =
+      ScanCheckpoint(
+        source = ScanSource.SMS,
+        status = ScanStatus.RUNNING,
+        lastItemId = resumeId?.toString(),
+        lastItemEpochMs = newestEpochMs,
+        scannedCount = scannedTotal,
+        matchedCount = matchedTotal,
+        estimatedTotal = estimatedTotal,
+        updatedAtMs = nowMs,
+        lastError = null,
+      )
+    checkpointDao.upsert(checkpoint.toEntity())
+    onProgress(checkpoint)
+
+    try {
+      val templates = AlertIngest.templates()
+      while (true) {
+        if (pauseRequested.get()) {
+          checkpoint = checkpoint.copy(status = ScanStatus.PAUSED, updatedAtMs = System.currentTimeMillis())
+          checkpointDao.upsert(checkpoint.toEntity())
+          onProgress(checkpoint)
+          return
+        }
+
+        val (selection, args) = buildSelection(sinceMs, resumeId)
+        val cursor =
+          context.contentResolver.query(
+            Telephony.Sms.Inbox.CONTENT_URI,
+            arrayOf(Telephony.Sms._ID, Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE),
+            selection,
+            args,
+            "${Telephony.Sms._ID} DESC",
+          )
+
+        var rowsInChunk = 0
+        var chunkMatched = 0
+        var lastIdInChunk = resumeId
+        var pausedMidChunk = false
+
+        if (cursor != null) {
+          cursor.use { c ->
+            while (rowsInChunk < CHUNK_SIZE && c.moveToNext()) {
+              if (pauseRequested.get()) {
+                pausedMidChunk = true
+                break
+              }
+              val smsId = c.getLong(0)
+              val sender = c.getString(1).orEmpty()
+              val body = c.getString(2).orEmpty()
+              val dateMs = c.getLong(3)
+
+              lastIdInChunk = smsId
+              newestEpochMs = maxOf(newestEpochMs ?: 0L, dateMs)
+              rowsInChunk++
+
+              if (AlertIngest.wantsSender(context, sender, templates)) {
+                val res =
+                  tracker.ingest(
+                    RawAlert(
+                      source = PaymentSource.SMS,
+                      sender = sender,
+                      text = body,
+                      atEpochMs = dateMs,
+                      sourceItemId = "sms:$smsId",
+                    ),
+                    force = true,
+                  )
+                if (res == IngestResult.LOGGED || res == IngestResult.REVIEW) chunkMatched++
+              }
+            }
+          }
+        }
+
+        resumeId = lastIdInChunk
+        scannedTotal += rowsInChunk
+        matchedTotal += chunkMatched
+        estimatedTotal = maxOf(estimatedTotal, scannedTotal)
+        val chunkDone = !pausedMidChunk && (rowsInChunk < CHUNK_SIZE || lastIdInChunk == null)
+        val nextStatus =
+          when {
+            pausedMidChunk || pauseRequested.get() -> ScanStatus.PAUSED
+            chunkDone -> ScanStatus.COMPLETED
+            else -> ScanStatus.RUNNING
+          }
+        val ts = System.currentTimeMillis()
+        checkpoint =
+          ScanCheckpoint(
+            source = ScanSource.SMS,
+            status = nextStatus,
+            lastItemId = lastIdInChunk?.toString(),
+            lastItemEpochMs = newestEpochMs,
+            scannedCount = scannedTotal,
+            matchedCount = matchedTotal,
+            estimatedTotal = estimatedTotal,
+            updatedAtMs = ts,
+            lastError = null,
+          )
+        checkpointDao.upsert(checkpoint.toEntity())
+        onProgress(checkpoint)
+
+        if (nextStatus == ScanStatus.COMPLETED) {
+          settingsStore.setTracking { it.copy(smsBackfilledAt = ts) }
+          return
+        }
+        if (nextStatus == ScanStatus.PAUSED) return
+      }
+    } catch (e: CancellationException) {
+      val paused = checkpoint.copy(status = ScanStatus.PAUSED, updatedAtMs = System.currentTimeMillis())
+      checkpointDao.upsert(paused.toEntity())
+      throw e
+    } catch (e: Exception) {
+      val failed =
+        checkpoint.copy(
+          status = ScanStatus.FAILED,
+          updatedAtMs = System.currentTimeMillis(),
+          lastError = e.message?.take(160) ?: "SMS scan failed",
+        )
+      checkpointDao.upsert(failed.toEntity())
+    }
+  }
+
+  private fun buildSelection(sinceMs: Long?, resumeId: Long?): Pair<String?, Array<String>?> {
+    val clauses = mutableListOf<String>()
+    val args = mutableListOf<String>()
+    if (sinceMs != null) {
+      clauses += "${Telephony.Sms.DATE} > ?"
+      args += sinceMs.toString()
+    }
+    if (resumeId != null) {
+      clauses += "${Telephony.Sms._ID} < ?"
+      args += resumeId.toString()
+    }
+    return if (clauses.isEmpty()) null to null else clauses.joinToString(" AND ") to args.toTypedArray()
+  }
+
+  private fun estimateCount(context: Context, sinceMs: Long?, resumeId: Long?): Int {
+    val (selection, args) = buildSelection(sinceMs, resumeId)
+    return runCatching {
+        context.contentResolver
+          .query(Telephony.Sms.Inbox.CONTENT_URI, arrayOf(Telephony.Sms._ID), selection, args, null)
+          ?.use { it.count } ?: 0
+      }
+      .getOrDefault(0)
+  }
+
+  private companion object {
+    const val CHUNK_SIZE = 500
+    const val CATCHUP_WINDOW_MS = 45L * 24 * 60 * 60 * 1000
+  }
+}

@@ -6,17 +6,17 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.util.Base64
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
 actual fun createMailClient(config: MailConfig, settings: Settings): MailClient = GmailHttpClient(config, settings)
 
 /**
- * Gmail API over HttpURLConnection: `users.messages.list` with `q=-in:spam after:` and `users.messages.get`.
- * With an OAuth client in the build ([MailConfig.googleSignIn]) the token comes from Google
- * sign-in for `gmail.readonly` ([GoogleGmailAuth]) and calls go to Google; Dev builds without one
- * talk to the local mock (fake token from its /token). Only the token is kept; mail is not.
+ * Gmail API over HttpURLConnection: paginated `users.messages.list` (`q=-in:spam` + `includeSpamTrash=true`)
+ * and `users.messages.get`, with polite exponential backoff on HTTP 429 and 5xx.
  */
 internal class GmailHttpClient(private val config: MailConfig, private val settings: Settings) : MailClient {
 
@@ -28,8 +28,8 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
     }
     return withContext(Dispatchers.IO) {
       val res = request("POST", "/token", null, "grant_type=authorization_code&code=debug-mock".encodeToByteArray())
-      if (res.first != 200) return@withContext false
-      val t = appJson.decodeFromString(TokenResponse.serializer(), res.second)
+      if (res.code != 200) return@withContext false
+      val t = appJson.decodeFromString(TokenResponse.serializer(), res.body)
       settings.putString(TOKEN_KEY, t.access_token)
       true
     }
@@ -40,11 +40,30 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
     settings.remove(TOKEN_KEY)
   }
 
-  override suspend fun listSince(sinceMs: Long): List<String> =
+  override suspend fun listPage(sinceMs: Long?, pageToken: String?, maxResults: Int): MailPage =
     withContext(Dispatchers.IO) {
-      val q = URLEncoder.encode("-in:spam after:${sinceMs / 1000}", "UTF-8")
-      val res = authed("/gmail/v1/users/me/messages?q=$q&includeSpamTrash=true&maxResults=100")
-      appJson.decodeFromString(ListResponse.serializer(), res).messages.map { it.id }
+      val query = buildString {
+        append("-in:spam")
+        if (sinceMs != null) append(" after:${sinceMs / 1000}")
+      }
+      val q = URLEncoder.encode(query, "UTF-8")
+      val path = buildString {
+        append("/gmail/v1/users/me/messages?q=")
+        append(q)
+        append("&includeSpamTrash=true&maxResults=")
+        append(maxResults.coerceIn(1, 500))
+        if (!pageToken.isNullOrBlank()) {
+          append("&pageToken=")
+          append(URLEncoder.encode(pageToken, "UTF-8"))
+        }
+      }
+      val res = authed(path)
+      val decoded = appJson.decodeFromString(ListResponse.serializer(), res)
+      MailPage(
+        ids = decoded.messages.map { it.id },
+        nextPageToken = decoded.nextPageToken?.takeIf { it.isNotBlank() },
+        resultSizeEstimate = decoded.resultSizeEstimate,
+      )
     }
 
   override suspend fun get(id: String): MailItem? =
@@ -52,9 +71,9 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
       val m = appJson.decodeFromString(Message.serializer(), authed("/gmail/v1/users/me/messages/$id?format=full"))
       val header = { name: String -> m.payload.headers.firstOrNull { it.name.equals(name, true) }?.value.orEmpty() }
       val body = plainText(m.payload) ?: m.snippet
-      // The receiving server puts its own Authentication-Results first; a forwarded ARC copy is the fallback.
-      val auth = m.payload.headers.firstOrNull { it.name.equals("Authentication-Results", true) }?.value
-        ?: m.payload.headers.firstOrNull { it.name.equals("ARC-Authentication-Results", true) }?.value
+      val auth =
+        m.payload.headers.firstOrNull { it.name.equals("Authentication-Results", true) }?.value
+          ?: m.payload.headers.firstOrNull { it.name.equals("ARC-Authentication-Results", true) }?.value
       MailItem(header("From"), header("Subject"), body, m.internalDate.toLongOrNull() ?: return@withContext null, auth)
     }
 
@@ -64,10 +83,21 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
   }
 
   private suspend fun authed(path: String): String {
-    val token = accessToken()
-    val res = request("GET", path, token, null)
-    check(res.first == 200) { "gmail http-${res.first}" }
-    return res.second
+    var attempt = 0
+    while (true) {
+      val token = accessToken()
+      val res = request("GET", path, token, null)
+      if (res.code == 200) return res.body
+      val retryable = res.code == 429 || res.code in 500..599
+      if (!retryable || attempt >= MAX_RETRIES) {
+        error("gmail http-${res.code}")
+      }
+      val retryAfterMs = res.retryAfterSec?.times(1000L)?.coerceIn(500L, MAX_BACKOFF_MS)
+      val expMs = (BASE_BACKOFF_MS shl attempt).coerceAtMost(MAX_BACKOFF_MS)
+      val waitMs = retryAfterMs ?: (expMs + Random.nextLong(0L, 250L))
+      delay(waitMs)
+      attempt++
+    }
   }
 
   /** Google access tokens last about an hour, so each call asks Play services for a current one (no UI). */
@@ -80,7 +110,7 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
     return settings.getStringOrNull(TOKEN_KEY) ?: error("not signed in")
   }
 
-  private fun request(method: String, path: String, token: String?, body: ByteArray?): Pair<Int, String> {
+  private fun request(method: String, path: String, token: String?, body: ByteArray?): HttpResponse {
     val conn = URL(config.baseUrl.trimEnd('/') + path).openConnection() as HttpURLConnection
     try {
       conn.requestMethod = method
@@ -94,18 +124,27 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
         conn.outputStream.use { it.write(body) }
       }
       val code = conn.responseCode
-      val text = (if (code >= 400) conn.errorStream else conn.inputStream)?.use { it.readBytes().decodeToString() }.orEmpty()
-      return code to text
+      val retryAfterSec = conn.getHeaderField("Retry-After")?.trim()?.toLongOrNull()
+      val text =
+        (if (code >= 400) conn.errorStream else conn.inputStream)?.use { it.readBytes().decodeToString() }.orEmpty()
+      return HttpResponse(code, text, retryAfterSec)
     } finally {
       conn.disconnect()
     }
   }
 
+  private class HttpResponse(val code: Int, val body: String, val retryAfterSec: Long?)
+
   @Suppress("PropertyName") @Serializable private class TokenResponse(val access_token: String)
 
   @Serializable private class Ref(val id: String)
 
-  @Serializable private class ListResponse(val messages: List<Ref> = emptyList())
+  @Serializable
+  private class ListResponse(
+    val messages: List<Ref> = emptyList(),
+    val nextPageToken: String? = null,
+    val resultSizeEstimate: Int = 0,
+  )
 
   @Serializable private class Header(val name: String, val value: String)
 
@@ -123,5 +162,8 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
 
   private companion object {
     const val TOKEN_KEY = "gmail.token.v1"
+    const val MAX_RETRIES = 4
+    const val BASE_BACKOFF_MS = 1_000L
+    const val MAX_BACKOFF_MS = 30_000L
   }
 }

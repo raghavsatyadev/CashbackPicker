@@ -132,7 +132,7 @@ class HistoryViewModel(
     viewModelScope.launch { catalogs.catalogs.collect { catalog.value = it } }
   }
 
-  fun applySelectedImport(): ImportApplyResult {
+  suspend fun applySelectedImport(): ImportApplyResult {
     val current = importState.value
     val selectedMatches = current.matches.filter { it.payment.id in current.selectedMatchIds }
     val selectedNew = current.newPayments.filter { it.id in current.selectedNewIds }
@@ -189,7 +189,7 @@ class HistoryViewModel(
         lastParsedTxns = emptyList()
         _importState.value = StatementImportUiState()
       }
-      is HistoryEvent.ApplyReconcile -> applyMatches(event.matches)
+      is HistoryEvent.ApplyReconcile -> viewModelScope.launch { applyMatches(event.matches) }
     }
   }
 
@@ -324,7 +324,7 @@ class HistoryViewModel(
     }
   }
 
-  private fun applyMatches(matches: List<ReconcileMatch>): Int {
+  private suspend fun applyMatches(matches: List<ReconcileMatch>): Int {
     val cat = catalog.value
     val updates =
       matches.associate { m ->
@@ -339,10 +339,10 @@ class HistoryViewModel(
           )
         }
       }
-    return paymentLog.updateAll(updates)
+    return paymentLog.updateAllSuspend(updates)
   }
 
-  private fun addNewPayments(items: List<ImportNewPayment>, selectedCardId: String?): Int {
+  private suspend fun addNewPayments(items: List<ImportNewPayment>, selectedCardId: String?): Int {
     val nowMs = Clock.System.now().toEpochMilliseconds()
     val card = selectedCardId?.let { catalog.value?.card(it) }
     val funding = card?.funding ?: Funding.RUPAY_CREDIT
@@ -363,7 +363,7 @@ class HistoryViewModel(
           dedupeKey = item.dedupeKey,
         )
       }
-    return paymentLog.addAll(entries)
+    return paymentLog.addAllSuspend(entries)
   }
 
   private fun buildCardOptions(wallet: Wallet, cat: Catalog?): List<ImportCardOption> {

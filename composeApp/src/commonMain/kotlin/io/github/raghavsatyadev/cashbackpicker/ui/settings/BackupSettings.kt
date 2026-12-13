@@ -9,11 +9,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.data.BackupService
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.RestoreError
 import io.github.raghavsatyadev.cashbackpicker.data.RestoreException
+import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -34,23 +38,39 @@ import io.github.raghavsatyadev.cashbackpicker.resources.backup_result_saved
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_result_too_new
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_result_unreadable
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_result_wrong_file
+import io.github.raghavsatyadev.cashbackpicker.track.ScanCoordinator
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-/** Hands [content] the "Your data" rows: save a backup file, restore from one. */
+/**
+ * Always-available Full Export / Import section ("Your data"), showing wallet, payment count, and
+ * scan checkpoints with confirmation before restore.
+ */
+@OptIn(ExperimentalTime::class)
 @Composable
 fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   val bridge = LocalPlatformBridge.current
   val service = koinInject<BackupService>()
+  val walletStore = koinInject<WalletStore>()
+  val paymentLog = koinInject<PaymentLog>()
+  val scanCoordinator = koinInject<ScanCoordinator>()
+  val wallet by walletStore.wallet.collectAsStateWithLifecycle()
+  val payments by paymentLog.payments.collectAsStateWithLifecycle()
+  val checkpoints by scanCoordinator.checkpoints.collectAsStateWithLifecycle()
+
+  val scope = rememberCoroutineScope()
   val haptics = rememberAppHaptics()
   var confirmRestore by remember { mutableStateOf(false) }
   var result by remember { mutableStateOf<StringResource?>(null) }
   // Only react to the bridge's file events that this section started.
   var waiting by remember { mutableStateOf(false) }
+
   LaunchedEffect(bridge) {
     bridge.events.collect { e ->
       if (!waiting) return@collect
@@ -61,9 +81,9 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
         }
         is BridgeEvent.TextOpened -> {
           waiting = false
-          val restored = e.text?.let(service::restore)
+          val restored = e.text?.let { service.restore(it) }
           result =
-            when (val err = (restored?.exceptionOrNull() as? RestoreException)?.error) {
+            when ((restored?.exceptionOrNull() as? RestoreException)?.error) {
               null -> if (restored == null) Res.string.backup_result_unreadable else Res.string.backup_result_restored
               RestoreError.NOT_A_BACKUP -> Res.string.backup_result_wrong_file
               RestoreError.TOO_NEW -> Res.string.backup_result_too_new
@@ -75,28 +95,48 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
       }
     }
   }
+
   val header = stringResource(Res.string.backup_header)
   val exportTitle = stringResource(Res.string.backup_export)
-  val exportBody = stringResource(Res.string.backup_export_body)
+  val exportBody =
+    stringResource(
+      Res.string.backup_export_body,
+      wallet.cards.size.toString(),
+      wallet.apps.size.toString(),
+      payments.size.toString(),
+      checkpoints.size.toString(),
+    )
   val restoreTitle = stringResource(Res.string.backup_restore)
   val restoreBody = stringResource(Res.string.backup_restore_body)
+
   content {
     item { Header(header) }
     item {
       LinkRow(exportTitle, exportBody) {
+        if (waiting) return@LinkRow
         haptics.tick()
-        val now = Clock.System.now().toEpochMilliseconds()
         waiting = true
-        bridge.saveText(service.fileName(now), "application/json", service.export(now))
+        scope.launch {
+          val now = Clock.System.now().toEpochMilliseconds()
+          val payload = runCatching { service.export(now) }.getOrNull()
+          if (payload == null) {
+            waiting = false
+            result = Res.string.backup_result_save_failed
+          } else {
+            bridge.saveText(service.fileName(now), "application/json", payload)
+          }
+        }
       }
     }
     item {
       LinkRow(restoreTitle, restoreBody) {
+        if (waiting) return@LinkRow
         haptics.tick()
         confirmRestore = true
       }
     }
   }
+
   if (confirmRestore) {
     RestoreConfirmDialog(
       onConfirm = {
@@ -124,8 +164,14 @@ fun RestoreConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 
 @Preview
 @Composable
-private fun RestoreConfirmDialogPreview() {
+private fun RestoreConfirmDialogLightPreview() {
   PreviewHost(dark = false) { RestoreConfirmDialog(onConfirm = {}, onDismiss = {}) }
+}
+
+@Preview
+@Composable
+private fun RestoreConfirmDialogDarkPreview() {
+  PreviewHost(dark = true) { RestoreConfirmDialog(onConfirm = {}, onDismiss = {}) }
 }
 
 @Composable
@@ -140,6 +186,12 @@ fun BackupResultDialog(message: String, onDismiss: () -> Unit) {
 
 @Preview
 @Composable
-private fun BackupResultDialogPreview() {
+private fun BackupResultDialogLightPreview() {
+  PreviewHost(dark = false) { BackupResultDialog("Backup saved.", onDismiss = {}) }
+}
+
+@Preview
+@Composable
+private fun BackupResultDialogDarkPreview() {
   PreviewHost(dark = true) { BackupResultDialog("Backup saved.", onDismiss = {}) }
 }

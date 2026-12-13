@@ -26,7 +26,7 @@ internal object WidgetData {
     return WidgetSummaries.build(
       wallet = koin.get<WalletStore>().wallet.value,
       catalog = koin.get<CatalogRepository>().catalog(),
-      payments = koin.get<PaymentLog>().payments.value,
+      payments = koin.get<PaymentLog>().getAllFromDb(),
       nowMs = System.currentTimeMillis(),
       installed = AndroidPlatformBridge(context).installedUpiApps(),
     )

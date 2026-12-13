@@ -130,10 +130,10 @@ fun HistoryScreen(
       onSelectAllNew = { viewModel.onEvent(HistoryEvent.SelectAllImportNew) },
       onClearNew = { viewModel.onEvent(HistoryEvent.ClearImportNew) },
       onApply = {
-        val result = viewModel.applySelectedImport()
         showImport = false
-        if (result.updated > 0 || result.added > 0) {
-          scope.launch {
+        scope.launch {
+          val result = viewModel.applySelectedImport()
+          if (result.updated > 0 || result.added > 0) {
             snackbar.currentSnackbarData?.dismiss()
             val message =
               when {

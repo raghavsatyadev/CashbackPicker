@@ -13,11 +13,11 @@
   <string name="restricted_later">You can skip this and do it later from Settings.</string>
   <string name="backup_header">Your data</string>
   <string name="backup_export">Back up to a file</string>
-  <string name="backup_export_body">Saves your cards, payments and settings as a JSON file you choose. Nothing is uploaded.</string>
+  <string name="backup_export_body">Includes your wallet (%1$s cards, %2$s apps), %3$s logged payments, and %4$s scan checkpoints as a JSON file. Nothing is uploaded.</string>
   <string name="backup_restore">Restore from a file</string>
-  <string name="backup_restore_body">Replaces everything here with a backup file.</string>
+  <string name="backup_restore_body">Replaces your wallet, all payments, alert evidence, scan checkpoints and settings with a backup file.</string>
   <string name="backup_restore_confirm">Replace your data?</string>
-  <string name="backup_restore_confirm_body">Your cards, payments and settings on this phone will be replaced by the file's. SMS and notification tracking stay off until you turn them on again.</string>
+  <string name="backup_restore_confirm_body">Your wallet, all payments, parsed alert evidence, scan checkpoints and settings on this phone will be replaced by the file's. SMS and notification tracking stay off until you turn them on again.</string>
   <string name="backup_restore_go">Pick file</string>
   <string name="backup_cancel">Cancel</string>
   <string name="backup_done">Your data</string>
@@ -27,7 +27,7 @@
   <string name="backup_result_restored">Restored. Turn tracking back on in Settings if you use it.</string>
   <string name="backup_result_wrong_file">That file isn't a CashbackPicker backup.</string>
   <string name="backup_result_too_new">That backup is from a newer version of the app. Update the app, then try again.</string>
-  <string name="backup_result_unreadable">Couldn't read that file. It may be damaged or over 5 MB.</string>
+  <string name="backup_result_unreadable">Couldn't read that file. It may be damaged or over 50 MB.</string>
 
   <string name="spoken_rupees">%1$s rupees</string>
   <string name="spoken_rupee_one">1 rupee</string>

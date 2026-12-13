@@ -59,10 +59,27 @@ object Tracking {
     if (p.kind != TxnKind.DEBIT) return Decision.Ignore
     if (p.instrument == Instrument.BANK_ACCOUNT || p.instrument == Instrument.DEBIT_CARD) return Decision.Ignore
     if (wallet.cards.isEmpty()) return Decision.Ignore
-    val learned = learnedCard(p.last4, p.bank, wallet)
+    val (learned, candidates) = candidateCards(p, wallet, catalog, templates)
     val byLast4 = learned?.cardId
+    if (isDuplicate(p, candidates, logged, pending)) return Decision.Duplicate
+    // A bank + last four the user already matched is approved without asking again.
+    val exact = learned != null && p.bank != null && learned.alertBank == p.bank
+    if (byLast4 != null && (exact || p.confidence >= AUTO_LOG_CONFIDENCE)) return Decision.Log(byLast4)
+    if (candidates.isEmpty() && p.bank != null) return Decision.Ignore
+    if (candidates.isEmpty() && p.instrument != Instrument.CREDIT_CARD) return Decision.Ignore
+    return Decision.Review(candidates.singleOrNull())
+  }
+
+  /** Resolves the learned card (if any) and compatible wallet card IDs for a parsed alert. */
+  fun candidateCards(
+    p: ParsedTxn,
+    wallet: Wallet,
+    catalog: Catalog,
+    templates: AlertTemplates = AlertTemplates.Default,
+  ): Pair<OwnedCard?, List<String>> {
+    val learned = learnedCard(p.last4, p.bank, wallet)
     val candidates =
-      byLast4?.let { listOf(it) }
+      learned?.cardId?.let { listOf(it) }
         ?: wallet.cards
           .filter { owned -> p.last4 == null || owned.last4 == null }
           .filter { owned ->
@@ -71,13 +88,7 @@ object Tracking {
             rule.issuerWords.any { Regex("\\b${Regex.escape(it)}\\b").containsMatchIn(issuer) }
           }
           .map { it.cardId }
-    if (isDuplicate(p, candidates, logged, pending)) return Decision.Duplicate
-    // A bank + last four the user already matched is approved without asking again.
-    val exact = learned != null && p.bank != null && learned.alertBank == p.bank
-    if (byLast4 != null && (exact || p.confidence >= AUTO_LOG_CONFIDENCE)) return Decision.Log(byLast4)
-    if (candidates.isEmpty() && p.bank != null) return Decision.Ignore
-    if (candidates.isEmpty() && p.instrument != Instrument.CREDIT_CARD) return Decision.Ignore
-    return Decision.Review(candidates.singleOrNull())
+    return learned to candidates
   }
 
   /**

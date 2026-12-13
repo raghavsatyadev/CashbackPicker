@@ -205,7 +205,9 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
     io.launch {
       val ok =
         runCatching {
-            context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.encodeToByteArray()) }
+            context.contentResolver.openOutputStream(uri, "wt")!!.bufferedWriter(Charsets.UTF_8).use {
+              it.write(text)
+            }
           }
           .isSuccess
       _events.tryEmit(BridgeEvent.TextSaved(ok))
@@ -244,7 +246,7 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
   }
 }
 
-private const val MAX_OPEN_BYTES = 5 * 1024 * 1024
+private const val MAX_OPEN_BYTES = 50 * 1024 * 1024
 
 /** CreateDocument whose MIME type comes with each launch: input is (suggested file name, MIME type). */
 private class CreateTypedDocument : ActivityResultContract<Pair<String, String>, Uri?>() {

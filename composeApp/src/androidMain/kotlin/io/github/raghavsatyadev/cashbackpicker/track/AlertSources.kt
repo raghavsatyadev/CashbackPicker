@@ -96,7 +96,7 @@ internal object SmsBackfill {
       runCatching {
           context.contentResolver.query(
             Telephony.Sms.Inbox.CONTENT_URI,
-            arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE),
+            arrayOf(Telephony.Sms._ID, Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE),
             "${Telephony.Sms.DATE} > ?",
             arrayOf(sinceMs.toString()),
             "${Telephony.Sms.DATE} ASC",
@@ -105,9 +105,20 @@ internal object SmsBackfill {
         .getOrNull() ?: return 0
     cursor.use { c ->
       while (c.moveToNext()) {
-        val sender = c.getString(0).orEmpty()
+        val smsId = c.getLong(0)
+        val sender = c.getString(1).orEmpty()
         if (!AlertIngest.wantsSender(context, sender, templates)) continue
-        val result = tracker.ingest(RawAlert(PaymentSource.SMS, sender, c.getString(1).orEmpty(), c.getLong(2)), force = true)
+        val result =
+          tracker.ingest(
+            RawAlert(
+              source = PaymentSource.SMS,
+              sender = sender,
+              text = c.getString(2).orEmpty(),
+              atEpochMs = c.getLong(3),
+              sourceItemId = "sms:$smsId",
+            ),
+            force = true,
+          )
         if (result != IngestResult.NOT_A_PAYMENT) found++
       }
     }

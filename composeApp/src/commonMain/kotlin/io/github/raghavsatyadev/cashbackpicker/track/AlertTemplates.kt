@@ -12,6 +12,8 @@ data class RawAlert(
   val atEpochMs: Long,
   /** False when a mail's sender could not be authenticated (see [MailAuth]); such alerts never auto-log. */
   val senderVerified: Boolean = true,
+  /** Stable per-source item id (`sms:<_id>` or `gmail:<msgId>`), used to deduplicate alert evidence. */
+  val sourceItemId: String? = null,
 )
 
 /**

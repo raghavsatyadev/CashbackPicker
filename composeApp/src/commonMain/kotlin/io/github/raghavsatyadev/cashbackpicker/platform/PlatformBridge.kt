@@ -23,7 +23,7 @@ sealed interface BridgeEvent {
   /** A [PlatformBridge.saveText] finished; false when the write failed. Cancelling sends nothing. */
   data class TextSaved(val ok: Boolean) : BridgeEvent
 
-  /** A [PlatformBridge.openText] finished; null when the file couldn't be read or is over 5 MB. Cancelling sends nothing. */
+  /** A [PlatformBridge.openText] finished; null when the file couldn't be read or is over 50 MB. Cancelling sends nothing. */
   data class TextOpened(val text: String?) : BridgeEvent
 
   /** A reminder notification was tapped: open this card's detail. */
