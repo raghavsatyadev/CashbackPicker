@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.cashbackpicker.track
 
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
+import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
@@ -58,7 +59,8 @@ object Tracking {
     if (p.kind != TxnKind.DEBIT) return Decision.Ignore
     if (p.instrument == Instrument.BANK_ACCOUNT || p.instrument == Instrument.DEBIT_CARD) return Decision.Ignore
     if (wallet.cards.isEmpty()) return Decision.Ignore
-    val byLast4 = p.last4?.let { l -> wallet.cards.firstOrNull { it.last4 == l }?.cardId }
+    val learned = learnedCard(p.last4, p.bank, wallet)
+    val byLast4 = learned?.cardId
     val candidates =
       byLast4?.let { listOf(it) }
         ?: wallet.cards
@@ -70,10 +72,23 @@ object Tracking {
           }
           .map { it.cardId }
     if (isDuplicate(p, candidates, logged, pending)) return Decision.Duplicate
-    if (byLast4 != null && p.confidence >= AUTO_LOG_CONFIDENCE) return Decision.Log(byLast4)
+    // A bank + last four the user already matched is approved without asking again.
+    val exact = learned != null && p.bank != null && learned.alertBank == p.bank
+    if (byLast4 != null && (exact || p.confidence >= AUTO_LOG_CONFIDENCE)) return Decision.Log(byLast4)
     if (candidates.isEmpty() && p.bank != null) return Decision.Ignore
     if (candidates.isEmpty() && p.instrument != Instrument.CREDIT_CARD) return Decision.Ignore
     return Decision.Review(candidates.singleOrNull())
+  }
+
+  /**
+   * The owned card an alert's [last4] (and [bank], when known) was matched to before. A card learnt
+   * from the same bank wins; one learnt from another bank never matches.
+   */
+  fun learnedCard(last4: String?, bank: String?, wallet: Wallet): OwnedCard? {
+    if (last4 == null) return null
+    val same = wallet.cards.filter { it.last4 == last4 }
+    return same.firstOrNull { bank != null && it.alertBank == bank }
+      ?: same.singleOrNull { bank == null || it.alertBank == null || it.alertBank == bank }
   }
 
   /** Same amount within ±10 minutes on a card that could be the same one. */

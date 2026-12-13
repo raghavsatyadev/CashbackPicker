@@ -106,6 +106,11 @@ class HomeViewModel(
       }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
+  init {
+    // Alerts queued before their bank + last four was matched get logged now.
+    viewModelScope.launch { tracker.autoApproveKnown() }
+  }
+
   @OptIn(ExperimentalTime::class)
   fun onEvent(event: HomeEvent) {
     when (event) {

@@ -98,14 +98,40 @@ class Tracker(
       }
     }
 
-  /** Logs a pending alert on [cardId] and remembers its last four for next time. */
-  suspend fun confirm(id: String, cardId: String) =
+  /**
+   * Logs a pending alert on [cardId] and remembers its bank + last four, then logs every other
+   * waiting alert with the same bank + last four on that card too. Returns how many were logged.
+   */
+  suspend fun confirm(id: String, cardId: String): Int =
     mutex.withLock {
-      val t = pendingStore.pending.value.firstOrNull { it.id == id } ?: return@withLock
+      val t = pendingStore.pending.value.firstOrNull { it.id == id } ?: return@withLock 0
       log(Tracking.confirm(t, cardId))
-      t.last4?.let { walletStore.setLast4(cardId, it) }
+      t.last4?.let { walletStore.setLast4(cardId, it, t.bank) }
       pendingStore.remove(id)
+      1 + approveLearned()
     }
+
+  /**
+   * Logs waiting alerts whose bank + last four the user matched before (an older alert, a backup
+   * restore or a backfill can leave some behind). Returns how many were logged.
+   */
+  suspend fun autoApproveKnown(): Int = mutex.withLock { approveLearned() }
+
+  private suspend fun approveLearned(): Int {
+    val catalog = catalogs.catalog()
+    val templates = catalog.alertTemplates ?: templates
+    val wallet = walletStore.wallet.value
+    var n = 0
+    for (t in pendingStore.pending.value) {
+      // Mail only from a known bank mail domain; its sender check isn't kept on the pending row.
+      if (t.source == PaymentSource.EMAIL && (t.sender?.let(templates::mailRuleFor) == null)) continue
+      val card = Tracking.learnedCard(t.last4, t.bank, wallet) ?: continue
+      log(Tracking.confirm(t, card.cardId))
+      pendingStore.remove(t.id)
+      n++
+    }
+    return n
+  }
 
   /** A "Paid elsewhere" entry from the quick-add sheet. */
   suspend fun addManual(cardId: String, amount: Double, note: String?, atEpochMs: Long) =

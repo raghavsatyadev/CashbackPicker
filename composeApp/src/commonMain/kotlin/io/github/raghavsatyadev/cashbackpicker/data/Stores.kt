@@ -162,14 +162,18 @@ class WalletStore(settings: Settings) {
     w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(pointValueOverride = value?.takeIf { v -> v > 0.0 }) else it })
   }
 
-  /** The card's last four digits, learnt from a confirmed alert; cleared from any other card. */
-  fun setLast4(cardId: String, last4: String?) = slot.update { w ->
+  /**
+   * The card's last four digits and the alert's bank, learnt from a confirmed alert. Another card
+   * holding the same four digits loses them unless it was learnt from a different bank.
+   */
+  fun setLast4(cardId: String, last4: String?, bank: String? = null) = slot.update { w ->
     w.copy(
       cards =
         w.cards.map {
           when {
-            it.cardId == cardId -> it.copy(last4 = last4)
-            last4 != null && it.last4 == last4 -> it.copy(last4 = null)
+            it.cardId == cardId -> it.copy(last4 = last4, alertBank = bank ?: it.alertBank.takeIf { _ -> it.last4 == last4 })
+            last4 != null && it.last4 == last4 && (bank == null || it.alertBank == null || it.alertBank == bank) ->
+              it.copy(last4 = null, alertBank = null)
             else -> it
           }
         }
