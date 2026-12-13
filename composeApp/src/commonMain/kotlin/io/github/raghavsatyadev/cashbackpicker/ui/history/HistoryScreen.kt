@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -21,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -37,13 +40,18 @@ import io.github.raghavsatyadev.cashbackpicker.resources.filter_bank
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_search_history
 import io.github.raghavsatyadev.cashbackpicker.resources.history_deleted
+import io.github.raghavsatyadev.cashbackpicker.resources.history_import
 import io.github.raghavsatyadev.cashbackpicker.resources.history_summary
 import io.github.raghavsatyadev.cashbackpicker.resources.history_title
 import io.github.raghavsatyadev.cashbackpicker.resources.history_undo
 import io.github.raghavsatyadev.cashbackpicker.resources.home_scan
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_upload
+import io.github.raghavsatyadev.cashbackpicker.resources.import_applied
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
+import io.github.raghavsatyadev.cashbackpicker.track.rememberStatementPicker
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
+import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
@@ -64,6 +72,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -73,8 +82,15 @@ fun HistoryScreen(
   onScan: (() -> Unit)? = null,
 ) {
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val importState by viewModel.importState.collectAsStateWithLifecycle()
   val snackbar = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
+  var showImport by rememberSaveable { mutableStateOf(false) }
+  val pickStatement =
+    rememberStatementPicker(
+      onReading = { viewModel.onEvent(HistoryEvent.ImportReading(it)) },
+      onResult = { viewModel.onEvent(HistoryEvent.ImportResult(it)) },
+    )
   HistoryContent(
     state,
     snackbar = snackbar,
@@ -94,7 +110,31 @@ fun HistoryScreen(
     },
     onBack = onBack,
     onScan = onScan,
+    onImportStatement = { showImport = true },
   )
+  if (showImport) {
+    StatementImportSheet(
+      state = importState,
+      onPickFile = pickStatement,
+      onToggleMatch = { viewModel.onEvent(HistoryEvent.ToggleImportMatch(it)) },
+      onSelectAll = { viewModel.onEvent(HistoryEvent.SelectAllImportMatches) },
+      onClearAll = { viewModel.onEvent(HistoryEvent.ClearImportMatches) },
+      onApply = {
+        val updated = viewModel.applySelectedImport()
+        showImport = false
+        if (updated > 0) {
+          scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(getString(Res.string.import_applied, updated.toString()))
+          }
+        }
+      },
+      onDismiss = {
+        showImport = false
+        viewModel.onEvent(HistoryEvent.ResetImport)
+      },
+    )
+  }
 }
 
 @Composable
@@ -106,6 +146,7 @@ fun HistoryContent(
   onUpdate: (LoggedPayment) -> Unit = {},
   snackbar: SnackbarHostState = remember { SnackbarHostState() },
   onScan: (() -> Unit)? = null,
+  onImportStatement: (() -> Unit)? = null,
 ) {
   val q = state.query
   var editing by remember { mutableStateOf<LoggedPayment?>(null) }
@@ -121,6 +162,16 @@ fun HistoryContent(
       TopAppBar(
         title = { Text(stringResource(Res.string.history_title)) },
         navigationIcon = { BackArrow(onBack) },
+        actions = {
+          if (onImportStatement != null) {
+            val importLabel = stringResource(Res.string.history_import)
+            IconTooltip(importLabel) {
+              IconButton(onClick = onImportStatement) {
+                Icon(painterResource(Res.drawable.ic_upload), importLabel)
+              }
+            }
+          }
+        },
       )
     },
   ) { padding ->
