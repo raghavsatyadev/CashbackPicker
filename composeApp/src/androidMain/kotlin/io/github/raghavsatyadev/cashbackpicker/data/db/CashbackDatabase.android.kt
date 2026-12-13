@@ -108,6 +108,13 @@ private val MIGRATION_1_2 =
     }
   }
 
+private val MIGRATION_2_3 =
+  object : Migration(2, 3) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+      connection.execSQL("ALTER TABLE `catalog_meta` ADD COLUMN `merchantsJson` TEXT NOT NULL DEFAULT '[]'")
+    }
+  }
+
 actual fun Scope.createCashbackDatabase(): CashbackDatabase {
   val appContext = androidContext().applicationContext
   val dbFile = appContext.getDatabasePath("cashbackpicker.db")
@@ -115,7 +122,7 @@ actual fun Scope.createCashbackDatabase(): CashbackDatabase {
       context = appContext,
       name = dbFile.absolutePath,
     )
-    .addMigrations(MIGRATION_1_2)
+    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)
     .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)

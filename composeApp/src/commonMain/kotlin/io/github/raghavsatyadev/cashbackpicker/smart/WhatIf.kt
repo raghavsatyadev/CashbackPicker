@@ -9,6 +9,7 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.Confidence
 import io.github.raghavsatyadev.cashbackpicker.merchant.GuessReason
 import io.github.raghavsatyadev.cashbackpicker.merchant.MccCategories
+import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantClassifier
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
@@ -86,7 +87,7 @@ object WhatIf {
   fun whatIf(catalog: Catalog, wallet: Wallet, payments: List<LoggedPayment>, nowMs: Long, days: Int = DAYS): WhatIfResult {
     val from = nowMs - days * DAY_MS
     val verdicts =
-      payments.filter { it.atEpochMs in from..nowMs && it.amount > 0.0 }.map { it to verdict(it, wallet) }
+      payments.filter { it.atEpochMs in from..nowMs && it.amount > 0.0 }.map { it to verdict(it, wallet, catalog) }
     val eligible =
       verdicts
         .mapNotNull { (p, v) -> (v as? Verdict.Shop)?.let { p to it.category } }
@@ -123,17 +124,21 @@ object WhatIf {
 
   /**
    * A payment counts only when it was clearly to a shop: it carries a merchant code (the QR's `mc`,
-   * recorded on the payment), or the user marked the payee as a shop. Everything else, including
-   * card-paid rows with no code, is left out. A payee the user marked as a person is always left out.
+   * recorded on the payment), the user marked the payee as a shop, or the payee is a known brand.
+   * Everything else is left out. A payee the user marked as a person is always left out.
    */
-  private fun verdict(p: LoggedPayment, wallet: Wallet): Verdict {
+  private fun verdict(p: LoggedPayment, wallet: Wallet, catalog: Catalog): Verdict {
     val k = CategoryMemory.key(p.payeeVpa)
     val kind = if (k.isEmpty()) null else wallet.payeeOverrides[k]
     if (kind == PayeeKind.PERSON) return Verdict.Skip(SkipReason.MARKED_PERSON)
     val mcc = p.mcc?.takeIf { it.isNotBlank() }
-    if (mcc == null && kind != PayeeKind.SHOP) return Verdict.Skip(SkipReason.NO_MERCHANT_CODE)
-    // The MCC is the bank's own category, so it wins over the user's picks.
-    val category = MccCategories.of(mcc) ?: p.category ?: if (k.isEmpty()) null else wallet.categoryOverrides[k]
+    val brand =
+      if (mcc != null) null
+      else MerchantClassifier.classify(p.payeeName, p.payeeVpa, catalog.merchants)?.takeIf { it.isBrand }
+    if (mcc == null && kind != PayeeKind.SHOP && brand == null) return Verdict.Skip(SkipReason.NO_MERCHANT_CODE)
+    // The MCC is the bank's own category, so it wins over the user's picks, which win over the brand.
+    val category =
+      MccCategories.of(mcc) ?: p.category ?: (if (k.isEmpty()) null else wallet.categoryOverrides[k]) ?: brand?.category
     return Verdict.Shop(category)
   }
 

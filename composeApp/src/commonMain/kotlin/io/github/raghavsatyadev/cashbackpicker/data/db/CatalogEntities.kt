@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.data.db
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
@@ -9,6 +10,7 @@ import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCardDetailTemplate
 import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCardFaceTemplate
 import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCatalogBundle
 import io.github.raghavsatyadev.cashbackpicker.data.appJson
+import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantEntry
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.rules.CapPeriod
 import io.github.raghavsatyadev.cashbackpicker.rules.CardGroup
@@ -36,6 +38,7 @@ data class CatalogMetaEntity(
   val groupsJson: String,
   val alertTemplatesJson: String?,
   val signatureB64: String?,
+  @ColumnInfo(defaultValue = "'[]'") val merchantsJson: String = "[]",
 ) {
   companion object {
     const val SINGLETON_ID = 1
@@ -137,6 +140,7 @@ private val rateTierListSer = ListSerializer(RateTier.serializer())
 private val milestoneListSer = ListSerializer(Milestone.serializer())
 private val payAppListSer = ListSerializer(PayApp.serializer())
 private val cardGroupListSer = ListSerializer(CardGroup.serializer())
+private val merchantListSer = ListSerializer(MerchantEntry.serializer())
 
 internal data class CatalogDbSnapshot(
   val meta: CatalogMetaEntity,
@@ -156,6 +160,7 @@ internal fun Catalog.toDbSnapshot(syncedAtMs: Long, signatureB64: String?): Cata
       groupsJson = appJson.encodeToString(cardGroupListSer, groups),
       alertTemplatesJson = alertTemplates?.let { appJson.encodeToString(AlertTemplates.serializer(), it) },
       signatureB64 = signatureB64,
+      merchantsJson = appJson.encodeToString(merchantListSer, merchants),
     )
   val cardEntities = ArrayList<CardEntity>(cards.size)
   val ruleEntities = ArrayList<RewardRuleEntity>(cards.size * 2)
@@ -211,6 +216,7 @@ internal fun assembleCatalogFromDb(
     meta.alertTemplatesJson?.let {
       runCatching { appJson.decodeFromString(AlertTemplates.serializer(), it) }.getOrNull()
     }
+  val merchants = runCatching { appJson.decodeFromString(merchantListSer, meta.merchantsJson) }.getOrDefault(emptyList())
   val faces = linkedMapOf<String, A2uiCardFaceTemplate>()
   val details = linkedMapOf<String, A2uiCardDetailTemplate>()
   templates.forEach { entity ->
@@ -236,6 +242,7 @@ internal fun assembleCatalogFromDb(
     alertTemplates = alertTemplates,
     groups = groups,
     a2ui = bundle,
+    merchants = merchants,
   )
 }
 

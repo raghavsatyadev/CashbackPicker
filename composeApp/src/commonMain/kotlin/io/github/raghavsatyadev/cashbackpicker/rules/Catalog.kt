@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.cashbackpicker.rules
 
 import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCatalogBundle
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantEntry
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.track.AlertTemplates
 import kotlinx.serialization.Serializable
@@ -276,6 +277,8 @@ data class Catalog(
   val groups: List<CardGroup> = emptyList(),
   /** Signed, bounded A2UI templates for card faces and detail sections (optional). */
   val a2ui: A2uiCatalogBundle? = null,
+  /** Brand payees, laid over the built-in [io.github.raghavsatyadev.cashbackpicker.merchant.MerchantSeeds]. */
+  val merchants: List<MerchantEntry> = emptyList(),
 ) {
   fun card(id: String): CardProduct? = cards.firstOrNull { it.id == id }
 

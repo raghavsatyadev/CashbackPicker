@@ -123,6 +123,12 @@ object TxnParser {
       ?.toDoubleOrNull()
       ?.takeIf { it > 0 }
 
+  /** What an alert says was paid with, without requiring the rest of it to parse. */
+  fun instrumentOf(text: String): Instrument = instrument(text.replace('\n', ' '))
+
+  fun isBankAccountOrDebitCard(text: String): Boolean =
+    instrumentOf(text).let { it == Instrument.BANK_ACCOUNT || it == Instrument.DEBIT_CARD }
+
   private fun instrument(text: String): Instrument {
     val lower = text.lowercase()
     return when {

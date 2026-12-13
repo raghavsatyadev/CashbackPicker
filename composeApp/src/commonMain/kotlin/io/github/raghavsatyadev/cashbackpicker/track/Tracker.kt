@@ -40,6 +40,13 @@ class PendingStore(settings: Settings) {
 
   fun remove(id: String) = slot.update { list -> list.filterNot { it.id == id } }
 
+  /** Drops every alert matching [predicate] and returns how many there were. */
+  fun removeWhere(predicate: (PendingTxn) -> Boolean): Int {
+    val ids = pending.value.filter(predicate).map { it.id }.toSet()
+    if (ids.isNotEmpty()) slot.update { list -> list.filterNot { it.id in ids } }
+    return ids.size
+  }
+
   fun removeFrom(source: PaymentSource) = slot.update { list -> list.filterNot { it.source == source } }
 
   /** Restore: swaps the whole review queue. */
@@ -214,7 +221,21 @@ class Tracker(
    * Logs waiting alerts whose bank + last four the user matched before (an older alert, a backup
    * restore or a backfill can leave some behind). Returns how many were logged.
    */
-  suspend fun autoApproveKnown(): Int = mutex.withLock { approveLearned() }
+  suspend fun autoApproveKnown(): Int =
+    mutex.withLock {
+      // First, so a learned last four can't log a queued bank-account alert as a card spend.
+      pruneStale()
+      approveLearned()
+    }
+
+  /** Drops queued alerts that are not card spends (see [Tracking.isStalePending]). Returns how many. */
+  suspend fun pruneStalePending(): Int = mutex.withLock { pruneStale() }
+
+  private suspend fun pruneStale(): Int {
+    val catalog = catalogs.catalog()
+    val activeTemplates = catalog.alertTemplates ?: templates
+    return pendingStore.removeWhere { Tracking.isStalePending(it, catalog, activeTemplates) }
+  }
 
   private suspend fun approveLearned(): Int {
     val catalog = catalogs.catalog()
