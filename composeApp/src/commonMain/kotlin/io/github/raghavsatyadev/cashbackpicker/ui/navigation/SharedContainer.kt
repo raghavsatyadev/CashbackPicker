@@ -235,6 +235,26 @@ fun Modifier.sharedCardArt(cardId: String, corner: Dp = 12.dp): Modifier {
 }
 
 /**
+ * Keeps persistent chrome (such as the Wallet bottom dock) above flying [sharedCardArt] elements
+ * while this entry is the transition target, so a stacked card slides behind the dock instead of
+ * drawing over it and snapping behind when the transition settles.
+ */
+@Composable
+fun Modifier.renderAboveSharedCards(zIndexInOverlay: Float = 2f): Modifier {
+  val transition = LocalSharedTransitionScope.current ?: return this
+  val visibility = LocalEntryVisibilityScope.current ?: return this
+  if (!LocalAnimationsEnabled.current) return this
+  return with(transition) {
+    this@renderAboveSharedCards.renderInSharedTransitionScopeOverlay(
+      renderInOverlay = {
+        isTransitionActive && visibility.transition.targetState == EnterExitState.Visible
+      },
+      zIndexInOverlay = zIndexInOverlay,
+    )
+  }
+}
+
+/**
  * Shared reward-rate pill flying as a single [sharedElement] on top of [sharedContainer] between a
  * Wallet card and the Card Details hero.
  */

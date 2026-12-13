@@ -7,6 +7,8 @@ import { b64decode, b64encode, utf8 } from "./b64.ts";
 
 export interface CatalogMeta {
   version: number;
+  a2uiVersion: number;
+  updatedOn: string;
 }
 
 const isMcc = (v: unknown) => typeof v === "string" && /^\d{4}$/.test(v);
@@ -61,7 +63,10 @@ export function validateCatalog(json: string): CatalogMeta {
   }
   checkAlertTemplates(c.alertTemplates);
   validateA2uiBundle(c.a2ui);
-  return { version: c.version };
+  const a2uiObj = c.a2ui as { schemaVersion?: unknown } | undefined;
+  const a2uiVersion = typeof a2uiObj?.schemaVersion === "number" ? a2uiObj.schemaVersion : 0;
+  const updatedOn = typeof c.updatedOn === "string" ? c.updatedOn : "";
+  return { version: c.version, a2uiVersion, updatedOn };
 }
 
 // Mirrors composeApp track/AlertTemplates.kt (SenderRule). The app itself ignores unknown keys, so
@@ -107,6 +112,8 @@ export function importSigningKey(pkcs8b64: string): Promise<CryptoKey> {
 export interface SignedCatalog {
   body: string;
   version: number;
+  a2uiVersion: number;
+  updatedOn: string;
   signature: string;
 }
 
@@ -118,9 +125,9 @@ let lastSigned: (SignedCatalog & { key: string }) | null = null;
 export async function signedCatalog(pkcs8b64: string, body: string): Promise<SignedCatalog> {
   const hit = lastSigned;
   if (hit && hit.key === pkcs8b64 && hit.body === body) return hit;
-  const { version } = validateCatalog(body);
+  const { version, a2uiVersion, updatedOn } = validateCatalog(body);
   const signature = await signCatalog(pkcs8b64, body);
-  lastSigned = { key: pkcs8b64, body, version, signature };
+  lastSigned = { key: pkcs8b64, body, version, a2uiVersion, updatedOn, signature };
   return lastSigned;
 }
 

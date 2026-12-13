@@ -51,6 +51,8 @@ data class HistoryUiState(
   val months: ImmutableList<String> = persistentListOf(),
   /** Card and app names by id. */
   val names: ImmutableMap<String, String> = persistentMapOf(),
+  /** Owned wallet cards (with last 4 digits when set) for attaching or reassigning a payment. */
+  val cards: ImmutableList<ImportCardOption> = persistentListOf(),
 ) {
   val totalEarned: Double
     get() = payments.sumOf { it.earned }
@@ -116,7 +118,7 @@ class HistoryViewModel(
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatementImportUiState())
 
   val state: StateFlow<HistoryUiState> =
-    combine(paymentLog.payments, catalog, query) { payments, c, q ->
+    combine(paymentLog.payments, walletStore.wallet, catalog, query) { payments, wallet, c, q ->
         val names = c?.paymentNames().orEmpty()
         HistoryUiState(
           query = q,
@@ -124,6 +126,7 @@ class HistoryViewModel(
           hasAny = payments.isNotEmpty(),
           months = payments.map { it.month }.distinct().sortedDescending().toImmutableList(),
           names = names.toImmutableMap(),
+          cards = buildCardOptions(wallet, c).toImmutableList(),
         )
       }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())

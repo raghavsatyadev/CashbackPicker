@@ -8,14 +8,24 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 
+import kotlin.time.TimeSource
+
 /** The Settings "Haptics" switch. */
 val LocalHapticsOn = staticCompositionLocalOf { true }
 
 /** Haptics by meaning, so every screen uses the same feel. Silent when the user turned them off. */
 @Stable
 class AppHaptics(private val feedback: HapticFeedback, private val on: Boolean) {
+  private var lastPlayed = TimeSource.Monotonic.markNow()
+  private var hasPlayed = false
+
   private fun play(type: HapticFeedbackType) {
-    if (on) feedback.performHapticFeedback(type)
+    if (!on) return
+    // Coalesce bursts within 60ms so rapid taps or gesture transitions never stall the vibrator IPC.
+    if (hasPlayed && lastPlayed.elapsedNow().inWholeMilliseconds < 60L) return
+    hasPlayed = true
+    lastPlayed = TimeSource.Monotonic.markNow()
+    feedback.performHapticFeedback(type)
   }
 
   /** Done: paid, saved, finished onboarding. */
@@ -25,7 +35,7 @@ class AppHaptics(private val feedback: HapticFeedback, private val on: Boolean) 
   fun reject() = play(HapticFeedbackType.Reject)
 
   /** Added or toggled one item. */
-  fun tick() = play(HapticFeedbackType.SegmentTick)
+  fun tick() = play(HapticFeedbackType.TextHandleMove)
 
   /** A drag or swipe passed its threshold. */
   fun threshold() = play(HapticFeedbackType.GestureThresholdActivate)

@@ -5,6 +5,8 @@ package io.github.raghavsatyadev.cashbackpicker.ui.history
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -44,6 +47,8 @@ import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.common_cancel
+import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_card
+import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_card_none
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_earned
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_no_cashback
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_payee
@@ -64,16 +69,18 @@ import kotlin.math.roundToLong
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Bottom sheet for editing a logged payment's payee name and cashback earned. */
+/** Bottom sheet for editing a logged payment's payee name, cashback earned, and attached card. */
 @Composable
 internal fun PaymentEditSheet(
   payment: LoggedPayment,
   names: Map<String, String>,
   onSave: (LoggedPayment) -> Unit,
   onDismiss: () -> Unit,
+  cards: List<ImportCardOption> = emptyList(),
 ) {
   var payee by rememberSaveable(payment.id) { mutableStateOf(payment.payeeName.orEmpty()) }
   var earned by rememberSaveable(payment.id) { mutableStateOf(formatEditableRupees(payment.earned)) }
+  var selectedCardId by rememberSaveable(payment.id) { mutableStateOf(payment.cardId) }
   ModalBottomSheet(
     onDismissRequest = onDismiss,
     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -83,12 +90,15 @@ internal fun PaymentEditSheet(
       names = names,
       payee = payee,
       earned = earned,
+      cards = cards,
+      selectedCardId = selectedCardId,
       onPayeeChange = { payee = it.take(80) },
       onEarnedChange = { earned = sanitizeEarnedInput(it) },
+      onCardChange = { selectedCardId = it },
       onSave = {
         val parsedEarned = parseEarnedRupees(earned) ?: return@PaymentEditSheetContent
         val cleanPayee = payee.trim().takeIf { it.isNotEmpty() }
-        onSave(payment.copy(payeeName = cleanPayee, earned = parsedEarned))
+        onSave(payment.copy(payeeName = cleanPayee, earned = parsedEarned, cardId = selectedCardId))
       },
       onCancel = onDismiss,
     )
@@ -96,6 +106,7 @@ internal fun PaymentEditSheet(
 }
 
 /** Stateless form inside [PaymentEditSheet], exposed for light/dark previews. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PaymentEditSheetContent(
   payment: LoggedPayment,
@@ -107,6 +118,9 @@ internal fun PaymentEditSheetContent(
   onSave: () -> Unit,
   onCancel: () -> Unit,
   modifier: Modifier = Modifier,
+  cards: List<ImportCardOption> = emptyList(),
+  selectedCardId: String? = payment.cardId,
+  onCardChange: (String?) -> Unit = {},
 ) {
   val s = MaterialTheme.colorScheme
   val haptics = rememberAppHaptics()
@@ -166,6 +180,38 @@ internal fun PaymentEditSheetContent(
       label = { Text(stringResource(Res.string.history_edit_no_cashback)) },
       border = assistChipEdge(),
     )
+    if (cards.isNotEmpty()) {
+      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+          stringResource(Res.string.history_edit_card),
+          style = MaterialTheme.typography.labelLarge,
+          color = s.onSurfaceVariant,
+        )
+        FlowRow(
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          FilterChip(
+            selected = selectedCardId == null,
+            onClick = {
+              haptics.tick()
+              onCardChange(null)
+            },
+            label = { Text(stringResource(Res.string.history_edit_card_none)) },
+          )
+          cards.forEach { card ->
+            FilterChip(
+              selected = selectedCardId == card.id,
+              onClick = {
+                haptics.tick()
+                onCardChange(card.id)
+              },
+              label = { Text(card.label) },
+            )
+          }
+        }
+      }
+    }
     Row(
       Modifier.fillMaxWidth().padding(top = 4.dp),
       horizontalArrangement = Arrangement.spacedBy(8.dp),

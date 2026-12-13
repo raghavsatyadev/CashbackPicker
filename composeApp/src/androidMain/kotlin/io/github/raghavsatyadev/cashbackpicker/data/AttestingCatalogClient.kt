@@ -25,27 +25,44 @@ actual fun createCatalogClient(config: CatalogConfig, settings: Settings): Catal
  */
 internal class AttestingCatalogClient(private val config: CatalogConfig, private val settings: Settings) : CatalogClient {
 
+  override suspend fun fetchManifest(): CatalogManifest? =
+    withContext(Dispatchers.IO) {
+      if (config.baseUrl.isBlank() || config.publicKey.isBlank()) return@withContext null
+      var token = cachedToken() ?: attest() ?: return@withContext null
+      var res = get("/v1/manifest", token)
+      if (res.code == 401) {
+        clearToken()
+        token = attest() ?: return@withContext null
+        res = get("/v1/manifest", token)
+      }
+      if (res.code != 200) return@withContext null
+      runCatching { appJson.decodeFromString(CatalogManifest.serializer(), res.body.decodeToString()) }.getOrNull()
+    }
+
   override suspend fun fetch(
     sinceVersion: Int,
+    a2uiSinceVersion: Int,
     onStage: suspend (CatalogSyncStage) -> Unit,
   ): CatalogFetch =
-    fetchInner(sinceVersion, onStage).also {
+    fetchInner(sinceVersion, a2uiSinceVersion, onStage).also {
       if (it is CatalogFetch.Failed) Log.w("CatalogSync", "fetch failed: ${it.reason}")
     }
 
   private suspend fun fetchInner(
     sinceVersion: Int,
+    a2uiSinceVersion: Int,
     onStage: suspend (CatalogSyncStage) -> Unit,
   ): CatalogFetch =
     withContext(Dispatchers.IO) {
       if (config.baseUrl.isBlank() || config.publicKey.isBlank()) return@withContext CatalogFetch.Failed("not-configured")
       onStage(CatalogSyncStage.FETCHING)
       var token = cachedToken() ?: attest() ?: return@withContext CatalogFetch.Failed("attest")
-      var res = get("/v1/catalog?since=$sinceVersion", token)
+      val path = "/v1/catalog?since=$sinceVersion&a2uiSince=$a2uiSinceVersion"
+      var res = get(path, token)
       if (res.code == 401) {
         clearToken()
         token = attest() ?: return@withContext CatalogFetch.Failed("attest")
-        res = get("/v1/catalog?since=$sinceVersion", token)
+        res = get(path, token)
       }
       when (res.code) {
         204 -> CatalogFetch.UpToDate

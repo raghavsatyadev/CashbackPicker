@@ -263,6 +263,8 @@
   <string name="catalog_sync_failed_body">Connect to the internet and tap Retry. Once synced, CashbackPicker works offline.</string>
   <string name="catalog_sync_retry">Retry sync</string>
   <string name="catalog_sync_live_fallback">Progress shown in standard notification on Android 15 and earlier</string>
+  <string name="history_edit_card">Card</string>
+  <string name="history_edit_card_none">Unassigned</string>
   <string-array name="months">
     <item>January</item>
     <item>February</item>

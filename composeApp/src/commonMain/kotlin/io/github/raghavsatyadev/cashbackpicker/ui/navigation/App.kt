@@ -48,6 +48,7 @@ import androidx.navigation3.ui.NavDisplay
 import io.github.raghavsatyadev.cashbackpicker.a2ui.LocalA2uiBundle
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogLoadState
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
@@ -94,12 +95,18 @@ fun App(
   val animations = remember(bridge) { bridge.animationsEnabled() }
   val settingsStore = koinInject<SettingsStore>()
   val catalogRepo = koinInject<CatalogRepository>()
+  val catalogSync = koinInject<CatalogSync>()
   val catalogSyncTrigger = koinInject<CatalogSyncTrigger>()
   val catalogLoadState by catalogRepo.loadState.collectAsState()
   val a2uiBundle = (catalogLoadState as? CatalogLoadState.Ready)?.catalog?.a2ui
   LaunchedEffect(catalogLoadState) {
-    if (catalogLoadState is CatalogLoadState.Empty) {
-      catalogSyncTrigger.triggerSyncNow()
+    when (catalogLoadState) {
+      is CatalogLoadState.Empty -> catalogSyncTrigger.triggerSyncNow()
+      is CatalogLoadState.Ready -> {
+        // Lightweight GET /v1/manifest check; only triggers full dataSync pull if server is newer.
+        if (catalogSync.hasNewerOnServer()) catalogSyncTrigger.triggerSyncNow()
+      }
+      CatalogLoadState.Loading -> Unit
     }
   }
   val settings by settingsStore.settings.collectAsState()

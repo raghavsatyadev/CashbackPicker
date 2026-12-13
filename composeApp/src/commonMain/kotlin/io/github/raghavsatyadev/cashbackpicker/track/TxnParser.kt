@@ -49,7 +49,15 @@ object TxnParser {
   private val cardLast4 =
     Regex("""\bcard\b[^0-9]{0,24}?(?:[x*•.]{1,}\s?)?(\d{4})\b""", RegexOption.IGNORE_CASE)
   private val accountLast4 =
-    Regex("""\b(?:a/c|acct|account|ac)\b[^0-9]{0,16}?[x*•.]+\s?(\d{3,6})\b""", RegexOption.IGNORE_CASE)
+    Regex(
+      """\b(?:a/c|acct|account|ac)\b[^0-9]{0,20}?(?:[x*•.]+|ending(?:\s+(?:with|in))?|no\.?)\s?(\d{3,6})\b""",
+      RegexOption.IGNORE_CASE,
+    )
+  private val bankAccountRx =
+    Regex(
+      """\b(?:from|in|via)\s+(?:your\s+)?(?:savings\s+|current\s+|salary\s+|bank\s+)?(?:a/c|acct|account|ac)\b|\b(?:savings|current|salary)\s+(?:a/c|acct|account)\b""",
+      RegexOption.IGNORE_CASE,
+    )
   private val maskedLast4 = Regex("""(?:[xX*•]{2,}|ending(?: with| in)?)\s?(\d{4})\b""")
   private val vpaRx = Regex("""\b([a-zA-Z0-9._-]{2,}@[a-zA-Z][a-zA-Z0-9]{1,})\b""")
   private val merchantRx =
@@ -120,7 +128,7 @@ object TxnParser {
     return when {
       "debit card" in lower -> Instrument.DEBIT_CARD
       "credit card" in lower || Regex("""\bcard\b""").containsMatchIn(lower) -> Instrument.CREDIT_CARD
-      accountLast4.containsMatchIn(text) -> Instrument.BANK_ACCOUNT
+      accountLast4.containsMatchIn(text) || bankAccountRx.containsMatchIn(text) -> Instrument.BANK_ACCOUNT
       else -> Instrument.UNKNOWN
     }
   }

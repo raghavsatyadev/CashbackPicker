@@ -66,6 +66,7 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
     if (url.pathname === "/v1/attest" && req.method === "POST") {
       return await attest(req, env, deps);
     }
+    if (url.pathname === "/v1/manifest" && req.method === "GET") return await manifest(req, env, deps);
     if (url.pathname === "/v1/catalog" && req.method === "GET") return await catalog(req, url, env, deps);
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
       return await handleAdmin(req, url, env, deps, ip);
@@ -115,6 +116,27 @@ async function attest(req: Request, env: Env, deps: Deps): Promise<Response> {
   return json(200, { token, expiresAt });
 }
 
+async function manifest(req: Request, env: Env, deps: Deps): Promise<Response> {
+  const auth = req.headers.get("authorization") ?? "";
+  const claims = auth.startsWith("Bearer ") ? await readToken(env.HMAC_SECRET, auth.slice(7), deps.now()) : null;
+  if (!claims) return json(401, { error: "token" });
+  if (!(await deps.limiter.limit({ key: "key:" + claims.k })).success) return json(429, { error: "rate" });
+  const body = await deps.catalogJson();
+  if (!body) return json(503, { error: "no-catalog" });
+  const { version, a2uiVersion, updatedOn } = await signedCatalog(env.CATALOG_SIGNING_KEY, body);
+  return new Response(
+    JSON.stringify({ catalogVersion: version, a2uiVersion, updatedOn }),
+    {
+      status: 200,
+      headers: {
+        ...JSON_HEADERS,
+        "X-Catalog-Version": String(version),
+        "X-A2UI-Version": String(a2uiVersion),
+      },
+    },
+  );
+}
+
 async function catalog(req: Request, url: URL, env: Env, deps: Deps): Promise<Response> {
   const auth = req.headers.get("authorization") ?? "";
   const claims = auth.startsWith("Bearer ") ? await readToken(env.HMAC_SECRET, auth.slice(7), deps.now()) : null;
@@ -122,13 +144,26 @@ async function catalog(req: Request, url: URL, env: Env, deps: Deps): Promise<Re
   if (!(await deps.limiter.limit({ key: "key:" + claims.k })).success) return json(429, { error: "rate" });
   const body = await deps.catalogJson();
   if (!body) return json(503, { error: "no-catalog" });
-  const { version, signature } = await signedCatalog(env.CATALOG_SIGNING_KEY, body);
+  const { version, a2uiVersion, signature } = await signedCatalog(env.CATALOG_SIGNING_KEY, body);
   const since = Number(url.searchParams.get("since") ?? "0");
-  if (Number.isFinite(since) && since >= version) {
-    return new Response(null, { status: 204, headers: { "X-Catalog-Version": String(version), "Cache-Control": "no-store" } });
+  const a2uiSince = Number(url.searchParams.get("a2uiSince") ?? "0");
+  if (Number.isFinite(since) && since >= version && Number.isFinite(a2uiSince) && a2uiSince >= a2uiVersion) {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "X-Catalog-Version": String(version),
+        "X-A2UI-Version": String(a2uiVersion),
+        "Cache-Control": "no-store",
+      },
+    });
   }
   return new Response(body, {
     status: 200,
-    headers: { ...JSON_HEADERS, "X-Catalog-Signature": signature, "X-Catalog-Version": String(version) },
+    headers: {
+      ...JSON_HEADERS,
+      "X-Catalog-Signature": signature,
+      "X-Catalog-Version": String(version),
+      "X-A2UI-Version": String(a2uiVersion),
+    },
   });
 }
