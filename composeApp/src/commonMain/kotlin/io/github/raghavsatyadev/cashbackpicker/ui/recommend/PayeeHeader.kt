@@ -44,6 +44,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.cashbackpicker.upi.UpiQr
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
 
 /**
  * Who is being paid: a shape-coded avatar (cookie for a shop, clover for a person), the name and
@@ -90,6 +91,7 @@ fun PayeeHeader(
       ToggleButton(
         checked = shop,
         onCheckedChange = { onKind(PayeeKind.SHOP) },
+        border = if (shop) null else controlBorder(),
         shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
         modifier = Modifier.heightIn(min = 36.dp),
         contentPadding = PaddingValues(horizontal = 14.dp),
@@ -99,6 +101,7 @@ fun PayeeHeader(
       ToggleButton(
         checked = !shop,
         onCheckedChange = { onKind(PayeeKind.PERSON) },
+        border = if (!shop) null else controlBorder(),
         shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
         modifier = Modifier.heightIn(min = 36.dp),
         contentPadding = PaddingValues(horizontal = 14.dp),

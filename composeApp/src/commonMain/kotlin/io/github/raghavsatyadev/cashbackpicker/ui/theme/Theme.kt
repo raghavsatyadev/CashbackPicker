@@ -52,6 +52,7 @@ fun brandColorScheme(dark: Boolean, amoled: Boolean = false): ColorScheme =
       specVersion = ColorSpec.SpecVersion.SPEC_2025,
     )
     .harmonizeSurfaces(dark = dark, amoled = amoled)
+    .withContrastFloor()
 
 @Composable
 fun CashbackTheme(
@@ -81,7 +82,7 @@ fun CashbackTheme(
       onTertiary = brand.onTertiary,
       tertiaryContainer = brand.tertiaryContainer,
       onTertiaryContainer = brand.onTertiaryContainer,
-    ) ?: brand
+    )?.withContrastFloor() ?: brand.withContrastFloor()
   val typography = rememberAppTypography(dark = dark)
   CompositionLocalProvider(
     LocalAnimationsEnabled provides animationsEnabled,

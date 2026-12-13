@@ -38,6 +38,8 @@ import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.ui.components.appLabel
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 /**
  * The pinned panel for a payment in progress: waiting for the app, asking "did it go through?",
@@ -54,7 +56,8 @@ fun PaymentPanel(
   val failed = pending.stage == PayStage.FAILED || pending.stage == PayStage.COULD_NOT_OPEN
   Surface(
     modifier = modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.extraLarge,
+    // 40dp buttons (20dp radius), 24dp in counting their touch-target slack.
+    shape = RoundedCornerShape(44.dp),
     color = if (failed) s.errorContainer else s.secondaryContainer,
     contentColor = if (failed) s.onErrorContainer else s.onSecondaryContainer,
     tonalElevation = 2.dp,
@@ -87,6 +90,8 @@ fun PaymentPanel(
             OutlinedButton(
               onClick = { onEvent(RecommendEvent.NotPaid) },
               shapes = ButtonDefaults.shapes(),
+              colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalContentColor.current),
+              border = BorderStroke(1.dp, LocalContentColor.current),
               modifier = Modifier.weight(1f),
             ) {
               Text(stringResource(Res.string.pay_not_paid))

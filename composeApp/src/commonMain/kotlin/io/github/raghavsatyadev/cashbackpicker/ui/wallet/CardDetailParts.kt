@@ -43,6 +43,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.assistChipEdge
 
 /** Verified/Unverified, "Checked YYYY-MM" and a chip that opens the bank's page. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -67,6 +68,7 @@ internal fun TrustRow(trust: RuleTrust, onSource: (String) -> Unit) {
     trust.sourceUrl?.let { url ->
       AssistChip(
         onClick = { onSource(url) },
+        border = assistChipEdge(),
         label = { Text(stringResource(Res.string.option_source) + " · " + host(url)) },
         trailingIcon = { Icon(painterResource(Res.drawable.ic_open_in_new), null, Modifier.size(16.dp)) },
       )

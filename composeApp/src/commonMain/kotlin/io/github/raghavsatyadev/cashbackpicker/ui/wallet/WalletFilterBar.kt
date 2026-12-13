@@ -68,6 +68,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
 
 enum class FilterTab(val titleRes: StringResource) {
   BANK(Res.string.filter_tab_bank),
@@ -107,6 +108,7 @@ internal fun WalletFilterTriggerBar(
       if (activeCount > 0) {
         FilledTonalButton(
           onClick = { onOpenSheet(FilterTab.BANK) },
+          border = controlBorder(),
           shapes = ButtonDefaults.shapes(),
           modifier = Modifier.weight(1f).heightIn(min = 44.dp),
         ) {
@@ -118,6 +120,7 @@ internal fun WalletFilterTriggerBar(
         OutlinedButton(
           onClick = { onOpenSheet(FilterTab.BANK) },
           shapes = ButtonDefaults.shapes(),
+          border = controlBorder(),
           modifier = Modifier.weight(1f).heightIn(min = 44.dp),
         ) {
           Icon(painterResource(Res.drawable.ic_tune), null, Modifier.size(18.dp))
@@ -130,6 +133,7 @@ internal fun WalletFilterTriggerBar(
         OutlinedButton(
           onClick = { sortOpen = true },
           shapes = ButtonDefaults.shapes(),
+          border = controlBorder(),
           modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
         ) {
           Icon(painterResource(Res.drawable.ic_sort), null, Modifier.size(18.dp))

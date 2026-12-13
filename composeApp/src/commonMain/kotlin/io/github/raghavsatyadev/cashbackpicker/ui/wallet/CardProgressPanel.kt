@@ -44,6 +44,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.assistChipEdge
 
 /**
  * This card year's spend against the card's rate tiers and milestones. The app only sees payments
@@ -97,6 +98,7 @@ internal fun CardProgressPanel(
         progress.steps.forEach { step ->
           AssistChip(
             onClick = {},
+            border = assistChipEdge(),
             label = {
               Text(
                 step.text(),
@@ -139,6 +141,7 @@ private fun YearStartChip(month: Int?, onMonth: (Int) -> Unit) {
     AssistChip(
       onClick = { open = true },
       label = { Text(stringResource(Res.string.wallet_year_start, current)) },
+      border = assistChipEdge(),
     )
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
       names.forEachIndexed { i, name ->

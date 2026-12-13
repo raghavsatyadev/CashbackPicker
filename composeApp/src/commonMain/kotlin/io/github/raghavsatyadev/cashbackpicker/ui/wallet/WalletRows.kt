@@ -222,7 +222,7 @@ private fun ToggleTile(
   extra: @Composable () -> Unit,
 ) {
   val s = MaterialTheme.colorScheme
-  val corner by animateDpAsState(if (checked) 32.dp else 24.dp, AppMotion.effects(), label = "app-tile-corner")
+  val corner by animateDpAsState(if (checked) 36.dp else 32.dp, AppMotion.effects(), label = "app-tile-corner")
   val container by
     animateColorAsState(
       if (checked) s.secondaryContainer else s.surfaceContainerLow,
