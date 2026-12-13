@@ -1,0 +1,22 @@
+<resources>
+  <string name="donate_header">Help the app learn shops</string>
+  <string name="donate_body">Send shop names this app didn't know, so it can rank cards better for everyone.</string>
+  <string name="donate_title">Donate merchant names</string>
+  <string name="donate_row_body">You pick the names and submit them yourself</string>
+  <string name="donate_action">Review</string>
+  <string name="donate_dialog_title">Donate merchant names</string>
+  <string name="donate_privacy">Shared: shop name, merchant code, category. Never shared: amounts, dates, cards, UPI IDs, phone numbers, message text. The issue is public on GitHub, and nothing leaves your phone until you submit it there.</string>
+  <string name="donate_select_all">Select all</string>
+  <string name="donate_selected">%1$s of %2$s selected</string>
+  <string name="donate_weak_hint">Might be a person — tick only if it's a shop</string>
+  <string name="donate_correction">Category fix</string>
+  <string name="donate_mcc">MCC %1$s</string>
+  <string name="donate_fits">Fits in the GitHub link</string>
+  <string name="donate_too_long">Too long for a link — the list will be copied; paste it into the issue</string>
+  <string name="donate_open">Open GitHub issue</string>
+  <string name="donate_copy">Copy list</string>
+  <string name="donate_copied">Copied</string>
+  <string name="donate_cancel">Cancel</string>
+  <string name="donate_close">Close</string>
+  <string name="donate_empty">No new shop names yet. Names your app already knows, people you paid, and anything with numbers are left out.</string>
+</resources>
