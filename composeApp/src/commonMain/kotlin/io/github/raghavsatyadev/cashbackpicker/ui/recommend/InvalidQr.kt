@@ -37,6 +37,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
 
 /** How the user can get a readable QR back on the Recommend screen. */
 enum class QrRecovery {
@@ -96,6 +97,7 @@ fun InvalidQrContent(
       }
       FilledTonalButton(
         onClick = { onRecover(QrRecovery.PHOTO) },
+        border = controlBorder(),
         shapes = ButtonDefaults.shapes(),
         modifier = Modifier.fillMaxWidth(),
       ) {
@@ -105,6 +107,7 @@ fun InvalidQrContent(
       OutlinedButton(
         onClick = { onRecover(QrRecovery.PASTE) },
         shapes = ButtonDefaults.shapes(),
+        border = controlBorder(),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Icon(painterResource(Res.drawable.ic_link_filled), contentDescription = null)

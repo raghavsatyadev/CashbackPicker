@@ -61,6 +61,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
 
 @Composable
 fun WalletScreen(
@@ -211,6 +212,7 @@ internal fun WalletKindSwitcher(
         }
       ToggleButton(
         checked = kind == selected,
+        border = if (kind == selected) null else controlBorder(),
         onCheckedChange = {
           if (kind != selected) {
             haptics.tick()

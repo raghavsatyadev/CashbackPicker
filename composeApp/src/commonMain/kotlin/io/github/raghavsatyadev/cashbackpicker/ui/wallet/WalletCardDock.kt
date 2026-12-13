@@ -52,6 +52,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
 
 /** Test tag (exposed as a resource id on Android) of every "add or remove cards" entry point. */
 const val WALLET_MANAGE_TAG = "wallet_manage_action"
@@ -134,6 +135,7 @@ private fun AllCardsChip(count: Int, selected: Boolean, onClick: () -> Unit) {
     shape = CircleShape,
     color = container,
     contentColor = content,
+    border = controlBorder(),
   ) {
     Text(
       stringResource(Res.string.wallet_all_cards, count),

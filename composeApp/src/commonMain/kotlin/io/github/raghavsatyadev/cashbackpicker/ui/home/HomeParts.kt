@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.home
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,11 +11,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import io.github.raghavsatyadev.cashbackpicker.ui.components.shiftHueLuminance
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -55,9 +54,15 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
 import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+
+private val ScanPanelPadding = 14.dp
+private val ScanPillHeight = 48.dp
+private val ScanTopRadius = ButtonDefaults.MediumContainerHeight / 2 + ScanPanelPadding
+private val ScanBottomRadius = ScanPillHeight / 2 + ScanPanelPadding
 
 /**
  * Smaller pieces of the Home screen: scan buttons, setup nudge, month summary, recent row, sheets.
@@ -67,22 +72,22 @@ internal fun ScanActions(onScan: () -> Unit, onPickImage: () -> Unit, onPaste: (
   val s = MaterialTheme.colorScheme
   val warmHalo = remember(s.primary) { s.primary.shiftHueLuminance(hueDeltaDegrees = 16f, lightnessDelta = 0.08f) }
   val coolHalo = remember(s.tertiary) { s.tertiary.shiftHueLuminance(hueDeltaDegrees = -14f, lightnessDelta = 0.06f) }
+  val rimBrush =
+    remember(warmHalo, coolHalo) {
+      Brush.linearGradient(listOf(warmHalo.copy(alpha = 0.36f), Color.Transparent, coolHalo.copy(alpha = 0.28f)))
+    }
   Surface(
-    shape = MaterialTheme.shapes.extraLarge,
+    // Concentric with the pills inside: Scan QR (56dp, 28dp radius) on top, the 48dp pills below.
+    shape =
+      RoundedCornerShape(
+        topStart = ScanTopRadius,
+        topEnd = ScanTopRadius,
+        bottomStart = ScanBottomRadius,
+        bottomEnd = ScanBottomRadius,
+      ),
     color = s.surfaceContainerLow,
-    modifier =
-      Modifier.fillMaxWidth().drawWithCache {
-        val cr = CornerRadius(28.dp.toPx(), 28.dp.toPx())
-        val stroke = Stroke(width = 1.dp.toPx())
-        val rimBrush =
-          Brush.linearGradient(
-            colors = listOf(warmHalo.copy(alpha = 0.36f), Color.Transparent, coolHalo.copy(alpha = 0.28f))
-          )
-        onDrawWithContent {
-          drawContent()
-          drawRoundRect(brush = rimBrush, cornerRadius = cr, style = stroke)
-        }
-      },
+    border = BorderStroke(1.dp, rimBrush),
+    modifier = Modifier.fillMaxWidth(),
   ) {
     Column(
       Modifier.drawWithCache {
@@ -104,7 +109,7 @@ internal fun ScanActions(onScan: () -> Unit, onPickImage: () -> Unit, onPaste: (
             drawRect(brush = coolBrush)
           }
         }
-        .padding(14.dp),
+        .padding(ScanPanelPadding),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Button(
@@ -127,8 +132,9 @@ internal fun ScanActions(onScan: () -> Unit, onPickImage: () -> Unit, onPaste: (
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilledTonalButton(
           onClick = onPickImage,
+          border = controlBorder(),
           shapes = ButtonDefaults.shapes(),
-          modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+          modifier = Modifier.weight(1f).heightIn(min = ScanPillHeight),
         ) {
           Icon(
             painterResource(Res.drawable.rounded_image_24),
@@ -139,8 +145,9 @@ internal fun ScanActions(onScan: () -> Unit, onPickImage: () -> Unit, onPaste: (
         }
         FilledTonalButton(
           onClick = onPaste,
+          border = controlBorder(),
           shapes = ButtonDefaults.shapes(),
-          modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+          modifier = Modifier.weight(1f).heightIn(min = ScanPillHeight),
         ) {
           Icon(
             painterResource(Res.drawable.ic_link_filled),
@@ -160,7 +167,8 @@ internal fun SetupCard(onWallet: () -> Unit) {
   Surface(
     color = s.tertiaryContainer,
     contentColor = s.onTertiaryContainer,
-    shape = MaterialTheme.shapes.extraLarge,
+    // 48dp button (24dp radius) set 16dp in.
+    shape = RoundedCornerShape(40.dp),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Row(
@@ -178,7 +186,7 @@ internal fun SetupCard(onWallet: () -> Unit) {
         onClick = onWallet,
         shapes = ButtonDefaults.shapes(),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = s.onTertiaryContainer),
-        border = BorderStroke(1.dp, s.onTertiaryContainer.copy(alpha = 0.45f)),
+        border = BorderStroke(1.dp, s.onTertiaryContainer),
         modifier = Modifier.heightIn(min = 48.dp),
       ) {
         Text(stringResource(Res.string.home_setup_action))

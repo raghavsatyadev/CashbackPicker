@@ -63,6 +63,9 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.mutedOn
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 /** The app's display name, or "any UPI app" for the system chooser. */
 @Composable fun PayOption.appLabel(): String = appName ?: stringResource(Res.string.option_any_app)
@@ -113,7 +116,11 @@ fun OptionCard(
   val s = MaterialTheme.colorScheme
   Card(
     modifier = modifier.fillMaxWidth(),
-    shape = if (hero) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large,
+    // Concentric: card art (8dp) at the top, the pay button at the bottom (hero 56dp set 20dp in;
+    // compact 40dp, 20dp in counting its touch-target slack).
+    shape =
+      if (hero) RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 48.dp, bottomEnd = 48.dp)
+      else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 40.dp, bottomEnd = 40.dp),
     colors =
       CardDefaults.cardColors(
         containerColor = if (hero) s.primaryContainer else s.surfaceContainer,
@@ -152,6 +159,7 @@ fun OptionCard(
         } else {
           FilledTonalButton(
             onClick = onPay,
+            border = controlBorder(),
             shapes = ButtonDefaults.shapes(),
             modifier = Modifier.weight(1f),
           ) {
@@ -254,7 +262,7 @@ private fun HeroHeader(option: PayOption, onSource: (String) -> Unit) {
       Text(
         option.modeLine(),
         style = MaterialTheme.typography.bodyMedium,
-        color = s.onPrimaryContainer.copy(alpha = 0.8f),
+        color = s.onPrimaryContainer.mutedOn(s.primaryContainer, 0.8f),
       )
     }
   }
