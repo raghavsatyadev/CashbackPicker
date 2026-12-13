@@ -23,10 +23,6 @@ object CategoryMemory {
 
   fun key(vpa: String): String = vpa.trim().lowercase()
 
-  /** The catalogue id of a known brand (SURE or LIKELY hit), whatever the category turns out to be. */
-  fun brandId(payeeName: String?, vpa: String?, merchants: List<MerchantEntry>): String? =
-    MerchantClassifier.classify(payeeName, vpa, merchants)?.takeIf { it.isBrand }?.entryId
-
   /** MCC first, then the user's remembered pick for this VPA, then a known brand (never a shop word). */
   fun effective(
     mcc: String?,
