@@ -238,6 +238,21 @@ class PaymentLog(settings: Settings) {
     list.map { if (it.id == payment.id) payment else it }
   }
 
+  /** Applies [updates] keyed by payment id in one atomic write. Returns how many rows changed. */
+  fun updateAll(updates: Map<String, (LoggedPayment) -> LoggedPayment>): Int {
+    if (updates.isEmpty()) return 0
+    var changed = 0
+    slot.update { list ->
+      list.map { p ->
+        val fn = updates[p.id] ?: return@map p
+        val next = fn(p)
+        if (next != p) changed++
+        next
+      }
+    }
+    return changed
+  }
+
   fun remove(id: String) = slot.update { list -> list.filterNot { it.id == id } }
 
   /** Puts back a payment the user just deleted, in date order. */
