@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -13,6 +14,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -66,48 +68,64 @@ fun ScanProgressRow(
         stringResource(Res.string.scan_status_failed, checkpoint?.lastError ?: "")
     }
 
-  Column(
-    modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+  Surface(
+    shape = MaterialTheme.shapes.large,
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
   ) {
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       Text(
         text = statusText,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
         color =
           if (status == ScanStatus.FAILED) MaterialTheme.colorScheme.error
           else MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.weight(1f).padding(end = 12.dp),
+        modifier = Modifier.fillMaxWidth(),
       )
-      if (status == ScanStatus.RUNNING) {
-        OutlinedButton(onClick = onPause, shapes = ButtonDefaults.shapes()) {
-          Text(stringResource(Res.string.scan_full_pause))
-        }
-      } else {
-        val actionLabel =
-          when (status) {
-            ScanStatus.PAUSED,
-            ScanStatus.FAILED -> stringResource(Res.string.scan_full_resume)
-            ScanStatus.COMPLETED -> stringResource(Res.string.scan_full_rescan)
-            ScanStatus.IDLE,
-            ScanStatus.RUNNING -> stringResource(Res.string.scan_full_start)
-          }
-        FilledTonalButton(onClick = onStartOrResume, enabled = enabled, shapes = ButtonDefaults.shapes()) {
-          Text(actionLabel)
+
+      if (status == ScanStatus.RUNNING || status == ScanStatus.PAUSED) {
+        if (total > 0) {
+          val progress = (scanned.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+          LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+        } else if (status == ScanStatus.RUNNING) {
+          LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
       }
-    }
 
-    if (status == ScanStatus.RUNNING || status == ScanStatus.PAUSED) {
-      if (total > 0) {
-        val progress = (scanned.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-      } else if (status == ScanStatus.RUNNING) {
-        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        if (status == ScanStatus.RUNNING) {
+          OutlinedButton(
+            onClick = onPause,
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.heightIn(min = 40.dp),
+          ) {
+            Text(stringResource(Res.string.scan_full_pause))
+          }
+        } else {
+          val actionLabel =
+            when (status) {
+              ScanStatus.PAUSED,
+              ScanStatus.FAILED -> stringResource(Res.string.scan_full_resume)
+              ScanStatus.COMPLETED -> stringResource(Res.string.scan_full_rescan)
+              ScanStatus.IDLE,
+              ScanStatus.RUNNING -> stringResource(Res.string.scan_full_start)
+            }
+          FilledTonalButton(
+            onClick = onStartOrResume,
+            enabled = enabled,
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.heightIn(min = 40.dp),
+          ) {
+            Text(actionLabel)
+          }
+        }
       }
     }
   }
