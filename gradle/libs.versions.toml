@@ -62,7 +62,7 @@ glance = "1.3.0-alpha02"
 mlkit-barcode = "17.3.0"
 
 # Baseline profile / macrobenchmark (Phase 9)
-baselineprofile = "1.6.0-alpha02"
+baselineprofile = "1.6.0-alpha03"
 # Compose Preview Screenshot Testing (AGP plugin; same version as JobFinder on this toolchain)
 screenshot = "0.0.1-alpha16"
 profileinstaller = "1.4.1"
