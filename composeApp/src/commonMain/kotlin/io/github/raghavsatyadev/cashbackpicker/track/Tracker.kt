@@ -214,6 +214,7 @@ class Tracker(
       logPending(t, cardId)
       t.last4?.let { walletStore.setLast4(cardId, it, t.bank) }
       pendingStore.remove(id)
+      pruneStale()
       1 + approveLearned()
     }
 

@@ -20,7 +20,7 @@ object MerchantSeeds {
       seed("more_retail", Category.GROCERY, "more retail", "more supermarket")
       seed("spencers", Category.GROCERY, "spencers")
       seed("natures_basket", Category.GROCERY, "natures basket")
-      seed("ratnadeep", Category.GROCERY, "ratnadeep")
+      seed("ratnadeep", Category.GROCERY, "ratnadeep", "ratnadeep supermarket", "ratnadeep retail")
       seed("star_bazaar", Category.GROCERY, "star bazaar")
       // Dining
       seed("swiggy_dineout", Category.DINING, "swiggy dineout", "dineout")
@@ -100,7 +100,7 @@ object MerchantSeeds {
       seed("hotstar", Category.ENTERTAINMENT, "hotstar", "jio hotstar", "jiohotstar")
       seed("spotify", Category.ENTERTAINMENT, "spotify")
       // Jewellery
-      seed("tanishq", Category.JEWELLERY, "tanishq")
+      seed("tanishq", Category.JEWELLERY, "tanishq", "tanishq jewellery", "titan tanishq")
       seed("kalyan", Category.JEWELLERY, "kalyan jewellers", "kalyan jewellery")
       seed("malabar", Category.JEWELLERY, "malabar gold", "malabar gold and diamonds")
       // Insurance
