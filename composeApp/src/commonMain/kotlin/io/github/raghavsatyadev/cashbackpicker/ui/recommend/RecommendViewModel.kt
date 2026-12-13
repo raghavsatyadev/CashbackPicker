@@ -179,7 +179,7 @@ class RecommendViewModel(
           val catalog = catalog.copy(cards = catalog.cards.filterNot { it.custom }).withCustom(wallet.customCards)
           val override = wallet.payeeOverrides[qr.payeeVpa.lowercase()]
           val now = Clock.System.now().toEpochMilliseconds()
-          val pick = CategoryMemory.effective(qr.mcc, qr.payeeVpa, wallet)
+          val pick = CategoryMemory.effective(qr.mcc, qr.payeeVpa, wallet, qr.payeeName, catalog.merchants)
           val input =
             EngineInput(
               guess = PayeeClassifier.classify(qr, override),
@@ -198,7 +198,7 @@ class RecommendViewModel(
             if (dismissed || input.guess.kind != PayeeKind.SHOP) null
             else
               CategoryMemory.paymentToAsk(qr.payeeVpa, qr.mcc, wallet, payments)?.let { p ->
-                val guess = CategoryMemory.guess(qr.payeeVpa, qr.payeeName, payments)
+                val guess = CategoryMemory.guess(qr.payeeVpa, qr.payeeName, payments, catalog.merchants)
                 CategoryAsk(p.id, guess, CategoryMemory.choices(guess))
               }
           Derived(rec, WhyNot.explain(input, rec), pick.fromUser, ask)

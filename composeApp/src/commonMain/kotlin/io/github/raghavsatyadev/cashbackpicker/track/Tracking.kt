@@ -5,6 +5,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import kotlin.math.abs
@@ -138,6 +139,21 @@ object Tracking {
       sender = sender,
       text = text?.trim()?.take(MAX_TEXT),
     )
+
+  /**
+   * A queued alert that today's rules would have ignored (bank account, debit card, refund). Only
+   * positive evidence counts: text that no longer parses, such as a cut-off mail, is kept.
+   */
+  fun isStalePending(t: PendingTxn, catalog: Catalog, templates: AlertTemplates = AlertTemplates.Default): Boolean {
+    val text = t.text
+    if (text.isNullOrBlank()) {
+      val kind = t.suggestedCardId?.let { catalog.card(it) }?.kind
+      return kind == CardKind.DEBIT || kind == CardKind.BANK_ACCOUNT
+    }
+    if (TxnParser.isBankAccountOrDebitCard(text)) return true
+    val p = TxnParser.parse(RawAlert(t.source, t.sender.orEmpty(), text, t.atEpochMs), templates) ?: return false
+    return p.kind != TxnKind.DEBIT || p.instrument == Instrument.BANK_ACCOUNT || p.instrument == Instrument.DEBIT_CARD
+  }
 
   /** Longest alert text kept for review; SMS fit easily, long mails are cut. */
   const val MAX_TEXT = 1_000

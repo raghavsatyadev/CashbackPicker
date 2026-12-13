@@ -2,8 +2,10 @@ package io.github.raghavsatyadev.cashbackpicker.track
 
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
+import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.Confidence
 import io.github.raghavsatyadev.cashbackpicker.merchant.GuessReason
+import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantClassifier
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
@@ -11,6 +13,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
 import io.github.raghavsatyadev.cashbackpicker.rules.EngineInput
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.rules.RewardEngine
+import io.github.raghavsatyadev.cashbackpicker.smart.CategoryMemory
 
 /**
  * What a payment seen outside the app probably earned, so it counts against caps like an in-app
@@ -24,6 +27,10 @@ object Estimate {
     val owned = wallet.cards.filter { it.cardId == cardId }
     if (owned.isEmpty()) return p
     val card = catalog.card(cardId) ?: return p
+    // A recognised payee can only take a reward away (an excluded category), never unlock a bonus rate.
+    if (p.category == null && p.mcc == null && card.excludesShop(likelyCategory(p, wallet, catalog), null)) {
+      return p.copy(earned = 0.0, capKey = null)
+    }
     // The app is unknown, so app-only boosts don't count when the card has a plain rate.
     val plain = card.upiRules.filter { it.viaApps.isEmpty() }
     val plainCatalog =
@@ -48,4 +55,9 @@ object Estimate {
     val lowest = rec.options.filter { it.cardId == cardId && it.rewardRupees != null }.minByOrNull { it.rewardRupees!! }
     return lowest?.let { p.copy(earned = it.rewardRupees!!, capKey = it.capKey) } ?: p
   }
+
+  /** The user's pick for the VPA, else a brand match. */
+  private fun likelyCategory(p: LoggedPayment, wallet: Wallet, catalog: Catalog): Category? =
+    wallet.categoryOverrides[CategoryMemory.key(p.payeeVpa)]
+      ?: MerchantClassifier.classify(p.payeeName, p.payeeVpa, catalog.merchants)?.takeIf { it.isBrand }?.category
 }

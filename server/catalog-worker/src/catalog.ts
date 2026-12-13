@@ -62,6 +62,7 @@ export function validateCatalog(json: string): CatalogMeta {
     checkCardRules(card);
   }
   checkAlertTemplates(c.alertTemplates);
+  checkMerchants(c.merchants);
   validateA2uiBundle(c.a2ui);
   const a2uiObj = c.a2ui as { schemaVersion?: unknown } | undefined;
   const a2uiVersion = typeof a2uiObj?.schemaVersion === "number" ? a2uiObj.schemaVersion : 0;
@@ -95,6 +96,34 @@ export function checkAlertTemplates(t: unknown): void {
     for (const k of SENDER_LIST_KEYS) {
       if (r[k] !== undefined && !isStrings(r[k])) throw new Error("sender rule " + k);
     }
+  }
+}
+
+// Mirrors composeApp merchant/Category.kt and MerchantEntry.kt. An unknown category would stop every
+// app from decoding the whole catalogue.
+const CATEGORIES = [
+  "TRAVEL", "FUEL", "GROCERY", "DINING", "UTILITIES", "TELECOM", "INSURANCE", "GOVERNMENT", "EDUCATION", "RENT",
+  "FINANCIAL", "GAMBLING", "HEALTH", "SHOPPING", "ELECTRONICS", "JEWELLERY", "ENTERTAINMENT", "SERVICES", "OTHER",
+];
+const MERCHANT_KEYS = ["id", "category", "names", "vpas", "mcc", "priority"];
+
+/** Checks `merchants` (optional): MerchantEntry objects with no unknown keys. */
+export function checkMerchants(m: unknown): void {
+  if (m === undefined) return;
+  if (!Array.isArray(m)) throw new Error("merchants");
+  for (const entry of m as unknown[]) {
+    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) throw new Error("merchants entry");
+    const e = entry as Record<string, unknown>;
+    for (const k of Object.keys(e)) {
+      if (!MERCHANT_KEYS.includes(k)) throw new Error("merchant unknown key " + k);
+    }
+    if (typeof e.id !== "string" || e.id.trim() === "") throw new Error("merchant id");
+    if (!CATEGORIES.includes(e.category as string)) throw new Error("merchant category " + e.id);
+    for (const k of ["names", "vpas"]) {
+      if (e[k] !== undefined && !isStrings(e[k])) throw new Error("merchant " + k + " " + e.id);
+    }
+    if (e.mcc !== undefined && !isMcc(e.mcc)) throw new Error("merchant mcc " + e.id);
+    if (e.priority !== undefined && !Number.isInteger(e.priority)) throw new Error("merchant priority " + e.id);
   }
 }
 
