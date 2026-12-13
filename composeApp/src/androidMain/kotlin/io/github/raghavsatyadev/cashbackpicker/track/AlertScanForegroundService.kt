@@ -139,16 +139,25 @@ class AlertScanForegroundService : Service() {
   private fun ensureChannelSync() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     val nm = getSystemService(NotificationManager::class.java)
+    // Android 16+ Live Updates require IMPORTANCE_DEFAULT (not LOW); silence sound/vibration instead.
+    val importance =
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) NotificationManager.IMPORTANCE_DEFAULT
+      else NotificationManager.IMPORTANCE_LOW
+    fun makeChannel(name: String, desc: String) =
+      NotificationChannel(CHANNEL_ID, name, importance).apply {
+        description = desc
+        setSound(null, null)
+        enableVibration(false)
+      }
     if (nm.getNotificationChannel(CHANNEL_ID) == null) {
-      val channel = NotificationChannel(CHANNEL_ID, "Alert history scan", NotificationManager.IMPORTANCE_LOW)
-      channel.description = "Shows progress while scanning SMS or Gmail alerts on this phone."
-      nm.createNotificationChannel(channel)
+      nm.createNotificationChannel(
+        makeChannel("Alert history scan", "Shows progress while scanning SMS or Gmail alerts on this phone.")
+      )
     }
     serviceScope.launch {
       val name = getString(Res.string.scan_notif_channel)
       val desc = getString(Res.string.scan_notif_channel_body)
-      val ch = NotificationChannel(CHANNEL_ID, name, NotificationManager.IMPORTANCE_LOW).apply { description = desc }
-      nm.createNotificationChannel(ch)
+      nm.createNotificationChannel(makeChannel(name, desc))
     }
   }
 
@@ -205,6 +214,37 @@ class AlertScanForegroundService : Service() {
         pauseIntent,
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
       )
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+      val pct = if (total > 0) ((scanned.coerceAtMost(total) * 100L) / total).toInt().coerceIn(0, 100) else -1
+      val shortText = if (pct >= 0) "$pct%" else if (scanned > 0) "$scanned" else "Scan"
+      val style =
+        Notification.ProgressStyle().apply {
+          if (total > 0) {
+            val scaled = ((scanned.coerceAtMost(total) * LIVE_MAX_PROGRESS.toLong()) / total).toInt().coerceIn(0, LIVE_MAX_PROGRESS)
+            addProgressSegment(Notification.ProgressStyle.Segment(LIVE_MAX_PROGRESS).setColor(ACCENT))
+            setProgress(scaled)
+            setStyledByProgress(true)
+          } else {
+            setProgressIndeterminate(true)
+          }
+        }
+      val liveBuilder =
+        Notification.Builder(this, CHANNEL_ID)
+          .setSmallIcon(R.drawable.ic_notif_reminder)
+          .setColor(ACCENT)
+          .setContentTitle(title)
+          .setContentText(body)
+          .setOngoing(true)
+          .setOnlyAlertOnce(true)
+          .setCategory(Notification.CATEGORY_PROGRESS)
+          .setRequestPromotedOngoing(true)
+          .setShortCriticalText(shortText)
+          .setStyle(style)
+          .addAction(Notification.Action.Builder(null, pauseLabel, pausePi).build())
+      if (contentPi != null) liveBuilder.setContentIntent(contentPi)
+      return liveBuilder.build()
+    }
+
     val builder =
       NotificationCompat.Builder(this, CHANNEL_ID)
         .setSmallIcon(R.drawable.ic_notif_reminder)
@@ -237,8 +277,9 @@ class AlertScanForegroundService : Service() {
     const val ACTION_PAUSE = "io.github.raghavsatyadev.cashbackpicker.action.SCAN_PAUSE"
     const val EXTRA_SOURCE = "scan_source"
     const val EXTRA_FULL_SCAN = "full_scan"
-    private const val CHANNEL_ID = "alert_scan"
+    private const val CHANNEL_ID = "alert_scan_live"
     private const val NOTIF_ID = 4102
+    private const val LIVE_MAX_PROGRESS = 1000
     private const val ACCENT = 0xFFE0A100.toInt()
 
     private val activeSources = ConcurrentHashMap<ScanSource, Boolean>()
