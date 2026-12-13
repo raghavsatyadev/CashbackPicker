@@ -5127,7 +5127,7 @@
       "name": "Fibe Axis Bank RuPay credit card",
       "issuer": "Axis Bank",
       "network": "RuPay",
-      "artColor": "#0A0A0A",
+      "artColor": "#121216",
       "capPeriod": "STATEMENT_CYCLE",
       "excluded": [
         "FUEL",
@@ -5184,7 +5184,7 @@
         "verified": false
       },
       "provider": "Fibe",
-      "artAccentColor": "#E0457B",
+      "artAccentColor": "#D82A82",
       "artMotif": "PRISM"
     },
     {
@@ -6112,7 +6112,7 @@
       "name": "American Express Platinum Travel credit card",
       "issuer": "American Express",
       "network": "Amex",
-      "artColor": "#444D5E",
+      "artColor": "#C6CACF",
       "capPeriod": "MONTH",
       "annualFee": 5000,
       "pointValueRupees": 0.5,
@@ -6160,7 +6160,8 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#2E3544"
+      "artAccentColor": "#7C828B",
+      "artMotif": "METAL"
     },
     {
       "id": "amex_platinum_reserve",
@@ -7104,7 +7105,7 @@
       "name": "Kotak 811 #DreamDifferent RuPay credit card",
       "issuer": "Kotak Mahindra Bank",
       "network": "RuPay",
-      "artColor": "#1B3D73",
+      "artColor": "#26303A",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.25,
       "pointProgramme": "Kotak Reward Points",
@@ -7152,8 +7153,9 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#A31B2B",
-      "artMotif": "PRISM"
+      "artAccentColor": "#D92038",
+      "artMotif": "METAL",
+      "portrait": true
     },
     {
       "id": "indigo_kotak_xl",
@@ -8474,7 +8476,7 @@
       "name": "YES Bank POP-Club RuPay credit card",
       "issuer": "YES Bank",
       "network": "RuPay",
-      "artColor": "#111114",
+      "artColor": "#141418",
       "capPeriod": "MONTH",
       "annualFee": 399,
       "pointValueRupees": 0.1,
@@ -8551,8 +8553,9 @@
         "verified": false
       },
       "provider": "POP",
-      "artAccentColor": "#4A4FA8",
-      "portrait": true
+      "artAccentColor": "#2B62D9",
+      "portrait": true,
+      "artMotif": "PRISM"
     },
     {
       "id": "yes_paisasave",
@@ -9499,7 +9502,7 @@
       "name": "BOBCARD Premier credit card",
       "issuer": "Bank of Baroda (BOBCARD)",
       "network": "Visa / RuPay",
-      "artColor": "#5E1E1A",
+      "artColor": "#7C101A",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 1000,
       "pointValueRupees": 0.25,
@@ -9560,7 +9563,8 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#8F6524"
+      "artAccentColor": "#C83828",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "bob_select",
@@ -10357,7 +10361,7 @@
       "name": "PNB RuPay Select credit card",
       "issuer": "Punjab National Bank",
       "network": "RuPay",
-      "artColor": "#5E1628",
+      "artColor": "#DCE6EC",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 500,
       "pointValueRupees": 0.5,
@@ -10391,7 +10395,8 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#8F6A1C"
+      "artAccentColor": "#2478A8",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "idbi_winnings_rupay_select",
@@ -11120,8 +11125,8 @@
       "issuer": "Kotak Mahindra Bank",
       "network": "Visa",
       "kind": "DEBIT",
-      "artColor": "#181A22",
-      "artAccentColor": "#B81D33",
+      "artColor": "#EAECEF",
+      "artAccentColor": "#D41432",
       "artMotif": "SPLIT",
       "capPeriod": "MONTH",
       "annualFee": 423,
@@ -11763,9 +11768,9 @@
       "kind": "DEBIT",
       "group": "idfc_first_debit",
       "variant": "Signature / Platinum",
-      "artColor": "#7A1D2B",
-      "artAccentColor": "#2B2030",
-      "artMotif": "SPLIT",
+      "artColor": "#C2C6CC",
+      "artAccentColor": "#8C919A",
+      "artMotif": "METAL",
       "capPeriod": "MONTH",
       "annualFee": null,
       "excluded": [
@@ -12325,8 +12330,8 @@
       "issuer": "RBL Bank",
       "network": "Visa / Mastercard",
       "kind": "DEBIT",
-      "artColor": "#1A264A",
-      "artAccentColor": "#8C2332",
+      "artColor": "#5A1444",
+      "artAccentColor": "#B8296B",
       "capPeriod": "MONTH",
       "annualFee": 1000,
       "excluded": [
@@ -12360,7 +12365,8 @@
         "url": "https://www.rblbank.com/personal-banking/cards/debit-cards",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "artMotif": "PRISM"
     },
     {
       "id": "yes_prosperity_reserv_debit",
