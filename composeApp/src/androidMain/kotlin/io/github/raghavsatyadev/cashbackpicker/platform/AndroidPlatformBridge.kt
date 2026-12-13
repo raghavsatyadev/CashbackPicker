@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.platform
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -237,6 +238,12 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
           }
           .getOrNull()
       _events.tryEmit(BridgeEvent.TextOpened(text))
+    }
+  }
+
+  override fun copyText(label: String, text: String) {
+    runCatching {
+      context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(label, text))
     }
   }
 

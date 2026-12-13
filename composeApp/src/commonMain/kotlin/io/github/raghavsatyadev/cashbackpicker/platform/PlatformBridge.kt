@@ -66,6 +66,9 @@ interface PlatformBridge {
   /** Asks the user to pick a file of one of [mimeTypes] (no storage permission), then reads it as text. */
   fun openText(mimeTypes: List<String>)
 
+  /** Puts [text] on the clipboard; [label] describes it to the system. */
+  fun copyText(label: String, text: String)
+
   /** Text on the clipboard, for "Paste UPI link". */
   fun clipboardText(): String?
 }

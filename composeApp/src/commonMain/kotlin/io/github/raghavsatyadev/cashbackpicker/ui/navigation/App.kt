@@ -64,6 +64,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.OnboardingScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.Setup
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.BackupSettings
+import io.github.raghavsatyadev.cashbackpicker.ui.settings.MerchantDonateSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.PayeeMemorySettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.ReminderSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsScreen
@@ -391,22 +392,25 @@ fun App(
                               RailRoot(SettingsRoute) {
                                 BackupSettings { backup ->
                                   PayeeMemorySettings { payees ->
-                                    SurfaceSettings { surfaces ->
-                                      ReminderSettings { reminders ->
-                                        TrackingSettings { tracking ->
-                                          SettingsScreen(
-                                            koinViewModel(),
-                                            onBack = { backStack.remove(SettingsRoute) },
-                                            onEditWallet = ::openManage,
-                                            onRedoSetup = ::openOnboarding,
-                                            extra = {
-                                              tracking()
-                                              reminders()
-                                              surfaces()
-                                              payees()
-                                              backup()
-                                            },
-                                          )
+                                    MerchantDonateSettings { donate ->
+                                      SurfaceSettings { surfaces ->
+                                        ReminderSettings { reminders ->
+                                          TrackingSettings { tracking ->
+                                            SettingsScreen(
+                                              koinViewModel(),
+                                              onBack = { backStack.remove(SettingsRoute) },
+                                              onEditWallet = ::openManage,
+                                              onRedoSetup = ::openOnboarding,
+                                              extra = {
+                                                tracking()
+                                                reminders()
+                                                surfaces()
+                                                payees()
+                                                donate()
+                                                backup()
+                                              },
+                                            )
+                                          }
                                         }
                                       }
                                     }
