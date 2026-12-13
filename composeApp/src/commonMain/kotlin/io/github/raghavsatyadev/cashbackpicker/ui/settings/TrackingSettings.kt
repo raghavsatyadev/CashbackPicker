@@ -239,67 +239,54 @@ private fun LazyListScope.trackingRows(
   onGmailPause: () -> Unit,
   onFixListener: () -> Unit,
 ) {
-  item { Header(stringResource(Res.string.settings_tracking)) }
-  item {
-    Text(
-      stringResource(Res.string.settings_tracking_body),
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-    )
-  }
-  item {
-    val smsOn = sms && status.smsGranted
-    SwitchRow(
-      stringResource(Res.string.settings_track_sms),
-      stringResource(if (sms && !status.smsGranted) Res.string.settings_track_needs_access else Res.string.settings_track_sms_body),
-      smsOn,
-      onSms,
-    )
-  }
-  item {
-    ScanProgressRow(
-      checkpoint = smsCheckpoint,
-      onStartOrResume = onSmsFullScan,
-      onPause = onSmsPause,
-    )
-  }
-  item {
-    val needsAccess = notifications && !status.listenerOn
-    SwitchRow(
-      stringResource(Res.string.settings_track_notifications),
-      stringResource(if (needsAccess) Res.string.settings_track_needs_access else Res.string.settings_track_notifications_body),
-      notifications && status.listenerOn,
-    ) { on -> if (on && needsAccess) onFixListener() else onNotifications(on) }
-  }
-  item {
-    if (gmail == null) {
-      ListItem(
-        headlineContent = { Text(stringResource(Res.string.settings_track_gmail)) },
-        supportingContent = { Text(stringResource(Res.string.settings_track_gmail_off)) },
-      )
-    } else {
-      val body =
-        if (gmail.signInFailed) {
-          stringResource(if (gmail.google) Res.string.settings_track_gmail_signin_failed else Res.string.settings_track_gmail_failed)
-        } else {
-          stringResource(if (gmail.google) Res.string.settings_track_gmail_body else Res.string.settings_track_gmail_local_body)
-        }
+  item(key = "cat-tracking") {
+    SettingsCategoryCard(
+      title = stringResource(Res.string.settings_tracking),
+      subtitle = stringResource(Res.string.settings_tracking_body),
+    ) {
+      val smsOn = sms && status.smsGranted
       SwitchRow(
-        stringResource(if (gmail.google) Res.string.settings_track_gmail else Res.string.settings_track_gmail_local),
-        body,
-        gmail.on,
-        gmail.onChange,
+        stringResource(Res.string.settings_track_sms),
+        stringResource(if (sms && !status.smsGranted) Res.string.settings_track_needs_access else Res.string.settings_track_sms_body),
+        smsOn,
+        onSms,
       )
-    }
-  }
-  if (gmail != null) {
-    item {
       ScanProgressRow(
-        checkpoint = gmailCheckpoint,
-        onStartOrResume = gmail.onFullScan,
-        onPause = onGmailPause,
+        checkpoint = smsCheckpoint,
+        onStartOrResume = onSmsFullScan,
+        onPause = onSmsPause,
       )
+      val needsAccess = notifications && !status.listenerOn
+      SwitchRow(
+        stringResource(Res.string.settings_track_notifications),
+        stringResource(if (needsAccess) Res.string.settings_track_needs_access else Res.string.settings_track_notifications_body),
+        notifications && status.listenerOn,
+      ) { on -> if (on && needsAccess) onFixListener() else onNotifications(on) }
+      if (gmail == null) {
+        ListItem(
+          headlineContent = { Text(stringResource(Res.string.settings_track_gmail)) },
+          supportingContent = { Text(stringResource(Res.string.settings_track_gmail_off)) },
+          colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+        )
+      } else {
+        val body =
+          if (gmail.signInFailed) {
+            stringResource(if (gmail.google) Res.string.settings_track_gmail_signin_failed else Res.string.settings_track_gmail_failed)
+          } else {
+            stringResource(if (gmail.google) Res.string.settings_track_gmail_body else Res.string.settings_track_gmail_local_body)
+          }
+        SwitchRow(
+          stringResource(if (gmail.google) Res.string.settings_track_gmail else Res.string.settings_track_gmail_local),
+          body,
+          gmail.on,
+          gmail.onChange,
+        )
+        ScanProgressRow(
+          checkpoint = gmailCheckpoint,
+          onStartOrResume = gmail.onFullScan,
+          onPause = onGmailPause,
+        )
+      }
     }
   }
 }

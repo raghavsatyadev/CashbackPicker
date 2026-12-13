@@ -41,40 +41,29 @@ fun SurfaceSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   val body = stringResource(Res.string.settings_quick_access_body)
   val hint = stringResource(Res.string.surface_shortcuts_hint)
   content {
-    item { Header(header) }
-    item {
-      Text(
-        body,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-      )
-    }
-    item {
-      LinkRow(tileTitle, tileBody) {
-        if (tile) {
-          haptics.tick()
-          // Asking from Settings counts as the one-time prompt too.
-          store.update { it.copy(tilePrompted = true) }
-          access.requestAddTile {}
+    item(key = "cat-quick-access") {
+      SettingsCategoryCard(title = header, subtitle = body) {
+        LinkRow(tileTitle, tileBody) {
+          if (tile) {
+            haptics.tick()
+            // Asking from Settings counts as the one-time prompt too.
+            store.update { it.copy(tilePrompted = true) }
+            access.requestAddTile {}
+          }
         }
-      }
-    }
-    item {
-      LinkRow(widgetTitle, widgetBody) {
-        if (widget) {
-          haptics.tick()
-          access.pinWidget()
+        LinkRow(widgetTitle, widgetBody) {
+          if (widget) {
+            haptics.tick()
+            access.pinWidget()
+          }
         }
+        Text(
+          hint,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
       }
-    }
-    item {
-      Text(
-        hint,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-      )
     }
   }
 }
