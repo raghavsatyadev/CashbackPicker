@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
+import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantEntry
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_any_app
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_any_upi_or_card
@@ -65,16 +66,23 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Each rule's name, by what it covers: its categories, its merchant codes, or "everything else"
+ * Each rule's name, by what it covers: its partner brands, its categories, its merchant codes, or "everything else"
  * (or "all UPI shop payments" when no rule is narrower), then its rate. Two rules with the same
  * name are told apart by the app they pay through.
  */
 @Composable
-internal fun ruleTitles(card: CardProduct, appNames: Map<String, String>): List<String> {
+internal fun ruleTitles(
+  card: CardProduct,
+  appNames: Map<String, String>,
+  merchantNames: Map<String, String> = emptyMap(),
+): List<String> {
   val anySpecific = card.upiRules.any { it.categories.isNotEmpty() || it.mccs.isNotEmpty() }
   val names =
     card.upiRules.map { r ->
+      // Null unless every partner has a name, so a partial list never hides one.
+      val partners = r.merchantIds.mapNotNull { merchantNames[it] }.takeIf { it.isNotEmpty() && it.size == r.merchantIds.size }
       when {
+        partners != null -> partners.joinToString(", ")
         r.categories.isNotEmpty() -> r.categories.map { stringResource(it.label()).replaceFirstChar { c -> c.uppercase() } }.joinToString(", ")
         r.mccs.isNotEmpty() -> stringResource(Res.string.detail_rule_merchants)
         anySpecific -> stringResource(Res.string.detail_rule_else)
@@ -92,6 +100,13 @@ internal fun ruleTitles(card: CardProduct, appNames: Map<String, String>): List<
     name + " · " + formatRate(r.ratePercent) + "%"
   }
 }
+
+/** A readable name per catalogue brand: its first phrase in title case. */
+internal fun merchantNames(merchants: List<MerchantEntry>): Map<String, String> =
+  merchants.associate { m ->
+    val phrase = m.names.firstOrNull() ?: m.id.replace('_', ' ')
+    m.id to phrase.split(' ').joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
+  }
 
 /** The app a rule pays through, or "any UPI app". */
 @Composable

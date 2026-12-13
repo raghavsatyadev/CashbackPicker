@@ -25,6 +25,8 @@ data class EngineInput(
   val mcc: String? = null,
   /** In-store counter/QR vs online checkout; null evaluates all card rules (for historical replay). */
   val channel: SpendChannel? = SpendChannel.IN_STORE,
+  /** The payee's brand id, from SURE or LIKELY classifier hits only. Unlocks partner-only rules. */
+  val merchantId: String? = null,
 )
 
 /**
@@ -127,7 +129,7 @@ object RewardEngine {
       indexed
         .filter { (_, r) -> appId?.let { r.viaApps.isEmpty() || it in r.viaApps } ?: r.viaApps.isEmpty() }
         .filter { (_, r) -> r.matchesMode(mode, card.virtualOnly) }
-        .filter { (_, r) -> r.appliesTo(input.mcc, input.category) }
+        .filter { (_, r) -> r.appliesTo(input.mcc, input.category, input.merchantId) }
     // Prefer the best rule whose minimum the amount meets (IDFC: 3X above ₹2,000, else 1X); only
     // when none is met does the best rule apply and show BELOW_MINIMUM.
     val match =

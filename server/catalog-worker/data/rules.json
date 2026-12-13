@@ -1,5 +1,5 @@
 {
-  "version": 20,
+  "version": 21,
   "updatedOn": "2026-12-13",
   "cards": [
     {
@@ -1522,6 +1522,18 @@
             "ENTERTAINMENT",
             "TRAVEL"
           ],
+          "merchantIds": [
+            "amazon",
+            "flipkart",
+            "myntra",
+            "swiggy",
+            "zomato",
+            "bookmyshow",
+            "cult_fit",
+            "sony_liv",
+            "tata_cliq",
+            "uber"
+          ],
           "blockRupees": 100,
           "monthlyCap": 1000,
           "note": "5% CashPoints on 10 online partners (Amazon, Flipkart, Myntra, Swiggy, Zomato, BookMyShow, Cult.fit, Sony LIV, Tata CLiQ and Uber), capped at 1,000 CashPoints (₹1,000) a calendar month. 1 CP = ₹1 statement credit (max 3,000 CP redeemed as cash/month; ₹50 + GST redemption fee).",
@@ -1590,6 +1602,11 @@
           "categories": [
             "DINING",
             "GROCERY"
+          ],
+          "merchantIds": [
+            "swiggy",
+            "swiggy_instamart",
+            "swiggy_dineout"
           ],
           "monthlyCap": 1500,
           "note": "5% statement cashback on the Swiggy app (Food Delivery, Instamart and Dineout), up to ₹1,500 per billing cycle.",
@@ -1682,6 +1699,12 @@
           "categories": [
             "DINING",
             "GROCERY"
+          ],
+          "merchantIds": [
+            "swiggy",
+            "swiggy_instamart",
+            "swiggy_dineout",
+            "swiggy_genie"
           ],
           "minAmount": 249,
           "monthlyCap": 1500,
@@ -1780,6 +1803,12 @@
           "categories": [
             "SHOPPING",
             "ELECTRONICS"
+          ],
+          "merchantIds": [
+            "myntra",
+            "nykaa",
+            "reliance_digital",
+            "marks_spencer"
           ],
           "blockRupees": 200,
           "monthlyCap": 2500,
@@ -1964,6 +1993,10 @@
             "DINING",
             "GROCERY"
           ],
+          "merchantIds": [
+            "swiggy",
+            "zomato"
+          ],
           "blockRupees": 200,
           "monthlyCap": 1250,
           "note": "5X (20 RP per ₹200 = 5% at ₹0.50/RP on SmartBuy travel & Dining Catalogue) on Swiggy and Zomato, bonus capped at 2,500 RP (₹1,250) a month.",
@@ -2031,6 +2064,13 @@
             "SHOPPING",
             "DINING",
             "GROCERY"
+          ],
+          "merchantIds": [
+            "amazon",
+            "flipkart",
+            "swiggy",
+            "reliance_grocery",
+            "bigbasket"
           ],
           "blockRupees": 200,
           "monthlyCap": 625,
@@ -2102,6 +2142,13 @@
             "ENTERTAINMENT",
             "TRAVEL",
             "DINING"
+          ],
+          "merchantIds": [
+            "bigbasket",
+            "bookmyshow",
+            "oyo",
+            "swiggy",
+            "uber"
           ],
           "blockRupees": 200,
           "monthlyCap": 375,
@@ -2685,6 +2732,16 @@
             "HEALTH",
             "ENTERTAINMENT",
             "TRAVEL"
+          ],
+          "merchantIds": [
+            "apollo",
+            "bookmyshow",
+            "cleartrip",
+            "dominos",
+            "myntra",
+            "netmeds",
+            "swiggy",
+            "yatra"
           ],
           "blockRupees": 100,
           "note": "10X (10 RP per ₹100 at ₹0.25/RP) online at partner brands (Apollo 24|7, BookMyShow, Cleartrip, Domino's, Myntra, Netmeds, Swiggy, Yatra). ₹99 + GST redemption fee.",
@@ -3919,6 +3976,11 @@
             "ELECTRONICS",
             "TRAVEL"
           ],
+          "merchantIds": [
+            "flipkart",
+            "cleartrip",
+            "myntra"
+          ],
           "monthlyCap": 4000,
           "note": "5% cashback on Flipkart and Cleartrip (7.5% on Myntra), capped at ₹4,000 per calendar quarter for each partner bucket.",
           "source": {
@@ -3936,6 +3998,12 @@
             "DINING",
             "HEALTH",
             "ENTERTAINMENT"
+          ],
+          "merchantIds": [
+            "zomato",
+            "uber",
+            "netmeds",
+            "pvr_inox"
           ],
           "monthlyCap": 4000,
           "note": "4% cashback on preferred partners (Zomato, Uber, Netmeds and PVR), capped at ₹4,000 per calendar quarter.",
@@ -4112,6 +4180,10 @@
             "SHOPPING",
             "ELECTRONICS",
             "GROCERY"
+          ],
+          "merchantIds": [
+            "amazon",
+            "amazon_fresh"
           ],
           "note": "5% uncapped Amazon Pay balance on Amazon.in for Prime members (3% for non-Prime; excludes gold/silver coins, gift cards and EMI).",
           "source": {
@@ -4573,6 +4645,9 @@
           "categories": [
             "TRAVEL"
           ],
+          "merchantIds": [
+            "makemytrip"
+          ],
           "blockRupees": 100,
           "note": "3% uncapped myCash on MakeMyTrip flights, holidays, cabs and buses (6% on MakeMyTrip hotels; 1 myCash = ₹1 with 1-year validity).",
           "source": {
@@ -4880,6 +4955,11 @@
             "ELECTRONICS",
             "TRAVEL"
           ],
+          "merchantIds": [
+            "flipkart",
+            "cleartrip",
+            "myntra"
+          ],
           "monthlyCap": 4000,
           "note": "5% cashback on Flipkart and Cleartrip, and 7.5% on Myntra — each partner capped at ₹4,000 per statement quarter.",
           "source": {
@@ -4896,6 +4976,12 @@
           "categories": [
             "DINING",
             "ENTERTAINMENT"
+          ],
+          "merchantIds": [
+            "swiggy",
+            "uber",
+            "pvr_inox",
+            "cult_fit"
           ],
           "note": "4% unlimited cashback on preferred partners (Swiggy, Uber, PVR and cult.fit).",
           "source": {
@@ -4998,6 +5084,11 @@
             "GROCERY",
             "ENTERTAINMENT"
           ],
+          "merchantIds": [
+            "zomato",
+            "blinkit",
+            "district"
+          ],
           "minAmount": 499,
           "monthlyCap": 200,
           "note": "10% partner wallet value-back on Zomato, Blinkit and District (min order ₹499 on Zomato/Blinkit), capped at ₹200 per partner per month.",
@@ -5089,6 +5180,11 @@
           "categories": [
             "DINING",
             "TRAVEL"
+          ],
+          "merchantIds": [
+            "swiggy",
+            "zomato",
+            "ola"
           ],
           "monthlyCap": 500,
           "capGroup": "ace_accel",
@@ -5898,6 +5994,9 @@
           "categories": [
             "ELECTRONICS"
           ],
+          "merchantIds": [
+            "samsung"
+          ],
           "monthlyCap": 2500,
           "note": "10% cashback exclusively on Samsung products and service centres (including EMI), capped at ₹2,500/month and ₹10,000/year. Non-Samsung electronics earn 1%.",
           "source": {
@@ -6017,6 +6116,10 @@
             "DINING",
             "TRAVEL"
           ],
+          "merchantIds": [
+            "zomato",
+            "easemytrip"
+          ],
           "blockRupees": 50,
           "monthlyCap": 175,
           "note": "10X (10 MR per ₹50 = 7% at ₹0.35/MR) on Zomato and EaseMyTrip, capped at 500 bonus MR (₹175) a month. New applications paused in India.",
@@ -6035,6 +6138,15 @@
           "categories": [
             "SHOPPING",
             "ENTERTAINMENT"
+          ],
+          "merchantIds": [
+            "flipkart",
+            "uber",
+            "bookmyshow",
+            "ajio",
+            "nykaa",
+            "pvr_inox",
+            "myntra"
           ],
           "blockRupees": 50,
           "monthlyCap": 175,
@@ -6802,6 +6914,9 @@
           ],
           "categories": [
             "TRAVEL"
+          ],
+          "merchantIds": [
+            "indigo"
           ],
           "blockRupees": 100,
           "note": "6 IndiGo BluChips per ₹100 on IndiGo flight bookings (valued at ~₹0.50/BluChip; adjust point value to match your redemptions).",
@@ -13040,9 +13155,9 @@
   ],
   "merchants": [
     {"id": "swiggy_instamart", "category": "GROCERY", "names": ["swiggy instamart", "instamart"]},
-    {"id": "blinkit", "category": "GROCERY", "names": ["blinkit", "grofers"]},
+    {"id": "blinkit", "category": "GROCERY", "names": ["blinkit", "grofers", "blink commerce"]},
     {"id": "zepto", "category": "GROCERY", "names": ["zepto", "zeptonow", "kiranakart"]},
-    {"id": "bigbasket", "category": "GROCERY", "names": ["bigbasket", "big basket", "bbnow", "bb now"]},
+    {"id": "bigbasket", "category": "GROCERY", "names": ["bigbasket", "big basket", "bbnow", "bb now", "supermarket grocery supplies"]},
     {"id": "amazon_fresh", "category": "GROCERY", "names": ["amazon fresh"]},
     {"id": "flipkart_minutes", "category": "GROCERY", "names": ["flipkart minutes", "flipkart grocery"]},
     {"id": "jiomart", "category": "GROCERY", "names": ["jiomart", "jio mart"]},
@@ -13067,12 +13182,12 @@
     {"id": "chaayos", "category": "DINING", "names": ["chaayos"]},
     {"id": "third_wave", "category": "DINING", "names": ["third wave coffee"]},
     {"id": "amazon", "category": "SHOPPING", "names": ["amazon"]},
-    {"id": "flipkart", "category": "SHOPPING", "names": ["flipkart"]},
-    {"id": "myntra", "category": "SHOPPING", "names": ["myntra"]},
+    {"id": "flipkart", "category": "SHOPPING", "names": ["flipkart", "flipkart internet"]},
+    {"id": "myntra", "category": "SHOPPING", "names": ["myntra", "myntra designs"]},
     {"id": "ajio", "category": "SHOPPING", "names": ["ajio"]},
-    {"id": "nykaa", "category": "SHOPPING", "names": ["nykaa"]},
+    {"id": "nykaa", "category": "SHOPPING", "names": ["nykaa", "fsn e commerce"]},
     {"id": "meesho", "category": "SHOPPING", "names": ["meesho"]},
-    {"id": "tata_cliq", "category": "SHOPPING", "names": ["tata cliq", "tatacliq"]},
+    {"id": "tata_cliq", "category": "SHOPPING", "names": ["tata cliq", "tatacliq", "tata unistore"]},
     {"id": "ikea", "category": "SHOPPING", "names": ["ikea"]},
     {"id": "decathlon", "category": "SHOPPING", "names": ["decathlon"]},
     {"id": "croma", "category": "ELECTRONICS", "names": ["croma"]},
@@ -13086,7 +13201,7 @@
     {"id": "indigo", "category": "TRAVEL", "names": ["indigo", "goindigo", "interglobe aviation"]},
     {"id": "air_india", "category": "TRAVEL", "names": ["air india", "airindia"]},
     {"id": "uber", "category": "TRAVEL", "names": ["uber", "uber rides", "uberrides"]},
-    {"id": "ola", "category": "TRAVEL", "names": ["ola", "ola cabs", "olacabs"]},
+    {"id": "ola", "category": "TRAVEL", "names": ["ola", "ola cabs", "olacabs", "ani technologies"]},
     {"id": "rapido", "category": "TRAVEL", "names": ["rapido"]},
     {"id": "redbus", "category": "TRAVEL", "names": ["redbus"]},
     {"id": "indian_oil", "category": "FUEL", "names": ["indian oil", "indianoil", "iocl"]},
@@ -13115,7 +13230,7 @@
     {"id": "tata_1mg", "category": "HEALTH", "names": ["tata 1mg", "1mg"]},
     {"id": "netmeds", "category": "HEALTH", "names": ["netmeds"]},
     {"id": "medplus", "category": "HEALTH", "names": ["medplus"]},
-    {"id": "bookmyshow", "category": "ENTERTAINMENT", "names": ["bookmyshow", "book my show"]},
+    {"id": "bookmyshow", "category": "ENTERTAINMENT", "names": ["bookmyshow", "book my show", "bigtree entertainment"]},
     {"id": "pvr_inox", "category": "ENTERTAINMENT", "names": ["pvr", "inox", "pvr inox"]},
     {"id": "netflix", "category": "ENTERTAINMENT", "names": ["netflix"]},
     {"id": "hotstar", "category": "ENTERTAINMENT", "names": ["hotstar", "jio hotstar", "jiohotstar"]},
@@ -13128,6 +13243,14 @@
     {"id": "dream11", "category": "GAMBLING", "names": ["dream11"]},
     {"id": "mpl", "category": "GAMBLING", "names": ["mpl"]},
     {"id": "swiggy_genie", "category": "SERVICES", "names": ["swiggy genie"]},
-    {"id": "urban_company", "category": "SERVICES", "names": ["urban company", "urbancompany"]}
+    {"id": "urban_company", "category": "SERVICES", "names": ["urban company", "urbancompany"]},
+    {"id": "cult_fit", "category": "SERVICES", "names": ["cult fit", "cultfit", "curefit"]},
+    {"id": "sony_liv", "category": "ENTERTAINMENT", "names": ["sony liv", "sonyliv"]},
+    {"id": "oyo", "category": "TRAVEL", "names": ["oyo rooms", "oyo hotels", "oravel stays"]},
+    {"id": "easemytrip", "category": "TRAVEL", "names": ["easemytrip", "ease my trip"]},
+    {"id": "yatra", "category": "TRAVEL", "names": ["yatra online"]},
+    {"id": "district", "category": "ENTERTAINMENT", "names": ["district by zomato", "district movies"]},
+    {"id": "samsung", "category": "ELECTRONICS", "names": ["samsung", "samsung india"]},
+    {"id": "marks_spencer", "category": "SHOPPING", "names": ["marks spencer", "marks and spencer"]}
   ]
 }

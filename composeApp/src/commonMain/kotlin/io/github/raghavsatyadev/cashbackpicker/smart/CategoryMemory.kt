@@ -10,7 +10,7 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantEntry
 
 /** The category the engine uses, and whether it came from the user rather than the QR's MCC. */
 @Immutable
-data class CategoryPick(val category: Category?, val fromUser: Boolean)
+data class CategoryPick(val category: Category?, val fromUser: Boolean, val merchantId: String? = null)
 
 /**
  * Per-payee category learning. Banks pay on the MCC, so a real MCC always wins; the user's pick
@@ -23,6 +23,10 @@ object CategoryMemory {
 
   fun key(vpa: String): String = vpa.trim().lowercase()
 
+  /** The catalogue id of a known brand (SURE or LIKELY hit), whatever the category turns out to be. */
+  fun brandId(payeeName: String?, vpa: String?, merchants: List<MerchantEntry>): String? =
+    MerchantClassifier.classify(payeeName, vpa, merchants)?.takeIf { it.isBrand }?.entryId
+
   /** MCC first, then the user's remembered pick for this VPA, then a known brand (never a shop word). */
   fun effective(
     mcc: String?,
@@ -31,12 +35,12 @@ object CategoryMemory {
     payeeName: String? = null,
     merchants: List<MerchantEntry> = emptyList(),
   ): CategoryPick {
-    MccCategories.of(mcc)?.let { return CategoryPick(it, fromUser = false) }
+    val brand = MerchantClassifier.classify(payeeName, vpa, merchants)?.takeIf { it.isBrand }
+    MccCategories.of(mcc)?.let { return CategoryPick(it, fromUser = false, merchantId = brand?.entryId) }
     val k = key(vpa)
     val user = if (k.isEmpty()) null else wallet.categoryOverrides[k]
-    if (user != null) return CategoryPick(user, fromUser = true)
-    val brand = MerchantClassifier.classify(payeeName, vpa, merchants)?.takeIf { it.isBrand }
-    return CategoryPick(brand?.category, fromUser = false)
+    if (user != null) return CategoryPick(user, fromUser = true, merchantId = brand?.entryId)
+    return CategoryPick(brand?.category, fromUser = false, merchantId = brand?.entryId)
   }
 
   /** Best guess to ask "Was this X?" about: what this payee was tagged before, else the classifier's. */

@@ -97,6 +97,11 @@ data class RewardRule(
    */
   val mccs: List<String> = emptyList(),
   /**
+   * Catalogue `MerchantEntry.id`s for partner-only rates. When non-empty, this replaces the
+   * [categories] and [mccs] check. Keep [categories] set for older builds, which ignore this field.
+   */
+  val merchantIds: List<String> = emptyList(),
+  /**
    * Rules of one card that share a capGroup draw on one cap budget, e.g. Tata Neu's UPI NeuCoins
    * capped at 500 a month across both rules. The id must not contain `#`.
    */
@@ -104,10 +109,16 @@ data class RewardRule(
   /** Monthly cap as a percent of the card's credit limit (Kiwi 1%). Used only when the user has entered a limit. */
   val monthlyCapPercentOfLimit: Double? = null,
 ) {
-  /** Whether this rule covers a shop paid to [mcc] in [category]. A known MCC decides when [mccs] is set. */
-  fun appliesTo(mcc: String?, category: Category?): Boolean =
-    if (mccs.isNotEmpty() && mcc != null) mcc in mccs
-    else categories.isEmpty() || category in categories
+  /**
+   * Whether this rule covers a shop paid to [mcc] in [category]. A [merchantIds] rule matches on the
+   * payee's brand alone; otherwise a known MCC decides when [mccs] is set.
+   */
+  fun appliesTo(mcc: String?, category: Category?, merchantId: String? = null): Boolean =
+    when {
+      merchantIds.isNotEmpty() -> merchantId != null && merchantId in merchantIds
+      mccs.isNotEmpty() && mcc != null -> mcc in mccs
+      else -> categories.isEmpty() || category in categories
+    }
 
   /** Whether this rule applies to [mode], treating [PayMode.CARD] as both POS and online card spend. */
   fun matchesMode(mode: PayMode, virtualOnly: Boolean = false): Boolean =
