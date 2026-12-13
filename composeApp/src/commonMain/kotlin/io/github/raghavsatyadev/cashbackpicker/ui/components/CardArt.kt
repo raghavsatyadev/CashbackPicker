@@ -114,9 +114,10 @@ fun CardArt(
           }
       A2uiValidator.validateFace(raw)
     }
+  val useBundledImage = image != null && validatedFace?.overrideBundledArt != true
   val usePortrait =
     when {
-      image != null || kind == CardKind.BANK_ACCOUNT -> false
+      useBundledImage || kind == CardKind.BANK_ACCOUNT -> false
       validatedFace != null && validatedFace.orientation == A2uiOrientation.PORTRAIT -> true
       validatedFace != null && validatedFace.orientation == A2uiOrientation.LANDSCAPE -> false
       else -> portrait
@@ -125,7 +126,7 @@ fun CardArt(
   val targetCorner = size.effectiveCorner(usePortrait)
   val sizedModifier =
     if (size != CardArtSize.L) modifier.width(targetWidth) else modifier.cardSlotWidth(targetWidth)
-  if (image != null) {
+  if (useBundledImage) {
     CardImage(
       image = image,
       name = name,

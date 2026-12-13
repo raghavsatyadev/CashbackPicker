@@ -183,6 +183,7 @@ fun CardDetailContent(
             owned = owned != null,
             topInset = padding.calculateTopPadding(),
             band = heroColor,
+            last4 = owned?.last4,
           )
         }
         item(key = "sheet-header") {

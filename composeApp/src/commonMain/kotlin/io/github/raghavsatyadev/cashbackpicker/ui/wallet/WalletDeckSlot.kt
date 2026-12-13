@@ -270,6 +270,7 @@ internal fun DeckSlot(
         modifier = Modifier.fillMaxWidth().sharedCardArt(card.id, corner = DeckCardCorner),
         size = CardArtSize.L,
         sheen = rank == 0,
+        last4 = card.last4,
         cardId = card.id,
         shadowElevation = if (rank == 0) 16.dp else 10.dp,
         // The slot already reads the card's name and position.

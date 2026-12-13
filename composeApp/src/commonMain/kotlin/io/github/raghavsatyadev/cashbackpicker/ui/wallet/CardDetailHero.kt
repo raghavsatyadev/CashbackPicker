@@ -86,6 +86,7 @@ internal fun CardDetailHeroArt(
   modifier: Modifier = Modifier,
   topInset: Dp = 0.dp,
   band: (() -> Color)? = null,
+  last4: String? = null,
 ) {
   val sheet = detailSheetColor()
   val wash = detailHeroColor(card)
@@ -124,6 +125,7 @@ internal fun CardDetailHeroArt(
           .widthIn(max = if (isPortrait) 204.dp else 480.dp)
           .sharedCardArt(card.id, corner = CardArtSize.L.effectiveCorner(isPortrait)),
       sheen = owned,
+      last4 = last4,
       cardId = card.id,
       shadowElevation = 16.dp,
     )
