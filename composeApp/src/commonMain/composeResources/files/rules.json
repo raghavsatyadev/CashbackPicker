@@ -5935,7 +5935,7 @@
       "name": "American Express Membership Rewards credit card",
       "issuer": "American Express",
       "network": "Amex",
-      "artColor": "#805C10",
+      "artColor": "#C5AF6B",
       "capPeriod": "MONTH",
       "annualFee": 4500,
       "pointValueRupees": 0.4,
@@ -5977,8 +5977,8 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#22242C",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#8C773C",
+      "artMotif": "METAL"
     },
     {
       "id": "amex_smartearn",
@@ -6938,7 +6938,7 @@
       "name": "Kotak League Platinum credit card",
       "issuer": "Kotak Mahindra Bank",
       "network": "Visa / Mastercard / RuPay",
-      "artColor": "#3E4554",
+      "artColor": "#1B1E1D",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 499,
       "pointValueRupees": 0.1,
@@ -7007,7 +7007,8 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#9E1B28"
+      "artAccentColor": "#5C6360",
+      "artMotif": "METAL"
     },
     {
       "id": "indianoil_kotak_rupay",
@@ -7600,7 +7601,7 @@
       "name": "IndusInd Bank Pinnacle World credit card",
       "issuer": "IndusInd Bank",
       "network": "Mastercard",
-      "artColor": "#1A1E28",
+      "artColor": "#F2F3F5",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.75,
       "pointProgramme": "IndusInd Reward Points",
@@ -7648,8 +7649,8 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#8C6A24",
-      "artMotif": "PRISM",
+      "artAccentColor": "#9E2A3B",
+      "artMotif": "CLASSIC",
       "portrait": true
     },
     {
@@ -9364,7 +9365,7 @@
       "name": "IndianOil RBL Bank XTRA credit card",
       "issuer": "RBL Bank",
       "network": "RuPay / Mastercard",
-      "artColor": "#1A1C24",
+      "artColor": "#B8293D",
       "capPeriod": "MONTH",
       "annualFee": 1500,
       "pointValueRupees": 0.5,
@@ -9443,8 +9444,9 @@
         "verified": false
       },
       "provider": "IndianOil",
-      "artAccentColor": "#A33A16",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#233C9E",
+      "artMotif": "PRISM",
+      "portrait": true
     },
     {
       "id": "rbl_irctc_rupay",
@@ -11052,8 +11054,8 @@
       "kind": "DEBIT",
       "group": "icici_gemstone_debit",
       "variant": "Sapphiro",
-      "artColor": "#16274D",
-      "artAccentColor": "#7D5B22",
+      "artColor": "#0D2468",
+      "artAccentColor": "#1F5FE0",
       "artMotif": "PRISM",
       "capPeriod": "MONTH",
       "annualFee": 1999,
@@ -11753,8 +11755,8 @@
       "kind": "DEBIT",
       "group": "idfc_first_debit",
       "variant": "Classic",
-      "artColor": "#6E1A26",
-      "artAccentColor": "#383C47",
+      "artColor": "#9B1822",
+      "artAccentColor": "#C8232E",
       "capPeriod": "MONTH",
       "annualFee": null,
       "excluded": [
@@ -11770,7 +11772,8 @@
         "url": "https://www.idfcfirstbank.com/personal-banking/cards/debit-card/classic-debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "artMotif": "CLASSIC"
     },
     {
       "id": "idfc_first_platinum_debit",
@@ -12390,8 +12393,8 @@
       "issuer": "YES Bank",
       "network": "Mastercard / RuPay",
       "kind": "DEBIT",
-      "artColor": "#182F63",
-      "artAccentColor": "#962032",
+      "artColor": "#0B1226",
+      "artAccentColor": "#1650B8",
       "artMotif": "PRISM",
       "capPeriod": "MONTH",
       "annualFee": 499,
@@ -12426,7 +12429,8 @@
         "url": "https://www.yesbank.in/personal-banking/yes-individual/cards/debit-cards",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true
     },
     {
       "id": "hsbc_premier_debit",
