@@ -113,6 +113,7 @@ data class RewardRuleEntity(
   val note: String?,
   val sourceJson: String?,
   val lastVerified: String?,
+  @ColumnInfo(defaultValue = "'[]'") val merchantIdsJson: String = "[]",
 )
 
 @Entity(
@@ -313,6 +314,7 @@ private fun RewardRule.toEntity(cardId: String, ruleIndex: Int): RewardRuleEntit
     modesJson = appJson.encodeToString(payModeListSer, modes),
     categoriesJson = appJson.encodeToString(categoryListSer, categories),
     mccsJson = appJson.encodeToString(stringListSer, mccs),
+    merchantIdsJson = appJson.encodeToString(stringListSer, merchantIds),
     minAmount = minAmount,
     monthlyCap = monthlyCap,
     capMatchesOtherCashback = capMatchesOtherCashback,
@@ -344,6 +346,7 @@ private fun RewardRuleEntity.toDomain(): RewardRule =
     tiersRetroactive = tiersRetroactive,
     blockRupees = blockRupees,
     mccs = runCatching { appJson.decodeFromString(stringListSer, mccsJson) }.getOrDefault(emptyList()),
+    merchantIds = runCatching { appJson.decodeFromString(stringListSer, merchantIdsJson) }.getOrDefault(emptyList()),
     capGroup = capGroup,
     monthlyCapPercentOfLimit = monthlyCapPercentOfLimit,
   )

@@ -90,8 +90,8 @@ object WhatIf {
       payments.filter { it.atEpochMs in from..nowMs && it.amount > 0.0 }.map { it to verdict(it, wallet, catalog) }
     val eligible =
       verdicts
-        .mapNotNull { (p, v) -> (v as? Verdict.Shop)?.let { p to it.category } }
-        .sortedBy { it.first.atEpochMs }
+        .mapNotNull { (p, v) -> (v as? Verdict.Shop)?.let { Replay(p, it.category, it.merchantId) } }
+        .sortedBy { it.p.atEpochMs }
     val skipped =
       WhatIfSkips(
         noMerchantCode = verdicts.count { (_, v) -> v == Verdict.Skip(SkipReason.NO_MERCHANT_CODE) },
@@ -106,18 +106,20 @@ object WhatIf {
     return WhatIfResult(
       days = days,
       paymentsCounted = eligible.size,
-      spent = eligible.sumOf { it.first.amount },
-      actualEarned = eligible.sumOf { it.first.earned },
+      spent = eligible.sumOf { it.p.amount },
+      actualEarned = eligible.sumOf { it.p.earned },
       cards = cards,
       skipped = skipped,
     )
   }
 
+  private data class Replay(val p: LoggedPayment, val category: Category?, val merchantId: String?)
+
   private enum class SkipReason { NO_MERCHANT_CODE, MARKED_PERSON }
 
   /** Either a shop payment (category may be unknown) or a skip with its reason. */
   private sealed interface Verdict {
-    class Shop(val category: Category?) : Verdict
+    class Shop(val category: Category?, val merchantId: String?) : Verdict
 
     data class Skip(val reason: SkipReason) : Verdict
   }
@@ -132,21 +134,20 @@ object WhatIf {
     val kind = if (k.isEmpty()) null else wallet.payeeOverrides[k]
     if (kind == PayeeKind.PERSON) return Verdict.Skip(SkipReason.MARKED_PERSON)
     val mcc = p.mcc?.takeIf { it.isNotBlank() }
-    val brand =
-      if (mcc != null) null
-      else MerchantClassifier.classify(p.payeeName, p.payeeVpa, catalog.merchants)?.takeIf { it.isBrand }
+    // Read even with an MCC: partner-only rules match on the brand, not the category.
+    val brand = MerchantClassifier.classify(p.payeeName, p.payeeVpa, catalog.merchants)?.takeIf { it.isBrand }
     if (mcc == null && kind != PayeeKind.SHOP && brand == null) return Verdict.Skip(SkipReason.NO_MERCHANT_CODE)
     // The MCC is the bank's own category, so it wins over the user's picks, which win over the brand.
     val category =
       MccCategories.of(mcc) ?: p.category ?: (if (k.isEmpty()) null else wallet.categoryOverrides[k]) ?: brand?.category
-    return Verdict.Shop(category)
+    return Verdict.Shop(category, brand?.entryId)
   }
 
   private fun replay(
     card: CardProduct,
     catalog: Catalog,
     wallet: Wallet,
-    eligible: List<Pair<LoggedPayment, Category?>>,
+    eligible: List<Replay>,
     days: Int,
   ): WhatIfCard {
     val owned = OwnedCard(card.id)
@@ -157,7 +158,7 @@ object WhatIf {
     var earned = 0.0
     var earning = 0
     var approx = false
-    for ((p, category) in eligible) {
+    for ((p, category, merchantId) in eligible) {
       val rec =
         RewardEngine.recommend(
           EngineInput(
@@ -171,6 +172,7 @@ object WhatIf {
             earnedInWindow = Cycles.earnedByCap(alone, catalog, simulated, p.atEpochMs),
             yearSpend = Milestones.yearSpend(listOf(owned), simulated, p.atEpochMs),
             channel = if (p.mode == PayMode.CARD_ONLINE) SpendChannel.ONLINE else null,
+            merchantId = merchantId,
           )
         )
       val best = rec.options.firstOrNull { it.cardId == card.id }

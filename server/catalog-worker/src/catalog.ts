@@ -14,8 +14,22 @@ export interface CatalogMeta {
 const isMcc = (v: unknown) => typeof v === "string" && /^\d{4}$/.test(v);
 const isStrings = (v: unknown) => Array.isArray(v) && v.every((s) => typeof s === "string");
 
+/** `merchantIds` replaces categories in the app; categories stay as the fallback for older builds. */
+function checkRuleMerchantIds(rule: Record<string, unknown>, merchantIds: Set<string>): boolean {
+  const ids = rule.merchantIds;
+  if (ids === undefined) return true;
+  return (
+    Array.isArray(ids) &&
+    ids.length > 0 &&
+    ids.every((id) => typeof id === "string" && id.trim() !== "" && merchantIds.has(id)) &&
+    new Set(ids).size === ids.length &&
+    Array.isArray(rule.categories) &&
+    rule.categories.length > 0
+  );
+}
+
 /** Checks the optional rule fields the app reads (block rounding, MCC rules, shared caps, limit caps). */
-function checkCardRules(card: Record<string, unknown>): void {
+function checkCardRules(card: Record<string, unknown>, merchantIds: Set<string>): void {
   if (card.kind !== undefined && !["CREDIT", "DEBIT", "BANK_ACCOUNT"].includes(String(card.kind))) {
     throw new Error("card kind");
   }
@@ -48,6 +62,7 @@ function checkCardRules(card: Record<string, unknown>): void {
     if (mult !== undefined && !(typeof mult === "number" && mult > 0)) {
       throw new Error("rule capMultiplierOfOtherCashback");
     }
+    if (!checkRuleMerchantIds(rule, merchantIds)) throw new Error("rule merchantIds " + card.id);
   }
 }
 
@@ -56,13 +71,14 @@ export function validateCatalog(json: string): CatalogMeta {
   const c = JSON.parse(json) as Record<string, unknown>;
   if (typeof c.version !== "number" || !Number.isInteger(c.version) || c.version < 1) throw new Error("version");
   if (!Array.isArray(c.cards) || c.cards.length === 0) throw new Error("cards");
+  checkMerchants(c.merchants);
+  const merchantIds = new Set(((c.merchants ?? []) as { id: string }[]).map((m) => m.id));
   for (const card of c.cards as Record<string, unknown>[]) {
     if (typeof card?.id !== "string" || typeof card?.name !== "string") throw new Error("card id/name");
     if (card.upiRules !== undefined && !Array.isArray(card.upiRules)) throw new Error("card upiRules");
-    checkCardRules(card);
+    checkCardRules(card, merchantIds);
   }
   checkAlertTemplates(c.alertTemplates);
-  checkMerchants(c.merchants);
   validateA2uiBundle(c.a2ui);
   const a2uiObj = c.a2ui as { schemaVersion?: unknown } | undefined;
   const a2uiVersion = typeof a2uiObj?.schemaVersion === "number" ? a2uiObj.schemaVersion : 0;

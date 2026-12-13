@@ -192,6 +192,7 @@ class RecommendViewModel(
               yearSpend = Milestones.yearSpend(wallet.cards, payments, now),
               mcc = qr.mcc,
               channel = ch,
+              merchantId = pick.merchantId,
             )
           val rec = RewardEngine.recommend(input)
           val ask =

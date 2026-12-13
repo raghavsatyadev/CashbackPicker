@@ -44,6 +44,7 @@ object Estimate {
           guess = PayeeGuess(PayeeKind.SHOP, Confidence.SURE, GuessReason.USER_SAID),
           category = null,
           mcc = p.mcc,
+          // No merchantId on purpose: a recognised payee can only take a reward away, never unlock a bonus rate.
           amount = p.amount,
           wallet = Wallet(cards = owned),
           catalog = plainCatalog,

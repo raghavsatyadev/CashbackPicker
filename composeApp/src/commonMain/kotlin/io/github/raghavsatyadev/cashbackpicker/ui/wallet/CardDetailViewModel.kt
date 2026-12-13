@@ -40,6 +40,8 @@ data class CardDetailUiState(
   val owned: OwnedCard? = null,
   /** App id to display name, for "Through Kiwi". */
   val appNames: ImmutableMap<String, String> = persistentMapOf(),
+  /** Display names of catalogue brands, by id, for partner-only rule titles. */
+  val merchantNames: ImmutableMap<String, String> = persistentMapOf(),
   val catalogVersion: Int = 0,
   /** Rewards minus fee this card year; only for an owned card. */
   val feeValue: FeeValue? = null,
@@ -90,6 +92,7 @@ class CardDetailViewModel(
       owned = owned,
       feeValue = if (card != null && owned != null) FeeValues.of(card, owned, payments, now) else null,
       appNames = catalog.apps.associate { it.id to it.name }.toImmutableMap(),
+      merchantNames = merchantNames(catalog.merchants).toImmutableMap(),
       catalogVersion = catalog.version,
       variants = if (variants.size > 1) variants.toImmutableList() else persistentListOf(),
       variantKind = catalog.group(card?.group)?.kind ?: VariantKind.ONE_OF,

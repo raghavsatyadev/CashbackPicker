@@ -160,7 +160,7 @@ fun CardDetailContent(
         remember(base, state.owned) {
           Fees.apply(PointValues.apply(base, state.owned), state.owned)
         }
-      val titles = ruleTitles(card, state.appNames)
+      val titles = ruleTitles(card, state.appNames, state.merchantNames)
       val owned = state.owned
       val a2uiBundle = LocalA2uiBundle.current
       val validatedDetail =
