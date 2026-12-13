@@ -77,9 +77,6 @@ internal const val DECK_TAPER = 0.045f
 /** Depth dim per stacked layer. */
 private const val DECK_DIM = 0.14f
 
-/** Share of the front stacked card that shows above the dock. */
-private const val STACK_FRONT_SHOWN = 0.42f
-
 /** Full-size deck card corner. */
 internal val DeckCardCorner = 16.dp
 
@@ -140,21 +137,20 @@ internal fun Density.deckGeometry(
   count: Int,
   dockTotal: Float,
   hasPortrait: Boolean = false,
+  heroPortrait: Boolean = false,
 ): DeckGeometry {
   val cardWidth = min(maxWidth - 32.dp.toPx(), 420.dp.toPx()).coerceAtLeast(1f)
   val landscapeHeight = cardWidth / CARD_ASPECT
   val portraitWidth = min(cardWidth * 0.48f, 176.dp.toPx()).coerceAtLeast(1f)
   val portraitHeight = portraitWidth / PORTRAIT_CARD_ASPECT
   val cardHeight = if (hasPortrait) max(landscapeHeight, portraitHeight) else landscapeHeight
+  val heroHeight = if (heroPortrait) portraitHeight else landscapeHeight
   val topPad = 12.dp.toPx()
   val pill = DeckPillBlock.toPx()
   val pitch = cardHeight + pill + 16.dp.toPx()
   val peek = 16.dp.toPx()
-  val stackTop =
-    max(
-      viewport - dockTotal - STACK_FRONT_SHOWN * landscapeHeight,
-      topPad + cardHeight + pill + 24.dp.toPx() + 2 * peek,
-    )
+  val backLayers = (count - 2).coerceIn(0, 2)
+  val stackTop = topPad + heroHeight + pill + 16.dp.toPx() + backLayers * peek
   val unfold = if (count > 1) 0.75f * pitch else 0f
   val list = unfold + topPad + count * pitch + dockTotal + 16.dp.toPx()
   return DeckGeometry(
