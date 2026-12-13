@@ -5412,7 +5412,7 @@
       "name": "Axis Bank Magnus credit card",
       "issuer": "Axis Bank",
       "network": "Visa / Mastercard",
-      "artColor": "#111111",
+      "artColor": "#111114",
       "capPeriod": "MONTH",
       "annualFee": 12500,
       "pointValueRupees": 0.4,
@@ -5456,8 +5456,9 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#D0185F",
-      "portrait": true
+      "artAccentColor": "#B81D5B",
+      "portrait": true,
+      "artMotif": "PRISM"
     },
     {
       "id": "axis_reserve",
@@ -6312,7 +6313,7 @@
       "name": "IDFC FIRST Classic credit card",
       "issuer": "IDFC FIRST Bank",
       "network": "Visa / Mastercard",
-      "artColor": "#661A24",
+      "artColor": "#0F52BA",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.25,
       "pointProgramme": "IDFC FIRST Rewards",
@@ -6365,7 +6366,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#2E3340",
+      "artAccentColor": "#4098E8",
       "artMotif": "PRISM"
     },
     {
@@ -7332,7 +7333,7 @@
       "name": "Kotak Solitaire credit card",
       "issuer": "Kotak Mahindra Bank",
       "network": "Visa",
-      "artColor": "#171A24",
+      "artColor": "#1E1C4A",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 25000,
       "pointValueRupees": 1,
@@ -7365,7 +7366,7 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#8C6A22",
+      "artAccentColor": "#C88A6B",
       "artMotif": "METAL"
     },
     {
@@ -8114,7 +8115,7 @@
       "name": "AU Altura Plus credit card",
       "issuer": "AU Small Finance Bank",
       "network": "Visa / RuPay",
-      "artColor": "#4A1A36",
+      "artColor": "#0F3B82",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 499,
       "pointValueRupees": 0.25,
@@ -8155,8 +8156,9 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#A3451C",
-      "artMotif": "PRISM"
+      "artAccentColor": "#2E75D8",
+      "artMotif": "PRISM",
+      "portrait": true
     },
     {
       "id": "au_vetta",
@@ -9146,7 +9148,7 @@
       "name": "RBL Bank Play credit card",
       "issuer": "RBL Bank",
       "network": "Visa / Mastercard",
-      "artColor": "#1A1824",
+      "artColor": "#1B1C20",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 500,
       "milestones": [
@@ -9172,8 +9174,9 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#A31D3F",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#E53955",
+      "artMotif": "CLASSIC",
+      "portrait": true
     },
     {
       "id": "rbl_world_safari",
@@ -10167,7 +10170,7 @@
       "name": "slice Small Finance Bank RuPay credit card",
       "issuer": "Slice Small Finance Bank",
       "network": "RuPay",
-      "artColor": "#4A1F73",
+      "artColor": "#D81B68",
       "capPeriod": "MONTH",
       "excluded": [
         "FUEL",
@@ -10184,8 +10187,8 @@
         "verified": true
       },
       "provider": "Slice",
-      "artAccentColor": "#78246C",
-      "artMotif": "PRISM",
+      "artAccentColor": "#F04E98",
+      "artMotif": "CLASSIC",
       "portrait": true
     },
     {
@@ -10895,8 +10898,8 @@
       "issuer": "ICICI Bank",
       "network": "Mastercard / Visa",
       "kind": "DEBIT",
-      "artColor": "#C54B18",
-      "artAccentColor": "#C74C3B",
+      "artColor": "#C84B1A",
+      "artAccentColor": "#E88A38",
       "capPeriod": "MONTH",
       "annualFee": null,
       "pointValueRupees": 0.25,
@@ -10928,7 +10931,8 @@
         "url": "https://www.icicibank.com/personal-banking/cards/debit-card/titanium-debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "artMotif": "PRISM"
     },
     {
       "id": "icici_coral_debit",
@@ -11538,9 +11542,9 @@
       "kind": "DEBIT",
       "group": "sbi_core_debit",
       "variant": "Platinum",
-      "artColor": "#252A36",
-      "artAccentColor": "#1D3E75",
-      "artMotif": "PRISM",
+      "artColor": "#B5B9C0",
+      "artAccentColor": "#D6D9DF",
+      "artMotif": "METAL",
       "capPeriod": "MONTH",
       "annualFee": 300,
       "pointValueRupees": 0.25,
@@ -12268,8 +12272,8 @@
       "issuer": "Federal Bank",
       "network": "Visa / Mastercard / RuPay",
       "kind": "DEBIT",
-      "artColor": "#171920",
-      "artAccentColor": "#8A6320",
+      "artColor": "#1A2138",
+      "artAccentColor": "#E04088",
       "artMotif": "PRISM",
       "capPeriod": "MONTH",
       "annualFee": 600,
