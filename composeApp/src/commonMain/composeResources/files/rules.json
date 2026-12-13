@@ -4700,7 +4700,7 @@
       "name": "Adani One ICICI Bank Signature credit card",
       "issuer": "ICICI Bank",
       "network": "Visa",
-      "artColor": "#161824",
+      "artColor": "#141518",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 5000,
       "pointValueRupees": 1,
@@ -4779,8 +4779,9 @@
         "verified": false
       },
       "provider": "Adani One",
-      "artAccentColor": "#632870",
-      "artMotif": "PRISM"
+      "artAccentColor": "#D8DCE3",
+      "artMotif": "METAL",
+      "portrait": true
     },
     {
       "id": "icici_platinum_chip",
@@ -5782,7 +5783,7 @@
       "name": "Axis Bank Rewards credit card",
       "issuer": "Axis Bank",
       "network": "Visa / Mastercard",
-      "artColor": "#141218",
+      "artColor": "#1C0D18",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 1000,
       "pointValueRupees": 0.2,
@@ -5855,7 +5856,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#961A4D",
+      "artAccentColor": "#A81856",
       "artMotif": "PRISM"
     },
     {
@@ -6688,7 +6689,7 @@
       "name": "IDFC FIRST Power RuPay credit card",
       "issuer": "IDFC FIRST Bank",
       "network": "RuPay",
-      "artColor": "#7D1E28",
+      "artColor": "#15171B",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 199,
       "pointValueRupees": 0.25,
@@ -6773,8 +6774,8 @@
         "verified": false
       },
       "provider": "HPCL",
-      "artAccentColor": "#1B3B73",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#C8CFD8",
+      "artMotif": "METAL"
     },
     {
       "id": "indigo_idfc_first_rupay",
@@ -7652,7 +7653,7 @@
       "name": "IndusInd Bank Platinum RuPay credit card",
       "issuer": "IndusInd Bank",
       "network": "RuPay",
-      "artColor": "#2E333D",
+      "artColor": "#1B2028",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.4,
       "pointProgramme": "IndusInd Reward Points",
@@ -7697,7 +7698,8 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#7A1E28"
+      "artAccentColor": "#9EA7B3",
+      "artMotif": "METAL"
     },
     {
       "id": "indusind_samman_rupay",
@@ -8556,7 +8558,7 @@
       "name": "YES Bank Paisabazaar PaisaSave credit card",
       "issuer": "YES Bank",
       "network": "Mastercard / RuPay",
-      "artColor": "#19386E",
+      "artColor": "#2E7D73",
       "capPeriod": "MONTH",
       "annualFee": 499,
       "pointValueRupees": 1,
@@ -8622,8 +8624,9 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#9E1F32",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#B7E0D8",
+      "artMotif": "CLASSIC",
+      "portrait": true
     },
     {
       "id": "yes_finbooster",
@@ -9563,7 +9566,7 @@
       "name": "BOBCARD Select credit card",
       "issuer": "Bank of Baroda (BOBCARD)",
       "network": "Visa / Mastercard / RuPay",
-      "artColor": "#20242E",
+      "artColor": "#1C1C20",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 750,
       "pointValueRupees": 0.2,
@@ -9624,7 +9627,7 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#A33B16",
+      "artAccentColor": "#D49B38",
       "artMotif": "PRISM"
     },
     {
@@ -10394,7 +10397,7 @@
       "name": "IDBI Bank Winnings RuPay Select credit card",
       "issuer": "IDBI Bank",
       "network": "RuPay",
-      "artColor": "#19386E",
+      "artColor": "#F2EDE4",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 899,
       "pointValueRupees": 0.25,
@@ -10435,7 +10438,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#8F641A",
+      "artAccentColor": "#D49A2A",
       "artMotif": "PRISM"
     },
     {
@@ -11154,8 +11157,8 @@
       "issuer": "Kotak Mahindra Bank",
       "network": "Visa / RuPay",
       "kind": "DEBIT",
-      "artColor": "#181C2B",
-      "artAccentColor": "#A81B2E",
+      "artColor": "#D61F34",
+      "artAccentColor": "#F0F2F5",
       "artMotif": "SPLIT",
       "capPeriod": "MONTH",
       "annualFee": null,
@@ -11783,9 +11786,9 @@
       "kind": "DEBIT",
       "group": "idfc_first_debit",
       "variant": "FIRST Wealth",
-      "artColor": "#1A1A20",
-      "artAccentColor": "#7D1D2B",
-      "artMotif": "SPLIT",
+      "artColor": "#141518",
+      "artAccentColor": "#B82538",
+      "artMotif": "METAL",
       "capPeriod": "MONTH",
       "annualFee": null,
       "pointValueRupees": 0.25,
@@ -12106,8 +12109,8 @@
       "issuer": "Bank of Baroda (BOBCARD)",
       "network": "RuPay",
       "kind": "DEBIT",
-      "artColor": "#1A1C22",
-      "artAccentColor": "#9E6B22",
+      "artColor": "#0F3B20",
+      "artAccentColor": "#6DC24B",
       "artMotif": "PRISM",
       "capPeriod": "MONTH",
       "annualFee": 800,
@@ -12141,7 +12144,8 @@
         "url": "https://www.bankofbaroda.in/personal-banking/digital-products/cards/debit-cards",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "portrait": true
     },
     {
       "id": "canara_rupay_select_debit",
