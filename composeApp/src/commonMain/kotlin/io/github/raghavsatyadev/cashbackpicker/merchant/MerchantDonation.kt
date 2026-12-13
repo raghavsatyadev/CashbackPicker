@@ -91,7 +91,9 @@ object MerchantDonation {
     val name = sanitizeName(p.payeeName) ?: return null
     if (isPerson(p, wallet)) return null
     val k = CategoryMemory.key(p.payeeVpa)
-    val override = wallet.categoryOverrides[k]
+    // Alert rows have no VPA; a stray "" override must not vouch for all of them.
+    val override = if (k.isEmpty()) null else wallet.categoryOverrides[k]
+    val markedShop = k.isNotEmpty() && wallet.payeeOverrides[k] == PayeeKind.SHOP
     val mcc = validMcc(p.mcc)
     val userCategory = override ?: p.category
     val match = MerchantClassifier.classify(p.payeeName, p.payeeVpa, catalog.merchants)
@@ -105,7 +107,7 @@ object MerchantDonation {
 
     val strong =
       mcc != null ||
-        wallet.payeeOverrides[k] == PayeeKind.SHOP ||
+        markedShop ||
         userCategory != null ||
         match?.confidence == Confidence.GUESS
     // Small shops are often registered under the owner's name; UPI on a credit card is shop-only.

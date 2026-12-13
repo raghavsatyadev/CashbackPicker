@@ -135,6 +135,48 @@ fun MerchantDonateContent(
 }
 
 @Composable
+private fun DonatePreview(
+  dark: Boolean,
+  rows: ImmutableList<DonationRow> = MerchantDonatePreviewData.rows,
+  fits: Boolean = true,
+) {
+  PreviewHost(dark = dark) {
+    MerchantDonateContent(
+      rows = rows,
+      checked = MerchantDonatePreviewData.checked,
+      fits = fits,
+      copied = false,
+      onToggle = {},
+      onToggleAll = {},
+      onOpen = {},
+      onCopy = {},
+      onDismiss = {},
+      modifier = Modifier.padding(16.dp),
+    )
+  }
+}
+
+@Preview
+@Composable
+private fun MerchantDonateLightPreview() = DonatePreview(dark = false)
+
+@Preview
+@Composable
+private fun MerchantDonateDarkPreview() = DonatePreview(dark = true)
+
+@Preview
+@Composable
+private fun MerchantDonateEmptyLightPreview() = DonatePreview(dark = false, rows = persistentListOf())
+
+@Preview
+@Composable
+private fun MerchantDonateEmptyDarkPreview() = DonatePreview(dark = true, rows = persistentListOf())
+
+@Preview
+@Composable
+private fun MerchantDonateOverLimitPreview() = DonatePreview(dark = false, fits = false)
+
+@Composable
 private fun PrivacyNote() {
   Surface(
     shape = MaterialTheme.shapes.large,
@@ -239,45 +281,3 @@ private fun EmptyRows(onDismiss: () -> Unit) {
     }
   }
 }
-
-@Composable
-private fun DonatePreview(
-  dark: Boolean,
-  rows: ImmutableList<DonationRow> = MerchantDonatePreviewData.rows,
-  fits: Boolean = true,
-) {
-  PreviewHost(dark = dark) {
-    MerchantDonateContent(
-      rows = rows,
-      checked = MerchantDonatePreviewData.checked,
-      fits = fits,
-      copied = false,
-      onToggle = {},
-      onToggleAll = {},
-      onOpen = {},
-      onCopy = {},
-      onDismiss = {},
-      modifier = Modifier.padding(16.dp),
-    )
-  }
-}
-
-@Preview
-@Composable
-private fun MerchantDonateLightPreview() = DonatePreview(dark = false)
-
-@Preview
-@Composable
-private fun MerchantDonateDarkPreview() = DonatePreview(dark = true)
-
-@Preview
-@Composable
-private fun MerchantDonateEmptyLightPreview() = DonatePreview(dark = false, rows = persistentListOf())
-
-@Preview
-@Composable
-private fun MerchantDonateEmptyDarkPreview() = DonatePreview(dark = true, rows = persistentListOf())
-
-@Preview
-@Composable
-private fun MerchantDonateOverLimitPreview() = DonatePreview(dark = false, fits = false)
