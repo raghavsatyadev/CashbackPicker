@@ -64,7 +64,7 @@ object TxnParser {
     )
   private val sentenceActionTailRx =
     Regex("""(?:[.,;!?]\s*|^)\b(?:call|report)\b.*$""", RegexOption.IGNORE_CASE)
-  private val notMerchant = Regex("""^(your|you|a/c|ac|card|the|xx)""", RegexOption.IGNORE_CASE)
+  private val notMerchant = Regex("""^(your|you|a/c|ac|card|the|xx)\b""", RegexOption.IGNORE_CASE)
   private val phoneOrDigitsRx = Regex("""^\d{5,}""")
   private val fraudKeywordRx =
     Regex(
@@ -125,12 +125,14 @@ object TxnParser {
     }
   }
 
-  private fun isValidMerchant(candidate: String): Boolean {
-    if (notMerchant.containsMatchIn(candidate)) return false
-    if (phoneOrDigitsRx.containsMatchIn(candidate)) return false
-    if (fraudKeywordRx.containsMatchIn(candidate)) return false
-    val digits = candidate.count { it.isDigit() }
-    val letters = candidate.count { it.isLetter() }
+  fun isValidMerchant(candidate: String): Boolean {
+    val trimmed = candidate.trim()
+    if (trimmed.isEmpty()) return false
+    if (notMerchant.containsMatchIn(trimmed)) return false
+    if (phoneOrDigitsRx.containsMatchIn(trimmed)) return false
+    if (fraudKeywordRx.containsMatchIn(trimmed)) return false
+    val digits = trimmed.count { it.isDigit() }
+    val letters = trimmed.count { it.isLetter() }
     return digits < 5 || letters > digits
   }
 

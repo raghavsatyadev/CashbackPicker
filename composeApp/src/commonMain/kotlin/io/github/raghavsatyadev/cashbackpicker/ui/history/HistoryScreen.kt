@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -326,7 +327,11 @@ private fun Summary(state: HistoryUiState) {
     shape = MaterialTheme.shapes.extraLarge,
     modifier = Modifier.fillMaxWidth(),
   ) {
-    Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+    Row(
+      modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
       Text(
         stringResource(
           Res.string.history_summary,
@@ -334,6 +339,8 @@ private fun Summary(state: HistoryUiState) {
           formatRupees(animatedSpent.toDouble(), paise = false),
         ),
         style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        maxLines = 2,
         modifier = Modifier.weight(1f),
       )
       Text(
@@ -342,6 +349,8 @@ private fun Summary(state: HistoryUiState) {
         style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onPrimaryContainer,
+        maxLines = 1,
+        softWrap = false,
       )
     }
   }
