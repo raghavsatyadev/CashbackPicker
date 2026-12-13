@@ -106,34 +106,33 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 /** Home card: alerts waiting for review, plus the "Paid elsewhere" entry point. */
 @Composable
 internal fun TrackRow(pendingCount: Int, onReview: () -> Unit, onManual: () -> Unit) {
-  if (pendingCount > 0) {
-    Surface(
-      color = MaterialTheme.colorScheme.tertiaryContainer,
-      // 40dp Review button (20dp radius), 20dp in counting its touch-target slack.
-      shape = RoundedCornerShape(40.dp),
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-          pluralStringResource(Res.plurals.track_pending_title, pendingCount, pendingCount.toString()),
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.SemiBold,
-        )
-        Text(stringResource(Res.string.track_pending_body), style = MaterialTheme.typography.bodyMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          Button(onClick = onReview, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.track_pending_review)) }
-          TextButton(
-            onClick = onManual,
-            shapes = ButtonDefaults.shapes(),
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onTertiaryContainer),
-          ) {
-            Text(stringResource(Res.string.track_paid_elsewhere))
+  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    if (pendingCount > 0) {
+      Surface(
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        // 40dp Review button (20dp radius), 20dp in counting its touch-target slack.
+        shape = RoundedCornerShape(40.dp),
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text(
+            pluralStringResource(Res.plurals.track_pending_title, pendingCount, pendingCount.toString()),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+          )
+          Text(stringResource(Res.string.track_pending_body), style = MaterialTheme.typography.bodyMedium)
+          Button(onClick = onReview, shapes = ButtonDefaults.shapes()) {
+            Text(stringResource(Res.string.track_pending_review))
           }
         }
       }
     }
-  } else {
-    FilledTonalButton(border = controlBorder(), onClick = onManual, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
+    FilledTonalButton(
+      border = controlBorder(),
+      onClick = onManual,
+      shapes = ButtonDefaults.shapes(),
+      modifier = Modifier.fillMaxWidth(),
+    ) {
       Text(stringResource(Res.string.track_paid_elsewhere))
     }
   }

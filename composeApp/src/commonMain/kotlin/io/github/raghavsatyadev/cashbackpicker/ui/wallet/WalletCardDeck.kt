@@ -80,6 +80,7 @@ data class WalletDeckCard(
    * A card the user added by hand; its quick action reads "Edit card" instead of "Manage wallet".
    */
   val custom: Boolean = false,
+  val last4: String? = null,
 )
 
 /** The owned cards in wallet order (optionally filtered to [kind]), titled by the user's nickname where set. */
@@ -101,6 +102,7 @@ fun WalletUiState.deckCards(kind: CardKind? = null): ImmutableList<WalletDeckCar
         portrait = card.portrait,
         kind = card.kind,
         custom = card.custom,
+        last4 = o.last4,
       )
     }
     .toImmutableList()

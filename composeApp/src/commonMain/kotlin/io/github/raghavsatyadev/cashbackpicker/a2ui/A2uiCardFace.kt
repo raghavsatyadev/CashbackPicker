@@ -1,25 +1,13 @@
 package io.github.raghavsatyadev.cashbackpicker.a2ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -29,12 +17,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ArtColors
@@ -54,8 +39,8 @@ val LocalA2uiBundle = compositionLocalOf<A2uiCatalogBundle?> { null }
 private val A2uiInk = Color(0xFFF3F3F7)
 
 /**
- * Deterministic Compose renderer for a validated [A2uiCardFaceTemplate]. Renders only whitelisted
- * primitives: angled multi-stop gradient, motif vector overlay, typography slots, and tonal badges.
+ * Fully dynamic Compose renderer for a validated [A2uiCardFaceTemplate]: draws the server-driven
+ * angled gradient + motif surface and renders `template.root` via [RenderA2uiNode].
  */
 @Composable
 fun A2uiCardFaceContent(
@@ -87,6 +72,19 @@ fun A2uiCardFaceContent(
       template.gradientStops.map { hex -> Color(ArtColors.forCard(hex, issuer).toInt()) }
     }
   val angleRad = remember(template.gradientAngleDeg) { template.gradientAngleDeg * (PI / 180.0) }
+  val renderContext =
+    remember(compact, name, issuer, network, last4) {
+      A2uiRenderContext(
+        compact = compact,
+        tokens =
+          mapOf(
+            "card.name" to name,
+            "card.issuer" to issuer,
+            "card.network" to network,
+            "card.last4" to (last4?.takeIf { it.isNotBlank() }?.let { "•••• $it" } ?: ""),
+          ),
+      )
+    }
 
   Box(
     modifier
@@ -141,17 +139,14 @@ fun A2uiCardFaceContent(
                 )
               }
             }
-            CardMotif.SPLIT -> {
-              drawPath(splitPath, color = stops.last().copy(alpha = 0.24f))
-            }
-            CardMotif.CLASSIC -> {
+            CardMotif.SPLIT -> drawPath(splitPath, color = stops.last().copy(alpha = 0.24f))
+            CardMotif.CLASSIC ->
               drawCircle(
                 color = A2uiInk.copy(alpha = 0.08f),
                 radius = this.size.minDimension * 0.65f,
                 center = Offset(this.size.width * 0.88f, this.size.height * 0.22f),
                 style = Stroke(width = 1.5f),
               )
-            }
           }
         }
       }
@@ -159,138 +154,70 @@ fun A2uiCardFaceContent(
   ) {
     if (tiny) return@Box
     val pad = if (compact) 10.dp else 18.dp
-    val topEndBadges = template.badges.filter { it.slot == A2uiBadgeSlot.TOP_END }
-    val bottomStartBadges = template.badges.filter { it.slot == A2uiBadgeSlot.BOTTOM_START }
-    val bottomEndBadges = template.badges.filter { it.slot == A2uiBadgeSlot.BOTTOM_END }
-
-    Column(
-      Modifier.fillMaxSize().padding(pad),
-      verticalArrangement = Arrangement.SpaceBetween,
-    ) {
-      Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top,
-      ) {
-        Text(
-          issuer.uppercase(),
-          color = A2uiInk.copy(alpha = 0.84f),
-          fontSize = scaleFont(template.typography.issuerScale, compact, baseCompact = 8f, baseLarge = 11f),
-          fontWeight = FontWeight.SemiBold,
-          letterSpacing = 0.8.sp,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.weight(1f, fill = false),
-        )
-        if (!compact && topEndBadges.isNotEmpty()) {
-          Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            topEndBadges.forEach { A2uiBadgeChip(it) }
-          }
-        }
-      }
-
-      Column(verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)) {
-        if (template.typography.showChip && !compact && kind != CardKind.BANK_ACCOUNT) {
-          Surface(
-            shape = RoundedCornerShape(4.dp),
-            color = Color(0xFFD8B86A).copy(alpha = 0.88f),
-            modifier = Modifier.width(34.dp).height(24.dp),
-          ) {}
-        }
-        Text(
-          name,
-          color = A2uiInk,
-          fontSize = scaleFont(template.typography.nameScale, compact, baseCompact = 11f, baseLarge = 17f),
-          fontWeight = FontWeight.Bold,
-          maxLines = if (portrait) 2 else 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-        if (!compact && template.typography.showLast4 && !last4.isNullOrBlank()) {
-          Text(
-            "•••• $last4",
-            color = A2uiInk.copy(alpha = 0.82f),
-            fontSize = 12.sp,
-            letterSpacing = 1.2.sp,
-          )
-        }
-      }
-
-      Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Bottom,
-      ) {
-        if (!compact && bottomStartBadges.isNotEmpty()) {
-          Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            bottomStartBadges.forEach { A2uiBadgeChip(it) }
-          }
-        } else {
-          Spacer(Modifier.width(1.dp))
-        }
-        Row(
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          if (!compact && bottomEndBadges.isNotEmpty()) {
-            bottomEndBadges.forEach { A2uiBadgeChip(it) }
-          }
-          Text(
-            network,
-            color = A2uiInk.copy(alpha = 0.92f),
-            fontSize = scaleFont(template.typography.networkScale, compact, baseCompact = 8f, baseLarge = 12f),
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-          )
-        }
-      }
-    }
-  }
-}
-
-private fun scaleFont(
-  scale: A2uiTypographyScale,
-  compact: Boolean,
-  baseCompact: Float,
-  baseLarge: Float,
-) =
-  (if (compact) baseCompact else baseLarge).let { base ->
-    when (scale) {
-      A2uiTypographyScale.COMPACT -> (base * 0.88f).sp
-      A2uiTypographyScale.STANDARD -> base.sp
-      A2uiTypographyScale.PROMINENT -> (base * 1.14f).sp
-    }
-  }
-
-@Composable
-private fun A2uiBadgeChip(badge: A2uiBadge) {
-  val bg =
-    when (badge.tone) {
-      A2uiTone.PRIMARY -> Color(0xFF5E5B7D).copy(alpha = 0.88f)
-      A2uiTone.SECONDARY -> Color(0xFF2B2A35).copy(alpha = 0.88f)
-      A2uiTone.TERTIARY -> Color(0xFFE0A100).copy(alpha = 0.92f)
-      A2uiTone.NEUTRAL -> Color(0xFF1B1B1F).copy(alpha = 0.72f)
-    }
-  val fg = if (badge.tone == A2uiTone.TERTIARY) Color(0xFF1B1B1F) else A2uiInk
-  Surface(shape = RoundedCornerShape(999.dp), color = bg) {
-    Text(
-      badge.label,
-      color = fg,
-      style = MaterialTheme.typography.labelSmall,
-      fontWeight = FontWeight.SemiBold,
-      maxLines = 1,
-      modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+    RenderA2uiNode(
+      node = template.root,
+      context = renderContext,
+      modifier = Modifier.fillMaxSize().padding(pad),
     )
   }
 }
 
-private val sampleA2uiFace =
-  A2uiCardFaceTemplate(
-    orientation = A2uiOrientation.LANDSCAPE,
-    gradientStops = listOf("#231942", "#5E5B7D", "#1B1B1F"),
-    gradientAngleDeg = 135f,
-    motif = CardMotif.PRISM,
-    badges = listOf(A2uiBadge(A2uiBadgeSlot.TOP_END, "UPI 5%", A2uiTone.TERTIARY)),
-    typography = A2uiTypographySlots(nameScale = A2uiTypographyScale.PROMINENT),
+private val sampleFaceRoot =
+  A2uiNode.ColumnNode(
+    align = A2uiAlign.SPACE_BETWEEN,
+    fillHeight = true,
+    children =
+      listOf(
+        A2uiNode.RowNode(
+          align = A2uiAlign.SPACE_BETWEEN,
+          children =
+            listOf(
+              A2uiNode.TextNode(
+                text = "{{card.issuer}}",
+                role = A2uiTextRole.OVERLINE,
+                tone = A2uiTone.ON_CARD_MUTED,
+                weight = A2uiFontWeight.SEMIBOLD,
+                uppercase = true,
+                maxLines = 1,
+                weightInRow = 1f,
+              ),
+              A2uiNode.BadgeNode("Up to 10%", tone = A2uiTone.TERTIARY, hideCompact = true),
+            ),
+        ),
+        A2uiNode.ColumnNode(
+          spacingDp = 6,
+          children =
+            listOf(
+              A2uiNode.EmvChipNode(hideCompact = true),
+              A2uiNode.TextNode(
+                text = "{{card.name}}",
+                role = A2uiTextRole.TITLE,
+                tone = A2uiTone.ON_CARD,
+                weight = A2uiFontWeight.BOLD,
+                maxLines = 1,
+              ),
+              A2uiNode.TextNode(
+                text = "{{card.last4}}",
+                role = A2uiTextRole.CAPTION,
+                tone = A2uiTone.ON_CARD_MUTED,
+                maxLines = 1,
+              ),
+            ),
+        ),
+        A2uiNode.RowNode(
+          align = A2uiAlign.END,
+          children =
+            listOf(
+              A2uiNode.TextNode(
+                text = "{{card.network}}",
+                role = A2uiTextRole.CAPTION,
+                tone = A2uiTone.ON_CARD,
+                weight = A2uiFontWeight.BOLD,
+                maxLines = 1,
+              )
+            ),
+        ),
+      ),
   )
 
 @Preview(showBackground = true)
@@ -299,10 +226,16 @@ private fun A2uiCardFaceLightPreview() {
   PreviewHost(dark = false) {
     Box(Modifier.padding(16.dp).width(320.dp)) {
       A2uiCardFaceContent(
-        name = "Tata Neu Infinity RuPay",
+        name = "Swiggy BLCK HDFC Bank",
         issuer = "HDFC Bank",
-        network = "RuPay",
-        template = sampleA2uiFace,
+        network = "Mastercard",
+        template =
+          A2uiCardFaceTemplate(
+            orientation = A2uiOrientation.LANDSCAPE,
+            gradientStops = listOf("#0B0B0D", "#18181D"),
+            motif = CardMotif.METAL,
+            root = sampleFaceRoot,
+          ),
         size = CardArtSize.L,
         last4 = "4821",
       )
@@ -316,15 +249,15 @@ private fun A2uiCardFaceDarkPreview() {
   PreviewHost(dark = true) {
     Box(Modifier.padding(16.dp).width(196.dp)) {
       A2uiCardFaceContent(
-        name = "HSBC Live+ RuPay",
+        name = "HSBC Live+",
         issuer = "HSBC",
-        network = "RuPay",
+        network = "Visa",
         template =
-          sampleA2uiFace.copy(
+          A2uiCardFaceTemplate(
             orientation = A2uiOrientation.PORTRAIT,
             gradientStops = listOf("#1B1B1F", "#7A2034"),
             motif = CardMotif.SPLIT,
-            badges = listOf(A2uiBadge(A2uiBadgeSlot.TOP_END, "Portrait", A2uiTone.PRIMARY)),
+            root = sampleFaceRoot,
           ),
         size = CardArtSize.L,
       )

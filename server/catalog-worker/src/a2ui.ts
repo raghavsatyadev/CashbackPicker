@@ -1,19 +1,21 @@
-// Bounded A2UI schema validation and deterministic template generation for the catalogue Worker.
-// Mirrors composeApp/.../a2ui/A2uiSchema.kt: only whitelisted Compose primitives are allowed,
-// never arbitrary code, URLs, or scripts.
+// Bounded A2UI v2 dynamic node-tree schema validation and deterministic generator for the Worker.
+// Mirrors composeApp/.../a2ui/A2uiSchema.kt: strictly whitelisted Compose UI primitives only,
+// bounded depth (<=6) and node count (<=64), zero arbitrary code, URLs, or scripts.
 
+const A2UI_VERSION = 2;
+const MAX_DEPTH = 6;
+const MAX_NODES = 64;
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
-const HOST_ONLY = /^[a-zA-Z0-9.-]{1,120}$/;
 const FORBIDDEN = ["http://", "https://", "javascript:", "data:", "<script", "</script"];
 const ORIENTATIONS = new Set(["AUTO", "LANDSCAPE", "PORTRAIT"]);
 const MOTIFS = new Set(["CLASSIC", "PRISM", "METAL", "SPLIT"]);
-const BADGE_SLOTS = new Set(["TOP_END", "BOTTOM_START", "BOTTOM_END"]);
-const TONES = new Set(["PRIMARY", "SECONDARY", "TERTIARY", "NEUTRAL"]);
-const SCALES = new Set(["COMPACT", "STANDARD", "PROMINENT"]);
+const TONES = new Set(["PRIMARY", "SECONDARY", "TERTIARY", "NEUTRAL", "ON_CARD", "ON_CARD_MUTED", "ON_LIGHT_CARD", "ON_LIGHT_CARD_MUTED"]);
+const ALIGNS = new Set(["START", "CENTER", "END", "SPACE_BETWEEN"]);
+const ROLES = new Set(["OVERLINE", "CAPTION", "BODY", "TITLE", "HEADLINE"]);
+const WEIGHTS = new Set(["NORMAL", "MEDIUM", "SEMIBOLD", "BOLD"]);
 
 function isSafeText(v: unknown, maxLen: number): v is string {
-  if (typeof v !== "string") return false;
-  if (v.trim().length === 0 || v.length > maxLen) return false;
+  if (typeof v !== "string" || v.length > maxLen) return false;
   for (let i = 0; i < v.length; i++) {
     const code = v.charCodeAt(i);
     if (code < 0x20 && code !== 0x0a) return false;
@@ -22,120 +24,87 @@ function isSafeText(v: unknown, maxLen: number): v is string {
   return !FORBIDDEN.some((tok) => lower.includes(tok));
 }
 
-function checkFace(face: unknown, id: string): void {
-  if (typeof face !== "object" || face === null || Array.isArray(face)) throw new Error(`a2ui face ${id}`);
-  const f = face as Record<string, unknown>;
-  if (f.schemaVersion !== 1) throw new Error(`a2ui face ${id} schemaVersion`);
-  if (f.orientation !== undefined && !ORIENTATIONS.has(String(f.orientation))) throw new Error(`a2ui face ${id} orientation`);
-  if (!Array.isArray(f.gradientStops) || f.gradientStops.length < 2 || f.gradientStops.length > 4) {
-    throw new Error(`a2ui face ${id} gradientStops`);
-  }
-  if (!f.gradientStops.every((c) => typeof c === "string" && HEX_COLOR.test(c))) {
-    throw new Error(`a2ui face ${id} gradientStops hex`);
-  }
-  if (f.gradientAngleDeg !== undefined && !(typeof f.gradientAngleDeg === "number" && Number.isFinite(f.gradientAngleDeg) && f.gradientAngleDeg >= 0 && f.gradientAngleDeg <= 360)) {
-    throw new Error(`a2ui face ${id} gradientAngleDeg`);
-  }
-  if (f.motif !== undefined && !MOTIFS.has(String(f.motif))) throw new Error(`a2ui face ${id} motif`);
-  if (f.badges !== undefined) {
-    if (!Array.isArray(f.badges) || f.badges.length > 3) throw new Error(`a2ui face ${id} badges`);
-    for (const b of f.badges as Record<string, unknown>[]) {
-      if (typeof b !== "object" || b === null) throw new Error(`a2ui face ${id} badge`);
-      if (b.slot !== undefined && !BADGE_SLOTS.has(String(b.slot))) throw new Error(`a2ui face ${id} badge slot`);
-      if (!isSafeText(b.label, 24)) throw new Error(`a2ui face ${id} badge label`);
-      if (b.tone !== undefined && !TONES.has(String(b.tone))) throw new Error(`a2ui face ${id} badge tone`);
-    }
-  }
-  if (f.typography !== undefined) {
-    if (typeof f.typography !== "object" || f.typography === null) throw new Error(`a2ui face ${id} typography`);
-    const t = f.typography as Record<string, unknown>;
-    for (const k of ["issuerScale", "nameScale", "networkScale"]) {
-      if (t[k] !== undefined && !SCALES.has(String(t[k]))) throw new Error(`a2ui face ${id} typography.${k}`);
-    }
-  }
-}
-
-function checkDetail(detail: unknown, id: string): void {
-  if (typeof detail !== "object" || detail === null || Array.isArray(detail)) throw new Error(`a2ui detail ${id}`);
-  const d = detail as Record<string, unknown>;
-  if (d.schemaVersion !== 1) throw new Error(`a2ui detail ${id} schemaVersion`);
-  if (!Array.isArray(d.sections) || d.sections.length === 0 || d.sections.length > 12) {
-    throw new Error(`a2ui detail ${id} sections`);
-  }
-  for (const s of d.sections as Record<string, unknown>[]) {
-    if (typeof s !== "object" || s === null) throw new Error(`a2ui detail ${id} section`);
-    switch (s.type) {
-      case "rate_callout":
-        if (!isSafeText(s.title, 80) || !isSafeText(s.rateText, 24)) throw new Error(`a2ui detail ${id} rate_callout`);
-        if (s.subtitle !== undefined && !isSafeText(s.subtitle, 160)) throw new Error(`a2ui detail ${id} rate_callout subtitle`);
-        if (s.tone !== undefined && !TONES.has(String(s.tone))) throw new Error(`a2ui detail ${id} rate_callout tone`);
+function checkNodeTree(root: unknown, id: string): void {
+  let count = 0;
+  function walk(node: unknown, depth: number): void {
+    if (depth > MAX_DEPTH) throw new Error(`a2ui ${id} depth`);
+    if (typeof node !== "object" || node === null || Array.isArray(node)) throw new Error(`a2ui ${id} node`);
+    count++;
+    if (count > MAX_NODES) throw new Error(`a2ui ${id} node count`);
+    const n = node as Record<string, unknown>;
+    switch (n.type) {
+      case "column":
+      case "row": {
+        if (n.align !== undefined && !ALIGNS.has(String(n.align))) throw new Error(`a2ui ${id} align`);
+        const children = (n.children ?? []) as unknown[];
+        if (!Array.isArray(children) || children.length > (n.type === "column" ? 24 : 12)) throw new Error(`a2ui ${id} children`);
+        children.forEach((c) => walk(c, depth + 1));
         break;
-      case "cap_progress":
-        if (!isSafeText(s.title, 80) || !isSafeText(s.capLabel, 48) || !isSafeText(s.periodLabel, 48)) {
-          throw new Error(`a2ui detail ${id} cap_progress`);
-        }
-        if (s.sharedHint !== undefined && !isSafeText(s.sharedHint, 140)) throw new Error(`a2ui detail ${id} cap_progress hint`);
+      }
+      case "card": {
+        if (n.tone !== undefined && !TONES.has(String(n.tone))) throw new Error(`a2ui ${id} card tone`);
+        const children = (n.children ?? []) as unknown[];
+        if (!Array.isArray(children) || children.length > 20) throw new Error(`a2ui ${id} card children`);
+        children.forEach((c) => walk(c, depth + 1));
         break;
-      case "tier_table":
-        if (!isSafeText(s.title, 80) || !Array.isArray(s.rows) || s.rows.length === 0 || s.rows.length > 8) {
-          throw new Error(`a2ui detail ${id} tier_table`);
-        }
-        for (const r of s.rows as Record<string, unknown>[]) {
-          if (!isSafeText(r?.thresholdLabel, 48) || !isSafeText(r?.rateLabel, 24)) throw new Error(`a2ui detail ${id} tier row`);
-        }
-        if (s.retroactiveNote !== undefined && !isSafeText(s.retroactiveNote, 160)) {
-          throw new Error(`a2ui detail ${id} tier_table note`);
+      }
+      case "text":
+        if (!isSafeText(n.text, 240)) throw new Error(`a2ui ${id} text`);
+        if (n.role !== undefined && !ROLES.has(String(n.role))) throw new Error(`a2ui ${id} text role`);
+        if (n.tone !== undefined && !TONES.has(String(n.tone))) throw new Error(`a2ui ${id} text tone`);
+        if (n.weight !== undefined && !WEIGHTS.has(String(n.weight))) throw new Error(`a2ui ${id} text weight`);
+        break;
+      case "badge":
+        if (!isSafeText(n.label, 32) || String(n.label).trim().length === 0) throw new Error(`a2ui ${id} badge`);
+        if (n.tone !== undefined && !TONES.has(String(n.tone))) throw new Error(`a2ui ${id} badge tone`);
+        break;
+      case "chip_flow":
+        if (!Array.isArray(n.chips) || n.chips.length === 0 || n.chips.length > 20 || !n.chips.every((c) => isSafeText(c, 48) && String(c).trim().length > 0)) {
+          throw new Error(`a2ui ${id} chip_flow`);
         }
         break;
-      case "excluded_mcc_chips":
-        if (!isSafeText(s.title, 80)) throw new Error(`a2ui detail ${id} excluded title`);
-        if (s.categories !== undefined && (!Array.isArray(s.categories) || s.categories.length > 16 || !s.categories.every((c) => isSafeText(c, 40)))) {
-          throw new Error(`a2ui detail ${id} excluded categories`);
-        }
-        if (s.mccCount !== undefined && !(typeof s.mccCount === "number" && Number.isInteger(s.mccCount) && s.mccCount >= 0 && s.mccCount <= 500)) {
-          throw new Error(`a2ui detail ${id} excluded mccCount`);
+      case "kv_row":
+        if (!isSafeText(n.label, 80) || !isSafeText(n.value, 48)) throw new Error(`a2ui ${id} kv_row`);
+        if (n.valueTone !== undefined && !TONES.has(String(n.valueTone))) throw new Error(`a2ui ${id} kv_row tone`);
+        break;
+      case "progress":
+        if (!isSafeText(n.label, 80) || !isSafeText(n.valueLabel, 48) || typeof n.progress !== "number" || n.progress < 0 || n.progress > 1) {
+          throw new Error(`a2ui ${id} progress`);
         }
         break;
-      case "terms_metadata":
-        if (s.sourceHost !== undefined && !(typeof s.sourceHost === "string" && HOST_ONLY.test(s.sourceHost))) {
-          throw new Error(`a2ui detail ${id} terms sourceHost`);
-        }
-        if (s.checkedOn !== undefined && !isSafeText(s.checkedOn, 24)) throw new Error(`a2ui detail ${id} terms checkedOn`);
-        if (s.disclaimer !== undefined && !isSafeText(s.disclaimer, 240)) throw new Error(`a2ui detail ${id} terms disclaimer`);
+      case "emv_chip":
+      case "divider":
+      case "spacer":
         break;
       default:
-        throw new Error(`a2ui detail ${id} unknown section type`);
+        throw new Error(`a2ui ${id} unknown node type ${String(n.type)}`);
     }
   }
+  walk(root, 0);
 }
 
 export function validateA2uiBundle(a2ui: unknown): void {
   if (a2ui === undefined) return;
   if (typeof a2ui !== "object" || a2ui === null || Array.isArray(a2ui)) throw new Error("a2ui");
   const bundle = a2ui as Record<string, unknown>;
-  if (bundle.schemaVersion !== 1) throw new Error("a2ui.schemaVersion");
+  if (bundle.schemaVersion !== A2UI_VERSION) throw new Error("a2ui.schemaVersion");
   if (bundle.cardFaces !== undefined) {
-    if (typeof bundle.cardFaces !== "object" || bundle.cardFaces === null || Array.isArray(bundle.cardFaces)) {
-      throw new Error("a2ui.cardFaces");
-    }
-    for (const [id, face] of Object.entries(bundle.cardFaces as Record<string, unknown>)) {
-      checkFace(face, id);
+    for (const [id, raw] of Object.entries(bundle.cardFaces as Record<string, Record<string, unknown>>)) {
+      if (raw.schemaVersion !== A2UI_VERSION) throw new Error(`a2ui face ${id} schemaVersion`);
+      if (raw.orientation !== undefined && !ORIENTATIONS.has(String(raw.orientation))) throw new Error(`a2ui face ${id} orientation`);
+      if (!Array.isArray(raw.gradientStops) || raw.gradientStops.length < 2 || raw.gradientStops.length > 4 || !raw.gradientStops.every((c) => typeof c === "string" && HEX_COLOR.test(c))) {
+        throw new Error(`a2ui face ${id} gradientStops`);
+      }
+      if (raw.motif !== undefined && !MOTIFS.has(String(raw.motif))) throw new Error(`a2ui face ${id} motif`);
+      checkNodeTree(raw.root, `face:${id}`);
     }
   }
   if (bundle.cardDetails !== undefined) {
-    if (typeof bundle.cardDetails !== "object" || bundle.cardDetails === null || Array.isArray(bundle.cardDetails)) {
-      throw new Error("a2ui.cardDetails");
-    }
-    for (const [id, detail] of Object.entries(bundle.cardDetails as Record<string, unknown>)) {
-      checkDetail(detail, id);
+    for (const [id, raw] of Object.entries(bundle.cardDetails as Record<string, Record<string, unknown>>)) {
+      if (raw.schemaVersion !== A2UI_VERSION) throw new Error(`a2ui detail ${id} schemaVersion`);
+      checkNodeTree(raw.root, `detail:${id}`);
     }
   }
-}
-
-function hostFromUrl(url: unknown): string | undefined {
-  if (typeof url !== "string") return undefined;
-  const host = url.replace(/^https?:\/\//i, "").split("/")[0]?.replace(/^www\./i, "");
-  return host && HOST_ONLY.test(host) ? host : undefined;
 }
 
 function periodText(capPeriod: unknown): string {
@@ -151,7 +120,83 @@ function periodText(capPeriod: unknown): string {
   }
 }
 
-/** Builds deterministic A2UI face & detail templates for featured catalogue cards when absent. */
+function buildDefaultFaceNode(maxRate: number, showChip: boolean, lightCard: boolean): Record<string, unknown> {
+  const ink = lightCard ? "ON_LIGHT_CARD" : "ON_CARD";
+  const muted = lightCard ? "ON_LIGHT_CARD_MUTED" : "ON_CARD_MUTED";
+  return {
+    type: "column",
+    align: "SPACE_BETWEEN",
+    fillHeight: true,
+    children: [
+      {
+        type: "row",
+        align: "SPACE_BETWEEN",
+        children: [
+          { type: "text", text: "{{card.issuer}}", role: "OVERLINE", tone: muted, weight: "SEMIBOLD", uppercase: true, maxLines: 1, weightInRow: 1 },
+          ...(maxRate > 0 ? [{ type: "badge", label: `Up to ${maxRate}%`, tone: lightCard ? "ON_LIGHT_CARD" : "TERTIARY", hideCompact: true }] : []),
+        ],
+      },
+      {
+        type: "column",
+        spacingDp: 6,
+        children: [
+          ...(showChip ? [{ type: "emv_chip", hideCompact: true }] : []),
+          { type: "text", text: "{{card.name}}", role: "TITLE", tone: ink, weight: "BOLD", maxLines: 2 },
+          { type: "text", text: "{{card.last4}}", role: "CAPTION", tone: muted, maxLines: 1 },
+        ],
+      },
+      {
+        type: "row",
+        align: "END",
+        children: [{ type: "text", text: "{{card.network}}", role: "CAPTION", tone: ink, weight: "BOLD", maxLines: 1 }],
+      },
+    ],
+  };
+}
+
+function buildKiwiNeonFace(): Record<string, unknown> {
+  return {
+    schemaVersion: A2UI_VERSION,
+    orientation: "LANDSCAPE",
+    overrideBundledArt: true,
+    gradientStops: ["#76EE00", "#9DFF1A", "#68DF00"],
+    gradientAngleDeg: 125,
+    motif: "PRISM",
+    root: {
+      type: "column",
+      align: "SPACE_BETWEEN",
+      fillHeight: true,
+      children: [
+        {
+          type: "row",
+          align: "SPACE_BETWEEN",
+          children: [
+            { type: "text", text: "YES BANK", role: "OVERLINE", tone: "ON_LIGHT_CARD", weight: "BOLD", uppercase: true, maxLines: 1, weightInRow: 1 },
+            { type: "text", text: "{{card.network}}", role: "TITLE", tone: "ON_LIGHT_CARD", weight: "BOLD", maxLines: 1 },
+          ],
+        },
+        {
+          type: "column",
+          spacingDp: 8,
+          children: [
+            { type: "text", text: "{{card.last4}}", role: "BODY", tone: "ON_LIGHT_CARD", weight: "SEMIBOLD", tabular: true, maxLines: 1 },
+            { type: "emv_chip", hideCompact: true },
+          ],
+        },
+        {
+          type: "row",
+          align: "SPACE_BETWEEN",
+          children: [
+            { type: "text", text: "{{card.name}}", role: "CAPTION", tone: "ON_LIGHT_CARD_MUTED", weight: "SEMIBOLD", maxLines: 1, weightInRow: 1 },
+            { type: "badge", label: "Neon 5%", tone: "ON_LIGHT_CARD", hideCompact: true },
+          ],
+        },
+      ],
+    },
+  };
+}
+
+/** Builds dynamic A2UI v2 node trees for card faces and detail layouts when absent. */
 export function attachDefaultA2ui(catalog: Record<string, unknown>): Record<string, unknown> {
   if (catalog.a2ui !== undefined) return catalog;
   const cards = (catalog.cards ?? []) as Record<string, unknown>[];
@@ -162,91 +207,111 @@ export function attachDefaultA2ui(catalog: Record<string, unknown>): Record<stri
     const id = String(card.id ?? "");
     if (!id) continue;
     const baseHex = typeof card.artColor === "string" && HEX_COLOR.test(card.artColor) ? card.artColor : "#1B1B1F";
-    const accentHex = typeof card.artAccentColor === "string" && HEX_COLOR.test(card.artAccentColor) ? card.artAccentColor : "#5E5B7D";
+    const accentHex = typeof card.artAccentColor === "string" && HEX_COLOR.test(card.artAccentColor) ? card.artAccentColor : "#2A2A35";
     const rules = (card.upiRules ?? []) as Record<string, unknown>[];
     const maxRate = rules.reduce((best, r) => Math.max(best, Number(r.ratePercent ?? 0)), 0);
 
-    if (typeof card.artColor === "string" && HEX_COLOR.test(card.artColor)) {
+    if (id === "kiwi_yes_rupay_neon") {
+      cardFaces[id] = buildKiwiNeonFace();
+    } else if (typeof card.artColor === "string" && HEX_COLOR.test(card.artColor)) {
       cardFaces[id] = {
-        schemaVersion: 1,
+        schemaVersion: A2UI_VERSION,
         orientation: card.portrait === true ? "PORTRAIT" : "LANDSCAPE",
-        gradientStops: [baseHex, accentHex, "#1B1B1F"],
+        overrideBundledArt: false,
+        gradientStops: [baseHex, accentHex, baseHex],
         gradientAngleDeg: card.portrait === true ? 160 : 135,
         motif: typeof card.artMotif === "string" && MOTIFS.has(card.artMotif) ? card.artMotif : "CLASSIC",
-        badges:
-          maxRate > 0
-            ? [{ slot: "TOP_END", label: `Up to ${maxRate}%`, tone: "TERTIARY" }]
-            : [],
-        typography: {
-          issuerScale: "STANDARD",
-          nameScale: "STANDARD",
-          networkScale: "STANDARD",
-          showChip: card.kind !== "BANK_ACCOUNT",
-          showLast4: true,
-        },
+        root: buildDefaultFaceNode(maxRate, card.kind !== "BANK_ACCOUNT", false),
       };
     }
 
-    const sections: Record<string, unknown>[] = [];
+    const detailChildren: Record<string, unknown>[] = [];
     if (rules.length > 0) {
       const topRule = rules[0];
-      sections.push({
-        type: "rate_callout",
-        title: "Headline Reward Rate",
-        rateText: `${topRule.ratePercent}%`,
-        subtitle: typeof topRule.note === "string" && isSafeText(topRule.note, 150) ? topRule.note : undefined,
+      detailChildren.push({
+        type: "card",
         tone: "TERTIARY",
+        children: [
+          {
+            type: "row",
+            align: "SPACE_BETWEEN",
+            children: [
+              { type: "text", text: "Headline Reward Rate", role: "TITLE", weight: "SEMIBOLD", weightInRow: 1 },
+              { type: "text", text: `${topRule.ratePercent}%`, role: "HEADLINE", weight: "BOLD", tabular: true },
+            ],
+          },
+          ...(typeof topRule.note === "string" && isSafeText(topRule.note, 200)
+            ? [{ type: "text", text: topRule.note, role: "CAPTION", maxLines: 4 }]
+            : []),
+        ],
       });
-      if (typeof topRule.monthlyCap === "number" && topRule.monthlyCap > 0) {
-        sections.push({
-          type: "cap_progress",
-          title: "Reward Cap",
-          capLabel: `Rs ${Math.round(topRule.monthlyCap)}`,
-          periodLabel: periodText(card.capPeriod),
-          sharedHint: typeof topRule.capGroup === "string" ? "Shared across linked card rules" : undefined,
+
+      const capRows: Record<string, unknown>[] = [];
+      for (const r of rules.slice(0, 4)) {
+        if (typeof r.monthlyCap === "number" && r.monthlyCap > 0) {
+          capRows.push({
+            type: "kv_row",
+            label: `${r.ratePercent}% tier cap (${periodText(card.capPeriod)})`,
+            value: `₹${Math.round(r.monthlyCap)}`,
+            valueTone: "PRIMARY",
+          });
+        }
+      }
+      if (capRows.length > 0) {
+        detailChildren.push({
+          type: "card",
+          tone: "NEUTRAL",
+          children: [
+            { type: "text", text: "Reward Caps", role: "TITLE", weight: "SEMIBOLD" },
+            ...capRows,
+          ],
         });
       }
+
       const tiers = (topRule.tiers ?? []) as Record<string, unknown>[];
-      if (tiers.length > 0 && tiers.length <= 8) {
-        sections.push({
-          type: "tier_table",
-          title: "Spend Tiers",
-          rows: tiers.map((t) => ({
-            thresholdLabel: `From Rs ${Math.round(Number(t.fromSpend ?? 0))}`,
-            rateLabel: `${t.ratePercent}%`,
-          })),
-          retroactiveNote: topRule.tiersRetroactive === true ? "Higher tier applies retroactively for the card year." : undefined,
+      if (tiers.length > 0 && tiers.length <= 6) {
+        detailChildren.push({
+          type: "card",
+          tone: "NEUTRAL",
+          children: [
+            { type: "text", text: "Annual Spend Tiers", role: "TITLE", weight: "SEMIBOLD" },
+            ...tiers.map((t) => ({
+              type: "kv_row",
+              label: `From ₹${Math.round(Number(t.fromSpend ?? 0))}`,
+              value: `${t.ratePercent}%`,
+              valueTone: "TERTIARY",
+            })),
+          ],
         });
       }
     }
+
     const excluded = ((card.excluded ?? []) as string[]).filter((c) => isSafeText(c, 40)).slice(0, 12);
     const excludedMccs = (card.excludedMccs ?? []) as string[];
     if (excluded.length > 0 || excludedMccs.length > 0) {
-      sections.push({
-        type: "excluded_mcc_chips",
-        title: "Excluded Categories & MCCs",
-        categories: excluded,
-        mccCount: Math.min(excludedMccs.length, 500),
+      const chips = [...excluded, ...(excludedMccs.length > 0 ? [`${excludedMccs.length} excluded MCCs`] : [])];
+      detailChildren.push({
+        type: "column",
+        spacingDp: 8,
+        children: [
+          { type: "text", text: "Excluded Categories & MCCs", role: "TITLE", weight: "SEMIBOLD" },
+          { type: "chip_flow", chips },
+        ],
       });
     }
-    const src = (card.source ?? (rules[0]?.source as Record<string, unknown> | undefined)) as Record<string, unknown> | undefined;
-    sections.push({
-      type: "terms_metadata",
-      sourceHost: hostFromUrl(src?.url),
-      checkedOn: typeof src?.checkedOn === "string" && isSafeText(src.checkedOn, 24) ? src.checkedOn : undefined,
-      verified: src?.verified === true,
-      disclaimer: "Verify issuer MITC before large spends.",
-    });
 
-    if (sections.length > 0) {
-      cardDetails[id] = { schemaVersion: 1, sections };
+    if (detailChildren.length > 0) {
+      cardDetails[id] = {
+        schemaVersion: A2UI_VERSION,
+        root: { type: "column", spacingDp: 12, children: detailChildren },
+      };
     }
   }
 
   return {
     ...catalog,
     a2ui: {
-      schemaVersion: 1,
+      schemaVersion: A2UI_VERSION,
       cardFaces,
       cardDetails,
     },
