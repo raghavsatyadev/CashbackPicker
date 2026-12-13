@@ -6,6 +6,7 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
+import io.github.raghavsatyadev.cashbackpicker.track.TxnParser
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -214,6 +215,21 @@ class PaymentLog(settings: Settings) {
   private val slot =
     JsonSlot(settings, "payments.v1", ListSerializer(LoggedPayment.serializer()), emptyList())
   val payments: StateFlow<List<LoggedPayment>> = slot.flow
+
+  init {
+    scrubInvalidPayees()
+  }
+
+  /** Clears helpline/phone-number payees persisted by older parser versions. */
+  private fun scrubInvalidPayees() {
+    val current = slot.flow.value
+    if (current.none { it.payeeName != null && !TxnParser.isValidMerchant(it.payeeName) }) return
+    slot.update { list ->
+      list.map { p ->
+        if (p.payeeName != null && !TxnParser.isValidMerchant(p.payeeName)) p.copy(payeeName = null) else p
+      }
+    }
+  }
 
   fun add(payment: LoggedPayment) = slot.update { (listOf(payment) + it).take(MAX_KEPT) }
 
