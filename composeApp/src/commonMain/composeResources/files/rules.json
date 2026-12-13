@@ -5191,7 +5191,7 @@
       "name": "Axis Bank Cashback credit card",
       "issuer": "Axis Bank",
       "network": "Visa / Mastercard",
-      "artColor": "#131217",
+      "artColor": "#141216",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 1000,
       "milestones": [
@@ -5263,7 +5263,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#8E1749",
+      "artAccentColor": "#B0175C",
       "artMotif": "PRISM"
     },
     {
@@ -6166,7 +6166,7 @@
       "name": "American Express Platinum Reserve credit card",
       "issuer": "American Express",
       "network": "Amex",
-      "artColor": "#282D38",
+      "artColor": "#3A3E44",
       "capPeriod": "MONTH",
       "annualFee": 10000,
       "pointValueRupees": 0.4,
@@ -6207,7 +6207,8 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#475063"
+      "artAccentColor": "#C6CCD4",
+      "artMotif": "METAL"
     },
     {
       "id": "amex_platinum_charge",
@@ -7158,7 +7159,7 @@
       "name": "IndiGo Kotak XL credit card",
       "issuer": "Kotak Mahindra Bank",
       "network": "Mastercard / RuPay",
-      "artColor": "#141E3B",
+      "artColor": "#4A4D54",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 3000,
       "pointValueRupees": 0.5,
@@ -7242,8 +7243,8 @@
       },
       "portrait": true,
       "provider": "IndiGo",
-      "artAccentColor": "#3E4F73",
-      "artMotif": "PRISM"
+      "artAccentColor": "#E8ECF2",
+      "artMotif": "METAL"
     },
     {
       "id": "kotak_white",
@@ -7959,7 +7960,7 @@
       "name": "AU LIT credit card",
       "issuer": "AU Small Finance Bank",
       "network": "Visa / RuPay",
-      "artColor": "#1B1724",
+      "artColor": "#F6F6F8",
       "capPeriod": "MONTH",
       "pointValueRupees": 0.25,
       "pointProgramme": "AU Rewardz Points",
@@ -7995,8 +7996,8 @@
         "verified": false
       },
       "portrait": true,
-      "artAccentColor": "#7C288C",
-      "artMotif": "PRISM"
+      "artAccentColor": "#E84E24",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "au_spont_rupay",
@@ -8938,7 +8939,7 @@
       "name": "Standard Chartered EaseMyTrip credit card",
       "issuer": "Standard Chartered",
       "network": "Visa",
-      "artColor": "#1A3F78",
+      "artColor": "#0A7AC2",
       "capPeriod": "MONTH",
       "annualFee": 350,
       "pointValueRupees": 0.25,
@@ -8998,8 +8999,8 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#A34E14",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#29B6C4",
+      "artMotif": "PRISM"
     },
     {
       "id": "sc_platinum_rewards",
@@ -9987,7 +9988,7 @@
       "name": "Federal Bank Signet credit card",
       "issuer": "Federal Bank",
       "network": "Visa / Mastercard / RuPay",
-      "artColor": "#181A22",
+      "artColor": "#121418",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.25,
       "pointProgramme": "Federal Reward Points",
@@ -10041,8 +10042,8 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#1E4282",
-      "artMotif": "PRISM"
+      "artAccentColor": "#9EA5B0",
+      "artMotif": "METAL"
     },
     {
       "id": "federal_imperio",
@@ -10764,9 +10765,9 @@
       "issuer": "HDFC Bank",
       "network": "Visa / RuPay",
       "kind": "DEBIT",
-      "artColor": "#18244D",
-      "artAccentColor": "#A82258",
-      "artMotif": "SPLIT",
+      "artColor": "#1C2B6B",
+      "artAccentColor": "#E22D54",
+      "artMotif": "PRISM",
       "capPeriod": "MONTH",
       "annualFee": 500,
       "excluded": [
@@ -11414,8 +11415,8 @@
       "issuer": "Axis Bank",
       "network": "RuPay / Visa / Mastercard",
       "kind": "DEBIT",
-      "artColor": "#2C2F3A",
-      "artAccentColor": "#961A45",
+      "artColor": "#EAECEF",
+      "artAccentColor": "#97144D",
       "capPeriod": "MONTH",
       "annualFee": 300,
       "pointValueRupees": 0.2,
@@ -11447,7 +11448,8 @@
         "url": "https://www.axisbank.com/retail/cards/debit-cards",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "artMotif": "CLASSIC"
     },
     {
       "id": "sbi_classic_global_debit",
@@ -12030,9 +12032,9 @@
       "network": "Visa",
       "kind": "DEBIT",
       "provider": "Niyo",
-      "artColor": "#172A54",
-      "artAccentColor": "#2B4C8C",
-      "artMotif": "PRISM",
+      "artColor": "#1689D4",
+      "artAccentColor": "#E5C9A8",
+      "artMotif": "SPLIT",
       "capPeriod": "MONTH",
       "annualFee": null,
       "excluded": [
@@ -12047,7 +12049,8 @@
         "url": "https://goniyo.com/zero-forex-markup-card/",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true
     },
     {
       "id": "airtel_payments_bank_debit",
