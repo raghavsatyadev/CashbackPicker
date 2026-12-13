@@ -1,6 +1,6 @@
 {
-  "version": 16,
-  "updatedOn": "2026-12-12",
+  "version": 17,
+  "updatedOn": "2026-12-13",
   "cards": [
     {
       "id": "kiwi_yes_rupay",
@@ -1557,17 +1557,17 @@
     },
     {
       "id": "swiggy_hdfc",
-      "name": "Swiggy HDFC Bank credit card",
+      "name": "Swiggy Ornge HDFC Bank credit card",
       "issuer": "HDFC Bank",
-      "network": "Mastercard / Visa",
-      "artColor": "#E8642C",
+      "network": "Mastercard",
+      "artColor": "#FC8019",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 500,
       "milestones": [
         {
-          "spend": 200000,
+          "spend": 150000,
           "kind": "FEE_WAIVER",
-          "note": "Annual fee waived at ₹2 lakh spend in the card year."
+          "note": "₹500 renewal fee waived at ₹1.5 lakh annual spend; includes 12-month Swiggy One membership on activation."
         }
       ],
       "excluded": [
@@ -1583,7 +1583,7 @@
       ],
       "upiRules": [
         {
-          "ratePercent": 10,
+          "ratePercent": 5,
           "modes": [
             "CARD_ONLINE"
           ],
@@ -1592,11 +1592,11 @@
             "GROCERY"
           ],
           "monthlyCap": 1500,
-          "note": "10% statement cashback on the Swiggy app (Food Delivery, Instamart, Dineout and Genie), up to ₹1,500 per billing cycle.",
+          "note": "5% statement cashback on the Swiggy app (Food Delivery, Instamart and Dineout), up to ₹1,500 per billing cycle.",
           "source": {
             "url": "https://www.hdfc.bank.in/credit-cards/swiggy-hdfc-bank-credit-card",
-            "checkedOn": "2026-12-12",
-            "verified": false
+            "checkedOn": "2026-12-13",
+            "verified": true
           }
         },
         {
@@ -1614,8 +1614,8 @@
           "note": "5% statement cashback across eligible online shopping, electronics, pharmacy, entertainment and cab MCCs (Amazon, Flipkart, Myntra, Nykaa, Ola, Uber, BookMyShow, IKEA, etc.; excludes flights, hotels and grocery 5411), up to ₹1,500 per billing cycle.",
           "source": {
             "url": "https://www.hdfc.bank.in/credit-cards/swiggy-hdfc-bank-credit-card",
-            "checkedOn": "2026-12-12",
-            "verified": false
+            "checkedOn": "2026-12-13",
+            "verified": true
           }
         },
         {
@@ -1628,32 +1628,32 @@
           "note": "1% statement cashback on offline POS and other eligible spends, up to ₹500 per billing cycle.",
           "source": {
             "url": "https://www.hdfc.bank.in/credit-cards/swiggy-hdfc-bank-credit-card",
-            "checkedOn": "2026-12-12",
-            "verified": false
+            "checkedOn": "2026-12-13",
+            "verified": true
           }
         }
       ],
       "source": {
         "url": "https://www.hdfc.bank.in/credit-cards/swiggy-hdfc-bank-credit-card",
-        "checkedOn": "2026-12-12",
-        "verified": false
+        "checkedOn": "2026-12-13",
+        "verified": true
       },
       "provider": "Swiggy",
       "group": "swiggy_hdfc",
-      "variant": "Standard",
-      "artAccentColor": "#3F3FA0",
+      "variant": "Ornge",
+      "artAccentColor": "#D94F1A",
       "artMotif": "PRISM"
     },
     {
       "id": "swiggy_hdfc_blck",
       "name": "Swiggy BLCK HDFC Bank credit card",
       "issuer": "HDFC Bank",
-      "network": "Mastercard / Visa",
+      "network": "Mastercard",
       "provider": "Swiggy",
       "group": "swiggy_hdfc",
       "variant": "BLCK",
-      "artColor": "#141418",
-      "artAccentColor": "#2A2A30",
+      "artColor": "#111114",
+      "artAccentColor": "#E0A100",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 1000,
       "milestones": [
@@ -1688,7 +1688,7 @@
           "note": "10% cashback on Swiggy food delivery, Instamart, Dineout and Genie orders (min ₹249), capped at ₹1,500 per statement cycle.",
           "source": {
             "url": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
-            "checkedOn": "2026-12-12",
+            "checkedOn": "2026-12-13",
             "verified": true
           }
         },
@@ -1708,7 +1708,7 @@
           "note": "5% cashback on eligible online shopping MCCs across apparel, electronics, department stores and entertainment (min ₹100), capped at ₹1,500 per statement cycle.",
           "source": {
             "url": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
-            "checkedOn": "2026-12-12",
+            "checkedOn": "2026-12-13",
             "verified": true
           }
         },
@@ -1718,18 +1718,18 @@
             "CARD_POS",
             "CARD_ONLINE"
           ],
-          "monthlyCap": 1000,
-          "note": "1% cashback on other eligible offline POS and online spends, capped at ₹1,000 per statement cycle.",
+          "monthlyCap": 500,
+          "note": "1% cashback on other eligible offline POS and online spends, capped at ₹500 per statement cycle.",
           "source": {
             "url": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
-            "checkedOn": "2026-12-12",
+            "checkedOn": "2026-12-13",
             "verified": true
           }
         }
       ],
       "source": {
         "url": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
-        "checkedOn": "2026-12-12",
+        "checkedOn": "2026-12-13",
         "verified": true
       },
       "artMotif": "METAL"
