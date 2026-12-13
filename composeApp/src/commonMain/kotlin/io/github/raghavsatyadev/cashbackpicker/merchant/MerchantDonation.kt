@@ -82,8 +82,11 @@ object MerchantDonation {
       .take(MAX_ROWS)
   }
 
-  private fun isPerson(p: LoggedPayment, wallet: Wallet) =
-    p.mcc == "0000" || wallet.payeeOverrides[CategoryMemory.key(p.payeeVpa)] == PayeeKind.PERSON
+  private fun isPerson(p: LoggedPayment, wallet: Wallet): Boolean {
+    if (p.mcc == "0000") return true
+    val k = CategoryMemory.key(p.payeeVpa)
+    return k.isNotEmpty() && wallet.payeeOverrides[k] == PayeeKind.PERSON
+  }
 
   private fun sighting(p: LoggedPayment, wallet: Wallet, catalog: Catalog): Sighting? {
     // "Paid elsewhere" names are the user's free-text note, not a shop board.
