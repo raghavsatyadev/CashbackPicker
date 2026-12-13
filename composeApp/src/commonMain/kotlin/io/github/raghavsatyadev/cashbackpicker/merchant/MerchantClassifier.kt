@@ -27,12 +27,17 @@ object MerchantClassifier {
   private const val MIN_VPA_BRAND = 4
   /** Shop words this long may also end a run-together handle ("sharmamedical"). */
   private const val MIN_VPA_SUFFIX = 5
+  /** Brands that are also given names: matched only when they are the whole payee name, never a handle. */
+  private val GIVEN_NAMES = setOf("tanishq", "ratnadeep")
 
   private class Phrase(val tokens: List<String>, val entry: MerchantEntry) {
     val compact = tokens.joinToString("")
 
+    val isGivenName = compact in GIVEN_NAMES
+
     fun matches(words: List<String>, joined: String): Boolean =
-      words.windowed(tokens.size).any { it == tokens } || (compact.length >= MIN_COMPACT && compact in joined)
+      if (isGivenName) words == tokens
+      else words.windowed(tokens.size).any { it == tokens } || (compact.length >= MIN_COMPACT && compact in joined)
   }
 
   private class Dictionary(entries: List<MerchantEntry>) {
@@ -81,7 +86,7 @@ object MerchantClassifier {
     val local = MerchantText.vpaLocalTokens(vpa)
     val localJoined = local.joinToString("")
     dict.phrases
-      .firstOrNull { it.compact.length >= MIN_VPA_BRAND && it.matches(local, localJoined) }
+      .firstOrNull { it.compact.length >= MIN_VPA_BRAND && !it.isGivenName && it.matches(local, localJoined) }
       ?.let { return it.entry.match(Confidence.LIKELY) }
 
     val category = ShopWords.of(words) ?: ShopWords.of(local) ?: ShopWords.suffixOf(local, MIN_VPA_SUFFIX)
