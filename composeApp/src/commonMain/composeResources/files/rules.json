@@ -5686,7 +5686,7 @@
       "name": "Axis Bank My Zone credit card",
       "issuer": "Axis Bank",
       "network": "Visa / Mastercard / RuPay",
-      "artColor": "#141218",
+      "artColor": "#111114",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 500,
       "pointValueRupees": 0.2,
@@ -5726,7 +5726,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#9E1950",
+      "artAccentColor": "#D61A5E",
       "artMotif": "PRISM"
     },
     {
@@ -6553,7 +6553,7 @@
       "name": "IDFC FIRST Ashva metal credit card",
       "issuer": "IDFC FIRST Bank",
       "network": "Visa",
-      "artColor": "#682D35",
+      "artColor": "#6E1522",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 2999,
       "pointValueRupees": 0.4,
@@ -6609,7 +6609,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#8C8C99",
+      "artAccentColor": "#D8D6D4",
       "artMotif": "METAL"
     },
     {
@@ -7555,7 +7555,7 @@
       "name": "IndusInd Bank Legend credit card",
       "issuer": "IndusInd Bank",
       "network": "Visa",
-      "artColor": "#1F1D21",
+      "artColor": "#16171A",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.5,
       "pointProgramme": "IndusInd Reward Points",
@@ -7586,8 +7586,8 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#8C6A22",
-      "artMotif": "PRISM"
+      "artAccentColor": "#787B82",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "indusind_pinnacle",
@@ -8399,7 +8399,7 @@
       "name": "YES Bank Reserv credit card",
       "issuer": "YES Bank",
       "network": "Mastercard / Visa",
-      "artColor": "#0F1A3D",
+      "artColor": "#0B1B48",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 1999,
       "pointValueRupees": 0.25,
@@ -8460,7 +8460,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#2E4FB8",
+      "artAccentColor": "#2553B8",
       "artMotif": "PRISM",
       "portrait": true
     },
@@ -9435,7 +9435,7 @@
       "name": "IRCTC RBL Bank RuPay credit card",
       "issuer": "RBL Bank",
       "network": "RuPay",
-      "artColor": "#222E6E",
+      "artColor": "#25272B",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 500,
       "pointValueRupees": 0.25,
@@ -9484,8 +9484,8 @@
         "verified": false
       },
       "provider": "IRCTC",
-      "artAccentColor": "#5E2470",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#8C9099",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "bob_premier",
@@ -10260,7 +10260,7 @@
       "name": "Canara Bank RuPay Select credit card",
       "issuer": "Canara Bank",
       "network": "RuPay",
-      "artColor": "#172C54",
+      "artColor": "#124E96",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.25,
       "pointProgramme": "Canara Reward Points",
@@ -10293,14 +10293,15 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#8F6A1A"
+      "artAccentColor": "#E5A92E",
+      "artMotif": "PRISM"
     },
     {
       "id": "union_rupay_select",
       "name": "Union Bank RuPay Select credit card",
       "issuer": "Union Bank of India",
       "network": "RuPay",
-      "artColor": "#1A3363",
+      "artColor": "#A61C2B",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 499,
       "pointValueRupees": 0.25,
@@ -10341,7 +10342,8 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#8C1D2B"
+      "artAccentColor": "#D9822B",
+      "artMotif": "PRISM"
     },
     {
       "id": "pnb_rupay_select",
@@ -11066,8 +11068,8 @@
       "issuer": "ICICI Bank",
       "network": "Visa / Mastercard / RuPay",
       "kind": "DEBIT",
-      "artColor": "#543D18",
-      "artAccentColor": "#852E1A",
+      "artColor": "#2E3035",
+      "artAccentColor": "#9EA3AC",
       "capPeriod": "MONTH",
       "annualFee": 199,
       "pointValueRupees": 0.25,
@@ -11099,7 +11101,8 @@
         "url": "https://www.icicibank.com/personal-banking/cards/debit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "artMotif": "PRISM"
     },
     {
       "id": "kotak_811_super_debit",
@@ -11678,8 +11681,8 @@
       "network": "RuPay / Visa / Mastercard",
       "kind": "DEBIT",
       "virtualOnly": true,
-      "artColor": "#193569",
-      "artAccentColor": "#422B70",
+      "artColor": "#3C1666",
+      "artAccentColor": "#C2185B",
       "artMotif": "PRISM",
       "capPeriod": "MONTH",
       "annualFee": null,
@@ -12225,8 +12228,8 @@
       "issuer": "AU Small Finance Bank",
       "network": "Mastercard / RuPay",
       "kind": "DEBIT",
-      "artColor": "#381833",
-      "artAccentColor": "#9E7224",
+      "artColor": "#3E195E",
+      "artAccentColor": "#D4A537",
       "artMotif": "PRISM",
       "capPeriod": "MONTH",
       "annualFee": null,
@@ -12256,7 +12259,8 @@
         "url": "https://www.aubank.in/personal-banking/debit-cards",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true
     },
     {
       "id": "federal_celesta_debit",
