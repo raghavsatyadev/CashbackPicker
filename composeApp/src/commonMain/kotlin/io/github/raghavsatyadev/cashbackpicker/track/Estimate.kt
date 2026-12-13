@@ -57,7 +57,10 @@ object Estimate {
   }
 
   /** The user's pick for the VPA, else a brand match. */
-  private fun likelyCategory(p: LoggedPayment, wallet: Wallet, catalog: Catalog): Category? =
-    wallet.categoryOverrides[CategoryMemory.key(p.payeeVpa)]
+  private fun likelyCategory(p: LoggedPayment, wallet: Wallet, catalog: Catalog): Category? {
+    val k = CategoryMemory.key(p.payeeVpa)
+    val user = if (k.isEmpty()) null else wallet.categoryOverrides[k]
+    return user
       ?: MerchantClassifier.classify(p.payeeName, p.payeeVpa, catalog.merchants)?.takeIf { it.isBrand }?.category
+  }
 }
