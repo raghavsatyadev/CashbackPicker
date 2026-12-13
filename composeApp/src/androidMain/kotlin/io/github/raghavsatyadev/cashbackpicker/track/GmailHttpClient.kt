@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
 actual fun createMailClient(config: MailConfig, settings: Settings): MailClient = GmailHttpClient(config, settings)
 
 /**
- * Gmail API over HttpURLConnection: `users.messages.list` with `q=after:` and `users.messages.get`.
+ * Gmail API over HttpURLConnection: `users.messages.list` with `q=-in:spam after:` and `users.messages.get`.
  * With an OAuth client in the build ([MailConfig.googleSignIn]) the token comes from Google
  * sign-in for `gmail.readonly` ([GoogleGmailAuth]) and calls go to Google; Dev builds without one
  * talk to the local mock (fake token from its /token). Only the token is kept; mail is not.
@@ -42,8 +42,8 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
 
   override suspend fun listSince(sinceMs: Long): List<String> =
     withContext(Dispatchers.IO) {
-      val q = URLEncoder.encode("after:${sinceMs / 1000}", "UTF-8")
-      val res = authed("/gmail/v1/users/me/messages?q=$q&maxResults=100")
+      val q = URLEncoder.encode("-in:spam after:${sinceMs / 1000}", "UTF-8")
+      val res = authed("/gmail/v1/users/me/messages?q=$q&includeSpamTrash=true&maxResults=100")
       appJson.decodeFromString(ListResponse.serializer(), res).messages.map { it.id }
     }
 
