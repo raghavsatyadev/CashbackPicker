@@ -36,17 +36,26 @@ sealed interface CatalogLoadState {
   data class Ready(val catalog: Catalog) : CatalogLoadState
 }
 
+/** Persisted versions of both the card catalogue and its signed A2UI bundle. */
+@Immutable
+data class CatalogVersions(val catalogVersion: Int, val a2uiVersion: Int)
+
 /** Picks whether a verified server catalogue may replace the currently stored one. */
 object CatalogChoice {
   /**
    * A verified download replaces [current] only when it parses, has at least one card, has a
-   * positive version, and is strictly newer than [current] (monotonic version guard).
+   * positive version, and advances either the catalogue version or the A2UI schema version without
+   * downgrading either (monotonic version guard).
    */
   fun accept(current: Catalog?, downloaded: String): Catalog? {
     val parsed = runCatching { appJson.decodeFromString(Catalog.serializer(), downloaded) }.getOrNull() ?: return null
     if (parsed.version < 1 || parsed.cards.isEmpty()) return null
     val currentVersion = current?.version ?: 0
-    return parsed.takeIf { it.version > currentVersion }
+    val currentA2ui = current?.a2ui?.schemaVersion ?: 0
+    val nextA2ui = parsed.a2ui?.schemaVersion ?: 0
+    val newerCatalog = parsed.version > currentVersion
+    val newerA2uiSameCatalog = parsed.version == currentVersion && nextA2ui > currentA2ui
+    return parsed.takeIf { newerCatalog || newerA2uiSameCatalog }
   }
 }
 
@@ -91,6 +100,12 @@ class CatalogRepository(
 
   /** Persisted server catalogue version in Room, or 0 when Room is empty. */
   suspend fun storedVersion(): Int = rawOrNull()?.version ?: 0
+
+  /** Persisted catalogue & A2UI versions in Room (both 0 when Room is empty). */
+  suspend fun storedVersions(): CatalogVersions {
+    val c = rawOrNull() ?: return CatalogVersions(0, 0)
+    return CatalogVersions(c.version, c.a2ui?.schemaVersion ?: 0)
+  }
 
   /** Validated A2UI card face template for [cardId] (or default), or null to use native `CardArt`. */
   fun faceTemplateFor(cardId: String?): A2uiCardFaceTemplate? {

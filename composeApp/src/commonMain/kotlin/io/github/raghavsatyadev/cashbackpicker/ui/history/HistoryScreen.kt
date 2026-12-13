@@ -284,6 +284,7 @@ fun HistoryContent(
     PaymentEditSheet(
       payment = target,
       names = state.names,
+      cards = state.cards,
       onSave = { updated ->
         onUpdate(updated)
         editing = null

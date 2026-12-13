@@ -38,10 +38,10 @@ class CatalogSyncWorker(context: Context, params: WorkerParameters) : CoroutineW
       val wm = WorkManager.getInstance(context)
       wm.enqueueUniquePeriodicWork(
         WEEKLY,
-        ExistingPeriodicWorkPolicy.KEEP,
-        PeriodicWorkRequestBuilder<CatalogSyncWorker>(7, TimeUnit.DAYS)
+        ExistingPeriodicWorkPolicy.UPDATE,
+        PeriodicWorkRequestBuilder<CatalogSyncWorker>(1, TimeUnit.DAYS)
           .setConstraints(online)
-          .setInitialDelay(7, TimeUnit.DAYS)
+          .setInitialDelay(1, TimeUnit.DAYS)
           .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.HOURS)
           .build(),
       )

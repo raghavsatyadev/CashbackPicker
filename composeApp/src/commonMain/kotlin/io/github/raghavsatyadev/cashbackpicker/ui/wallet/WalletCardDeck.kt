@@ -42,6 +42,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_quick_actions
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.renderAboveSharedCards
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
@@ -330,7 +331,7 @@ fun WalletCardDeck(
       },
       onManage = onManage,
       bottomInset = bottomInset,
-      modifier = Modifier.align(Alignment.BottomCenter),
+      modifier = Modifier.align(Alignment.BottomCenter).renderAboveSharedCards(zIndexInOverlay = 2f),
     )
   }
 }

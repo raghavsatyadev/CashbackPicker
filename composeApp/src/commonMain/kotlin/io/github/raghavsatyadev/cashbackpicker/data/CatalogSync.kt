@@ -5,6 +5,20 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.Serializable
+
+/** Lightweight version manifest returned by `GET /v1/manifest` before downloading the full payload. */
+@Immutable
+@Serializable
+data class CatalogManifest(
+  val catalogVersion: Int,
+  val a2uiVersion: Int = 0,
+  val updatedOn: String = "",
+) {
+  fun isNewerThan(local: CatalogVersions): Boolean =
+    catalogVersion > local.catalogVersion ||
+      (catalogVersion == local.catalogVersion && a2uiVersion > local.a2uiVersion)
+}
 
 /** Coarse progress stages surfaced in the empty-catalogue UI and API 36+ Live Update notification. */
 enum class CatalogSyncStage {
@@ -44,8 +58,12 @@ sealed interface CatalogFetch {
  * catalogue, and verifies its Ed25519 signature. Requests carry no user data.
  */
 interface CatalogClient {
+  /** Lightweight version check (`GET /v1/manifest`); returns null on error or unsupported server. */
+  suspend fun fetchManifest(): CatalogManifest? = null
+
   suspend fun fetch(
     sinceVersion: Int,
+    a2uiSinceVersion: Int = 0,
     onStage: suspend (CatalogSyncStage) -> Unit = {},
   ): CatalogFetch
 }
@@ -58,20 +76,38 @@ enum class SyncOutcome {
 }
 
 /**
- * One sync: asks the server for anything newer than Room's stored version, verifies the Ed25519
- * signature, and commits atomically to Room. Any failure or tamper leaves the last known good
- * catalogue untouched.
+ * One sync: checks the lightweight `/v1/manifest` first, and only when the server has a newer
+ * catalogue or A2UI version does it download the full Ed25519-signed payload, verify it, and
+ * commit atomically to Room. Any failure or tamper leaves the last known good catalogue untouched.
  */
 class CatalogSync(
   private val client: CatalogClient,
-  private val currentVersion: suspend () -> Int,
+  private val currentVersions: suspend () -> CatalogVersions,
   private val accept: suspend (String, String) -> Boolean,
 ) {
   constructor(client: CatalogClient, repository: CatalogRepository) :
-    this(client, repository::storedVersion, repository::accept)
+    this(client, repository::storedVersions, repository::accept)
 
   private val _status = MutableStateFlow(CatalogSyncStatus())
   val status: StateFlow<CatalogSyncStatus> = _status.asStateFlow()
+
+  /**
+   * Lightweight check against `GET /v1/manifest`. Returns true only when the server advertises a
+   * newer catalogue or A2UI version than Room currently holds (or Room is empty).
+   */
+  suspend fun hasNewerOnServer(): Boolean {
+    val local = currentVersions()
+    if (local.catalogVersion <= 0) return true
+    val manifest =
+      try {
+        client.fetchManifest()
+      } catch (e: CancellationException) {
+        throw e
+      } catch (_: Exception) {
+        null
+      } ?: return false
+    return manifest.isNewerThan(local)
+  }
 
   suspend fun run(onStage: suspend (CatalogSyncStatus) -> Unit = {}): SyncOutcome {
     suspend fun emit(stage: CatalogSyncStage, detail: String? = null, version: Int? = null) {
@@ -80,11 +116,27 @@ class CatalogSync(
       onStage(next)
     }
 
-    val since = currentVersion()
+    val local = currentVersions()
     emit(CatalogSyncStage.FETCHING)
+    if (local.catalogVersion > 0) {
+      val manifest =
+        try {
+          client.fetchManifest()
+        } catch (e: CancellationException) {
+          emit(CatalogSyncStage.IDLE)
+          throw e
+        } catch (_: Exception) {
+          null
+        }
+      if (manifest != null && !manifest.isNewerThan(local)) {
+        emit(CatalogSyncStage.DONE, version = local.catalogVersion)
+        return SyncOutcome.UP_TO_DATE
+      }
+    }
+
     val result =
       try {
-        client.fetch(since) { stage -> emit(stage) }
+        client.fetch(local.catalogVersion, local.a2uiVersion) { stage -> emit(stage) }
       } catch (e: CancellationException) {
         emit(CatalogSyncStage.IDLE)
         throw e
@@ -106,7 +158,7 @@ class CatalogSync(
             return SyncOutcome.FAILED
           }
         if (saved) {
-          emit(CatalogSyncStage.DONE, version = currentVersion())
+          emit(CatalogSyncStage.DONE, version = currentVersions().catalogVersion)
           SyncOutcome.UPDATED
         } else {
           emit(CatalogSyncStage.FAILED, detail = "rejected")
@@ -114,7 +166,7 @@ class CatalogSync(
         }
       }
       CatalogFetch.UpToDate -> {
-        emit(CatalogSyncStage.DONE, version = since.takeIf { it > 0 })
+        emit(CatalogSyncStage.DONE, version = local.catalogVersion.takeIf { it > 0 })
         SyncOutcome.UP_TO_DATE
       }
       is CatalogFetch.Failed -> {
