@@ -41,6 +41,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_quick_actions
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
@@ -161,11 +162,19 @@ fun WalletCardDeck(
     val density = LocalDensity.current
     val viewportDp = if (constraints.hasBoundedHeight) maxHeight else FallbackViewport
     val dockTotal = DockBarHeight + bottomInset
-    val anyPortrait = remember(cards) { cards.any { it.portrait } }
+    val anyPortrait = remember(cards) { cards.any { it.portrait && CardImages.forId(it.id) == null } }
+    val heroPortrait = hero.portrait && CardImages.forId(hero.id) == null
     val geometry =
-      remember(maxWidth, viewportDp, count, dockTotal, anyPortrait, density) {
+      remember(maxWidth, viewportDp, count, dockTotal, anyPortrait, heroPortrait, density) {
         with(density) {
-          deckGeometry(maxWidth.toPx(), viewportDp.toPx(), count, dockTotal.toPx(), anyPortrait)
+          deckGeometry(
+            maxWidth.toPx(),
+            viewportDp.toPx(),
+            count,
+            dockTotal.toPx(),
+            anyPortrait,
+            heroPortrait,
+          )
         }
       }
     val unfolded by
