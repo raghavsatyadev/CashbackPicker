@@ -13,11 +13,11 @@
   <string name="restricted_later">इसे अभी छोड़कर बाद में सेटिंग से कर सकते हैं।</string>
   <string name="backup_header">आपका डेटा</string>
   <string name="backup_export">फ़ाइल में बैकअप लें</string>
-  <string name="backup_export_body">आपके कार्ड, भुगतान और सेटिंग आपकी चुनी JSON फ़ाइल में सहेजता है। कुछ भी अपलोड नहीं होता।</string>
+  <string name="backup_export_body">आपके वॉलेट (%1$s कार्ड, %2$s ऐप), %3$s दर्ज भुगतान और %4$s स्कैन चेकपॉइंट को JSON फ़ाइल में सहेजता है। कुछ भी अपलोड नहीं होता।</string>
   <string name="backup_restore">फ़ाइल से वापस लाएँ</string>
-  <string name="backup_restore_body">यहाँ की हर चीज़ को बैकअप फ़ाइल से बदल देता है।</string>
+  <string name="backup_restore_body">आपके वॉलेट, सभी भुगतान, अलर्ट साक्ष्य, स्कैन चेकपॉइंट और सेटिंग को बैकअप फ़ाइल से बदल देता है।</string>
   <string name="backup_restore_confirm">अपना डेटा बदलें?</string>
-  <string name="backup_restore_confirm_body">इस फ़ोन पर आपके कार्ड, भुगतान और सेटिंग फ़ाइल वाले डेटा से बदल जाएँगे। SMS और सूचना ट्रैकिंग तब तक बंद रहेंगी जब तक आप उन्हें फिर चालू न करें।</string>
+  <string name="backup_restore_confirm_body">इस फ़ोन पर आपका वॉलेट, सभी भुगतान, पार्स किए गए अलर्ट साक्ष्य, स्कैन चेकपॉइंट और सेटिंग फ़ाइल वाले डेटा से बदल जाएँगे। SMS और सूचना ट्रैकिंग तब तक बंद रहेंगी जब तक आप उन्हें फिर चालू न करें।</string>
   <string name="backup_restore_go">फ़ाइल चुनें</string>
   <string name="backup_cancel">रद्द करें</string>
   <string name="backup_done">आपका डेटा</string>
@@ -27,7 +27,7 @@
   <string name="backup_result_restored">वापस आ गया। अगर आप ट्रैकिंग इस्तेमाल करते हैं तो सेटिंग में उसे फिर चालू करें।</string>
   <string name="backup_result_wrong_file">यह फ़ाइल CashbackPicker का बैकअप नहीं है।</string>
   <string name="backup_result_too_new">यह बैकअप ऐप के नए वर्ज़न का है। ऐप अपडेट करें, फिर कोशिश करें।</string>
-  <string name="backup_result_unreadable">यह फ़ाइल पढ़ी नहीं जा सकी। हो सकता है वह खराब हो या 5 MB से बड़ी हो।</string>
+  <string name="backup_result_unreadable">यह फ़ाइल पढ़ी नहीं जा सकी। हो सकता है वह खराब हो या 50 MB से बड़ी हो।</string>
 
   <string name="spoken_rupees">%1$s रुपये</string>
   <string name="spoken_rupee_one">1 रुपया</string>

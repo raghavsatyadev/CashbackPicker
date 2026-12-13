@@ -1,0 +1,261 @@
+package io.github.raghavsatyadev.cashbackpicker.track
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import io.github.raghavsatyadev.cashbackpicker.compose.R
+import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
+import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidenceDao
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpoint
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpointDao
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_notif_channel
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_notif_channel_body
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_notif_pause
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_notif_title_both
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_notif_title_gmail
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_notif_title_sms
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_running
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_running_unknown
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.koin.android.ext.android.inject
+
+/**
+ * Foreground Service (`dataSync`) that scans 100k+ SMS and Gmail alert history in resumable chunks
+ * on [Dispatchers.IO] with a persistent low-importance progress notification and a Pause action.
+ */
+class AlertScanForegroundService : Service() {
+  private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+  private val tracker: Tracker by inject()
+  private val settingsStore: SettingsStore by inject()
+  private val checkpointDao: ScanCheckpointDao by inject()
+  private val evidenceDao: AlertEvidenceDao by inject()
+  private val mailConfig: MailConfig by inject()
+  private val mailClient: MailClient by inject()
+
+  private val jobs = ConcurrentHashMap<ScanSource, Job>()
+  private val latestProgress = ConcurrentHashMap<ScanSource, ScanCheckpoint>()
+
+  override fun onBind(intent: Intent?): IBinder? = null
+
+  override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    ensureChannelSync()
+    val action = intent?.action
+    if (action == ACTION_PAUSE) {
+      val target = intent.getStringExtra(EXTRA_SOURCE)?.let { name -> ScanSource.entries.firstOrNull { it.name == name } }
+      if (target != null) {
+        pauseFlags[target]?.set(true)
+      } else {
+        pauseFlags.values.forEach { it.set(true) }
+      }
+      if (jobs.isEmpty()) stopForegroundAndSelf()
+      return START_NOT_STICKY
+    }
+
+    val sourceName = intent?.getStringExtra(EXTRA_SOURCE)
+    val source = ScanSource.entries.firstOrNull { it.name == sourceName }
+    if (source == null) {
+      if (jobs.isEmpty()) stopForegroundAndSelf()
+      return START_NOT_STICKY
+    }
+    val fullScan = intent?.getBooleanExtra(EXTRA_FULL_SCAN, true) ?: true
+
+    val initialNotif = buildFallbackNotification(source)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      startForeground(NOTIF_ID, initialNotif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+    } else {
+      startForeground(NOTIF_ID, initialNotif)
+    }
+
+    startSourceJob(source, fullScan)
+    return START_NOT_STICKY
+  }
+
+  private fun startSourceJob(source: ScanSource, fullScan: Boolean) {
+    val existing = jobs[source]
+    if (existing != null && existing.isActive) return
+
+    val pauseFlag = pauseFlags.getOrPut(source) { AtomicBoolean(false) }
+    pauseFlag.set(false)
+    activeSources[source] = true
+
+    val job =
+      serviceScope.launch {
+        try {
+          val onProgress: suspend (ScanCheckpoint) -> Unit = { cp ->
+            latestProgress[source] = cp
+            updateNotification()
+          }
+          when (source) {
+            ScanSource.SMS ->
+              SmsChunkScanner(applicationContext, tracker, settingsStore, checkpointDao).run(
+                fullScan = fullScan,
+                pauseRequested = pauseFlag,
+                onProgress = onProgress,
+              )
+            ScanSource.GMAIL ->
+              GmailChunkScanner(mailConfig, mailClient, tracker, settingsStore, checkpointDao, evidenceDao).run(
+                fullScan = fullScan,
+                pauseRequested = pauseFlag,
+                onProgress = onProgress,
+              )
+          }
+        } finally {
+          activeSources.remove(source)
+          latestProgress.remove(source)
+          jobs.remove(source)
+          if (jobs.isEmpty()) {
+            stopForegroundAndSelf()
+          } else {
+            updateNotification()
+          }
+        }
+      }
+    jobs[source] = job
+  }
+
+  private fun stopForegroundAndSelf() {
+    stopForeground(STOP_FOREGROUND_REMOVE)
+    stopSelf()
+  }
+
+  private fun ensureChannelSync() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+    val nm = getSystemService(NotificationManager::class.java)
+    if (nm.getNotificationChannel(CHANNEL_ID) == null) {
+      val channel = NotificationChannel(CHANNEL_ID, "Alert history scan", NotificationManager.IMPORTANCE_LOW)
+      channel.description = "Shows progress while scanning SMS or Gmail alerts on this phone."
+      nm.createNotificationChannel(channel)
+    }
+    serviceScope.launch {
+      val name = getString(Res.string.scan_notif_channel)
+      val desc = getString(Res.string.scan_notif_channel_body)
+      val ch = NotificationChannel(CHANNEL_ID, name, NotificationManager.IMPORTANCE_LOW).apply { description = desc }
+      nm.createNotificationChannel(ch)
+    }
+  }
+
+  private suspend fun updateNotification() {
+    val snapshot = latestProgress.values.toList()
+    if (snapshot.isEmpty()) return
+    val hasSms = snapshot.any { it.source == ScanSource.SMS }
+    val hasGmail = snapshot.any { it.source == ScanSource.GMAIL }
+    val title =
+      when {
+        hasSms && hasGmail -> getString(Res.string.scan_notif_title_both)
+        hasGmail -> getString(Res.string.scan_notif_title_gmail)
+        else -> getString(Res.string.scan_notif_title_sms)
+      }
+    val scanned = snapshot.sumOf { it.scannedCount }
+    val total = snapshot.sumOf { it.estimatedTotal }
+    val matched = snapshot.sumOf { it.matchedCount }
+    val body =
+      if (total > 0) {
+        getString(Res.string.scan_status_running, scanned.toString(), total.toString(), matched.toString())
+      } else {
+        getString(Res.string.scan_status_running_unknown, scanned.toString(), matched.toString())
+      }
+    val pauseLabel = getString(Res.string.scan_notif_pause)
+    val notif = buildNotification(title, body, scanned, total, pauseLabel)
+    getSystemService(NotificationManager::class.java).notify(NOTIF_ID, notif)
+  }
+
+  private fun buildFallbackNotification(source: ScanSource): Notification {
+    val title = if (source == ScanSource.GMAIL) "Scanning Gmail alerts" else "Scanning bank SMS"
+    return buildNotification(title, "Preparing scan…", 0, 0, "Pause")
+  }
+
+  private fun buildNotification(
+    title: String,
+    body: String,
+    scanned: Int,
+    total: Int,
+    pauseLabel: String,
+  ): Notification {
+    val openApp =
+      packageManager.getLaunchIntentForPackage(packageName)?.apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+      }
+    val contentPi =
+      openApp?.let {
+        PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+      }
+    val pauseIntent = Intent(this, AlertScanForegroundService::class.java).apply { action = ACTION_PAUSE }
+    val pausePi =
+      PendingIntent.getService(
+        this,
+        1,
+        pauseIntent,
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+      )
+    val builder =
+      NotificationCompat.Builder(this, CHANNEL_ID)
+        .setSmallIcon(R.drawable.ic_notif_reminder)
+        .setColor(ACCENT)
+        .setContentTitle(title)
+        .setContentText(body)
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+        .setPriority(NotificationCompat.PRIORITY_LOW)
+        .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+        .addAction(0, pauseLabel, pausePi)
+    if (contentPi != null) builder.setContentIntent(contentPi)
+    if (total > 0) {
+      builder.setProgress(total, scanned.coerceAtMost(total), false)
+    } else {
+      builder.setProgress(0, 0, true)
+    }
+    return builder.build()
+  }
+
+  override fun onDestroy() {
+    activeSources.clear()
+    pauseFlags.clear()
+    serviceScope.cancel()
+    super.onDestroy()
+  }
+
+  companion object {
+    const val ACTION_START = "io.github.raghavsatyadev.cashbackpicker.action.SCAN_START"
+    const val ACTION_PAUSE = "io.github.raghavsatyadev.cashbackpicker.action.SCAN_PAUSE"
+    const val EXTRA_SOURCE = "scan_source"
+    const val EXTRA_FULL_SCAN = "full_scan"
+    private const val CHANNEL_ID = "alert_scan"
+    private const val NOTIF_ID = 4102
+    private const val ACCENT = 0xFFE0A100.toInt()
+
+    private val activeSources = ConcurrentHashMap<ScanSource, Boolean>()
+    private val pauseFlags = ConcurrentHashMap<ScanSource, AtomicBoolean>()
+
+    fun isSourceActive(source: ScanSource): Boolean = activeSources[source] == true
+
+    fun requestPause(context: Context, source: ScanSource) {
+      pauseFlags.getOrPut(source) { AtomicBoolean(true) }.set(true)
+      if (isSourceActive(source)) {
+        val intent =
+          Intent(context, AlertScanForegroundService::class.java).apply {
+            action = ACTION_PAUSE
+            putExtra(EXTRA_SOURCE, source.name)
+          }
+        runCatching { context.startService(intent) }
+      }
+    }
+  }
+}

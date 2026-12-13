@@ -9,6 +9,8 @@ plugins {
   alias(libs.plugins.hotswan.compiler) apply false
   alias(libs.plugins.compose.multiplatform) apply false
   alias(libs.plugins.screenshot) apply false
+  alias(libs.plugins.ksp) apply false
+  alias(libs.plugins.room3) apply false
 }
 
 // The androidx tooling libs (compose-ui) run ahead of Compose Multiplatform, which still maps

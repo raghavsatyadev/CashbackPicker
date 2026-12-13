@@ -1,0 +1,178 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+package io.github.raghavsatyadev.cashbackpicker.ui.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpoint
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanStatus
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_full_pause
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_full_rescan
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_full_resume
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_full_start
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_completed
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_failed
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_idle
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_paused
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_paused_unknown
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_running
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_running_unknown
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import org.jetbrains.compose.resources.stringResource
+
+/** Stateless live scan status & Start / Resume / Pause controls for SMS or Gmail full-history scans. */
+@Composable
+fun ScanProgressRow(
+  checkpoint: ScanCheckpoint?,
+  enabled: Boolean = true,
+  onStartOrResume: () -> Unit,
+  onPause: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val status = checkpoint?.status ?: ScanStatus.IDLE
+  val scanned = checkpoint?.scannedCount ?: 0
+  val total = checkpoint?.estimatedTotal ?: 0
+  val matched = checkpoint?.matchedCount ?: 0
+
+  val statusText =
+    when (status) {
+      ScanStatus.IDLE -> stringResource(Res.string.scan_status_idle)
+      ScanStatus.RUNNING ->
+        if (total > 0) stringResource(Res.string.scan_status_running, scanned.toString(), total.toString(), matched.toString())
+        else stringResource(Res.string.scan_status_running_unknown, scanned.toString(), matched.toString())
+      ScanStatus.PAUSED ->
+        if (total > 0) stringResource(Res.string.scan_status_paused, scanned.toString(), total.toString(), matched.toString())
+        else stringResource(Res.string.scan_status_paused_unknown, scanned.toString(), matched.toString())
+      ScanStatus.COMPLETED ->
+        stringResource(Res.string.scan_status_completed, scanned.toString(), matched.toString())
+      ScanStatus.FAILED ->
+        stringResource(Res.string.scan_status_failed, checkpoint?.lastError ?: "")
+    }
+
+  Column(
+    modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = statusText,
+        style = MaterialTheme.typography.bodySmall,
+        color =
+          if (status == ScanStatus.FAILED) MaterialTheme.colorScheme.error
+          else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.weight(1f).padding(end = 12.dp),
+      )
+      if (status == ScanStatus.RUNNING) {
+        OutlinedButton(onClick = onPause, shapes = ButtonDefaults.shapes()) {
+          Text(stringResource(Res.string.scan_full_pause))
+        }
+      } else {
+        val actionLabel =
+          when (status) {
+            ScanStatus.PAUSED,
+            ScanStatus.FAILED -> stringResource(Res.string.scan_full_resume)
+            ScanStatus.COMPLETED -> stringResource(Res.string.scan_full_rescan)
+            ScanStatus.IDLE,
+            ScanStatus.RUNNING -> stringResource(Res.string.scan_full_start)
+          }
+        FilledTonalButton(onClick = onStartOrResume, enabled = enabled, shapes = ButtonDefaults.shapes()) {
+          Text(actionLabel)
+        }
+      }
+    }
+
+    if (status == ScanStatus.RUNNING || status == ScanStatus.PAUSED) {
+      if (total > 0) {
+        val progress = (scanned.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+      } else if (status == ScanStatus.RUNNING) {
+        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+      }
+    }
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ScanProgressRowLightPreview() {
+  PreviewHost(dark = false) {
+    Column {
+      ScanProgressRow(
+        checkpoint =
+          ScanCheckpoint(
+            source = ScanSource.SMS,
+            status = ScanStatus.RUNNING,
+            scannedCount = 24_500,
+            matchedCount = 138,
+            estimatedTotal = 104_000,
+          ),
+        onStartOrResume = {},
+        onPause = {},
+      )
+      ScanProgressRow(
+        checkpoint =
+          ScanCheckpoint(
+            source = ScanSource.GMAIL,
+            status = ScanStatus.PAUSED,
+            scannedCount = 1_250,
+            matchedCount = 41,
+            estimatedTotal = 6_000,
+          ),
+        onStartOrResume = {},
+        onPause = {},
+      )
+    }
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ScanProgressRowDarkPreview() {
+  PreviewHost(dark = true) {
+    Column {
+      ScanProgressRow(
+        checkpoint =
+          ScanCheckpoint(
+            source = ScanSource.SMS,
+            status = ScanStatus.COMPLETED,
+            scannedCount = 104_000,
+            matchedCount = 412,
+            estimatedTotal = 104_000,
+          ),
+        onStartOrResume = {},
+        onPause = {},
+      )
+      ScanProgressRow(
+        checkpoint =
+          ScanCheckpoint(
+            source = ScanSource.GMAIL,
+            status = ScanStatus.FAILED,
+            lastError = "gmail http-429",
+          ),
+        onStartOrResume = {},
+        onPause = {},
+      )
+    }
+  }
+}

@@ -54,4 +54,21 @@
   <string name="listener_body">आगे Android सूचना एक्सेस वाले ऐप की सूची दिखाएगा। CashbackPicker चालू करें। सिर्फ़ UPI और बैंक ऐप की भुगतान सूचनाएँ, इसी फ़ोन पर पढ़ी जाती हैं।</string>
   <string name="listener_open">सेटिंग खोलें</string>
   <string name="common_cancel">रद्द करें</string>
+  <string name="scan_full_start">पूरा स्कैन शुरू करें</string>
+  <string name="scan_full_resume">स्कैन फिर शुरू करें</string>
+  <string name="scan_full_rescan">दोबारा पूरा स्कैन करें</string>
+  <string name="scan_full_pause">रोकें</string>
+  <string name="scan_status_idle">पूरा इतिहास स्कैन अभी नहीं चला है।</string>
+  <string name="scan_status_running">%1$s / %2$s स्कैन हुए · %3$s मिले</string>
+  <string name="scan_status_running_unknown">%1$s स्कैन हुए · %2$s मिले</string>
+  <string name="scan_status_paused">%1$s / %2$s पर रुका · %3$s मिले</string>
+  <string name="scan_status_paused_unknown">%1$s स्कैन पर रुका · %2$s मिले</string>
+  <string name="scan_status_completed">पूरा हुआ · %1$s स्कैन · %2$s मिले</string>
+  <string name="scan_status_failed">त्रुटि पर रुका: %1$s</string>
+  <string name="scan_notif_channel">अलर्ट इतिहास स्कैन</string>
+  <string name="scan_notif_channel_body">इस फ़ोन पर SMS या Gmail अलर्ट स्कैन करते समय प्रगति दिखाता है।</string>
+  <string name="scan_notif_title_sms">बैंक SMS स्कैन हो रहे हैं</string>
+  <string name="scan_notif_title_gmail">Gmail अलर्ट स्कैन हो रहे हैं</string>
+  <string name="scan_notif_title_both">SMS और Gmail स्कैन हो रहे हैं</string>
+  <string name="scan_notif_pause">रोकें</string>
 </resources>

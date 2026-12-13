@@ -14,9 +14,9 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,10 +25,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpoint
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalTrackingAccess
 import io.github.raghavsatyadev.cashbackpicker.platform.TrackingStatus
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -40,14 +43,12 @@ import io.github.raghavsatyadev.cashbackpicker.resources.restricted_body
 import io.github.raghavsatyadev.cashbackpicker.resources.restricted_open
 import io.github.raghavsatyadev.cashbackpicker.resources.restricted_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_found
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_body
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_local
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_local_body
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_off
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_body
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_signin_failed
-import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_needs_access
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_notifications
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_notifications_body
@@ -55,11 +56,12 @@ import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_sms
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_sms_body
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_tracking
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_tracking_body
+import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
+import io.github.raghavsatyadev.cashbackpicker.track.ScanCoordinator
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -70,72 +72,126 @@ private enum class TrackSheet {
 }
 
 /**
- * Holds the auto-tracking state and sheets, and hands [content] the Settings rows to show. A
- * source switch is "on" only when the user wants it and Android allows it.
+ * Holds auto-tracking state, sheets, and Room-backed scan checkpoints, handing [content] the
+ * Settings rows to show.
  */
-@OptIn(ExperimentalTime::class)
 @Composable
 fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   val access = LocalTrackingAccess.current
   val store = koinInject<SettingsStore>()
   val prefs by store.settings.collectAsStateWithLifecycle()
+  val scanCoordinator = koinInject<ScanCoordinator>()
+  val checkpoints by scanCoordinator.checkpoints.collectAsStateWithLifecycle()
   var status by remember { mutableStateOf(access.status()) }
   var sheet by remember { mutableStateOf<TrackSheet?>(null) }
   val scope = rememberCoroutineScope()
   val haptics = rememberAppHaptics()
   val gmailSync = koinInject<GmailSync>()
-  var gmailFound by remember { mutableStateOf<Int?>(null) }
+  var gmailSignInFailed by remember { mutableStateOf(false) }
+
   LifecycleResumeEffect(access) {
     status = access.status()
     onPauseOrDispose {}
   }
   val tracking = prefs.tracking
 
-  fun startSms() {
+  fun startSms(fullScan: Boolean) {
     store.setTracking { it.copy(sms = true) }
-    if (tracking.smsBackfilledAt == null) {
-      scope.launch {
-        val now = Clock.System.now().toEpochMilliseconds()
-        access.backfillSms(now - BACKFILL_MS)
-        store.setTracking { it.copy(smsBackfilledAt = now) }
-      }
+    if (fullScan || tracking.smsBackfilledAt == null) {
+      scanCoordinator.startOrResume(ScanSource.SMS, fullScan = fullScan)
     }
   }
 
   val onSms: (Boolean) -> Unit = { on ->
     haptics.tick()
     when {
-      !on -> store.setTracking { it.copy(sms = false) }
-      status.smsGranted -> startSms()
+      !on -> {
+        scanCoordinator.pause(ScanSource.SMS)
+        store.setTracking { it.copy(sms = false) }
+      }
+      status.smsGranted -> startSms(fullScan = false)
       else ->
         access.requestSms { granted ->
           status = access.status()
-          if (granted) startSms() else if (access.restrictedLikely()) sheet = TrackSheet.RESTRICTED
+          if (granted) startSms(fullScan = false) else if (access.restrictedLikely()) sheet = TrackSheet.RESTRICTED
         }
     }
   }
+
+  val onSmsFullScan: () -> Unit = {
+    haptics.tick()
+    if (status.smsGranted) {
+      startSms(fullScan = true)
+    } else {
+      access.requestSms { granted ->
+        status = access.status()
+        if (granted) startSms(fullScan = true) else if (access.restrictedLikely()) sheet = TrackSheet.RESTRICTED
+      }
+    }
+  }
+
   val onNotifications: (Boolean) -> Unit = { on ->
     haptics.tick()
     store.setTracking { it.copy(notifications = on) }
     if (on && !status.listenerOn) sheet = if (access.restrictedLikely()) TrackSheet.RESTRICTED else TrackSheet.LISTENER
   }
 
-  // Real Google sign-in when the build has an OAuth client; Dev builds without one read the local Gmail mock.
-  val gmail = if (!gmailSync.available) null else GmailRow(tracking.gmail, gmailFound, gmailSync.usesGoogle) { on ->
-    haptics.tick()
-    if (!on) {
-      scope.launch { gmailSync.disconnect() }
-      gmailFound = null
-    } else {
-      scope.launch {
-        val now = Clock.System.now().toEpochMilliseconds()
-        gmailFound = if (gmailSync.connect()) gmailSync.run(now, now - BACKFILL_MS) ?: -1 else -1
-      }
-    }
-  }
+  val gmail =
+    if (!gmailSync.available) null
+    else
+      GmailRow(
+        on = tracking.gmail,
+        signInFailed = gmailSignInFailed,
+        google = gmailSync.usesGoogle,
+        onChange = { on ->
+          haptics.tick()
+          if (!on) {
+            scanCoordinator.pause(ScanSource.GMAIL)
+            scope.launch { gmailSync.disconnect() }
+            gmailSignInFailed = false
+          } else {
+            scope.launch {
+              val ok = gmailSync.connect()
+              gmailSignInFailed = !ok
+              if (ok) scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = false)
+            }
+          }
+        },
+        onFullScan = {
+          haptics.tick()
+          if (tracking.gmail) {
+            scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = true)
+          } else {
+            scope.launch {
+              val ok = gmailSync.connect()
+              gmailSignInFailed = !ok
+              if (ok) scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = true)
+            }
+          }
+        },
+      )
 
   content {
-    trackingRows(tracking.sms, tracking.notifications, status, onSms, onNotifications, gmail) { sheet = TrackSheet.LISTENER }
+    trackingRows(
+      sms = tracking.sms,
+      notifications = tracking.notifications,
+      status = status,
+      smsCheckpoint = checkpoints[ScanSource.SMS],
+      gmailCheckpoint = checkpoints[ScanSource.GMAIL],
+      onSms = onSms,
+      onSmsFullScan = onSmsFullScan,
+      onSmsPause = {
+        haptics.tick()
+        scanCoordinator.pause(ScanSource.SMS)
+      },
+      onNotifications = onNotifications,
+      gmail = gmail,
+      onGmailPause = {
+        haptics.tick()
+        scanCoordinator.pause(ScanSource.GMAIL)
+      },
+      onFixListener = { sheet = TrackSheet.LISTENER },
+    )
   }
 
   when (sheet) {
@@ -173,9 +229,14 @@ private fun LazyListScope.trackingRows(
   sms: Boolean,
   notifications: Boolean,
   status: TrackingStatus,
+  smsCheckpoint: ScanCheckpoint?,
+  gmailCheckpoint: ScanCheckpoint?,
   onSms: (Boolean) -> Unit,
+  onSmsFullScan: () -> Unit,
+  onSmsPause: () -> Unit,
   onNotifications: (Boolean) -> Unit,
   gmail: GmailRow?,
+  onGmailPause: () -> Unit,
   onFixListener: () -> Unit,
 ) {
   item { Header(stringResource(Res.string.settings_tracking)) }
@@ -197,6 +258,13 @@ private fun LazyListScope.trackingRows(
     )
   }
   item {
+    ScanProgressRow(
+      checkpoint = smsCheckpoint,
+      onStartOrResume = onSmsFullScan,
+      onPause = onSmsPause,
+    )
+  }
+  item {
     val needsAccess = notifications && !status.listenerOn
     SwitchRow(
       stringResource(Res.string.settings_track_notifications),
@@ -212,18 +280,37 @@ private fun LazyListScope.trackingRows(
       )
     } else {
       val body =
-        when (val n = gmail.found) {
-          null -> stringResource(if (gmail.google) Res.string.settings_track_gmail_body else Res.string.settings_track_gmail_local_body)
-          -1 -> stringResource(if (gmail.google) Res.string.settings_track_gmail_signin_failed else Res.string.settings_track_gmail_failed)
-          else -> stringResource(Res.string.settings_track_gmail_found, n.toString())
+        if (gmail.signInFailed) {
+          stringResource(if (gmail.google) Res.string.settings_track_gmail_signin_failed else Res.string.settings_track_gmail_failed)
+        } else {
+          stringResource(if (gmail.google) Res.string.settings_track_gmail_body else Res.string.settings_track_gmail_local_body)
         }
-      SwitchRow(stringResource(if (gmail.google) Res.string.settings_track_gmail else Res.string.settings_track_gmail_local), body, gmail.on, gmail.onChange)
+      SwitchRow(
+        stringResource(if (gmail.google) Res.string.settings_track_gmail else Res.string.settings_track_gmail_local),
+        body,
+        gmail.on,
+        gmail.onChange,
+      )
+    }
+  }
+  if (gmail != null) {
+    item {
+      ScanProgressRow(
+        checkpoint = gmailCheckpoint,
+        onStartOrResume = gmail.onFullScan,
+        onPause = onGmailPause,
+      )
     }
   }
 }
 
-/** Gmail switch state; [found] is the last sync's payment count, -1 when it failed. */
-private class GmailRow(val on: Boolean, val found: Int?, val google: Boolean, val onChange: (Boolean) -> Unit)
+private class GmailRow(
+  val on: Boolean,
+  val signInFailed: Boolean,
+  val google: Boolean,
+  val onChange: (Boolean) -> Unit,
+  val onFullScan: () -> Unit,
+)
 
 @Composable
 private fun ExplainSheet(
@@ -253,5 +340,30 @@ private fun ExplainSheet(
   }
 }
 
-/** How far back the one-off SMS backfill reads: about one card cycle and a half. */
-private const val BACKFILL_MS = 45L * 24 * 60 * 60 * 1000
+@Preview(showBackground = true)
+@Composable
+private fun ExplainSheetLightPreview() {
+  PreviewHost(dark = false) {
+    EmptyState(
+      lottie = LottieFiles.ONBOARD_WALLET,
+      title = stringResource(Res.string.listener_title),
+      body = stringResource(Res.string.listener_body),
+      action = stringResource(Res.string.listener_open),
+      onAction = {},
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ExplainSheetDarkPreview() {
+  PreviewHost(dark = true) {
+    EmptyState(
+      lottie = LottieFiles.ONBOARD_WALLET,
+      title = stringResource(Res.string.restricted_title),
+      body = stringResource(Res.string.restricted_body),
+      action = stringResource(Res.string.restricted_open),
+      onAction = {},
+    )
+  }
+}

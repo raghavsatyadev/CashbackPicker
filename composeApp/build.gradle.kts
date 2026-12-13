@@ -8,6 +8,8 @@ plugins {
   alias(libs.plugins.compose.multiplatform)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
+  alias(libs.plugins.ksp)
+  alias(libs.plugins.room3)
 }
 
 kotlin {
@@ -39,6 +41,8 @@ kotlin {
       implementation(libs.materialkolor)
       implementation(libs.multiplatform.settings)
       implementation(libs.multiplatform.settings.no.arg)
+      implementation(libs.androidx.room3.runtime)
+      implementation(libs.androidx.sqlite.bundled)
     }
     androidMain.dependencies {
       implementation(libs.compose.activity)
@@ -70,4 +74,12 @@ kotlin {
 compose.resources {
   packageOfResClass = "io.github.raghavsatyadev.cashbackpicker.resources"
   publicResClass = true
+}
+
+room3 {
+  schemaDirectory("$projectDir/schemas")
+}
+
+dependencies {
+  add("kspAndroid", libs.androidx.room3.compiler)
 }

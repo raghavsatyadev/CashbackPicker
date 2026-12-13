@@ -36,7 +36,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
     // Nothing is marked sent while notifications are blocked, so they arrive once allowed.
     if (!ReminderNotifier.canPost(applicationContext)) return Result.success()
     val now = System.currentTimeMillis()
-    val due = Reminders.due(now, prefs, wallet.wallet.value, catalogs.catalog(), payments.payments.value)
+    val due = Reminders.due(now, prefs, wallet.wallet.value, catalogs.catalog(), payments.getAllFromDb())
     val post = if (inputData.getBoolean(KEY_FORCE, false)) due else Reminders.fresh(due, log.sent)
     post.forEach { ReminderNotifier.post(applicationContext, it) }
     log.markSent(post.map { it.key }, now)

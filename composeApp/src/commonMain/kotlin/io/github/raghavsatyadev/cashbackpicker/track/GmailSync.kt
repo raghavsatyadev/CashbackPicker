@@ -24,14 +24,23 @@ data class MailItem(
   val authResults: String? = null,
 )
 
-/** `gmail.readonly`: sign in, list message ids newer than a time, read one message. */
+/** One page of Gmail message IDs from `users.messages.list`. */
+data class MailPage(
+  val ids: List<String>,
+  val nextPageToken: String? = null,
+  val resultSizeEstimate: Int = 0,
+)
+
+/** `gmail.readonly`: sign in, list message ids newer than a time or by page, read one message. */
 interface MailClient {
   suspend fun signIn(): Boolean
 
   /** Forgets the sign-in on this device. */
   fun signOut() {}
 
-  suspend fun listSince(sinceMs: Long): List<String>
+  suspend fun listPage(sinceMs: Long?, pageToken: String?, maxResults: Int = 100): MailPage
+
+  suspend fun listSince(sinceMs: Long): List<String> = listPage(sinceMs = sinceMs, pageToken = null, maxResults = 100).ids
 
   suspend fun get(id: String): MailItem?
 }
@@ -84,6 +93,7 @@ class GmailSync(
           alertText(mail.subject, mail.body),
           mail.atEpochMs,
           senderVerified = MailAuth.verifies(mail.authResults, mail.from),
+          sourceItemId = "gmail:$id",
         )
       val r = tracker.ingest(alert)
       if (r == IngestResult.LOGGED || r == IngestResult.REVIEW) found++

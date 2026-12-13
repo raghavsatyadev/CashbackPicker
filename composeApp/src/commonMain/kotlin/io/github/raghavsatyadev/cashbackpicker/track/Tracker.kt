@@ -9,8 +9,16 @@ import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.TrackingPrefs
+import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
+import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidenceDao
+import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidenceEntity
+import io.github.raghavsatyadev.cashbackpicker.data.db.amountToPaise
+import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import kotlin.math.abs
 import kotlin.random.Random
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -25,6 +33,10 @@ class PendingStore(settings: Settings) {
   val pending: StateFlow<List<PendingTxn>> = slot.flow
 
   fun add(t: PendingTxn) = slot.update { (listOf(t) + it).sortedByDescending { p -> p.atEpochMs }.take(MAX_KEPT) }
+
+  fun update(id: String, transform: (PendingTxn) -> PendingTxn) = slot.update { list ->
+    list.map { if (it.id == id) transform(it) else it }
+  }
 
   fun remove(id: String) = slot.update { list -> list.filterNot { it.id == id } }
 
@@ -49,52 +61,139 @@ enum class IngestResult {
 }
 
 /**
- * Takes alerts from SMS, notifications and mail, parses them on the device, and logs or queues
- * them. Nothing here touches the network.
+ * Takes alerts from SMS, notifications and mail, parses them on the device, records parsed-only
+ * evidence in Room, and performs deferred cross-source reconciliation. Nothing touches the network.
  */
+@OptIn(ExperimentalTime::class)
 class Tracker(
   private val settings: SettingsStore,
   private val walletStore: WalletStore,
   private val paymentLog: PaymentLog,
   private val pendingStore: PendingStore,
   private val catalogs: CatalogRepository,
+  private val evidenceDao: AlertEvidenceDao,
   private val templates: AlertTemplates = AlertTemplates.Default,
 ) {
   private val mutex = Mutex()
 
-  /** [force] skips the source switch; the debug and backfill paths use it after their own checks. */
+  /** [force] skips the source switch; the debug and scan paths use it after their own checks. */
   suspend fun ingest(alert: RawAlert, force: Boolean = false): IngestResult =
     mutex.withLock {
       if (!force && !settings.settings.value.tracking.allows(alert.source)) return@withLock IngestResult.SOURCE_OFF
       val catalog = catalogs.catalog()
-      // A catalogue update can ship new sender IDs; the built-in list is the fallback.
-      val templates = catalog.alertTemplates ?: templates
-      val parsed = TxnParser.parse(alert, templates) ?: return@withLock IngestResult.NOT_A_PAYMENT
-      val decided =
-        Tracking.decide(
-          parsed,
-          walletStore.wallet.value,
-          catalog,
-          paymentLog.payments.value,
-          pendingStore.pending.value,
-          templates,
-        )
-      // A mail auto-logs only when its sender authenticates AND its From domain is a known bank mail
-      // domain; anything else may still name a card, but a person confirms it instead.
+      val activeTemplates = catalog.alertTemplates ?: templates
+      val parsed = TxnParser.parse(alert, activeTemplates) ?: return@withLock IngestResult.NOT_A_PAYMENT
+      val amountPaise = amountToPaise(parsed.amount)
+      val sourceItemId = AlertReconciler.stableSourceItemId(alert, parsed)
+      val existingEvidence = evidenceDao.findBySourceItem(alert.source.name, sourceItemId)
+      if (existingEvidence?.matchedPaymentId != null) return@withLock IngestResult.DUPLICATE
+
+      val nowMs = Clock.System.now().toEpochMilliseconds()
+      val evidenceId = existingEvidence?.id ?: newId(nowMs)
+
+      if (parsed.kind != TxnKind.DEBIT || parsed.instrument == Instrument.BANK_ACCOUNT || parsed.instrument == Instrument.DEBIT_CARD) {
+        evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
+        return@withLock IngestResult.IGNORED
+      }
+
+      val wallet = walletStore.wallet.value
+      val (learned, candidates) = Tracking.candidateCards(parsed, wallet, catalog, activeTemplates)
       val trusted =
-        alert.senderVerified && (alert.source != PaymentSource.EMAIL || templates.mailRuleFor(alert.sender) != null)
+        alert.senderVerified && (alert.source != PaymentSource.EMAIL || activeTemplates.mailRuleFor(alert.sender) != null)
+      val autoCardId =
+        if (
+          trusted &&
+            learned != null &&
+            ((parsed.bank != null && learned.alertBank == parsed.bank) || parsed.confidence >= Tracking.AUTO_LOG_CONFIDENCE)
+        ) {
+          learned.cardId
+        } else {
+          null
+        }
+
+      val minMs = parsed.atEpochMs - AlertReconciler.WIDE_WINDOW_MS
+      val maxMs = parsed.atEpochMs + AlertReconciler.WIDE_WINDOW_MS
+      val nearPayments = paymentLog.findNearAmount(amountPaise, minMs, maxMs)
+      val nearEvidence = evidenceDao.findNearAmount(amountPaise, minMs, maxMs)
+      val evidenceByPayment = nearEvidence.filter { it.matchedPaymentId != null }.groupBy { it.matchedPaymentId!! }
+
+      val matchedPayment =
+        AlertReconciler.findMatchingPayment(
+          parsed = parsed,
+          candidateCardIds = candidates,
+          nearPayments = nearPayments,
+          evidenceByPaymentId = evidenceByPayment,
+          wallet = wallet,
+          catalog = catalog,
+          templates = activeTemplates,
+        )
+          ?: AlertReconciler
+            .findMatchingEvidence(parsed, nearEvidence.filter { it.matchedPaymentId != null })
+            ?.matchedPaymentId
+            ?.let { paymentLog.getById(it) }
+
+      if (matchedPayment != null) {
+        val enriched0 = AlertReconciler.enrichPayment(matchedPayment, parsed, autoCardId)
+        val enriched =
+          if (enriched0.cardId != null && matchedPayment.cardId == null && enriched0.earned == 0.0) {
+            estimate(enriched0, wallet, catalog)
+          } else {
+            enriched0
+          }
+        if (enriched != matchedPayment) paymentLog.updateSuspend(enriched)
+        evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, enriched.id, nowMs))
+        return@withLock IngestResult.DUPLICATE
+      }
+
+      val matchingPending = findMatchingPending(parsed, candidates, pendingStore.pending.value)
+      if (matchingPending != null) {
+        val enrichedPending = enrichPending(matchingPending, parsed, candidates.singleOrNull())
+        if (autoCardId != null) {
+          val payment = estimate(Tracking.confirm(enrichedPending, autoCardId), wallet, catalog)
+          paymentLog.addAllSuspend(listOf(payment))
+          pendingStore.remove(enrichedPending.id)
+          evidenceDao.linkPayment(enrichedPending.id, payment.id)
+          evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, payment.id, nowMs))
+          return@withLock IngestResult.LOGGED
+        }
+        if (enrichedPending != matchingPending) pendingStore.update(enrichedPending.id) { enrichedPending }
+        evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
+        return@withLock IngestResult.DUPLICATE
+      }
+
+      val decided = Tracking.decide(parsed, wallet, catalog, nearPayments, pendingStore.pending.value, activeTemplates)
       val decision = if (!trusted && decided is Decision.Log) Decision.Review(decided.cardId) else decided
       when (decision) {
         is Decision.Log -> {
-          log(Tracking.toPayment(parsed, decision.cardId, newId(parsed.atEpochMs)))
+          val paymentId = newId(parsed.atEpochMs)
+          val unlinkedMatches =
+            nearEvidence.filter {
+              it.matchedPaymentId == null && AlertReconciler.findMatchingEvidence(parsed, listOf(it)) != null
+            }
+          val basePayment = Tracking.toPayment(parsed, decision.cardId, paymentId)
+          val enriched = AlertReconciler.enrichPaymentFromEvidence(basePayment, unlinkedMatches)
+          val estimated = estimate(enriched, wallet, catalog)
+          paymentLog.addAllSuspend(listOf(estimated))
+          evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, estimated.id, nowMs))
+          unlinkedMatches.forEach { evidenceDao.linkPayment(it.id, estimated.id) }
           IngestResult.LOGGED
         }
         is Decision.Review -> {
-          pendingStore.add(Tracking.toPending(parsed, decision.suggestedCardId, newId(parsed.atEpochMs), alert.sender, alert.text))
+          val pendingId = existingEvidence?.id ?: newId(parsed.atEpochMs)
+          evidenceDao.upsert(AlertReconciler.toEvidenceEntity(pendingId, sourceItemId, parsed, null, nowMs))
+          if (pendingStore.pending.value.none { it.id == pendingId }) {
+            pendingStore.add(Tracking.toPending(parsed, decision.suggestedCardId, pendingId, alert.sender, alert.text))
+          }
           IngestResult.REVIEW
         }
-        Decision.Duplicate -> IngestResult.DUPLICATE
-        Decision.Ignore -> IngestResult.IGNORED
+        Decision.Duplicate -> {
+          evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
+          IngestResult.DUPLICATE
+        }
+        Decision.Ignore -> {
+          evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
+          IngestResult.IGNORED
+        }
       }
     }
 
@@ -105,7 +204,7 @@ class Tracker(
   suspend fun confirm(id: String, cardId: String): Int =
     mutex.withLock {
       val t = pendingStore.pending.value.firstOrNull { it.id == id } ?: return@withLock 0
-      log(Tracking.confirm(t, cardId))
+      logPending(t, cardId)
       t.last4?.let { walletStore.setLast4(cardId, it, t.bank) }
       pendingStore.remove(id)
       1 + approveLearned()
@@ -119,18 +218,30 @@ class Tracker(
 
   private suspend fun approveLearned(): Int {
     val catalog = catalogs.catalog()
-    val templates = catalog.alertTemplates ?: templates
+    val activeTemplates = catalog.alertTemplates ?: templates
     val wallet = walletStore.wallet.value
     var n = 0
     for (t in pendingStore.pending.value) {
-      // Mail only from a known bank mail domain; its sender check isn't kept on the pending row.
-      if (t.source == PaymentSource.EMAIL && (t.sender?.let(templates::mailRuleFor) == null)) continue
+      if (t.source == PaymentSource.EMAIL && (t.sender?.let(activeTemplates::mailRuleFor) == null)) continue
       val card = Tracking.learnedCard(t.last4, t.bank, wallet) ?: continue
-      log(Tracking.confirm(t, card.cardId))
+      logPending(t, card.cardId)
       pendingStore.remove(t.id)
       n++
     }
     return n
+  }
+
+  private suspend fun logPending(t: PendingTxn, cardId: String) {
+    val payment = log(Tracking.confirm(t, cardId))
+    evidenceDao.linkPayment(t.id, payment.id)
+    val amountPaise = amountToPaise(t.amount)
+    val near =
+      evidenceDao.findNearAmount(
+        amountPaise = amountPaise,
+        minEpochMs = t.atEpochMs - AlertReconciler.TIGHT_WINDOW_MS,
+        maxEpochMs = t.atEpochMs + AlertReconciler.TIGHT_WINDOW_MS,
+      )
+    near.filter { it.matchedPaymentId == null }.forEach { evidenceDao.linkPayment(it.id, payment.id) }
   }
 
   /** A "Paid elsewhere" entry from the quick-add sheet. */
@@ -150,9 +261,52 @@ class Tracker(
     }
 
   /** Adds [p] with its estimated reward, so it counts against caps like an in-app payment. */
-  private suspend fun log(p: LoggedPayment) {
-    paymentLog.addAll(listOf(Estimate.onCard(p, walletStore.wallet.value, catalogs.catalog(), paymentLog.payments.value)))
+  private suspend fun log(p: LoggedPayment): LoggedPayment {
+    val estimated = estimate(p, walletStore.wallet.value, catalogs.catalog())
+    paymentLog.addAllSuspend(listOf(estimated))
+    return estimated
   }
+
+  private suspend fun estimate(p: LoggedPayment, wallet: Wallet, catalog: Catalog): LoggedPayment {
+    val cardId = p.cardId ?: return p
+    val owned = wallet.cards.firstOrNull { it.cardId == cardId }
+    val ids = listOf(cardId) + (owned?.formerIds ?: emptyList())
+    val minMs = p.atEpochMs - 370L * 86_400_000L
+    val cardPayments = paymentLog.findForCardsBetween(ids, minMs, p.atEpochMs)
+    return Estimate.onCard(p, wallet, catalog, cardPayments)
+  }
+
+  private fun findMatchingPending(
+    parsed: ParsedTxn,
+    candidates: List<String>,
+    pending: List<PendingTxn>,
+  ): PendingTxn? {
+    val targetPaise = amountToPaise(parsed.amount)
+    return pending
+      .filter { item ->
+        if (amountToPaise(item.amount) != targetPaise) return@filter false
+        if (item.last4 != null && parsed.last4 != null && item.last4 != parsed.last4) return@filter false
+        if (item.bank != null && parsed.bank != null && item.bank != parsed.bank) return@filter false
+        if (item.suggestedCardId != null && candidates.isNotEmpty() && item.suggestedCardId !in candidates) return@filter false
+        val dt = abs(item.atEpochMs - parsed.atEpochMs)
+        dt <= AlertReconciler.TIGHT_WINDOW_MS ||
+          (dt <= AlertReconciler.WIDE_WINDOW_MS &&
+            ((item.last4 != null && item.last4 == parsed.last4) ||
+              (item.bank != null && item.bank == parsed.bank) ||
+              (!item.merchant.isNullOrBlank() && item.merchant.equals(parsed.merchant, ignoreCase = true)) ||
+              (!item.vpa.isNullOrBlank() && item.vpa.equals(parsed.vpa, ignoreCase = true))))
+      }
+      .minByOrNull { abs(it.atEpochMs - parsed.atEpochMs) }
+  }
+
+  private fun enrichPending(existing: PendingTxn, parsed: ParsedTxn, suggested: String?): PendingTxn =
+    existing.copy(
+      last4 = existing.last4 ?: parsed.last4,
+      bank = existing.bank ?: parsed.bank,
+      merchant = existing.merchant?.takeIf { TxnParser.isValidMerchant(it) } ?: parsed.merchant,
+      vpa = existing.vpa ?: parsed.vpa,
+      suggestedCardId = existing.suggestedCardId ?: suggested,
+    )
 
   fun dismiss(id: String) = pendingStore.remove(id)
 
