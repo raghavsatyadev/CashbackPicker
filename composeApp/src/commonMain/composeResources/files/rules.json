@@ -4542,7 +4542,7 @@
       "name": "MakeMyTrip ICICI Bank credit card",
       "issuer": "ICICI Bank",
       "network": "Mastercard / RuPay",
-      "artColor": "#18181F",
+      "artColor": "#14151A",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 999,
       "pointValueRupees": 1,
@@ -4603,8 +4603,8 @@
         "verified": false
       },
       "provider": "MakeMyTrip",
-      "artAccentColor": "#A32126",
-      "artMotif": "SPLIT",
+      "artAccentColor": "#E89B2D",
+      "artMotif": "PRISM",
       "portrait": true
     },
     {
@@ -5984,7 +5984,7 @@
       "name": "American Express SmartEarn credit card",
       "issuer": "American Express",
       "network": "Amex",
-      "artColor": "#1B458F",
+      "artColor": "#1B56A8",
       "capPeriod": "MONTH",
       "annualFee": 495,
       "pointValueRupees": 0.35,
@@ -6064,8 +6064,8 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#12264D",
-      "artMotif": "PRISM"
+      "artAccentColor": "#7AA7E0",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "amex_gold_charge",
@@ -6853,7 +6853,7 @@
       "name": "Kotak Zen Signature credit card",
       "issuer": "Kotak Mahindra Bank",
       "network": "Visa",
-      "artColor": "#1E263B",
+      "artColor": "#1E120B",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 1500,
       "pointValueRupees": 0.2,
@@ -6928,7 +6928,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#8C2332",
+      "artAccentColor": "#D9822B",
       "artMotif": "PRISM"
     },
     {
@@ -7746,7 +7746,7 @@
       "name": "IndusInd Bank PIONEER Heritage metal credit card",
       "issuer": "IndusInd Bank",
       "network": "Mastercard / Visa",
-      "artColor": "#1A191E",
+      "artColor": "#DCDCE0",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 1,
       "pointProgramme": "PIONEER Reward Points",
@@ -7777,7 +7777,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#946E24",
+      "artAccentColor": "#D4AF37",
       "artMotif": "METAL"
     },
     {
@@ -8728,7 +8728,7 @@
       "name": "YES Bank Uni GoldX credit card",
       "issuer": "YES Bank",
       "network": "Visa / RuPay",
-      "artColor": "#16161A",
+      "artColor": "#131418",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 1,
       "pointProgramme": "Uni Coins / Digital Gold",
@@ -8765,8 +8765,8 @@
         "verified": false
       },
       "provider": "Uni",
-      "artAccentColor": "#9E7822",
-      "artMotif": "PRISM"
+      "artAccentColor": "#E5B73B",
+      "artMotif": "METAL"
     },
     {
       "id": "yes_klick_rupay",
@@ -9705,7 +9705,7 @@
       "name": "Snapdeal BOBCARD RuPay credit card",
       "issuer": "Bank of Baroda (BOBCARD)",
       "network": "RuPay",
-      "artColor": "#8C1928",
+      "artColor": "#E11D56",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 249,
       "pointValueRupees": 0.25,
@@ -9763,8 +9763,8 @@
         "verified": true
       },
       "provider": "Snapdeal",
-      "artAccentColor": "#A63D16",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#FF789E",
+      "artMotif": "PRISM"
     },
     {
       "id": "hpcl_energie_bobcard_rupay",
@@ -10530,8 +10530,8 @@
       "kind": "DEBIT",
       "group": "hdfc_platinum_debit",
       "variant": "Preferred Platinum",
-      "artColor": "#143361",
-      "artAccentColor": "#967326",
+      "artColor": "#131D3D",
+      "artAccentColor": "#7E95BD",
       "capPeriod": "MONTH",
       "annualFee": null,
       "excluded": [
@@ -10590,7 +10590,8 @@
         "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/easyshop-preferred-platinum-debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "artMotif": "PRISM"
     },
     {
       "id": "hdfc_imperia_platinum_debit",
@@ -11222,9 +11223,9 @@
       "issuer": "Axis Bank",
       "network": "Mastercard / Visa",
       "kind": "DEBIT",
-      "artColor": "#2B2E38",
-      "artAccentColor": "#991742",
-      "artMotif": "PRISM",
+      "artColor": "#ECEDF0",
+      "artAccentColor": "#9B1451",
+      "artMotif": "CLASSIC",
       "capPeriod": "MONTH",
       "annualFee": null,
       "pointValueRupees": 0.2,
@@ -11876,8 +11877,8 @@
       "issuer": "IndusInd Bank",
       "network": "Mastercard",
       "kind": "DEBIT",
-      "artColor": "#1C1A22",
-      "artAccentColor": "#8F6824",
+      "artColor": "#17171B",
+      "artAccentColor": "#D4AF37",
       "artMotif": "METAL",
       "capPeriod": "MONTH",
       "annualFee": null,
