@@ -4394,7 +4394,7 @@
       "name": "ICICI Bank Emeralde Private Metal credit card",
       "issuer": "ICICI Bank",
       "network": "Mastercard",
-      "artColor": "#11501E",
+      "artColor": "#0B2822",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 12499,
       "pointValueRupees": 1,
@@ -4446,8 +4446,8 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#0F7523",
-      "artMotif": "PRISM"
+      "artAccentColor": "#128A68",
+      "artMotif": "METAL"
     },
     {
       "id": "icici_hpcl_super_saver",
@@ -5519,7 +5519,7 @@
       "name": "IndianOil Axis Bank RuPay credit card",
       "issuer": "Axis Bank",
       "network": "RuPay",
-      "artColor": "#141318",
+      "artColor": "#141216",
       "capPeriod": "MONTH",
       "annualFee": 500,
       "pointValueRupees": 0.2,
@@ -5588,7 +5588,7 @@
         "verified": false
       },
       "provider": "IndianOil",
-      "artAccentColor": "#961A4A",
+      "artAccentColor": "#C81E68",
       "artMotif": "PRISM"
     },
     {
@@ -6439,7 +6439,7 @@
       "name": "IDFC FIRST Wealth credit card",
       "issuer": "IDFC FIRST Bank",
       "network": "Visa / Mastercard",
-      "artColor": "#1B1E2E",
+      "artColor": "#121A2E",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.25,
       "pointProgramme": "IDFC FIRST Rewards",
@@ -6492,7 +6492,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#6E1F3A",
+      "artAccentColor": "#3B82D6",
       "artMotif": "PRISM"
     },
     {
@@ -7441,7 +7441,7 @@
       "name": "EazyDiner IndusInd Bank Signature credit card",
       "issuer": "IndusInd Bank",
       "network": "Visa",
-      "artColor": "#181A20",
+      "artColor": "#232528",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 2999,
       "pointValueRupees": 0.1,
@@ -7495,8 +7495,8 @@
         "verified": true
       },
       "provider": "EazyDiner",
-      "artAccentColor": "#B84318",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#A8ADB5",
+      "artMotif": "METAL"
     },
     {
       "id": "indusind_tiger",
@@ -7884,7 +7884,7 @@
       "name": "ixigo AU credit card",
       "issuer": "AU Small Finance Bank",
       "network": "Visa / RuPay",
-      "artColor": "#18356E",
+      "artColor": "#141418",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.25,
       "pointProgramme": "AU Rewardz Points",
@@ -7954,8 +7954,9 @@
         "verified": false
       },
       "provider": "ixigo",
-      "artAccentColor": "#B54816",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#8E939C",
+      "artMotif": "CLASSIC",
+      "portrait": true
     },
     {
       "id": "au_lit",
@@ -8882,7 +8883,7 @@
       "name": "Standard Chartered Ultimate credit card",
       "issuer": "Standard Chartered",
       "network": "Visa / Mastercard",
-      "artColor": "#16181F",
+      "artColor": "#181A1F",
       "capPeriod": "MONTH",
       "annualFee": 5000,
       "pointValueRupees": 1,
@@ -8935,7 +8936,8 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#8F6B24"
+      "artAccentColor": "#C8A252",
+      "artMotif": "METAL"
     },
     {
       "id": "sc_easemytrip",
@@ -9948,7 +9950,7 @@
       "name": "OneCard Metal credit card",
       "issuer": "OneCard",
       "network": "Visa",
-      "artColor": "#16171C",
+      "artColor": "#141518",
       "capPeriod": "MONTH",
       "pointValueRupees": 0.1,
       "pointProgramme": "OneCard Reward Points",
@@ -9984,8 +9986,9 @@
         "verified": true
       },
       "provider": "OneCard",
-      "artAccentColor": "#383B47",
-      "artMotif": "METAL"
+      "artAccentColor": "#52565E",
+      "artMotif": "METAL",
+      "portrait": true
     },
     {
       "id": "federal_signet",
@@ -10731,8 +10734,8 @@
       "issuer": "HDFC Bank",
       "network": "Visa / RuPay",
       "kind": "DEBIT",
-      "artColor": "#1A3B73",
-      "artAccentColor": "#3B6BB8",
+      "artColor": "#2E6CB8",
+      "artAccentColor": "#6FA6E0",
       "capPeriod": "MONTH",
       "annualFee": 300,
       "excluded": [
@@ -10764,7 +10767,8 @@
         "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/moneyback-debit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "artMotif": "CLASSIC"
     },
     {
       "id": "hdfc_rewards_debit",
@@ -11382,8 +11386,8 @@
       "kind": "DEBIT",
       "group": "axis_wealth_debit",
       "variant": "Burgundy",
-      "artColor": "#5E152E",
-      "artAccentColor": "#99732B",
+      "artColor": "#2C2629",
+      "artAccentColor": "#8C1D40",
       "capPeriod": "MONTH",
       "annualFee": null,
       "pointValueRupees": 0.2,
@@ -11415,7 +11419,8 @@
         "url": "https://www.axisbank.com/retail/cards/debit-cards/burgundy-debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "artMotif": "METAL"
     },
     {
       "id": "axis_value_plus_debit",
@@ -12015,8 +12020,8 @@
       "network": "Visa",
       "kind": "DEBIT",
       "provider": "Fi",
-      "artColor": "#1D2029",
-      "artAccentColor": "#3B4259",
+      "artColor": "#3CC69A",
+      "artAccentColor": "#6EE0BC",
       "capPeriod": "MONTH",
       "annualFee": null,
       "excluded": [
@@ -12031,7 +12036,8 @@
         "url": "https://fi.money/features/debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "artMotif": "PRISM"
     },
     {
       "id": "niyo_global_debit",
