@@ -8171,7 +8171,7 @@
       "name": "AU Vetta credit card",
       "issuer": "AU Small Finance Bank",
       "network": "Visa / RuPay",
-      "artColor": "#242730",
+      "artColor": "#9A101E",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 2999,
       "pointValueRupees": 0.25,
@@ -8256,15 +8256,16 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#8C6A28",
-      "artMotif": "PRISM"
+      "artAccentColor": "#D62432",
+      "artMotif": "PRISM",
+      "portrait": true
     },
     {
       "id": "au_zenith_plus",
       "name": "AU Zenith+ metal credit card",
       "issuer": "AU Small Finance Bank",
       "network": "Visa / RuPay",
-      "artColor": "#1E3B24",
+      "artColor": "#0F3824",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 4999,
       "pointValueRupees": 1,
@@ -8332,7 +8333,8 @@
         "verified": false
       },
       "portrait": true,
-      "artAccentColor": "#B08A35"
+      "artAccentColor": "#C6A24C",
+      "artMotif": "METAL"
     },
     {
       "id": "yes_marquee",
@@ -8638,7 +8640,7 @@
       "name": "YES Bank FinBooster credit card",
       "issuer": "YES Bank",
       "network": "Visa / Mastercard / RuPay",
-      "artColor": "#1B3566",
+      "artColor": "#101624",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.25,
       "pointProgramme": "YES Rewardz Points",
@@ -8724,8 +8726,9 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#9E2430",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#2C98D8",
+      "artMotif": "PRISM",
+      "portrait": true
     },
     {
       "id": "yes_uni_goldx",
@@ -9273,7 +9276,7 @@
       "name": "IndianOil RBL Bank credit card",
       "issuer": "RBL Bank",
       "network": "RuPay / Mastercard",
-      "artColor": "#8C3214",
+      "artColor": "#8C1D5A",
       "capPeriod": "MONTH",
       "annualFee": 500,
       "pointValueRupees": 0.5,
@@ -9352,8 +9355,9 @@
         "verified": false
       },
       "provider": "IndianOil",
-      "artAccentColor": "#1B366B",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#2048A8",
+      "artMotif": "PRISM",
+      "portrait": true
     },
     {
       "id": "indianoil_rbl_xtra",
@@ -10235,7 +10239,7 @@
       "name": "Suryoday SFB RuPay Select credit card",
       "issuer": "Suryoday Small Finance Bank",
       "network": "RuPay",
-      "artColor": "#19284A",
+      "artColor": "#E86B0A",
       "capPeriod": "MONTH",
       "excluded": [
         "FUEL",
@@ -10267,7 +10271,9 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#945216"
+      "artAccentColor": "#1D4FA8",
+      "portrait": true,
+      "artMotif": "SPLIT"
     },
     {
       "id": "canara_rupay_select",
@@ -10867,8 +10873,8 @@
       "issuer": "HDFC Bank",
       "network": "RuPay",
       "kind": "DEBIT",
-      "artColor": "#16386E",
-      "artAccentColor": "#3465B0",
+      "artColor": "#1A68B8",
+      "artAccentColor": "#58B4E8",
       "capPeriod": "MONTH",
       "annualFee": 500,
       "excluded": [
@@ -10905,7 +10911,8 @@
         "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/rupay-premium-debit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "artMotif": "PRISM"
     },
     {
       "id": "icici_titanium_debit",
@@ -11001,8 +11008,8 @@
       "kind": "DEBIT",
       "group": "icici_gemstone_debit",
       "variant": "Rubyx",
-      "artColor": "#5E1828",
-      "artAccentColor": "#8C2F3E",
+      "artColor": "#780C18",
+      "artAccentColor": "#D42234",
       "artMotif": "PRISM",
       "capPeriod": "MONTH",
       "annualFee": 999,
@@ -11645,9 +11652,9 @@
       "network": "Visa / RuPay",
       "kind": "DEBIT",
       "provider": "IndianOil",
-      "artColor": "#1B3569",
-      "artAccentColor": "#A33E15",
-      "artMotif": "SPLIT",
+      "artColor": "#1C2348",
+      "artAccentColor": "#E07020",
+      "artMotif": "PRISM",
       "capPeriod": "MONTH",
       "annualFee": 250,
       "pointValueRupees": 0.25,
@@ -12170,9 +12177,9 @@
       "issuer": "Canara Bank",
       "network": "RuPay",
       "kind": "DEBIT",
-      "artColor": "#183566",
-      "artAccentColor": "#8C6418",
-      "artMotif": "SPLIT",
+      "artColor": "#161A1E",
+      "artAccentColor": "#D88A24",
+      "artMotif": "PRISM",
       "capPeriod": "MONTH",
       "annualFee": 1000,
       "pointValueRupees": 0.25,
@@ -12204,7 +12211,8 @@
         "url": "https://canarabank.com/pages/debit-cards",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "portrait": true
     },
     {
       "id": "pnb_rupay_select_debit",
@@ -12212,8 +12220,8 @@
       "issuer": "Punjab National Bank",
       "network": "RuPay",
       "kind": "DEBIT",
-      "artColor": "#1B1C24",
-      "artAccentColor": "#7A1B30",
+      "artColor": "#22262C",
+      "artAccentColor": "#D89A30",
       "capPeriod": "MONTH",
       "annualFee": 500,
       "pointValueRupees": 0.25,
@@ -12245,7 +12253,9 @@
         "url": "https://www.pnbindia.in/debitcard.html",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "portrait": true,
+      "artMotif": "METAL"
     },
     {
       "id": "au_royale_debit",
