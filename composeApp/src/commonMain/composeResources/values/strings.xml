@@ -265,6 +265,9 @@
   <string name="catalog_sync_live_fallback">Progress shown in standard notification on Android 15 and earlier</string>
   <string name="history_edit_card">Card</string>
   <string name="history_edit_card_none">Unassigned</string>
+  <string name="settings_action_add">Add</string>
+  <string name="settings_action_backup">Back up</string>
+  <string name="settings_action_restore">Restore</string>
   <string-array name="months">
     <item>January</item>
     <item>February</item>

@@ -1,10 +1,10 @@
 {
-  "version": 17,
+  "version": 18,
   "updatedOn": "2026-12-13",
   "cards": [
     {
       "id": "kiwi_yes_rupay",
-      "name": "Kiwi RuPay credit card",
+      "name": "Kiwi RuPay",
       "issuer": "YES Bank / Axis Bank via Kiwi",
       "excluded": [
         "FUEL",
@@ -76,7 +76,7 @@
     },
     {
       "id": "axis_supermoney_rupay",
-      "name": "Axis Bank SUPERMONEY RuPay credit card (SuperCard Pro)",
+      "name": "Axis Bank SUPERMONEY RuPay (SuperCard Pro)",
       "issuer": "Axis Bank",
       "capPeriod": "STATEMENT_CYCLE",
       "excluded": [
@@ -133,7 +133,7 @@
     },
     {
       "id": "tata_neu_plus_rupay",
-      "name": "Tata Neu Plus HDFC RuPay credit card",
+      "name": "Tata Neu Plus HDFC RuPay",
       "issuer": "HDFC Bank",
       "excluded": [
         "FUEL",
@@ -200,7 +200,7 @@
     },
     {
       "id": "tata_neu_infinity",
-      "name": "Tata Neu Infinity HDFC RuPay credit card",
+      "name": "Tata Neu Infinity HDFC RuPay",
       "issuer": "HDFC Bank",
       "excluded": [
         "FUEL",
@@ -354,7 +354,7 @@
     },
     {
       "id": "idfc_power_plus_rupay",
-      "name": "IDFC FIRST Power+ RuPay credit card",
+      "name": "IDFC FIRST Power+ RuPay",
       "issuer": "IDFC FIRST Bank",
       "excluded": [
         "FUEL",
@@ -423,7 +423,7 @@
     },
     {
       "id": "bob_eterna_rupay",
-      "name": "BOBCARD Eterna RuPay credit card",
+      "name": "BOBCARD Eterna RuPay",
       "issuer": "Bank of Baroda (BOBCARD)",
       "excluded": [
         "FUEL",
@@ -534,7 +534,7 @@
     },
     {
       "id": "hdfc_upi_rupay",
-      "name": "HDFC Bank UPI RuPay Mega Saver credit card",
+      "name": "HDFC Bank UPI RuPay Mega Saver",
       "issuer": "HDFC Bank",
       "excluded": [
         "FUEL",
@@ -619,7 +619,7 @@
     },
     {
       "id": "phonepe_hdfc_uno",
-      "name": "PhonePe HDFC Bank Uno credit card",
+      "name": "PhonePe HDFC Bank Uno",
       "issuer": "HDFC Bank",
       "excluded": [
         "FUEL",
@@ -692,7 +692,7 @@
     },
     {
       "id": "phonepe_hdfc_ultimo",
-      "name": "PhonePe HDFC Bank Ultimo credit card",
+      "name": "PhonePe HDFC Bank Ultimo",
       "issuer": "HDFC Bank",
       "excluded": [
         "FUEL",
@@ -765,7 +765,7 @@
     },
     {
       "id": "gpay_flex_axis",
-      "name": "Google Pay Flex Axis Bank RuPay credit card",
+      "name": "Google Pay Flex Axis Bank RuPay",
       "issuer": "Axis Bank",
       "capPeriod": "STATEMENT_CYCLE",
       "excluded": [
@@ -809,7 +809,7 @@
     },
     {
       "id": "scapia_federal_rupay",
-      "name": "Scapia Federal Bank RuPay credit card",
+      "name": "Scapia Federal Bank RuPay",
       "issuer": "Federal Bank",
       "excluded": [],
       "upiRules": [
@@ -842,7 +842,7 @@
     },
     {
       "id": "jupiter_edge_plus_csb",
-      "name": "Jupiter Edge+ CSB Bank RuPay credit card",
+      "name": "Jupiter Edge+ CSB Bank RuPay",
       "issuer": "CSB Bank",
       "excluded": [
         "FUEL",
@@ -879,7 +879,7 @@
     },
     {
       "id": "icici_coral_rupay",
-      "name": "ICICI Bank Coral RuPay credit card",
+      "name": "ICICI Bank Coral RuPay",
       "issuer": "ICICI Bank",
       "excluded": [
         "FUEL"
@@ -928,7 +928,7 @@
     },
     {
       "id": "idfc_first_digital_rupay",
-      "name": "IDFC FIRST Digital RuPay credit card (with Millennia, Classic, Select, Wealth, Family or WOW!)",
+      "name": "IDFC FIRST Digital RuPay (with Millennia, Classic, Select, Wealth, Family or WOW!)",
       "issuer": "IDFC FIRST Bank",
       "excluded": [
         "FUEL"
@@ -1172,7 +1172,7 @@
     },
     {
       "id": "hsbc_live_plus_visa",
-      "name": "HSBC Live+ credit card",
+      "name": "HSBC Live+",
       "issuer": "HSBC",
       "network": "Visa",
       "artColor": "#B62646",
@@ -1252,7 +1252,7 @@
     },
     {
       "id": "hsbc_rupay_cashback",
-      "name": "HSBC RuPay Cashback credit card",
+      "name": "HSBC RuPay Cashback",
       "issuer": "HSBC",
       "network": "RuPay",
       "artColor": "#0B0B0D",
@@ -1327,7 +1327,7 @@
     },
     {
       "id": "hsbc_travelone_mc",
-      "name": "HSBC TravelOne credit card",
+      "name": "HSBC TravelOne",
       "issuer": "HSBC",
       "network": "Mastercard",
       "artColor": "#151011",
@@ -1399,7 +1399,7 @@
     },
     {
       "id": "hsbc_visa_platinum",
-      "name": "HSBC Visa Platinum credit card",
+      "name": "HSBC Visa Platinum",
       "issuer": "HSBC",
       "network": "Visa",
       "artColor": "#5A606B",
@@ -1448,7 +1448,7 @@
     },
     {
       "id": "hsbc_premier_mc",
-      "name": "HSBC Premier Mastercard credit card",
+      "name": "HSBC Premier Mastercard",
       "issuer": "HSBC",
       "network": "Mastercard",
       "artColor": "#2B2C2E",
@@ -1488,7 +1488,7 @@
     },
     {
       "id": "hdfc_millennia",
-      "name": "HDFC Bank Millennia credit card",
+      "name": "HDFC Bank Millennia",
       "issuer": "HDFC Bank",
       "network": "Visa / Mastercard / Diners Club",
       "artColor": "#1F528B",
@@ -1557,7 +1557,7 @@
     },
     {
       "id": "swiggy_hdfc",
-      "name": "Swiggy Ornge HDFC Bank credit card",
+      "name": "Swiggy Ornge HDFC Bank",
       "issuer": "HDFC Bank",
       "network": "Mastercard",
       "artColor": "#FC8019",
@@ -1646,14 +1646,14 @@
     },
     {
       "id": "swiggy_hdfc_blck",
-      "name": "Swiggy BLCK HDFC Bank credit card",
+      "name": "Swiggy BLCK HDFC Bank",
       "issuer": "HDFC Bank",
       "network": "Mastercard",
       "provider": "Swiggy",
       "group": "swiggy_hdfc",
       "variant": "BLCK",
-      "artColor": "#111114",
-      "artAccentColor": "#E0A100",
+      "artColor": "#0B0B0D",
+      "artAccentColor": "#18181D",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 1000,
       "milestones": [
@@ -1736,7 +1736,7 @@
     },
     {
       "id": "hdfc_regalia_gold",
-      "name": "HDFC Bank Regalia Gold credit card",
+      "name": "HDFC Bank Regalia Gold",
       "issuer": "HDFC Bank",
       "network": "Visa / Mastercard / Diners Club",
       "artColor": "#2A1C10",
@@ -1815,7 +1815,7 @@
     },
     {
       "id": "hdfc_infinia_metal",
-      "name": "HDFC Bank Infinia Metal Edition credit card",
+      "name": "HDFC Bank Infinia Metal Edition",
       "issuer": "HDFC Bank",
       "network": "Visa / Mastercard",
       "artColor": "#15345D",
@@ -1931,7 +1931,7 @@
     },
     {
       "id": "hdfc_dcp",
-      "name": "HDFC Bank Diners Club Privilege credit card",
+      "name": "HDFC Bank Diners Club Privilege",
       "issuer": "HDFC Bank",
       "network": "Diners Club",
       "artColor": "#3E1B3A",
@@ -1998,7 +1998,7 @@
     },
     {
       "id": "hdfc_moneyback_plus",
-      "name": "HDFC Bank MoneyBack+ credit card",
+      "name": "HDFC Bank MoneyBack+",
       "issuer": "HDFC Bank",
       "network": "Visa / Mastercard / RuPay",
       "artColor": "#3AA0DC",
@@ -2068,7 +2068,7 @@
     },
     {
       "id": "hdfc_freedom",
-      "name": "HDFC Bank Freedom credit card",
+      "name": "HDFC Bank Freedom",
       "issuer": "HDFC Bank",
       "network": "RuPay / Visa / Mastercard",
       "artColor": "#2F74C8",
@@ -2139,7 +2139,7 @@
     },
     {
       "id": "indianoil_hdfc",
-      "name": "IndianOil HDFC Bank credit card",
+      "name": "IndianOil HDFC Bank",
       "issuer": "HDFC Bank",
       "network": "Visa / RuPay",
       "artColor": "#B8741A",
@@ -2242,7 +2242,7 @@
     },
     {
       "id": "hdfc_pixel_go_rupay",
-      "name": "HDFC Bank PIXEL Go credit card",
+      "name": "HDFC Bank PIXEL Go",
       "issuer": "HDFC Bank",
       "network": "RuPay / Visa",
       "artColor": "#2DB5E8",
@@ -2301,7 +2301,7 @@
     },
     {
       "id": "hdfc_pixel_play",
-      "name": "HDFC Bank PIXEL Play credit card",
+      "name": "HDFC Bank PIXEL Play",
       "issuer": "HDFC Bank",
       "network": "Visa / RuPay",
       "artColor": "#E0187A",
@@ -2393,7 +2393,7 @@
     },
     {
       "id": "marriott_bonvoy_hdfc",
-      "name": "Marriott Bonvoy HDFC Bank credit card",
+      "name": "Marriott Bonvoy HDFC Bank",
       "issuer": "HDFC Bank",
       "network": "Diners Club",
       "artColor": "#141316",
@@ -2493,7 +2493,7 @@
     },
     {
       "id": "irctc_hdfc_rupay",
-      "name": "IRCTC HDFC Bank RuPay credit card",
+      "name": "IRCTC HDFC Bank RuPay",
       "issuer": "HDFC Bank",
       "network": "RuPay",
       "artColor": "#1E4D92",
@@ -4085,7 +4085,7 @@
     },
     {
       "id": "amazon_pay_icici",
-      "name": "Amazon Pay ICICI Bank credit card",
+      "name": "Amazon Pay ICICI Bank",
       "issuer": "ICICI Bank",
       "network": "Visa",
       "artColor": "#0C0C0E",
@@ -4167,7 +4167,7 @@
     },
     {
       "id": "icici_coral_visa",
-      "name": "ICICI Bank Coral credit card (Visa / Mastercard)",
+      "name": "ICICI Bank Coral (Visa / Mastercard)",
       "issuer": "ICICI Bank",
       "network": "Visa / Mastercard",
       "artColor": "#7A1E1A",
@@ -4243,7 +4243,7 @@
     },
     {
       "id": "icici_rubyx",
-      "name": "ICICI Bank Rubyx credit card",
+      "name": "ICICI Bank Rubyx",
       "issuer": "ICICI Bank",
       "network": "Visa / Mastercard / Amex",
       "artColor": "#8E1B2E",
@@ -4317,7 +4317,7 @@
     },
     {
       "id": "icici_sapphiro",
-      "name": "ICICI Bank Sapphiro credit card",
+      "name": "ICICI Bank Sapphiro",
       "issuer": "ICICI Bank",
       "network": "Visa / Mastercard / Amex",
       "artColor": "#152C89",
@@ -4391,7 +4391,7 @@
     },
     {
       "id": "icici_emeralde_private_metal",
-      "name": "ICICI Bank Emeralde Private Metal credit card",
+      "name": "ICICI Bank Emeralde Private Metal",
       "issuer": "ICICI Bank",
       "network": "Mastercard",
       "artColor": "#0B2822",
@@ -4451,7 +4451,7 @@
     },
     {
       "id": "icici_hpcl_super_saver",
-      "name": "ICICI Bank HPCL Super Saver credit card",
+      "name": "ICICI Bank HPCL Super Saver",
       "issuer": "ICICI Bank",
       "network": "Visa / Mastercard / RuPay",
       "artColor": "#3A4A8A",
@@ -4540,7 +4540,7 @@
     },
     {
       "id": "makemytrip_icici",
-      "name": "MakeMyTrip ICICI Bank credit card",
+      "name": "MakeMyTrip ICICI Bank",
       "issuer": "ICICI Bank",
       "network": "Mastercard / RuPay",
       "artColor": "#14151A",
@@ -4610,7 +4610,7 @@
     },
     {
       "id": "adani_one_icici_platinum",
-      "name": "Adani One ICICI Bank Platinum credit card",
+      "name": "Adani One ICICI Bank Platinum",
       "issuer": "ICICI Bank",
       "network": "Visa",
       "artColor": "#4B2A6E",
@@ -4698,7 +4698,7 @@
     },
     {
       "id": "adani_one_icici_signature",
-      "name": "Adani One ICICI Bank Signature credit card",
+      "name": "Adani One ICICI Bank Signature",
       "issuer": "ICICI Bank",
       "network": "Visa",
       "artColor": "#141518",
@@ -4786,7 +4786,7 @@
     },
     {
       "id": "icici_platinum_chip",
-      "name": "ICICI Bank Platinum Chip credit card",
+      "name": "ICICI Bank Platinum Chip",
       "issuer": "ICICI Bank",
       "network": "Visa",
       "artColor": "#121214",
@@ -4844,7 +4844,7 @@
     },
     {
       "id": "flipkart_axis",
-      "name": "Flipkart Axis Bank credit card",
+      "name": "Flipkart Axis Bank",
       "issuer": "Axis Bank",
       "network": "Visa / Mastercard",
       "artColor": "#12141C",
@@ -4929,7 +4929,7 @@
     },
     {
       "id": "airtel_axis",
-      "name": "Airtel Axis Bank credit card",
+      "name": "Airtel Axis Bank",
       "issuer": "Axis Bank",
       "network": "Visa / Mastercard / RuPay",
       "artColor": "#141318",
@@ -5034,7 +5034,7 @@
     },
     {
       "id": "axis_ace",
-      "name": "Axis Bank ACE credit card",
+      "name": "Axis Bank ACE",
       "issuer": "Axis Bank",
       "network": "Visa",
       "artColor": "#15141C",
@@ -5124,7 +5124,7 @@
     },
     {
       "id": "fibe_axis_rupay",
-      "name": "Fibe Axis Bank RuPay credit card",
+      "name": "Fibe Axis Bank RuPay",
       "issuer": "Axis Bank",
       "network": "RuPay",
       "artColor": "#121216",
@@ -5189,7 +5189,7 @@
     },
     {
       "id": "axis_cashback",
-      "name": "Axis Bank Cashback credit card",
+      "name": "Axis Bank Cashback",
       "issuer": "Axis Bank",
       "network": "Visa / Mastercard",
       "artColor": "#141216",
@@ -5269,7 +5269,7 @@
     },
     {
       "id": "axis_atlas",
-      "name": "Axis Bank Atlas credit card",
+      "name": "Axis Bank Atlas",
       "issuer": "Axis Bank",
       "network": "Visa",
       "artColor": "#0B0B0E",
@@ -5349,7 +5349,7 @@
     },
     {
       "id": "axis_horizon",
-      "name": "Axis Bank Horizon credit card",
+      "name": "Axis Bank Horizon",
       "issuer": "Axis Bank",
       "network": "Visa",
       "artColor": "#1A0A12",
@@ -5411,7 +5411,7 @@
     },
     {
       "id": "axis_magnus",
-      "name": "Axis Bank Magnus credit card",
+      "name": "Axis Bank Magnus",
       "issuer": "Axis Bank",
       "network": "Visa / Mastercard",
       "artColor": "#111114",
@@ -5464,7 +5464,7 @@
     },
     {
       "id": "axis_reserve",
-      "name": "Axis Bank Reserve credit card",
+      "name": "Axis Bank Reserve",
       "issuer": "Axis Bank",
       "network": "Visa",
       "artColor": "#2A2A2D",
@@ -5516,7 +5516,7 @@
     },
     {
       "id": "indianoil_axis_rupay",
-      "name": "IndianOil Axis Bank RuPay credit card",
+      "name": "IndianOil Axis Bank RuPay",
       "issuer": "Axis Bank",
       "network": "RuPay",
       "artColor": "#141216",
@@ -5593,7 +5593,7 @@
     },
     {
       "id": "indianoil_axis_visa",
-      "name": "IndianOil Axis Bank Visa credit card",
+      "name": "IndianOil Axis Bank Visa",
       "issuer": "Axis Bank",
       "network": "Visa",
       "artColor": "#121014",
@@ -5686,7 +5686,7 @@
     },
     {
       "id": "axis_my_zone",
-      "name": "Axis Bank My Zone credit card",
+      "name": "Axis Bank My Zone",
       "issuer": "Axis Bank",
       "network": "Visa / Mastercard / RuPay",
       "artColor": "#111114",
@@ -5734,7 +5734,7 @@
     },
     {
       "id": "axis_neo",
-      "name": "Axis Bank Neo credit card",
+      "name": "Axis Bank Neo",
       "issuer": "Axis Bank",
       "network": "RuPay / Visa / Mastercard",
       "artColor": "#131216",
@@ -5781,7 +5781,7 @@
     },
     {
       "id": "axis_rewards",
-      "name": "Axis Bank Rewards credit card",
+      "name": "Axis Bank Rewards",
       "issuer": "Axis Bank",
       "network": "Visa / Mastercard",
       "artColor": "#1C0D18",
@@ -5862,7 +5862,7 @@
     },
     {
       "id": "samsung_axis_signature",
-      "name": "Samsung Axis Bank Signature credit card",
+      "name": "Samsung Axis Bank Signature",
       "issuer": "Axis Bank",
       "network": "Visa",
       "artColor": "#B4B8C2",
@@ -5932,7 +5932,7 @@
     },
     {
       "id": "amex_mrcc",
-      "name": "American Express Membership Rewards credit card",
+      "name": "American Express Membership Rewards",
       "issuer": "American Express",
       "network": "Amex",
       "artColor": "#C5AF6B",
@@ -5982,7 +5982,7 @@
     },
     {
       "id": "amex_smartearn",
-      "name": "American Express SmartEarn credit card",
+      "name": "American Express SmartEarn",
       "issuer": "American Express",
       "network": "Amex",
       "artColor": "#1B56A8",
@@ -6109,7 +6109,7 @@
     },
     {
       "id": "amex_platinum_travel",
-      "name": "American Express Platinum Travel credit card",
+      "name": "American Express Platinum Travel",
       "issuer": "American Express",
       "network": "Amex",
       "artColor": "#C6CACF",
@@ -6165,7 +6165,7 @@
     },
     {
       "id": "amex_platinum_reserve",
-      "name": "American Express Platinum Reserve credit card",
+      "name": "American Express Platinum Reserve",
       "issuer": "American Express",
       "network": "Amex",
       "artColor": "#3A3E44",
@@ -6252,7 +6252,7 @@
     },
     {
       "id": "idfc_first_millennia",
-      "name": "IDFC FIRST Millennia credit card",
+      "name": "IDFC FIRST Millennia",
       "issuer": "IDFC FIRST Bank",
       "network": "Visa / Mastercard",
       "artColor": "#C8232C",
@@ -6314,7 +6314,7 @@
     },
     {
       "id": "idfc_first_classic",
-      "name": "IDFC FIRST Classic credit card",
+      "name": "IDFC FIRST Classic",
       "issuer": "IDFC FIRST Bank",
       "network": "Visa / Mastercard",
       "artColor": "#0F52BA",
@@ -6375,7 +6375,7 @@
     },
     {
       "id": "idfc_first_select",
-      "name": "IDFC FIRST Select credit card",
+      "name": "IDFC FIRST Select",
       "issuer": "IDFC FIRST Bank",
       "network": "Visa / Mastercard",
       "artColor": "#8E1F2E",
@@ -6436,7 +6436,7 @@
     },
     {
       "id": "idfc_first_wealth",
-      "name": "IDFC FIRST Wealth credit card",
+      "name": "IDFC FIRST Wealth",
       "issuer": "IDFC FIRST Bank",
       "network": "Visa / Mastercard",
       "artColor": "#121A2E",
@@ -6497,7 +6497,7 @@
     },
     {
       "id": "idfc_first_wow",
-      "name": "IDFC FIRST WOW! credit card",
+      "name": "IDFC FIRST WOW!",
       "issuer": "IDFC FIRST Bank",
       "network": "Visa / RuPay",
       "artColor": "#8E1B26",
@@ -6555,7 +6555,7 @@
     },
     {
       "id": "idfc_first_ashva",
-      "name": "IDFC FIRST Ashva metal credit card",
+      "name": "IDFC FIRST Ashva metal",
       "issuer": "IDFC FIRST Bank",
       "network": "Visa",
       "artColor": "#6E1522",
@@ -6619,7 +6619,7 @@
     },
     {
       "id": "idfc_first_mayura",
-      "name": "IDFC FIRST Mayura metal credit card",
+      "name": "IDFC FIRST Mayura metal",
       "issuer": "IDFC FIRST Bank",
       "network": "Mastercard",
       "artColor": "#232B66",
@@ -6689,7 +6689,7 @@
     },
     {
       "id": "idfc_power_rupay",
-      "name": "IDFC FIRST Power RuPay credit card",
+      "name": "IDFC FIRST Power RuPay",
       "issuer": "IDFC FIRST Bank",
       "network": "RuPay",
       "artColor": "#15171B",
@@ -6782,7 +6782,7 @@
     },
     {
       "id": "indigo_idfc_first_rupay",
-      "name": "IndiGo IDFC FIRST Dual credit card",
+      "name": "IndiGo IDFC FIRST Dual",
       "issuer": "IDFC FIRST Bank",
       "network": "Mastercard / RuPay",
       "artColor": "#0E0E12",
@@ -6852,7 +6852,7 @@
     },
     {
       "id": "kotak_zen_signature",
-      "name": "Kotak Zen Signature credit card",
+      "name": "Kotak Zen Signature",
       "issuer": "Kotak Mahindra Bank",
       "network": "Visa",
       "artColor": "#1E120B",
@@ -6935,7 +6935,7 @@
     },
     {
       "id": "kotak_league_platinum",
-      "name": "Kotak League Platinum credit card",
+      "name": "Kotak League Platinum",
       "issuer": "Kotak Mahindra Bank",
       "network": "Visa / Mastercard / RuPay",
       "artColor": "#1B1E1D",
@@ -7012,7 +7012,7 @@
     },
     {
       "id": "indianoil_kotak_rupay",
-      "name": "IndianOil Kotak RuPay credit card",
+      "name": "IndianOil Kotak RuPay",
       "issuer": "Kotak Mahindra Bank",
       "network": "RuPay",
       "artColor": "#A8142A",
@@ -7103,7 +7103,7 @@
     },
     {
       "id": "kotak_811_dream_different",
-      "name": "Kotak 811 #DreamDifferent RuPay credit card",
+      "name": "Kotak 811 #DreamDifferent RuPay",
       "issuer": "Kotak Mahindra Bank",
       "network": "RuPay",
       "artColor": "#26303A",
@@ -7160,7 +7160,7 @@
     },
     {
       "id": "indigo_kotak_xl",
-      "name": "IndiGo Kotak XL credit card",
+      "name": "IndiGo Kotak XL",
       "issuer": "Kotak Mahindra Bank",
       "network": "Mastercard / RuPay",
       "artColor": "#4A4D54",
@@ -7252,7 +7252,7 @@
     },
     {
       "id": "kotak_white",
-      "name": "Kotak White credit card",
+      "name": "Kotak White",
       "issuer": "Kotak Mahindra Bank",
       "network": "Visa / RuPay",
       "artColor": "#E6E6E8",
@@ -7297,7 +7297,7 @@
     },
     {
       "id": "kotak_white_reserve",
-      "name": "Kotak White Reserve credit card",
+      "name": "Kotak White Reserve",
       "issuer": "Kotak Mahindra Bank",
       "network": "Visa",
       "artColor": "#E2E3E6",
@@ -7336,7 +7336,7 @@
     },
     {
       "id": "kotak_solitaire",
-      "name": "Kotak Solitaire credit card",
+      "name": "Kotak Solitaire",
       "issuer": "Kotak Mahindra Bank",
       "network": "Visa",
       "artColor": "#1E1C4A",
@@ -7377,7 +7377,7 @@
     },
     {
       "id": "eazydiner_indusind_platinum",
-      "name": "EazyDiner IndusInd Bank Platinum credit card",
+      "name": "EazyDiner IndusInd Bank Platinum",
       "issuer": "IndusInd Bank",
       "network": "Visa / RuPay",
       "artColor": "#E8602A",
@@ -7439,7 +7439,7 @@
     },
     {
       "id": "eazydiner_indusind_signature",
-      "name": "EazyDiner IndusInd Bank Signature credit card",
+      "name": "EazyDiner IndusInd Bank Signature",
       "issuer": "IndusInd Bank",
       "network": "Visa",
       "artColor": "#232528",
@@ -7501,7 +7501,7 @@
     },
     {
       "id": "indusind_tiger",
-      "name": "IndusInd Bank Tiger credit card",
+      "name": "IndusInd Bank Tiger",
       "issuer": "IndusInd Bank",
       "network": "Visa",
       "artColor": "#0E0E10",
@@ -7559,7 +7559,7 @@
     },
     {
       "id": "indusind_legend",
-      "name": "IndusInd Bank Legend credit card",
+      "name": "IndusInd Bank Legend",
       "issuer": "IndusInd Bank",
       "network": "Visa",
       "artColor": "#16171A",
@@ -7598,7 +7598,7 @@
     },
     {
       "id": "indusind_pinnacle",
-      "name": "IndusInd Bank Pinnacle World credit card",
+      "name": "IndusInd Bank Pinnacle World",
       "issuer": "IndusInd Bank",
       "network": "Mastercard",
       "artColor": "#F2F3F5",
@@ -7655,7 +7655,7 @@
     },
     {
       "id": "indusind_platinum_rupay",
-      "name": "IndusInd Bank Platinum RuPay credit card",
+      "name": "IndusInd Bank Platinum RuPay",
       "issuer": "IndusInd Bank",
       "network": "RuPay",
       "artColor": "#1B2028",
@@ -7708,7 +7708,7 @@
     },
     {
       "id": "indusind_samman_rupay",
-      "name": "IndusInd Bank Samman RuPay credit card",
+      "name": "IndusInd Bank Samman RuPay",
       "issuer": "IndusInd Bank",
       "network": "RuPay",
       "artColor": "#F2EEE8",
@@ -7747,7 +7747,7 @@
     },
     {
       "id": "indusind_pioneer_heritage",
-      "name": "IndusInd Bank PIONEER Heritage metal credit card",
+      "name": "IndusInd Bank PIONEER Heritage metal",
       "issuer": "IndusInd Bank",
       "network": "Mastercard / Visa",
       "artColor": "#DCDCE0",
@@ -7786,7 +7786,7 @@
     },
     {
       "id": "indusind_avios_visa_infinite",
-      "name": "IndusInd Bank Avios Visa Infinite credit card",
+      "name": "IndusInd Bank Avios Visa Infinite",
       "issuer": "IndusInd Bank",
       "network": "Visa",
       "artColor": "#26292E",
@@ -7843,7 +7843,7 @@
     },
     {
       "id": "indusind_platinum_visa",
-      "name": "IndusInd Bank Platinum Visa credit card",
+      "name": "IndusInd Bank Platinum Visa",
       "issuer": "IndusInd Bank",
       "network": "Visa",
       "artColor": "#2A2D33",
@@ -7882,7 +7882,7 @@
     },
     {
       "id": "ixigo_au",
-      "name": "ixigo AU credit card",
+      "name": "ixigo AU",
       "issuer": "AU Small Finance Bank",
       "network": "Visa / RuPay",
       "artColor": "#141418",
@@ -7961,7 +7961,7 @@
     },
     {
       "id": "au_lit",
-      "name": "AU LIT credit card",
+      "name": "AU LIT",
       "issuer": "AU Small Finance Bank",
       "network": "Visa / RuPay",
       "artColor": "#F6F6F8",
@@ -8005,7 +8005,7 @@
     },
     {
       "id": "au_spont_rupay",
-      "name": "AU SPONT RuPay credit card",
+      "name": "AU SPONT RuPay",
       "issuer": "AU Small Finance Bank",
       "network": "RuPay",
       "artColor": "#E8503A",
@@ -8050,7 +8050,7 @@
     },
     {
       "id": "au_altura",
-      "name": "AU Altura credit card",
+      "name": "AU Altura",
       "issuer": "AU Small Finance Bank",
       "network": "Visa / RuPay",
       "artColor": "#1F4BB0",
@@ -8119,7 +8119,7 @@
     },
     {
       "id": "au_altura_plus",
-      "name": "AU Altura Plus credit card",
+      "name": "AU Altura Plus",
       "issuer": "AU Small Finance Bank",
       "network": "Visa / RuPay",
       "artColor": "#0F3B82",
@@ -8169,7 +8169,7 @@
     },
     {
       "id": "au_vetta",
-      "name": "AU Vetta credit card",
+      "name": "AU Vetta",
       "issuer": "AU Small Finance Bank",
       "network": "Visa / RuPay",
       "artColor": "#9A101E",
@@ -8263,7 +8263,7 @@
     },
     {
       "id": "au_zenith_plus",
-      "name": "AU Zenith+ metal credit card",
+      "name": "AU Zenith+ metal",
       "issuer": "AU Small Finance Bank",
       "network": "Visa / RuPay",
       "artColor": "#0F3824",
@@ -8339,7 +8339,7 @@
     },
     {
       "id": "yes_marquee",
-      "name": "YES Bank Marquee credit card",
+      "name": "YES Bank Marquee",
       "issuer": "YES Bank",
       "network": "Mastercard / Visa",
       "artColor": "#16171B",
@@ -8407,7 +8407,7 @@
     },
     {
       "id": "yes_reserv",
-      "name": "YES Bank Reserv credit card",
+      "name": "YES Bank Reserv",
       "issuer": "YES Bank",
       "network": "Mastercard / Visa",
       "artColor": "#0B1B48",
@@ -8477,7 +8477,7 @@
     },
     {
       "id": "yes_pop_club_rupay",
-      "name": "YES Bank POP-Club RuPay credit card",
+      "name": "YES Bank POP-Club RuPay",
       "issuer": "YES Bank",
       "network": "RuPay",
       "artColor": "#141418",
@@ -8563,7 +8563,7 @@
     },
     {
       "id": "yes_paisasave",
-      "name": "YES Bank Paisabazaar PaisaSave credit card",
+      "name": "YES Bank Paisabazaar PaisaSave",
       "issuer": "YES Bank",
       "network": "Mastercard / RuPay",
       "artColor": "#2E7D73",
@@ -8638,7 +8638,7 @@
     },
     {
       "id": "yes_finbooster",
-      "name": "YES Bank FinBooster credit card",
+      "name": "YES Bank FinBooster",
       "issuer": "YES Bank",
       "network": "Visa / Mastercard / RuPay",
       "artColor": "#101624",
@@ -8733,7 +8733,7 @@
     },
     {
       "id": "yes_uni_goldx",
-      "name": "YES Bank Uni GoldX credit card",
+      "name": "YES Bank Uni GoldX",
       "issuer": "YES Bank",
       "network": "Visa / RuPay",
       "artColor": "#131418",
@@ -8778,7 +8778,7 @@
     },
     {
       "id": "yes_klick_rupay",
-      "name": "YES Bank Klick RuPay credit card",
+      "name": "YES Bank Klick RuPay",
       "issuer": "YES Bank",
       "network": "RuPay",
       "artColor": "#8CE024",
@@ -8839,7 +8839,7 @@
     },
     {
       "id": "sc_smart",
-      "name": "Standard Chartered Smart credit card",
+      "name": "Standard Chartered Smart",
       "issuer": "Standard Chartered",
       "network": "Visa",
       "artColor": "#D8DCE2",
@@ -8884,7 +8884,7 @@
     },
     {
       "id": "sc_ultimate",
-      "name": "Standard Chartered Ultimate credit card",
+      "name": "Standard Chartered Ultimate",
       "issuer": "Standard Chartered",
       "network": "Visa / Mastercard",
       "artColor": "#181A1F",
@@ -8945,7 +8945,7 @@
     },
     {
       "id": "sc_easemytrip",
-      "name": "Standard Chartered EaseMyTrip credit card",
+      "name": "Standard Chartered EaseMyTrip",
       "issuer": "Standard Chartered",
       "network": "Visa",
       "artColor": "#0A7AC2",
@@ -9013,7 +9013,7 @@
     },
     {
       "id": "sc_platinum_rewards",
-      "name": "Standard Chartered Platinum Rewards credit card",
+      "name": "Standard Chartered Platinum Rewards",
       "issuer": "Standard Chartered",
       "network": "Visa",
       "artColor": "#1A1C20",
@@ -9070,7 +9070,7 @@
     },
     {
       "id": "rbl_shoprite",
-      "name": "RBL Bank Shoprite credit card",
+      "name": "RBL Bank Shoprite",
       "issuer": "RBL Bank",
       "network": "Mastercard / Visa / RuPay",
       "artColor": "#141414",
@@ -9158,7 +9158,7 @@
     },
     {
       "id": "rbl_play",
-      "name": "RBL Bank Play credit card",
+      "name": "RBL Bank Play",
       "issuer": "RBL Bank",
       "network": "Visa / Mastercard",
       "artColor": "#1B1C20",
@@ -9193,7 +9193,7 @@
     },
     {
       "id": "rbl_world_safari",
-      "name": "RBL Bank World Safari credit card",
+      "name": "RBL Bank World Safari",
       "issuer": "RBL Bank",
       "network": "Mastercard",
       "artColor": "#141418",
@@ -9274,7 +9274,7 @@
     },
     {
       "id": "indianoil_rbl_rupay",
-      "name": "IndianOil RBL Bank credit card",
+      "name": "IndianOil RBL Bank",
       "issuer": "RBL Bank",
       "network": "RuPay / Mastercard",
       "artColor": "#8C1D5A",
@@ -9362,7 +9362,7 @@
     },
     {
       "id": "indianoil_rbl_xtra",
-      "name": "IndianOil RBL Bank XTRA credit card",
+      "name": "IndianOil RBL Bank XTRA",
       "issuer": "RBL Bank",
       "network": "RuPay / Mastercard",
       "artColor": "#B8293D",
@@ -9450,7 +9450,7 @@
     },
     {
       "id": "rbl_irctc_rupay",
-      "name": "IRCTC RBL Bank RuPay credit card",
+      "name": "IRCTC RBL Bank RuPay",
       "issuer": "RBL Bank",
       "network": "RuPay",
       "artColor": "#25272B",
@@ -9507,7 +9507,7 @@
     },
     {
       "id": "bob_premier",
-      "name": "BOBCARD Premier credit card",
+      "name": "BOBCARD Premier",
       "issuer": "Bank of Baroda (BOBCARD)",
       "network": "Visa / RuPay",
       "artColor": "#7C101A",
@@ -9576,7 +9576,7 @@
     },
     {
       "id": "bob_select",
-      "name": "BOBCARD Select credit card",
+      "name": "BOBCARD Select",
       "issuer": "Bank of Baroda (BOBCARD)",
       "network": "Visa / Mastercard / RuPay",
       "artColor": "#1C1C20",
@@ -9645,7 +9645,7 @@
     },
     {
       "id": "bob_easy",
-      "name": "BOBCARD Easy credit card",
+      "name": "BOBCARD Easy",
       "issuer": "Bank of Baroda (BOBCARD)",
       "network": "Visa / Mastercard / RuPay",
       "artColor": "#1E5FB0",
@@ -9714,7 +9714,7 @@
     },
     {
       "id": "snapdeal_bobcard_rupay",
-      "name": "Snapdeal BOBCARD RuPay credit card",
+      "name": "Snapdeal BOBCARD RuPay",
       "issuer": "Bank of Baroda (BOBCARD)",
       "network": "RuPay",
       "artColor": "#E11D56",
@@ -9780,7 +9780,7 @@
     },
     {
       "id": "hpcl_energie_bobcard_rupay",
-      "name": "HPCL Energie BOBCARD RuPay credit card",
+      "name": "HPCL Energie BOBCARD RuPay",
       "issuer": "Bank of Baroda (BOBCARD)",
       "network": "RuPay / Visa",
       "artColor": "#2C4B1B",
@@ -9869,7 +9869,7 @@
     },
     {
       "id": "irctc_bobcard_rupay",
-      "name": "IRCTC BOBCARD RuPay credit card",
+      "name": "IRCTC BOBCARD RuPay",
       "issuer": "Bank of Baroda (BOBCARD)",
       "network": "RuPay",
       "artColor": "#E9ECF0",
@@ -9953,7 +9953,7 @@
     },
     {
       "id": "onecard_metal_visa",
-      "name": "OneCard Metal credit card",
+      "name": "OneCard Metal",
       "issuer": "OneCard",
       "network": "Visa",
       "artColor": "#141518",
@@ -9998,7 +9998,7 @@
     },
     {
       "id": "federal_signet",
-      "name": "Federal Bank Signet credit card",
+      "name": "Federal Bank Signet",
       "issuer": "Federal Bank",
       "network": "Visa / Mastercard / RuPay",
       "artColor": "#121418",
@@ -10060,7 +10060,7 @@
     },
     {
       "id": "federal_imperio",
-      "name": "Federal Bank Imperio credit card",
+      "name": "Federal Bank Imperio",
       "issuer": "Federal Bank",
       "network": "Visa / Mastercard / RuPay",
       "artColor": "#141416",
@@ -10122,7 +10122,7 @@
     },
     {
       "id": "federal_celesta",
-      "name": "Federal Bank Celesta credit card",
+      "name": "Federal Bank Celesta",
       "issuer": "Federal Bank",
       "network": "Visa / Mastercard / RuPay",
       "artColor": "#141416",
@@ -10184,7 +10184,7 @@
     },
     {
       "id": "slice_sfb_rupay",
-      "name": "slice Small Finance Bank RuPay credit card",
+      "name": "slice Small Finance Bank RuPay",
       "issuer": "Slice Small Finance Bank",
       "network": "RuPay",
       "artColor": "#D81B68",
@@ -10210,7 +10210,7 @@
     },
     {
       "id": "roarbank_unity_rupay",
-      "name": "Roarbank Unity SFB RuPay credit card",
+      "name": "Roarbank Unity SFB RuPay",
       "issuer": "Unity Small Finance Bank",
       "network": "RuPay",
       "artColor": "#0E0E10",
@@ -10238,7 +10238,7 @@
     },
     {
       "id": "suryoday_rupay_select",
-      "name": "Suryoday SFB RuPay Select credit card",
+      "name": "Suryoday SFB RuPay Select",
       "issuer": "Suryoday Small Finance Bank",
       "network": "RuPay",
       "artColor": "#E86B0A",
@@ -10279,7 +10279,7 @@
     },
     {
       "id": "canara_rupay_select",
-      "name": "Canara Bank RuPay Select credit card",
+      "name": "Canara Bank RuPay Select",
       "issuer": "Canara Bank",
       "network": "RuPay",
       "artColor": "#124E96",
@@ -10320,7 +10320,7 @@
     },
     {
       "id": "union_rupay_select",
-      "name": "Union Bank RuPay Select credit card",
+      "name": "Union Bank RuPay Select",
       "issuer": "Union Bank of India",
       "network": "RuPay",
       "artColor": "#A61C2B",
@@ -10369,7 +10369,7 @@
     },
     {
       "id": "pnb_rupay_select",
-      "name": "PNB RuPay Select credit card",
+      "name": "PNB RuPay Select",
       "issuer": "Punjab National Bank",
       "network": "RuPay",
       "artColor": "#DCE6EC",
@@ -10411,7 +10411,7 @@
     },
     {
       "id": "idbi_winnings_rupay_select",
-      "name": "IDBI Bank Winnings RuPay Select credit card",
+      "name": "IDBI Bank Winnings RuPay Select",
       "issuer": "IDBI Bank",
       "network": "RuPay",
       "artColor": "#F2EDE4",
@@ -10460,7 +10460,7 @@
     },
     {
       "id": "other_rupay",
-      "name": "Other RuPay credit card",
+      "name": "Other RuPay",
       "issuer": "Any bank",
       "excluded": [],
       "upiRules": [],
@@ -12914,17 +12914,17 @@
   "groups": [
     {
       "id": "kiwi",
-      "name": "Kiwi RuPay credit card",
+      "name": "Kiwi RuPay",
       "kind": "ADD_ON"
     },
     {
       "id": "tata_neu_hdfc",
-      "name": "Tata Neu HDFC RuPay credit card",
+      "name": "Tata Neu HDFC RuPay",
       "kind": "ONE_OF"
     },
     {
       "id": "phonepe_hdfc",
-      "name": "PhonePe HDFC Bank credit card",
+      "name": "PhonePe HDFC Bank",
       "kind": "ONE_OF"
     },
     {
@@ -12934,7 +12934,7 @@
     },
     {
       "id": "hdfc_pixel",
-      "name": "HDFC Bank PIXEL credit card",
+      "name": "HDFC Bank PIXEL",
       "kind": "ONE_OF"
     },
     {
@@ -12964,52 +12964,52 @@
     },
     {
       "id": "icici_coral",
-      "name": "ICICI Bank Coral credit card",
+      "name": "ICICI Bank Coral",
       "kind": "ONE_OF"
     },
     {
       "id": "adani_one_icici",
-      "name": "Adani One ICICI Bank credit card",
+      "name": "Adani One ICICI Bank",
       "kind": "ONE_OF"
     },
     {
       "id": "indianoil_axis",
-      "name": "IndianOil Axis Bank credit card",
+      "name": "IndianOil Axis Bank",
       "kind": "ONE_OF"
     },
     {
       "id": "idfc_first_core",
-      "name": "IDFC FIRST Core credit card",
+      "name": "IDFC FIRST Core",
       "kind": "ONE_OF"
     },
     {
       "id": "idfc_hpcl_power",
-      "name": "IDFC FIRST Power RuPay credit card",
+      "name": "IDFC FIRST Power RuPay",
       "kind": "ONE_OF"
     },
     {
       "id": "kotak_white",
-      "name": "Kotak White credit card",
+      "name": "Kotak White",
       "kind": "ONE_OF"
     },
     {
       "id": "eazydiner_indusind",
-      "name": "EazyDiner IndusInd Bank credit card",
+      "name": "EazyDiner IndusInd Bank",
       "kind": "ONE_OF"
     },
     {
       "id": "indianoil_rbl",
-      "name": "IndianOil RBL Bank credit card",
+      "name": "IndianOil RBL Bank",
       "kind": "ONE_OF"
     },
     {
       "id": "federal_core",
-      "name": "Federal Bank Core credit card",
+      "name": "Federal Bank Core",
       "kind": "ONE_OF"
     },
     {
       "id": "swiggy_hdfc",
-      "name": "Swiggy HDFC Bank credit card",
+      "name": "Swiggy HDFC Bank",
       "kind": "ONE_OF"
     },
     {

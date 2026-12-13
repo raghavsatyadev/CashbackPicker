@@ -278,6 +278,9 @@
   <string name="catalog_sync_live_fallback">Android 15 या पुराने संस्करण पर प्रगति सामान्य नोटिफ़िकेशन में दिखती है</string>
   <string name="history_edit_card">कार्ड</string>
   <string name="history_edit_card_none">कोई कार्ड नहीं</string>
+  <string name="settings_action_add">जोड़ें</string>
+  <string name="settings_action_backup">बैकअप</string>
+  <string name="settings_action_restore">रीस्टोर</string>
   <string-array name="months">
     <item>जनवरी</item>
     <item>फ़रवरी</item>

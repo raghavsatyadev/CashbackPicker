@@ -11,6 +11,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.data.AppSettings
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_chevron_right
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_edit_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_haptics
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_haptics_body
@@ -44,6 +48,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.wallpaperColorsSupported
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -201,11 +206,34 @@ fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean)
 }
 
 @Composable
-fun LinkRow(title: String, body: String? = null, onClick: () -> Unit) {
+fun LinkRow(
+  title: String,
+  body: String? = null,
+  actionLabel: String? = null,
+  actionEnabled: Boolean = true,
+  onClick: () -> Unit,
+) {
   ListItem(
     headlineContent = { Text(title) },
     supportingContent = body?.let { { Text(it) } },
+    trailingContent = {
+      if (actionLabel != null) {
+        FilledTonalButton(
+          onClick = onClick,
+          enabled = actionEnabled,
+          shapes = ButtonDefaults.shapes(),
+        ) {
+          Text(actionLabel)
+        }
+      } else {
+        Icon(
+          painterResource(Res.drawable.ic_chevron_right),
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    },
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    modifier = Modifier.clickable(onClick = onClick),
+    modifier = if (actionLabel == null) Modifier.clickable(onClick = onClick) else Modifier,
   )
 }

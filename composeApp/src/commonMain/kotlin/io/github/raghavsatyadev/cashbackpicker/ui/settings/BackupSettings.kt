@@ -22,6 +22,8 @@ import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_cancel
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_action_backup
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_action_restore
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_done
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_export
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_export_body
@@ -108,11 +110,13 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
     )
   val restoreTitle = stringResource(Res.string.backup_restore)
   val restoreBody = stringResource(Res.string.backup_restore_body)
+  val backupAction = stringResource(Res.string.settings_action_backup)
+  val restoreAction = stringResource(Res.string.settings_action_restore)
 
   content {
     item(key = "cat-backup") {
       SettingsCategoryCard(title = header) {
-        LinkRow(exportTitle, exportBody) {
+        LinkRow(exportTitle, exportBody, actionLabel = backupAction, actionEnabled = !waiting) {
           if (waiting) return@LinkRow
           haptics.tick()
           waiting = true
@@ -127,7 +131,7 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
             }
           }
         }
-        LinkRow(restoreTitle, restoreBody) {
+        LinkRow(restoreTitle, restoreBody, actionLabel = restoreAction, actionEnabled = !waiting) {
           if (waiting) return@LinkRow
           haptics.tick()
           confirmRestore = true

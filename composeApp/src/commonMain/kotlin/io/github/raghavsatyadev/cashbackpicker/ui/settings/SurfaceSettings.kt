@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalSurfaceAccess
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_action_add
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_quick_access
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_quick_access_body
 import io.github.raghavsatyadev.cashbackpicker.resources.surface_add_tile
@@ -40,10 +41,16 @@ fun SurfaceSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   val header = stringResource(Res.string.settings_quick_access)
   val body = stringResource(Res.string.settings_quick_access_body)
   val hint = stringResource(Res.string.surface_shortcuts_hint)
+  val addLabel = stringResource(Res.string.settings_action_add)
   content {
     item(key = "cat-quick-access") {
       SettingsCategoryCard(title = header, subtitle = body) {
-        LinkRow(tileTitle, tileBody) {
+        LinkRow(
+          title = tileTitle,
+          body = tileBody,
+          actionLabel = if (tile) addLabel else null,
+          actionEnabled = tile,
+        ) {
           if (tile) {
             haptics.tick()
             // Asking from Settings counts as the one-time prompt too.
@@ -51,7 +58,12 @@ fun SurfaceSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
             access.requestAddTile {}
           }
         }
-        LinkRow(widgetTitle, widgetBody) {
+        LinkRow(
+          title = widgetTitle,
+          body = widgetBody,
+          actionLabel = if (widget) addLabel else null,
+          actionEnabled = widget,
+        ) {
           if (widget) {
             haptics.tick()
             access.pinWidget()
