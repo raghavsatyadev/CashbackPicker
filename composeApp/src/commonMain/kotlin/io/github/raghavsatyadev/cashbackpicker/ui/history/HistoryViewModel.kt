@@ -44,6 +44,8 @@ data class HistoryUiState(
 sealed interface HistoryEvent {
   data class Query(val query: HistoryQuery) : HistoryEvent
 
+  data class Update(val payment: LoggedPayment) : HistoryEvent
+
   data class Delete(val payment: LoggedPayment) : HistoryEvent
 
   /** Undo of [Delete]. */
@@ -75,6 +77,7 @@ class HistoryViewModel(private val paymentLog: PaymentLog, catalogs: CatalogRepo
   fun onEvent(event: HistoryEvent) {
     when (event) {
       is HistoryEvent.Query -> query.value = event.query
+      is HistoryEvent.Update -> paymentLog.update(event.payment)
       is HistoryEvent.Delete -> paymentLog.remove(event.payment.id)
       is HistoryEvent.Restore -> paymentLog.restore(event.payment)
     }

@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.history
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -24,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.history_delete
+import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_action
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_delete
 import io.github.raghavsatyadev.cashbackpicker.ui.components.PaymentRow
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
@@ -32,13 +34,14 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.shape.RoundedCornerShape
 
-/** A [PaymentRow] you can swipe left (or use the "Delete payment" accessibility action) to delete it. */
+/** A [PaymentRow] you can tap to edit or swipe left (or use the "Delete payment" accessibility action) to delete it. */
 @Composable
 internal fun SwipePaymentRow(
   p: LoggedPayment,
   names: Map<String, String>,
   onDelete: (LoggedPayment) -> Unit,
   modifier: Modifier = Modifier,
+  onClick: ((LoggedPayment) -> Unit)? = null,
 ) {
   val haptics = rememberAppHaptics()
   val delete by rememberUpdatedState(onDelete)
@@ -81,6 +84,9 @@ internal fun SwipePaymentRow(
       }
     },
   ) {
-    PaymentRow(p, names)
+    val rowModifier =
+      if (onClick == null) Modifier
+      else Modifier.clickable(onClickLabel = stringResource(Res.string.history_edit_action)) { onClick(p) }
+    PaymentRow(p, names, rowModifier)
   }
 }

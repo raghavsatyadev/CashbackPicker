@@ -57,7 +57,20 @@ object TxnParser {
       """\b(?:at|to|towards)\s+([A-Za-z0-9][A-Za-z0-9 &._'@-]{1,40}?)(?=\s+(?:on|via|ref|upi|avl|avbl|using|from|txn|for)\b|[.,;:]|\s*$)""",
       RegexOption.IGNORE_CASE,
     )
+  private val helplineTailRx =
+    Regex(
+      """\b(?:(?:if\s+)?not\s+(?:you|done\s+by\s+you|authori[sz]ed)|if\s+you\s+(?:did|have)\s+not|to\s+block|sms\s+\S+.*?\bto|call\s+(?:\+?\d[\d\s-]{3,}\d|us|bank|phonebanking|helpline|toll|customer|support|immediately|at\s+once)|report\s+(?:at|to|it|this|fraud|unauthori[sz]ed|immediately|if))\b.*$""",
+      RegexOption.IGNORE_CASE,
+    )
+  private val sentenceActionTailRx =
+    Regex("""(?:[.,;!?]\s*|^)\b(?:call|report)\b.*$""", RegexOption.IGNORE_CASE)
   private val notMerchant = Regex("""^(your|you|a/c|ac|card|the|xx)""", RegexOption.IGNORE_CASE)
+  private val phoneOrDigitsRx = Regex("""^\d{5,}""")
+  private val fraudKeywordRx =
+    Regex(
+      """\b(if not you|not done by you|not authori[sz]ed|block|blkcc|helpline|unauthori[sz]ed|fraud|report|toll[- ]?free)\b""",
+      RegexOption.IGNORE_CASE,
+    )
 
   fun parse(alert: RawAlert, templates: AlertTemplates = AlertTemplates.Default): ParsedTxn? {
     val text = alert.text.replace('\n', ' ').trim()
@@ -69,8 +82,9 @@ object TxnParser {
     val instrument = instrument(text)
     val last4 = if (instrument == Instrument.BANK_ACCOUNT) null else last4(text)
     val vpa = vpaRx.find(text)?.groupValues?.get(1)
+    val merchantText = text.replace(helplineTailRx, "").replace(sentenceActionTailRx, "").trim()
     val merchant =
-      merchantRx.findAll(text).map { it.groupValues[1].trim() }.firstOrNull { !notMerchant.containsMatchIn(it) }
+      merchantRx.findAll(merchantText).map { it.groupValues[1].trim() }.firstOrNull(::isValidMerchant)
     var confidence = 0.5
     if (templates.ruleFor(alert.sender) != null) confidence += 0.2
     if (last4 != null) confidence += 0.15
@@ -109,6 +123,15 @@ object TxnParser {
       accountLast4.containsMatchIn(text) -> Instrument.BANK_ACCOUNT
       else -> Instrument.UNKNOWN
     }
+  }
+
+  private fun isValidMerchant(candidate: String): Boolean {
+    if (notMerchant.containsMatchIn(candidate)) return false
+    if (phoneOrDigitsRx.containsMatchIn(candidate)) return false
+    if (fraudKeywordRx.containsMatchIn(candidate)) return false
+    val digits = candidate.count { it.isDigit() }
+    val letters = candidate.count { it.isLetter() }
+    return digits < 5 || letters > digits
   }
 
   private fun last4(text: String): String? =

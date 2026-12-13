@@ -18,8 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -77,6 +79,7 @@ fun HistoryScreen(
     state,
     snackbar = snackbar,
     onQuery = { viewModel.onEvent(HistoryEvent.Query(it)) },
+    onUpdate = { viewModel.onEvent(HistoryEvent.Update(it)) },
     onDelete = { p ->
       viewModel.onEvent(HistoryEvent.Delete(p))
       scope.launch {
@@ -100,10 +103,12 @@ fun HistoryContent(
   onQuery: (HistoryQuery) -> Unit,
   onBack: () -> Unit,
   onDelete: (LoggedPayment) -> Unit = {},
+  onUpdate: (LoggedPayment) -> Unit = {},
   snackbar: SnackbarHostState = remember { SnackbarHostState() },
   onScan: (() -> Unit)? = null,
 ) {
   val q = state.query
+  var editing by remember { mutableStateOf<LoggedPayment?>(null) }
   val days =
     remember(state.payments, q.sort) {
       if (q.sort.groupsByDay()) paymentDays(state.payments) else emptyList()
@@ -184,6 +189,7 @@ fun HistoryContent(
                 placementSpec = itemPlace,
                 fadeOutSpec = itemFade,
               ),
+              onClick = { editing = it },
             )
           }
         }
@@ -198,10 +204,22 @@ fun HistoryContent(
               placementSpec = itemPlace,
               fadeOutSpec = itemFade,
             ),
+            onClick = { editing = it },
           )
         }
       }
     }
+  }
+  editing?.let { target ->
+    PaymentEditSheet(
+      payment = target,
+      names = state.names,
+      onSave = { updated ->
+        onUpdate(updated)
+        editing = null
+      },
+      onDismiss = { editing = null },
+    )
   }
 }
 

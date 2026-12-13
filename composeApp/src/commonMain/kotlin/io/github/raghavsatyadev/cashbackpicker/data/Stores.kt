@@ -233,6 +233,11 @@ class PaymentLog(settings: Settings) {
     list.map { if (it.id == id) transform(it) else it }
   }
 
+  /** Replaces the entry with matching [LoggedPayment.id], preserving sort order. */
+  fun update(payment: LoggedPayment) = slot.update { list ->
+    list.map { if (it.id == payment.id) payment else it }
+  }
+
   fun remove(id: String) = slot.update { list -> list.filterNot { it.id == id } }
 
   /** Puts back a payment the user just deleted, in date order. */

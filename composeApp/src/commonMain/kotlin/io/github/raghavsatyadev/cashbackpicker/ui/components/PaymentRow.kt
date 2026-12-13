@@ -30,6 +30,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_health
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_travel
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_payments
 import io.github.raghavsatyadev.cashbackpicker.resources.option_any_app
+import io.github.raghavsatyadev.cashbackpicker.resources.payment_fallback_payee
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
@@ -50,11 +51,15 @@ fun PaymentRow(p: LoggedPayment, names: Map<String, String>, modifier: Modifier 
     listOfNotNull(p.cardId?.let { names[it] ?: it }, p.appId?.let { names[it] ?: it })
       .ifEmpty { listOf(stringResource(Res.string.option_any_app)) }
       .joinToString(" · ")
+  val headline =
+    p.payeeName?.takeIf { it.isNotBlank() }
+      ?: p.payeeVpa.takeIf { it.isNotBlank() }
+      ?: stringResource(Res.string.payment_fallback_payee)
   val speech = rememberRupeeSpeech()
   ListItem(
     modifier = modifier,
     leadingContent = { CategoryIcon(p.category) },
-    headlineContent = { Text(p.payeeName ?: p.payeeVpa, maxLines = 1) },
+    headlineContent = { Text(headline, maxLines = 1) },
     supportingContent = {
       Text(
         "${IndiaTime.dayLabel(p.atEpochMs)} · ${formatRupees(p.amount)}\n$via",
