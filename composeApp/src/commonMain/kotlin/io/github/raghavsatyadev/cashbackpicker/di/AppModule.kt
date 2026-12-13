@@ -5,11 +5,13 @@ import io.github.raghavsatyadev.cashbackpicker.data.BackupService
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogClient
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsTransfer
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.data.createCatalogClient
+import io.github.raghavsatyadev.cashbackpicker.data.createCatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.data.db.CashbackDatabase
 import io.github.raghavsatyadev.cashbackpicker.data.db.createCashbackDatabase
 import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderLog
@@ -39,12 +41,14 @@ val appModule = module {
   single { get<CashbackDatabase>().paymentDao() }
   single { get<CashbackDatabase>().alertEvidenceDao() }
   single { get<CashbackDatabase>().scanCheckpointDao() }
+  single { get<CashbackDatabase>().catalogDao() }
   single { WalletStore(get()) }
   single { PaymentLog(get(), get()) }
-  single { CatalogRepository(get(), get<WalletStore>().wallet) }
+  single { CatalogRepository(get(), get(), get<WalletStore>().wallet) }
   // CatalogConfig comes from the app module (BuildConfig URL + public key).
   single<CatalogClient> { createCatalogClient(get(), get()) }
   single { CatalogSync(get<CatalogClient>(), get<CatalogRepository>()) }
+  single<CatalogSyncTrigger> { createCatalogSyncTrigger() }
   single { SettingsStore(get()) }
   single { PendingStore(get()) }
   single { ReminderLog(get()) }

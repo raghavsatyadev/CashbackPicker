@@ -25,12 +25,21 @@ actual fun createCatalogClient(config: CatalogConfig, settings: Settings): Catal
  */
 internal class AttestingCatalogClient(private val config: CatalogConfig, private val settings: Settings) : CatalogClient {
 
-  override suspend fun fetch(sinceVersion: Int): CatalogFetch =
-    fetchInner(sinceVersion).also { if (it is CatalogFetch.Failed) Log.w("CatalogSync", "fetch failed: ${it.reason}") }
+  override suspend fun fetch(
+    sinceVersion: Int,
+    onStage: suspend (CatalogSyncStage) -> Unit,
+  ): CatalogFetch =
+    fetchInner(sinceVersion, onStage).also {
+      if (it is CatalogFetch.Failed) Log.w("CatalogSync", "fetch failed: ${it.reason}")
+    }
 
-  private suspend fun fetchInner(sinceVersion: Int): CatalogFetch =
+  private suspend fun fetchInner(
+    sinceVersion: Int,
+    onStage: suspend (CatalogSyncStage) -> Unit,
+  ): CatalogFetch =
     withContext(Dispatchers.IO) {
       if (config.baseUrl.isBlank() || config.publicKey.isBlank()) return@withContext CatalogFetch.Failed("not-configured")
+      onStage(CatalogSyncStage.FETCHING)
       var token = cachedToken() ?: attest() ?: return@withContext CatalogFetch.Failed("attest")
       var res = get("/v1/catalog?since=$sinceVersion", token)
       if (res.code == 401) {
@@ -41,9 +50,13 @@ internal class AttestingCatalogClient(private val config: CatalogConfig, private
       when (res.code) {
         204 -> CatalogFetch.UpToDate
         200 -> {
+          onStage(CatalogSyncStage.VERIFYING)
           val sig = res.headers["x-catalog-signature"] ?: return@withContext CatalogFetch.Failed("unsigned")
-          if (CatalogSignature.verify(config.publicKey, res.body, sig)) CatalogFetch.Fresh(res.body.decodeToString())
-          else CatalogFetch.Failed("bad-signature")
+          if (CatalogSignature.verify(config.publicKey, res.body, sig)) {
+            CatalogFetch.Fresh(res.body.decodeToString(), sig)
+          } else {
+            CatalogFetch.Failed("bad-signature")
+          }
         }
         else -> CatalogFetch.Failed("http-${res.code}")
       }

@@ -2,6 +2,7 @@
 // body bytes with the public key it ships with, so a compromised CDN or KV edit without the
 // private key cannot change rates.
 
+import { validateA2uiBundle } from "./a2ui.ts";
 import { b64decode, b64encode, utf8 } from "./b64.ts";
 
 export interface CatalogMeta {
@@ -59,6 +60,7 @@ export function validateCatalog(json: string): CatalogMeta {
     checkCardRules(card);
   }
   checkAlertTemplates(c.alertTemplates);
+  validateA2uiBundle(c.a2ui);
   return { version: c.version };
 }
 

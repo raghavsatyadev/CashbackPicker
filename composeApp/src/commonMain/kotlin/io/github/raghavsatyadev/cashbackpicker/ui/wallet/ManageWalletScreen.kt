@@ -41,7 +41,12 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_cards_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_credit_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_debit_cards
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncEmptyContent
+import org.koin.compose.koinInject
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.NoMatch
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletQuery
@@ -58,6 +63,9 @@ fun ManageWalletScreen(
   onCard: (String) -> Unit = {},
 ) {
   val bridge = LocalPlatformBridge.current
+  val catalogSync = koinInject<CatalogSync>()
+  val syncTrigger = koinInject<CatalogSyncTrigger>()
+  val syncStatus by catalogSync.status.collectAsStateWithLifecycle()
   val state by viewModel.state.collectAsStateWithLifecycle()
   LaunchedEffect(Unit) { viewModel.onEvent(WalletEvent.InstalledApps(bridge.installedUpiApps())) }
   ManageWalletContent(
@@ -66,6 +74,8 @@ fun ManageWalletScreen(
     onBack,
     onSource = bridge::openUrl,
     onCard = onCard,
+    syncStatus = syncStatus,
+    onRetrySync = syncTrigger::triggerSyncNow,
   )
 }
 
@@ -81,6 +91,8 @@ fun ManageWalletContent(
   onBack: () -> Unit,
   onSource: (String) -> Unit,
   onCard: (String) -> Unit = {},
+  syncStatus: CatalogSyncStatus = CatalogSyncStatus(),
+  onRetrySync: () -> Unit = {},
 ) {
   Scaffold(
     topBar = {
@@ -92,9 +104,11 @@ fun ManageWalletContent(
   ) { padding ->
     val catalog = state.catalog
     if (catalog == null) {
-      Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-        LoadingIndicator()
-      }
+      CatalogSyncEmptyContent(
+        status = syncStatus,
+        onRetry = onRetrySync,
+        modifier = Modifier.padding(padding),
+      )
       return@Scaffold
     }
     val q = state.query

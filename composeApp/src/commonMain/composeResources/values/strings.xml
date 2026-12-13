@@ -254,6 +254,15 @@
   <string name="wallet_all_reached">Every milestone reached this year</string>
   <string name="wallet_year_start">Card year starts: %1$s</string>
   <string name="wallet_spent_elsewhere">Spent outside this app this card year</string>
+  <string name="catalog_sync_title">Downloading signed card catalogue</string>
+  <string name="catalog_sync_body">Card rates are fetched once from the server and verified with Ed25519 before saving locally for offline use.</string>
+  <string name="catalog_sync_stage_fetch">Fetching</string>
+  <string name="catalog_sync_stage_verify">Verifying</string>
+  <string name="catalog_sync_stage_save">Saving</string>
+  <string name="catalog_sync_failed_title">Could not reach the catalogue server</string>
+  <string name="catalog_sync_failed_body">Connect to the internet and tap Retry. Once synced, CashbackPicker works offline.</string>
+  <string name="catalog_sync_retry">Retry sync</string>
+  <string name="catalog_sync_live_fallback">Progress shown in standard notification on Android 15 and earlier</string>
   <string-array name="months">
     <item>January</item>
     <item>February</item>

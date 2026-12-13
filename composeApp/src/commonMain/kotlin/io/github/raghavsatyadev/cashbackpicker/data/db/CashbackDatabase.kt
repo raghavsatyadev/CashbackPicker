@@ -7,8 +7,16 @@ import androidx.room3.RoomDatabaseConstructor
 import org.koin.core.scope.Scope
 
 @Database(
-  entities = [PaymentEntity::class, AlertEvidenceEntity::class, ScanCheckpointEntity::class],
-  version = 1,
+  entities = [
+    PaymentEntity::class,
+    AlertEvidenceEntity::class,
+    ScanCheckpointEntity::class,
+    CatalogMetaEntity::class,
+    CardEntity::class,
+    RewardRuleEntity::class,
+    A2uiTemplateEntity::class,
+  ],
+  version = 2,
 )
 @ConstructedBy(CashbackDatabaseConstructor::class)
 abstract class CashbackDatabase : RoomDatabase() {
@@ -17,6 +25,8 @@ abstract class CashbackDatabase : RoomDatabase() {
   abstract fun alertEvidenceDao(): AlertEvidenceDao
 
   abstract fun scanCheckpointDao(): ScanCheckpointDao
+
+  abstract fun catalogDao(): CatalogDao
 }
 
 @Suppress("NO_ACTUAL_FOR_EXPECT")
