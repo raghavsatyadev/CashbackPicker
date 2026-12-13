@@ -33,36 +33,33 @@ fun PayeeMemorySettings(content: @Composable (LazyListScope.() -> Unit) -> Unit)
   val haptics = rememberAppHaptics()
   val vpas = (wallet.payeeOverrides.keys + wallet.categoryOverrides.keys).sorted()
   content {
-    item(key = "payees-header") { Header(stringResource(Res.string.payees_header)) }
-    item(key = "payees-body") {
-      Text(
-        stringResource(if (vpas.isEmpty()) Res.string.payees_empty else Res.string.payees_body),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-      )
-    }
-    vpas.forEach { vpa ->
-      item(key = "payee-$vpa") {
-        val kind = wallet.payeeOverrides[vpa]
-        val category = wallet.categoryOverrides[vpa]
-        val kindText = kind?.let { stringResource(if (it == PayeeKind.PERSON) Res.string.payees_person else Res.string.payees_shop) }
-        val categoryText = category?.let { stringResource(it.label()).replaceFirstChar { c -> c.uppercase() } }
-        ListItem(
-          headlineContent = { Text(vpa) },
-          supportingContent = { Text(listOfNotNull(kindText, categoryText).joinToString(" · ")) },
-          trailingContent = {
-            TextButton(
-              onClick = {
-                haptics.tick()
-                store.setPayeeOverride(vpa, null)
-                store.setCategoryOverride(vpa, null)
+    item(key = "cat-payees") {
+      SettingsCategoryCard(
+        title = stringResource(Res.string.payees_header),
+        subtitle = stringResource(if (vpas.isEmpty()) Res.string.payees_empty else Res.string.payees_body),
+      ) {
+        vpas.forEach { vpa ->
+          val kind = wallet.payeeOverrides[vpa]
+          val category = wallet.categoryOverrides[vpa]
+          val kindText = kind?.let { stringResource(if (it == PayeeKind.PERSON) Res.string.payees_person else Res.string.payees_shop) }
+          val categoryText = category?.let { stringResource(it.label()).replaceFirstChar { c -> c.uppercase() } }
+          ListItem(
+            headlineContent = { Text(vpa) },
+            supportingContent = { Text(listOfNotNull(kindText, categoryText).joinToString(" · ")) },
+            colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            trailingContent = {
+              TextButton(
+                onClick = {
+                  haptics.tick()
+                  store.setPayeeOverride(vpa, null)
+                  store.setCategoryOverride(vpa, null)
+                }
+              ) {
+                Text(stringResource(Res.string.payees_forget))
               }
-            ) {
-              Text(stringResource(Res.string.payees_forget))
-            }
-          },
-        )
+            },
+          )
+        }
       }
     }
   }

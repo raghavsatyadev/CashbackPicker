@@ -87,32 +87,24 @@ fun ReminderSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   }
 
   content {
-    item { Header(stringResource(Res.string.settings_reminders)) }
-    item {
-      Text(
-        stringResource(Res.string.settings_reminders_body),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-      )
-    }
-    if (reminders.anyOn && !allowed) {
-      item {
-        LinkRow(stringResource(Res.string.reminder_notifs_off), stringResource(Res.string.reminder_notifs_off_body)) {
-          access.openNotificationSettings()
+    item(key = "cat-reminders") {
+      SettingsCategoryCard(
+        title = stringResource(Res.string.settings_reminders),
+        subtitle = stringResource(Res.string.settings_reminders_body),
+      ) {
+        if (reminders.anyOn && !allowed) {
+          LinkRow(stringResource(Res.string.reminder_notifs_off), stringResource(Res.string.reminder_notifs_off_body)) {
+            access.openNotificationSettings()
+          }
         }
-      }
-    }
-    rows.forEach { row ->
-      item {
-        SwitchRow(stringResource(row.title), stringResource(row.body), row.get(reminders) && allowed) { onChange(row, it) }
-      }
-    }
-    if (debug) {
-      item {
-        LinkRow(stringResource(Res.string.reminder_run_now), stringResource(Res.string.reminder_run_now_body)) {
-          haptics.tick()
-          access.runNow()
+        rows.forEach { row ->
+          SwitchRow(stringResource(row.title), stringResource(row.body), row.get(reminders) && allowed) { onChange(row, it) }
+        }
+        if (debug) {
+          LinkRow(stringResource(Res.string.reminder_run_now), stringResource(Res.string.reminder_run_now_body)) {
+            haptics.tick()
+            access.runNow()
+          }
         }
       }
     }

@@ -110,29 +110,28 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   val restoreBody = stringResource(Res.string.backup_restore_body)
 
   content {
-    item { Header(header) }
-    item {
-      LinkRow(exportTitle, exportBody) {
-        if (waiting) return@LinkRow
-        haptics.tick()
-        waiting = true
-        scope.launch {
-          val now = Clock.System.now().toEpochMilliseconds()
-          val payload = runCatching { service.export(now) }.getOrNull()
-          if (payload == null) {
-            waiting = false
-            result = Res.string.backup_result_save_failed
-          } else {
-            bridge.saveText(service.fileName(now), "application/json", payload)
+    item(key = "cat-backup") {
+      SettingsCategoryCard(title = header) {
+        LinkRow(exportTitle, exportBody) {
+          if (waiting) return@LinkRow
+          haptics.tick()
+          waiting = true
+          scope.launch {
+            val now = Clock.System.now().toEpochMilliseconds()
+            val payload = runCatching { service.export(now) }.getOrNull()
+            if (payload == null) {
+              waiting = false
+              result = Res.string.backup_result_save_failed
+            } else {
+              bridge.saveText(service.fileName(now), "application/json", payload)
+            }
           }
         }
-      }
-    }
-    item {
-      LinkRow(restoreTitle, restoreBody) {
-        if (waiting) return@LinkRow
-        haptics.tick()
-        confirmRestore = true
+        LinkRow(restoreTitle, restoreBody) {
+          if (waiting) return@LinkRow
+          haptics.tick()
+          confirmRestore = true
+        }
       }
     }
   }

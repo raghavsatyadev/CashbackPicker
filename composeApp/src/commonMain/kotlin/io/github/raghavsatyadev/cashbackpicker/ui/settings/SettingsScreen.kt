@@ -3,20 +3,26 @@ package io.github.raghavsatyadev.cashbackpicker.ui.settings
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -74,42 +80,41 @@ fun SettingsContent(
       )
     }
   ) { padding ->
-    LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 32.dp + LocalTabBarInset.current)) {
-      item { Header(stringResource(Res.string.settings_look)) }
-      item { ThemePicker(state.themeMode, { onEvent(SettingsEvent.Theme(it)) }) }
-      if (wallpaperColorsSupported) {
-        item {
+    LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding() + 6.dp, bottom = padding.calculateBottomPadding() + 32.dp + LocalTabBarInset.current)) {
+      item(key = "cat-look") {
+        SettingsCategoryCard(title = stringResource(Res.string.settings_look)) {
+          ThemePicker(state.themeMode, { onEvent(SettingsEvent.Theme(it)) })
+          if (wallpaperColorsSupported) {
+            SwitchRow(
+              stringResource(Res.string.settings_wallpaper),
+              stringResource(Res.string.settings_wallpaper_body),
+              state.useWallpaperColours,
+            ) {
+              haptics.tick()
+              onEvent(SettingsEvent.Wallpaper(it))
+            }
+          }
           SwitchRow(
-            stringResource(Res.string.settings_wallpaper),
-            stringResource(Res.string.settings_wallpaper_body),
-            state.useWallpaperColours,
+            stringResource(Res.string.settings_haptics),
+            stringResource(Res.string.settings_haptics_body),
+            state.hapticsOn,
           ) {
-            haptics.tick()
-            onEvent(SettingsEvent.Wallpaper(it))
+            onEvent(SettingsEvent.Haptics(it))
           }
         }
       }
-      item {
-        SwitchRow(
-          stringResource(Res.string.settings_haptics),
-          stringResource(Res.string.settings_haptics_body),
-          state.hapticsOn,
-        ) {
-          onEvent(SettingsEvent.Haptics(it))
+      item(key = "cat-wallet") {
+        SettingsCategoryCard(title = stringResource(Res.string.settings_wallet)) {
+          LinkRow(stringResource(Res.string.settings_edit_wallet), onClick = onEditWallet)
+          LinkRow(stringResource(Res.string.settings_redo_setup), onClick = onRedoSetup)
         }
       }
-      item { Header(stringResource(Res.string.settings_wallet)) }
-      item { LinkRow(stringResource(Res.string.settings_edit_wallet), onClick = onEditWallet) }
-      item { LinkRow(stringResource(Res.string.settings_redo_setup), onClick = onRedoSetup) }
       extra()
-      item { Header(stringResource(Res.string.settings_privacy)) }
-      item {
-        Text(
-          stringResource(Res.string.settings_privacy_body),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
+      item(key = "cat-privacy") {
+        SettingsCategoryCard(
+          title = stringResource(Res.string.settings_privacy),
+          subtitle = stringResource(Res.string.settings_privacy_body),
+        ) {}
       }
     }
   }
@@ -142,6 +147,38 @@ private fun SettingsDarkPreview() {
 }
 
 @Composable
+fun SettingsCategoryCard(
+  title: String,
+  subtitle: String? = null,
+  modifier: Modifier = Modifier,
+  content: @Composable ColumnScope.() -> Unit,
+) {
+  Surface(
+    shape = MaterialTheme.shapes.extraLarge,
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+  ) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+      Text(
+        title,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+      )
+      if (subtitle != null) {
+        Text(
+          subtitle,
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        )
+      }
+      content()
+    }
+  }
+}
+
+@Composable
 fun Header(text: String) {
   Text(
     text,
@@ -158,6 +195,7 @@ fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean)
     supportingContent = { Text(body) },
     // One TalkBack node for the row: the row toggles, the Switch only draws.
     trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
   )
 }
@@ -167,6 +205,7 @@ fun LinkRow(title: String, body: String? = null, onClick: () -> Unit) {
   ListItem(
     headlineContent = { Text(title) },
     supportingContent = body?.let { { Text(it) } },
+    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     modifier = Modifier.clickable(onClick = onClick),
   )
 }
