@@ -55,7 +55,9 @@ CashbackPicker has no user accounts, no analytics SDKs, and no cloud sync. Your 
 Built with Kotlin Multiplatform and Material 3 Expressive (`:composeApp` shared UI + reward engine, `:androidCMP` Android app shell). Requires JDK 21 and Android SDK 37.
 
 ```bash
-git clone https://github.com/raghavsatyadev/CashbackPicker.git && cd CashbackPicker && ./gradlew :androidCMP:assembleDevDebug
+git clone https://github.com/raghavsatyadev/CashbackPicker.git
+cd CashbackPicker
+./gradlew :androidCMP:assembleDevDebug
 ```
 
 See [docs/agent-settings.md](docs/agent-settings.md) for pre-seeding wallet and history state during automated device testing.
