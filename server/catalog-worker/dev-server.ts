@@ -1,10 +1,12 @@
-// Local stand-in for `wrangler dev`: same handler, Node http on 127.0.0.1:8787 (the emulator
-// reaches it as 10.0.2.2:8787). Reads secrets from .dev.vars (run `node scripts/gen-dev-keys.ts`
-// first) and serves the app's bundled rules.json, or CATALOG_FILE if set.
+// Local stand-in for `wrangler dev`: same handler, Node http on 0.0.0.0:8787 (reachable on
+// 127.0.0.1:8787, emulator 10.0.2.2:8787, and local Wi-Fi LAN IP). Set HOST=127.0.0.1 to restrict
+// to loopback only. Reads secrets from .dev.vars (run `node scripts/gen-dev-keys.ts` first) and
+// serves data/rules.json, or CATALOG_FILE if set.
 // Usage: node dev-server.ts
 
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { networkInterfaces } from "node:os";
 import { attachDefaultA2ui } from "./src/a2ui.ts";
 import { handle, type Env } from "./src/app.ts";
 import { pemToDer } from "./src/b64.ts";
@@ -57,11 +59,15 @@ const limiter = {
   },
 };
 
+const bindHost = process.env.HOST ?? "0.0.0.0";
+const bindPort = Number(process.env.PORT ?? 8787);
+
 createServer(async (req, res) => {
   const chunks: Buffer[] = [];
   for await (const c of req) chunks.push(c as Buffer);
   const body = chunks.length ? Buffer.concat(chunks) : undefined;
-  const request = new Request("http://127.0.0.1:8787" + req.url, {
+  const reqHost = req.headers.host ?? `127.0.0.1:${bindPort}`;
+  const request = new Request(`http://${reqHost}${req.url}`, {
     method: req.method,
     headers: req.headers as Record<string, string>,
     body: req.method === "GET" || req.method === "HEAD" ? undefined : body,
@@ -84,4 +90,15 @@ createServer(async (req, res) => {
   console.log(req.method, req.url, response.status);
   res.writeHead(response.status, Object.fromEntries(response.headers));
   res.end(Buffer.from(await response.arrayBuffer()));
-}).listen(8787, "127.0.0.1", () => console.log("catalog dev server on http://127.0.0.1:8787"));
+}).listen(bindPort, bindHost, () => {
+  console.log(`catalog dev server on http://127.0.0.1:${bindPort} (bound ${bindHost})`);
+  if (bindHost === "0.0.0.0") {
+    for (const [iface, addrs] of Object.entries(networkInterfaces())) {
+      for (const a of addrs ?? []) {
+        if (a.family === "IPv4" && !a.internal && !a.address.startsWith("169.254.")) {
+          console.log(`  LAN (${iface}): http://${a.address}:${bindPort}`);
+        }
+      }
+    }
+  }
+});
