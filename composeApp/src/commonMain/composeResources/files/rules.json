@@ -2640,7 +2640,7 @@
       "name": "SimplyCLICK SBI Card",
       "issuer": "SBI Card",
       "network": "Visa / Mastercard",
-      "artColor": "#1D4723",
+      "artColor": "#7D3C45",
       "capPeriod": "MONTH",
       "annualFee": 499,
       "pointValueRupees": 0.25,
@@ -2715,8 +2715,9 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#3C6E28",
-      "artMotif": "PRISM"
+      "artAccentColor": "#C89AA0",
+      "artMotif": "CLASSIC",
+      "portrait": true
     },
     {
       "id": "sbi_prime",
@@ -5736,7 +5737,7 @@
       "name": "Axis Bank Neo credit card",
       "issuer": "Axis Bank",
       "network": "RuPay / Visa / Mastercard",
-      "artColor": "#141218",
+      "artColor": "#131216",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 250,
       "pointValueRupees": 0.2,
@@ -5775,7 +5776,7 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#A3184C",
+      "artAccentColor": "#B81557",
       "artMotif": "PRISM"
     },
     {
@@ -6620,7 +6621,7 @@
       "name": "IDFC FIRST Mayura metal credit card",
       "issuer": "IDFC FIRST Bank",
       "network": "Mastercard",
-      "artColor": "#1E1A4A",
+      "artColor": "#232B66",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 5999,
       "pointValueRupees": 0.5,
@@ -6682,7 +6683,7 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#AF8A36",
+      "artAccentColor": "#CFD5E0",
       "artMotif": "METAL"
     },
     {
@@ -7785,7 +7786,7 @@
       "name": "IndusInd Bank Avios Visa Infinite credit card",
       "issuer": "IndusInd Bank",
       "network": "Visa",
-      "artColor": "#262C38",
+      "artColor": "#26292E",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 10000,
       "pointValueRupees": 1,
@@ -7834,9 +7835,8 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#6E1B3A",
-      "artMotif": "METAL",
-      "portrait": true
+      "artAccentColor": "#C87A52",
+      "artMotif": "METAL"
     },
     {
       "id": "indusind_platinum_visa",
@@ -8773,7 +8773,7 @@
       "name": "YES Bank Klick RuPay credit card",
       "issuer": "YES Bank",
       "network": "RuPay",
-      "artColor": "#17284D",
+      "artColor": "#8CE024",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.25,
       "pointProgramme": "YES Rewardz Points",
@@ -8826,8 +8826,8 @@
         "verified": false
       },
       "virtualOnly": true,
-      "artAccentColor": "#4E802A",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#1C3B10",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "sc_smart",
@@ -9771,7 +9771,7 @@
       "name": "HPCL Energie BOBCARD RuPay credit card",
       "issuer": "Bank of Baroda (BOBCARD)",
       "network": "RuPay / Visa",
-      "artColor": "#19366B",
+      "artColor": "#2C4B1B",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 499,
       "pointValueRupees": 0.25,
@@ -9852,8 +9852,8 @@
         "verified": true
       },
       "provider": "HPCL",
-      "artAccentColor": "#A63A16",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#B8D632",
+      "artMotif": "PRISM"
     },
     {
       "id": "irctc_bobcard_rupay",
@@ -10601,8 +10601,8 @@
       "kind": "DEBIT",
       "group": "hdfc_platinum_debit",
       "variant": "Imperia Platinum",
-      "artColor": "#691528",
-      "artAccentColor": "#A37D2C",
+      "artColor": "#7A182E",
+      "artAccentColor": "#E2C17B",
       "capPeriod": "MONTH",
       "annualFee": null,
       "excluded": [
@@ -10661,7 +10661,8 @@
         "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/easyshop-imperia-platinum-chip-debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "artMotif": "PRISM"
     },
     {
       "id": "hdfc_millennia_debit",
@@ -11288,8 +11289,8 @@
       "kind": "DEBIT",
       "group": "axis_wealth_debit",
       "variant": "Prestige",
-      "artColor": "#2A2D36",
-      "artAccentColor": "#8F183E",
+      "artColor": "#E6E8EC",
+      "artAccentColor": "#9B1451",
       "capPeriod": "MONTH",
       "annualFee": 500,
       "pointValueRupees": 0.2,
@@ -11321,7 +11322,8 @@
         "url": "https://www.axisbank.com/retail/cards/debit-cards/prestige-debit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "artMotif": "CLASSIC"
     },
     {
       "id": "axis_priority_debit",
@@ -11917,9 +11919,9 @@
       "kind": "DEBIT",
       "provider": "INDIE",
       "portrait": true,
-      "artColor": "#1B1828",
-      "artAccentColor": "#7D2866",
-      "artMotif": "PRISM",
+      "artColor": "#17181B",
+      "artAccentColor": "#D4AF37",
+      "artMotif": "METAL",
       "capPeriod": "MONTH",
       "annualFee": null,
       "excluded": [
