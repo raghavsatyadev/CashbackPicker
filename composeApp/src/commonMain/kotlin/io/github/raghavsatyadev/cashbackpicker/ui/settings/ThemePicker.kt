@@ -81,9 +81,9 @@ fun ThemePicker(selected: ThemeMode, onPick: (ThemeMode) -> Unit, modifier: Modi
         },
         shapes = shapes,
         border = if (checked) null else controlBorder(),
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
         modifier =
-          Modifier.weight(1f)
+          Modifier.weight(if (mode == ThemeMode.SYSTEM) 1.45f else 1f)
             .heightIn(min = 44.dp)
             .then(reveal.modifier)
             .semantics { role = Role.RadioButton },

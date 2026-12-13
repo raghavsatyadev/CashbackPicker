@@ -88,7 +88,12 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
       val token = accessToken()
       val res = request("GET", path, token, null)
       if (res.code == 200) return res.body
-      val retryable = res.code == 429 || res.code in 500..599
+      val isGmailRateLimit403 =
+        res.code == 403 &&
+          (res.body.contains("rateLimitExceeded", ignoreCase = true) ||
+            res.body.contains("userRateLimitExceeded", ignoreCase = true) ||
+            res.body.contains("quotaExceeded", ignoreCase = true))
+      val retryable = res.code == 429 || isGmailRateLimit403 || res.code in 500..599
       if (!retryable || attempt >= MAX_RETRIES) {
         error("gmail http-${res.code}")
       }
