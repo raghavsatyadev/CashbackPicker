@@ -13,13 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -29,44 +26,30 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.import_close
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_error_outline_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_upload
 import io.github.raghavsatyadev.cashbackpicker.resources.import_apply
-import io.github.raghavsatyadev.cashbackpicker.resources.import_clear_all
-import io.github.raghavsatyadev.cashbackpicker.resources.import_earned_change
-import io.github.raghavsatyadev.cashbackpicker.resources.import_err_encrypted
-import io.github.raghavsatyadev.cashbackpicker.resources.import_err_image_ocr
-import io.github.raghavsatyadev.cashbackpicker.resources.import_err_scanned_pdf
-import io.github.raghavsatyadev.cashbackpicker.resources.import_err_too_large
-import io.github.raghavsatyadev.cashbackpicker.resources.import_err_unreadable
-import io.github.raghavsatyadev.cashbackpicker.resources.import_err_unsupported
+import io.github.raghavsatyadev.cashbackpicker.resources.import_close
 import io.github.raghavsatyadev.cashbackpicker.resources.import_file_label
-import io.github.raghavsatyadev.cashbackpicker.resources.import_matches_summary
+import io.github.raghavsatyadev.cashbackpicker.resources.import_files_count
+import io.github.raghavsatyadev.cashbackpicker.resources.import_matches_section
+import io.github.raghavsatyadev.cashbackpicker.resources.import_new_section
 import io.github.raghavsatyadev.cashbackpicker.resources.import_no_matches
-import io.github.raghavsatyadev.cashbackpicker.resources.import_payee_change
-import io.github.raghavsatyadev.cashbackpicker.resources.import_payee_new
+import io.github.raghavsatyadev.cashbackpicker.resources.import_partial_skipped
 import io.github.raghavsatyadev.cashbackpicker.resources.import_pick_another
 import io.github.raghavsatyadev.cashbackpicker.resources.import_pick_file
-import io.github.raghavsatyadev.cashbackpicker.resources.import_reading
-import io.github.raghavsatyadev.cashbackpicker.resources.import_select_all
 import io.github.raghavsatyadev.cashbackpicker.resources.import_subtitle
 import io.github.raghavsatyadev.cashbackpicker.resources.import_title
-import io.github.raghavsatyadev.cashbackpicker.resources.import_unnamed_payee
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.track.ImportedTxn
 import io.github.raghavsatyadev.cashbackpicker.track.ReconcileMatch
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReadFailure
-import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
@@ -74,17 +57,42 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Immutable
+data class ImportCardOption(
+  val id: String,
+  val label: String,
+  val kind: CardKind,
+)
+
+@Immutable
+data class ImportNewPayment(
+  val id: String,
+  val txn: ImportedTxn,
+  val dedupeKey: String,
+  val displayEarned: Double,
+  val isEstimated: Boolean,
+  val capKey: String?,
+)
+
+@Immutable
 data class StatementImportUiState(
   val reading: Boolean = false,
-  val fileName: String? = null,
+  val readingCompleted: Int = 0,
+  val readingTotal: Int = 0,
+  val downloadingOcrModel: Boolean = false,
+  val ocrDownloadPercent: Int? = null,
+  val fileNames: ImmutableList<String> = persistentListOf(),
+  val partialFailureCount: Int = 0,
+  val cards: ImmutableList<ImportCardOption> = persistentListOf(),
+  val selectedCardId: String? = null,
   val parsedLoaded: Boolean = false,
   val matches: ImmutableList<ReconcileMatch> = persistentListOf(),
-  val selectedIds: ImmutableSet<String> = persistentSetOf(),
+  val selectedMatchIds: ImmutableSet<String> = persistentSetOf(),
+  val newPayments: ImmutableList<ImportNewPayment> = persistentListOf(),
+  val selectedNewIds: ImmutableSet<String> = persistentSetOf(),
   val failure: StatementReadFailure? = null,
 )
 
@@ -92,10 +100,16 @@ data class StatementImportUiState(
 @Composable
 fun StatementImportSheet(
   state: StatementImportUiState,
+  canRetry: Boolean,
   onPickFile: () -> Unit,
+  onRetry: () -> Unit,
+  onSelectCard: (String?) -> Unit,
   onToggleMatch: (String) -> Unit,
-  onSelectAll: () -> Unit,
-  onClearAll: () -> Unit,
+  onSelectAllMatches: () -> Unit,
+  onClearMatches: () -> Unit,
+  onToggleNew: (String) -> Unit,
+  onSelectAllNew: () -> Unit,
+  onClearNew: () -> Unit,
   onApply: () -> Unit,
   onDismiss: () -> Unit,
 ) {
@@ -105,10 +119,16 @@ fun StatementImportSheet(
   ) {
     StatementImportSheetContent(
       state = state,
+      canRetry = canRetry,
       onPickFile = onPickFile,
+      onRetry = onRetry,
+      onSelectCard = onSelectCard,
       onToggleMatch = onToggleMatch,
-      onSelectAll = onSelectAll,
-      onClearAll = onClearAll,
+      onSelectAllMatches = onSelectAllMatches,
+      onClearMatches = onClearMatches,
+      onToggleNew = onToggleNew,
+      onSelectAllNew = onSelectAllNew,
+      onClearNew = onClearNew,
       onApply = onApply,
       onClose = onDismiss,
     )
@@ -118,16 +138,27 @@ fun StatementImportSheet(
 @Composable
 fun StatementImportSheetContent(
   state: StatementImportUiState,
+  canRetry: Boolean = false,
   onPickFile: () -> Unit,
+  onRetry: () -> Unit = {},
+  onSelectCard: (String?) -> Unit = {},
   onToggleMatch: (String) -> Unit,
-  onSelectAll: () -> Unit,
-  onClearAll: () -> Unit,
+  onSelectAllMatches: () -> Unit,
+  onClearMatches: () -> Unit,
+  onToggleNew: (String) -> Unit = {},
+  onSelectAllNew: () -> Unit = {},
+  onClearNew: () -> Unit = {},
   onApply: () -> Unit,
   onClose: () -> Unit,
 ) {
   val s = MaterialTheme.colorScheme
   val haptics = rememberAppHaptics()
-  val selectedCount = state.matches.count { it.payment.id in state.selectedIds }
+  val busy = state.reading || state.downloadingOcrModel
+  val selectedMatchCount = state.matches.count { it.payment.id in state.selectedMatchIds }
+  val selectedNewCount = state.newPayments.count { it.id in state.selectedNewIds }
+  val totalSelected = selectedMatchCount + selectedNewCount
+  val cardNames = remember(state.cards) { state.cards.associate { it.id to it.label } }
+  val selectedCardLabel = state.selectedCardId?.let { cardNames[it] }
 
   Column(
     Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 16.dp).navigationBarsPadding(),
@@ -140,13 +171,25 @@ fun StatementImportSheetContent(
       color = s.onSurfaceVariant,
     )
 
+    if (state.cards.isNotEmpty()) {
+      CardSelectorRow(
+        cards = state.cards,
+        selectedCardId = state.selectedCardId,
+        enabled = !busy,
+        onSelectCard = {
+          haptics.tick()
+          onSelectCard(it)
+        },
+      )
+    }
+
     if (!state.parsedLoaded) {
       Button(
         onClick = {
           haptics.tick()
           onPickFile()
         },
-        enabled = !state.reading,
+        enabled = !busy,
         shapes = ButtonDefaults.shapes(),
         modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight),
       ) {
@@ -155,14 +198,19 @@ fun StatementImportSheetContent(
         Text(stringResource(Res.string.import_pick_file))
       }
     } else {
+      val headerLabel =
+        when (state.fileNames.size) {
+          0 -> stringResource(Res.string.import_title)
+          1 -> stringResource(Res.string.import_file_label, state.fileNames.first())
+          else -> stringResource(Res.string.import_files_count, state.fileNames.size.toString())
+        }
       Row(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
         Text(
-          state.fileName?.let { stringResource(Res.string.import_file_label, it) }
-            ?: stringResource(Res.string.import_title),
+          headerLabel,
           style = MaterialTheme.typography.labelLarge,
           color = s.onSurfaceVariant,
           maxLines = 1,
@@ -175,7 +223,7 @@ fun StatementImportSheetContent(
             haptics.tick()
             onPickFile()
           },
-          enabled = !state.reading,
+          enabled = !busy,
           shapes = ButtonDefaults.shapes(),
         ) {
           Text(stringResource(Res.string.import_pick_another))
@@ -183,41 +231,22 @@ fun StatementImportSheetContent(
       }
     }
 
-    if (state.reading) {
-      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+    if (busy) ImportProgressBlock(state)
+
+    state.failure?.let { reason ->
+      ImportFailureBanner(reason = reason, canRetry = canRetry, onRetry = onRetry)
+    }
+
+    if (state.parsedLoaded && !busy && state.failure == null) {
+      if (state.partialFailureCount > 0) {
         Text(
-          stringResource(Res.string.import_reading),
-          style = MaterialTheme.typography.bodySmall,
+          stringResource(Res.string.import_partial_skipped, state.partialFailureCount.toString()),
+          style = MaterialTheme.typography.labelMedium,
           color = s.onSurfaceVariant,
         )
       }
-    }
 
-    state.failure?.let { reason ->
-      Surface(
-        color = s.errorContainer,
-        contentColor = s.onErrorContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Row(
-          Modifier.padding(14.dp),
-          horizontalArrangement = Arrangement.spacedBy(10.dp),
-          verticalAlignment = Alignment.Top,
-        ) {
-          Icon(
-            painterResource(Res.drawable.ic_error_outline_filled),
-            contentDescription = null,
-            Modifier.size(20.dp),
-          )
-          Text(stringResource(reason.messageRes()), style = MaterialTheme.typography.bodyMedium)
-        }
-      }
-    }
-
-    if (state.parsedLoaded && !state.reading && state.failure == null) {
-      if (state.matches.isEmpty()) {
+      if (state.matches.isEmpty() && state.newPayments.isEmpty()) {
         Surface(
           color = s.surfaceContainerHigh,
           shape = MaterialTheme.shapes.medium,
@@ -231,47 +260,58 @@ fun StatementImportSheetContent(
           )
         }
       } else {
-        Row(
-          Modifier.fillMaxWidth(),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-          Text(
-            stringResource(
-              Res.string.import_matches_summary,
-              state.matches.size.toString(),
-              selectedCount.toString(),
-            ),
-            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-            color = s.primary,
-            fontWeight = FontWeight.SemiBold,
-          )
-          val allSelected = selectedCount == state.matches.size
-          TextButton(
-            onClick = {
-              haptics.tick()
-              if (allSelected) onClearAll() else onSelectAll()
-            },
-            shapes = ButtonDefaults.shapes(),
-          ) {
-            Text(stringResource(if (allSelected) Res.string.import_clear_all else Res.string.import_select_all))
-          }
-        }
-
         LazyColumn(
-          modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
+          modifier = Modifier.fillMaxWidth().heightIn(max = 340.dp),
           contentPadding = PaddingValues(vertical = 2.dp),
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          items(state.matches, key = { it.payment.id }) { match ->
-            ReconcileMatchRow(
-              match = match,
-              checked = match.payment.id in state.selectedIds,
-              onToggle = {
-                haptics.tick()
-                onToggleMatch(match.payment.id)
-              },
-            )
+          if (state.matches.isNotEmpty()) {
+            item(key = "header-matches") {
+              val allMatchesSelected = selectedMatchCount == state.matches.size
+              ImportSectionHeader(
+                title = stringResource(Res.string.import_matches_section, state.matches.size.toString()),
+                allSelected = allMatchesSelected,
+                onToggleAll = {
+                  haptics.tick()
+                  if (allMatchesSelected) onClearMatches() else onSelectAllMatches()
+                },
+              )
+            }
+            items(state.matches, key = { "m:${it.payment.id}" }) { match ->
+              ReconcileMatchRow(
+                match = match,
+                cardNames = cardNames,
+                checked = match.payment.id in state.selectedMatchIds,
+                onToggle = {
+                  haptics.tick()
+                  onToggleMatch(match.payment.id)
+                },
+              )
+            }
+          }
+          if (state.newPayments.isNotEmpty()) {
+            item(key = "header-new") {
+              val allNewSelected = selectedNewCount == state.newPayments.size
+              ImportSectionHeader(
+                title = stringResource(Res.string.import_new_section, state.newPayments.size.toString()),
+                allSelected = allNewSelected,
+                onToggleAll = {
+                  haptics.tick()
+                  if (allNewSelected) onClearNew() else onSelectAllNew()
+                },
+              )
+            }
+            items(state.newPayments, key = { "n:${it.id}" }) { item ->
+              NewImportedPaymentRow(
+                item = item,
+                selectedCardLabel = selectedCardLabel,
+                checked = item.id in state.selectedNewIds,
+                onToggle = {
+                  haptics.tick()
+                  onToggleNew(item.id)
+                },
+              )
+            }
           }
         }
       }
@@ -285,113 +325,54 @@ fun StatementImportSheetContent(
       TextButton(onClick = onClose, shapes = ButtonDefaults.shapes()) {
         Text(stringResource(Res.string.import_close))
       }
-      if (state.matches.isNotEmpty()) {
+      if (state.matches.isNotEmpty() || state.newPayments.isNotEmpty()) {
         Button(
           onClick = {
             haptics.confirm()
             onApply()
           },
-          enabled = selectedCount > 0 && !state.reading,
+          enabled = totalSelected > 0 && !busy,
           shapes = ButtonDefaults.shapes(),
           modifier = Modifier.weight(1f).height(ButtonDefaults.MediumContainerHeight),
         ) {
-          Text(stringResource(Res.string.import_apply, selectedCount.toString()))
+          Text(stringResource(Res.string.import_apply, totalSelected.toString()))
         }
       }
     }
   }
 }
-
-@Composable
-private fun ReconcileMatchRow(
-  match: ReconcileMatch,
-  checked: Boolean,
-  onToggle: () -> Unit,
-) {
-  val s = MaterialTheme.colorScheme
-  val shape = MaterialTheme.shapes.large
-  Surface(
-    color = if (checked) s.secondaryContainer.copy(alpha = 0.65f) else s.surfaceContainerLow,
-    shape = shape,
-    modifier =
-      Modifier.fillMaxWidth()
-        .clip(shape)
-        .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() }),
-  ) {
-    Row(
-      Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-      Checkbox(checked = checked, onCheckedChange = null)
-      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(
-          "${IndiaTime.dayLabel(match.payment.atEpochMs)} · ${formatRupees(match.payment.amount)}",
-          style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-          fontWeight = FontWeight.SemiBold,
-        )
-        val existingPayee = match.payment.payeeName?.takeIf { it.isNotBlank() }
-        if (match.proposedPayee != null) {
-          val label =
-            if (existingPayee != null) {
-              stringResource(Res.string.import_payee_change, existingPayee, match.proposedPayee)
-            } else {
-              stringResource(Res.string.import_payee_new, match.proposedPayee)
-            }
-          Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = s.primary,
-            fontWeight = FontWeight.Medium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-          )
-        } else {
-          Text(
-            existingPayee ?: match.payment.payeeVpa.ifBlank { stringResource(Res.string.import_unnamed_payee) },
-            style = MaterialTheme.typography.bodySmall,
-            color = s.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-        match.proposedEarned?.let { nextEarned ->
-          Text(
-            stringResource(
-              Res.string.import_earned_change,
-              "+" + formatRupees(match.payment.earned),
-              "+" + formatRupees(nextEarned),
-            ),
-            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-            color = s.tertiary,
-            fontWeight = FontWeight.SemiBold,
-          )
-        }
-      }
-    }
-  }
-}
-
-private fun StatementReadFailure.messageRes(): StringResource =
-  when (this) {
-    StatementReadFailure.ENCRYPTED_PDF -> Res.string.import_err_encrypted
-    StatementReadFailure.SCANNED_OR_EMPTY_PDF -> Res.string.import_err_scanned_pdf
-    StatementReadFailure.IMAGE_OCR_UNAVAILABLE -> Res.string.import_err_image_ocr
-    StatementReadFailure.TOO_LARGE -> Res.string.import_err_too_large
-    StatementReadFailure.UNSUPPORTED_TYPE -> Res.string.import_err_unsupported
-    StatementReadFailure.UNREADABLE -> Res.string.import_err_unreadable
-  }
 
 @Preview(showBackground = true)
 @Composable
 private fun StatementImportIdleLightPreview() {
   PreviewHost(dark = false) {
     StatementImportSheetContent(
-      state = StatementImportUiState(),
+      state = StatementImportUiState(cards = sampleImportCards()),
       onPickFile = {},
       onToggleMatch = {},
-      onSelectAll = {},
-      onClearAll = {},
+      onSelectAllMatches = {},
+      onClearMatches = {},
+      onApply = {},
+      onClose = {},
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun StatementImportOcrDownloadDarkPreview() {
+  PreviewHost(dark = true) {
+    StatementImportSheetContent(
+      state =
+        StatementImportUiState(
+          cards = sampleImportCards(),
+          downloadingOcrModel = true,
+          ocrDownloadPercent = 42,
+        ),
+      onPickFile = {},
+      onToggleMatch = {},
+      onSelectAllMatches = {},
+      onClearMatches = {},
       onApply = {},
       onClose = {},
     )
@@ -415,16 +396,27 @@ private fun StatementImportMatchesDarkPreview() {
 private fun StatementImportErrorPreview() {
   PreviewHost(dark = false) {
     StatementImportSheetContent(
-      state = StatementImportUiState(failure = StatementReadFailure.IMAGE_OCR_UNAVAILABLE),
+      state =
+        StatementImportUiState(
+          cards = sampleImportCards(),
+          failure = StatementReadFailure.OCR_MODEL_UNAVAILABLE,
+        ),
+      canRetry = true,
       onPickFile = {},
       onToggleMatch = {},
-      onSelectAll = {},
-      onClearAll = {},
+      onSelectAllMatches = {},
+      onClearMatches = {},
       onApply = {},
       onClose = {},
     )
   }
 }
+
+private fun sampleImportCards() =
+  persistentListOf(
+    ImportCardOption(PreviewFixtures.kiwiCard.id, "${PreviewFixtures.kiwiCard.name} ••4821", CardKind.CREDIT),
+    ImportCardOption("hdfc_millennia_debit", "HDFC Millennia Debit ••1092", CardKind.DEBIT),
+  )
 
 @Composable
 private fun StatementImportMatchesSample() {
@@ -433,30 +425,40 @@ private fun StatementImportMatchesSample() {
   val matches =
     persistentListOf(
       ReconcileMatch(
-        payment = p1.copy(payeeName = null, earned = 0.0),
+        payment = p1.copy(payeeName = null, earned = 0.0, cardId = null),
         imported = ImportedTxn(p1.amount, p1.atEpochMs, "Blinkit Instant", 37.5),
         proposedPayee = "Blinkit Instant",
         proposedEarned = 37.5,
+        proposedCardId = PreviewFixtures.kiwiCard.id,
       ),
-      ReconcileMatch(
-        payment = p2,
-        imported = ImportedTxn(p2.amount, p2.atEpochMs, "Blue Tokai Coffee", 11.4),
-        proposedPayee = null,
-        proposedEarned = 11.4,
+    )
+  val newItems =
+    persistentListOf(
+      ImportNewPayment(
+        id = "new-1",
+        txn = ImportedTxn(420.0, p2.atEpochMs, "Blue Tokai Coffee", null),
+        dedupeKey = "stmt|42000|2026-12-10|blue tokai coffee|kiwi_yes_rupay|0",
+        displayEarned = 12.6,
+        isEstimated = true,
+        capKey = null,
       ),
     )
   StatementImportSheetContent(
     state =
       StatementImportUiState(
-        fileName = "kiwi_dec_2026.pdf",
+        fileNames = persistentListOf("shot1.png", "shot2.png"),
+        cards = sampleImportCards(),
+        selectedCardId = PreviewFixtures.kiwiCard.id,
         parsedLoaded = true,
         matches = matches,
-        selectedIds = persistentSetOf(p1.id),
+        selectedMatchIds = persistentSetOf(p1.id),
+        newPayments = newItems,
+        selectedNewIds = persistentSetOf("new-1"),
       ),
     onPickFile = {},
     onToggleMatch = {},
-    onSelectAll = {},
-    onClearAll = {},
+    onSelectAllMatches = {},
+    onClearMatches = {},
     onApply = {},
     onClose = {},
   )

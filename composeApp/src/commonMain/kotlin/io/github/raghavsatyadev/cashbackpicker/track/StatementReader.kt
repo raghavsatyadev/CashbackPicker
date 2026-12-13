@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.track
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 
 enum class StatementReadFailure {
   UNREADABLE,
@@ -8,27 +9,61 @@ enum class StatementReadFailure {
   ENCRYPTED_PDF,
   SCANNED_OR_EMPTY_PDF,
   IMAGE_OCR_UNAVAILABLE,
+  OCR_MODEL_UNAVAILABLE,
   UNSUPPORTED_TYPE,
 }
 
+enum class OcrModelStatus {
+  READY,
+  UNAVAILABLE,
+}
+
+data class StatementReadItem(
+  val content: String,
+  val displayName: String?,
+)
+
 sealed interface StatementReadResult {
-  data class Text(val content: String, val displayName: String?) : StatementReadResult
+  data class Batch(
+    val items: List<StatementReadItem>,
+    val failures: List<Pair<String?, StatementReadFailure>> = emptyList(),
+  ) : StatementReadResult
 
   data class Unavailable(val reason: StatementReadFailure) : StatementReadResult
 }
 
-/** Optional on-device OCR hook for screenshot images when an OCR library is wired in. */
-fun interface ImageOcr {
+sealed interface StatementReadProgress {
+  data class Reading(
+    val completed: Int,
+    val total: Int,
+    val currentName: String? = null,
+  ) : StatementReadProgress
+
+  data class DownloadingOcrModel(val progressPercent: Int? = null) : StatementReadProgress
+}
+
+/** On-device OCR hook for screenshot images. */
+interface ImageOcr {
+  suspend fun ensureReady(onDownloadProgress: (Int?) -> Unit): OcrModelStatus = OcrModelStatus.READY
+
   suspend fun extractText(uriString: String): String?
 }
 
+@Stable
+class StatementPicker(
+  val launch: () -> Unit,
+  val retry: () -> Unit,
+  val canRetry: Boolean,
+)
+
 /**
- * Launches the system document picker for on-device statement reading (PDF, CSV, plain text,
- * or image when [imageOcr] is supplied). Returns nothing if the user cancels.
+ * Launches the system multi-document picker for on-device statement reading (PDF, CSV, plain text,
+ * or screenshot images via on-device OCR). Returns nothing if the user cancels.
  */
 @Composable
 expect fun rememberStatementPicker(
   imageOcr: ImageOcr? = null,
+  onProgress: (StatementReadProgress) -> Unit = {},
   onReading: (Boolean) -> Unit = {},
   onResult: (StatementReadResult) -> Unit,
-): () -> Unit
+): StatementPicker

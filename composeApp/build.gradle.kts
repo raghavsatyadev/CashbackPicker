@@ -46,6 +46,7 @@ kotlin {
       implementation(libs.koin.android)
       implementation(libs.play.services.auth)
       implementation(libs.play.services.code.scanner)
+      implementation(libs.play.services.mlkit.text.recognition)
       implementation(libs.mlkit.barcode.scanning)
       implementation(libs.work.runtime)
       implementation(libs.glance.appwidget)

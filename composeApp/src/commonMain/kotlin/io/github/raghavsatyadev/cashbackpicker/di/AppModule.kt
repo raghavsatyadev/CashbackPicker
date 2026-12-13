@@ -43,7 +43,7 @@ val appModule = module {
   viewModel { WalletViewModel(get(), get(), get()) }
   viewModel { params -> CardDetailViewModel(params.get(), get(), get(), get(), get()) }
   viewModel { WhatIfViewModel(get(), get(), get()) }
-  viewModel { HistoryViewModel(get(), get()) }
+  viewModel { HistoryViewModel(get(), get(), get()) }
   viewModel { InsightsViewModel(get(), get(), get(), get()) }
   viewModel { SettingsViewModel(get()) }
   viewModel { OnboardingViewModel(get(), get(), get()) }

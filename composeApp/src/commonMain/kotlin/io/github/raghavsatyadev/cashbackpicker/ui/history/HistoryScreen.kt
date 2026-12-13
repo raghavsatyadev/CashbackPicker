@@ -48,6 +48,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.history_undo
 import io.github.raghavsatyadev.cashbackpicker.resources.home_scan
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_upload
 import io.github.raghavsatyadev.cashbackpicker.resources.import_applied
+import io.github.raghavsatyadev.cashbackpicker.resources.import_applied_added
+import io.github.raghavsatyadev.cashbackpicker.resources.import_applied_both
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.track.rememberStatementPicker
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
@@ -87,8 +89,9 @@ fun HistoryScreen(
   val snackbar = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
   var showImport by rememberSaveable { mutableStateOf(false) }
-  val pickStatement =
+  val picker =
     rememberStatementPicker(
+      onProgress = { viewModel.onEvent(HistoryEvent.ImportProgress(it)) },
       onReading = { viewModel.onEvent(HistoryEvent.ImportReading(it)) },
       onResult = { viewModel.onEvent(HistoryEvent.ImportResult(it)) },
     )
@@ -116,17 +119,32 @@ fun HistoryScreen(
   if (showImport) {
     StatementImportSheet(
       state = importState,
-      onPickFile = pickStatement,
+      canRetry = picker.canRetry,
+      onPickFile = picker.launch,
+      onRetry = picker.retry,
+      onSelectCard = { viewModel.onEvent(HistoryEvent.SelectImportCard(it)) },
       onToggleMatch = { viewModel.onEvent(HistoryEvent.ToggleImportMatch(it)) },
-      onSelectAll = { viewModel.onEvent(HistoryEvent.SelectAllImportMatches) },
-      onClearAll = { viewModel.onEvent(HistoryEvent.ClearImportMatches) },
+      onSelectAllMatches = { viewModel.onEvent(HistoryEvent.SelectAllImportMatches) },
+      onClearMatches = { viewModel.onEvent(HistoryEvent.ClearImportMatches) },
+      onToggleNew = { viewModel.onEvent(HistoryEvent.ToggleImportNew(it)) },
+      onSelectAllNew = { viewModel.onEvent(HistoryEvent.SelectAllImportNew) },
+      onClearNew = { viewModel.onEvent(HistoryEvent.ClearImportNew) },
       onApply = {
-        val updated = viewModel.applySelectedImport()
+        val result = viewModel.applySelectedImport()
         showImport = false
-        if (updated > 0) {
+        if (result.updated > 0 || result.added > 0) {
           scope.launch {
             snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(getString(Res.string.import_applied, updated.toString()))
+            val message =
+              when {
+                result.updated > 0 && result.added > 0 ->
+                  getString(Res.string.import_applied_both, result.updated.toString(), result.added.toString())
+                result.added > 0 ->
+                  getString(Res.string.import_applied_added, result.added.toString())
+                else ->
+                  getString(Res.string.import_applied, result.updated.toString())
+              }
+            snackbar.showSnackbar(message)
           }
         }
       },
