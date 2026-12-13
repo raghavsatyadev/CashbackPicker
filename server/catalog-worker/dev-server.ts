@@ -5,6 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { attachDefaultA2ui } from "./src/a2ui.ts";
 import { handle, type Env } from "./src/app.ts";
 import { pemToDer } from "./src/b64.ts";
 import { fetchRevocations, parseRevocations } from "./src/revocation.ts";
@@ -31,7 +32,7 @@ const env: Env = {
 };
 // Runtime signers live in memory here (wrangler dev keeps them in KV); they reset on restart.
 let signerDoc: SignerEntry[] = [];
-const catalogFile = process.env.CATALOG_FILE ?? new URL("../../composeApp/src/commonMain/composeResources/files/rules.json", here);
+const catalogFile = process.env.CATALOG_FILE ?? new URL("data/rules.json", here);
 const roots = GOOGLE_ROOT_PEMS.map((p) => parseCertificate(pemToDer(p)));
 
 let revoked = new Set<string>();
@@ -77,7 +78,7 @@ createServer(async (req, res) => {
         signerDoc = entries;
       },
     },
-    catalogJson: async () => readFileSync(catalogFile, "utf8"),
+    catalogJson: async () => JSON.stringify(attachDefaultA2ui(JSON.parse(readFileSync(catalogFile, "utf8")))),
     log: (m) => console.log(m),
   });
   console.log(req.method, req.url, response.status);

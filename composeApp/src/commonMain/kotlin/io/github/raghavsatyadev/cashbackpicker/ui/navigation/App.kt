@@ -45,6 +45,10 @@ import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
+import io.github.raghavsatyadev.cashbackpicker.a2ui.LocalA2uiBundle
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogLoadState
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
@@ -89,10 +93,22 @@ fun App(
 ) {
   val animations = remember(bridge) { bridge.animationsEnabled() }
   val settingsStore = koinInject<SettingsStore>()
+  val catalogRepo = koinInject<CatalogRepository>()
+  val catalogSyncTrigger = koinInject<CatalogSyncTrigger>()
+  val catalogLoadState by catalogRepo.loadState.collectAsState()
+  val a2uiBundle = (catalogLoadState as? CatalogLoadState.Ready)?.catalog?.a2ui
+  LaunchedEffect(catalogLoadState) {
+    if (catalogLoadState is CatalogLoadState.Empty) {
+      catalogSyncTrigger.triggerSyncNow()
+    }
+  }
   val settings by settingsStore.settings.collectAsState()
   val dark = settings.themeMode.isDark(isSystemInDarkTheme())
   LaunchedEffect(dark) { onDarkChange(dark) }
-  CompositionLocalProvider(LocalPlatformBridge provides bridge) {
+  CompositionLocalProvider(
+    LocalPlatformBridge provides bridge,
+    LocalA2uiBundle provides a2uiBundle,
+  ) {
     ThemeRevealHost(themeKey = dark) {
       CashbackTheme(
         dark = dark,

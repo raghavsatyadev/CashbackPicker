@@ -126,5 +126,11 @@
       android:name="io.github.raghavsatyadev.cashbackpicker.track.AlertScanForegroundService"
       android:exported="false"
       android:foregroundServiceType="dataSync" />
+
+    <!-- Signed card catalogue downloader & Room KMP writer (rates only; zero user data sent). -->
+    <service
+      android:name="io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncService"
+      android:exported="false"
+      android:foregroundServiceType="dataSync" />
   </application>
 </manifest>

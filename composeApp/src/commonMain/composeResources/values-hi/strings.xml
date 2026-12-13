@@ -267,6 +267,15 @@
   <string name="wallet_all_reached">इस साल हर माइलस्टोन पूरा</string>
   <string name="wallet_year_start">कार्ड-वर्ष शुरू: %1$s</string>
   <string name="wallet_spent_elsewhere">इस कार्ड-वर्ष में इस ऐप के बाहर का खर्च</string>
+  <string name="catalog_sync_title">साइन किया गया कार्ड कैटलॉग डाउनलोड हो रहा है</string>
+  <string name="catalog_sync_body">कार्ड की दरें सर्वर से एक बार लेकर Ed25519 से जाँची जाती हैं और ऑफ़लाइन उपयोग के लिए सेव की जाती हैं।</string>
+  <string name="catalog_sync_stage_fetch">डाउनलोड</string>
+  <string name="catalog_sync_stage_verify">सत्यापन</string>
+  <string name="catalog_sync_stage_save">सेव</string>
+  <string name="catalog_sync_failed_title">कैटलॉग सर्वर से संपर्क नहीं हो सका</string>
+  <string name="catalog_sync_failed_body">इंटरनेट से जुड़ें और पुनः प्रयास करें। एक बार सिंक होने के बाद ऐप ऑफ़लाइन भी चलता है।</string>
+  <string name="catalog_sync_retry">फिर से सिंक करें</string>
+  <string name="catalog_sync_live_fallback">Android 15 या पुराने संस्करण पर प्रगति सामान्य नोटिफ़िकेशन में दिखती है</string>
   <string-array name="months">
     <item>जनवरी</item>
     <item>फ़रवरी</item>

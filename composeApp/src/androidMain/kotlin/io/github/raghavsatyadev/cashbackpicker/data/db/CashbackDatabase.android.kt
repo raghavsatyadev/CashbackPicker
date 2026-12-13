@@ -2,10 +2,111 @@ package io.github.raghavsatyadev.cashbackpicker.data.db
 
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
+import androidx.room3.migration.Migration
+import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.scope.Scope
+
+private val MIGRATION_1_2 =
+  object : Migration(1, 2) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+      connection.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS `catalog_meta` (
+          `id` INTEGER NOT NULL,
+          `version` INTEGER NOT NULL,
+          `updatedOn` TEXT NOT NULL,
+          `syncedAtMs` INTEGER NOT NULL,
+          `appsJson` TEXT NOT NULL,
+          `groupsJson` TEXT NOT NULL,
+          `alertTemplatesJson` TEXT,
+          `signatureB64` TEXT,
+          PRIMARY KEY(`id`)
+        )
+        """.trimIndent()
+      )
+      connection.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS `cards` (
+          `id` TEXT NOT NULL,
+          `sortOrder` INTEGER NOT NULL,
+          `name` TEXT NOT NULL,
+          `issuer` TEXT NOT NULL,
+          `kind` TEXT NOT NULL,
+          `network` TEXT NOT NULL,
+          `portrait` INTEGER NOT NULL,
+          `virtualOnly` INTEGER NOT NULL,
+          `provider` TEXT,
+          `groupId` TEXT,
+          `variant` TEXT,
+          `artColor` TEXT,
+          `artAccentColor` TEXT,
+          `artMotif` TEXT NOT NULL,
+          `annualFee` REAL,
+          `capPeriod` TEXT NOT NULL,
+          `pointValueRupees` REAL,
+          `pointProgramme` TEXT,
+          `excludedJson` TEXT NOT NULL,
+          `excludedMccsJson` TEXT NOT NULL,
+          `excludedWhenMccUnknownJson` TEXT NOT NULL,
+          `milestonesJson` TEXT NOT NULL,
+          `sourceJson` TEXT,
+          `custom` INTEGER NOT NULL,
+          PRIMARY KEY(`id`)
+        )
+        """.trimIndent()
+      )
+      connection.execSQL("CREATE INDEX IF NOT EXISTS `index_cards_sortOrder` ON `cards` (`sortOrder`)")
+      connection.execSQL("CREATE INDEX IF NOT EXISTS `index_cards_issuer` ON `cards` (`issuer`)")
+      connection.execSQL("CREATE INDEX IF NOT EXISTS `index_cards_groupId` ON `cards` (`groupId`)")
+      connection.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS `reward_rules` (
+          `id` TEXT NOT NULL,
+          `cardId` TEXT NOT NULL,
+          `ruleIndex` INTEGER NOT NULL,
+          `ratePercent` REAL NOT NULL,
+          `viaAppsJson` TEXT NOT NULL,
+          `modesJson` TEXT NOT NULL,
+          `categoriesJson` TEXT NOT NULL,
+          `mccsJson` TEXT NOT NULL,
+          `minAmount` REAL,
+          `monthlyCap` REAL,
+          `capMatchesOtherCashback` INTEGER NOT NULL,
+          `capMultiplierOfOtherCashback` REAL,
+          `capGroup` TEXT,
+          `monthlyCapPercentOfLimit` REAL,
+          `blockRupees` REAL,
+          `tiersJson` TEXT NOT NULL,
+          `tiersRetroactive` INTEGER NOT NULL,
+          `note` TEXT,
+          `sourceJson` TEXT,
+          `lastVerified` TEXT,
+          PRIMARY KEY(`id`),
+          FOREIGN KEY(`cardId`) REFERENCES `cards`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+        )
+        """.trimIndent()
+      )
+      connection.execSQL("CREATE INDEX IF NOT EXISTS `index_reward_rules_cardId_ruleIndex` ON `reward_rules` (`cardId`, `ruleIndex`)")
+      connection.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS `a2ui_templates` (
+          `id` TEXT NOT NULL,
+          `kind` TEXT NOT NULL,
+          `cardId` TEXT NOT NULL,
+          `schemaVersion` INTEGER NOT NULL,
+          `payloadJson` TEXT NOT NULL,
+          `updatedAtMs` INTEGER NOT NULL,
+          PRIMARY KEY(`id`)
+        )
+        """.trimIndent()
+      )
+      connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_a2ui_templates_kind_cardId` ON `a2ui_templates` (`kind`, `cardId`)")
+    }
+  }
 
 actual fun Scope.createCashbackDatabase(): CashbackDatabase {
   val appContext = androidContext().applicationContext
@@ -14,6 +115,7 @@ actual fun Scope.createCashbackDatabase(): CashbackDatabase {
       context = appContext,
       name = dbFile.absolutePath,
     )
+    .addMigrations(MIGRATION_1_2)
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)
     .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)

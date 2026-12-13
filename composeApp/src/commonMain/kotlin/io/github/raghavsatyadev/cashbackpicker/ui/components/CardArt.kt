@@ -30,6 +30,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCardFaceContent
+import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCardFaceTemplate
+import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiOrientation
+import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiValidator
+import io.github.raghavsatyadev.cashbackpicker.a2ui.LocalA2uiBundle
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.badge_account_short
 import io.github.raghavsatyadev.cashbackpicker.resources.badge_debit_short
@@ -95,9 +101,26 @@ fun CardArt(
   bordered: Boolean = true,
   shadowElevation: Dp = 0.dp,
   decorative: Boolean = false,
+  a2uiFace: A2uiCardFaceTemplate? = null,
 ) {
   val image = CardImages.forId(cardId)
-  val usePortrait = portrait && kind != CardKind.BANK_ACCOUNT && image == null
+  val a2uiBundle = LocalA2uiBundle.current
+  val validatedFace =
+    remember(a2uiFace, a2uiBundle, cardId) {
+      val raw =
+        a2uiFace
+          ?: a2uiBundle?.let { bundle ->
+            (cardId?.let { bundle.cardFaces[it] } ?: bundle.cardFaces[CatalogRepository.DEFAULT_TEMPLATE_KEY])
+          }
+      A2uiValidator.validateFace(raw)
+    }
+  val usePortrait =
+    when {
+      image != null || kind == CardKind.BANK_ACCOUNT -> false
+      validatedFace != null && validatedFace.orientation == A2uiOrientation.PORTRAIT -> true
+      validatedFace != null && validatedFace.orientation == A2uiOrientation.LANDSCAPE -> false
+      else -> portrait
+    }
   val targetWidth = size.effectiveWidth(usePortrait)
   val targetCorner = size.effectiveCorner(usePortrait)
   val sizedModifier =
@@ -110,6 +133,24 @@ fun CardArt(
       corner = size.corner,
       sheen = sheen,
       last4 = last4.takeIf { size == CardArtSize.L },
+      bordered = bordered,
+      shadowElevation = shadowElevation,
+      decorative = decorative,
+    )
+    return
+  }
+  if (validatedFace != null) {
+    A2uiCardFaceContent(
+      name = name,
+      issuer = issuer,
+      network = network,
+      template = validatedFace,
+      modifier = sizedModifier,
+      kind = kind,
+      portraitFallback = portrait,
+      size = size,
+      sheen = sheen,
+      last4 = last4,
       bordered = bordered,
       shadowElevation = shadowElevation,
       decorative = decorative,

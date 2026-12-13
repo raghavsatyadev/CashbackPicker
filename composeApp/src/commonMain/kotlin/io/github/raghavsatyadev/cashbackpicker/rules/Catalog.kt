@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.rules
 
+import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCatalogBundle
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.track.AlertTemplates
@@ -273,6 +274,8 @@ data class Catalog(
   /** Bank alert senders, shipped with the catalogue so new sender IDs need no app update. */
   val alertTemplates: AlertTemplates? = null,
   val groups: List<CardGroup> = emptyList(),
+  /** Signed, bounded A2UI templates for card faces and detail sections (optional). */
+  val a2ui: A2uiCatalogBundle? = null,
 ) {
   fun card(id: String): CardProduct? = cards.firstOrNull { it.id == id }
 

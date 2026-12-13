@@ -34,6 +34,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCardDetailContent
+import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCardDetailTemplate
+import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiValidator
+import io.github.raghavsatyadev.cashbackpicker.a2ui.LocalA2uiBundle
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -98,6 +103,7 @@ fun CardDetailContent(
   onReport: (Int) -> Unit,
   onEvent: (WalletEvent) -> Unit,
   fallbackCardId: String? = null,
+  a2uiDetail: A2uiCardDetailTemplate? = null,
 ) {
   val base = state.card
   val sharedId = base?.id ?: fallbackCardId
@@ -156,6 +162,16 @@ fun CardDetailContent(
         }
       val titles = ruleTitles(card, state.appNames)
       val owned = state.owned
+      val a2uiBundle = LocalA2uiBundle.current
+      val validatedDetail =
+        remember(a2uiDetail, a2uiBundle, base.id) {
+          val raw =
+            a2uiDetail
+              ?: a2uiBundle?.let { bundle ->
+                bundle.cardDetails[base.id] ?: bundle.cardDetails[CatalogRepository.DEFAULT_TEMPLATE_KEY]
+              }
+          A2uiValidator.validateDetail(raw)
+        }
       // Every item below the hero sits on the sheet (the Scaffold colour) with the same gutter.
       val sheetItem = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
       LazyColumn(
@@ -210,43 +226,49 @@ fun CardDetailContent(
             }
           }
         }
-        if (card.upiRules.isEmpty()) {
-          item(key = "no-rules") {
-            val emptyRes =
-              if (card.kind == CardKind.BANK_ACCOUNT) Res.string.detail_bank_account_no_rules
-              else Res.string.detail_no_rules
-            Box(sheetItem.then(contentFade)) { Body(stringResource(emptyRes)) }
+        if (validatedDetail != null) {
+          item(key = "a2ui-detail") {
+            Box(sheetItem.then(contentFade)) { A2uiCardDetailContent(validatedDetail) }
           }
-        }
-        itemsIndexed(card.upiRules, key = { i, _ -> "rule-$i" }) { i, rule ->
-          Box(
-            Modifier.animateItem(
-                fadeInSpec = itemFade,
-                placementSpec = itemPlace,
-                fadeOutSpec = itemFade,
-              )
-              .then(sheetItem)
-              .then(contentFade)
-          ) {
-            RuleSection(i, rule, titles[i], card, owned, state.appNames, onSource, onReport)
+        } else {
+          if (card.upiRules.isEmpty()) {
+            item(key = "no-rules") {
+              val emptyRes =
+                if (card.kind == CardKind.BANK_ACCOUNT) Res.string.detail_bank_account_no_rules
+                else Res.string.detail_no_rules
+              Box(sheetItem.then(contentFade)) { Body(stringResource(emptyRes)) }
+            }
           }
-        }
-        val excludedAll = (card.excluded + card.excludedWhenMccUnknown).distinct()
-        if (excludedAll.isNotEmpty() || card.excludedMccs.isNotEmpty()) {
-          item(key = "excluded") {
-            Column(sheetItem.then(contentFade), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-              Title(stringResource(Res.string.detail_excluded))
-              FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-              ) {
-                // Plain pills: these are facts, not actions, so TalkBack shouldn't announce a
-                // button.
-                excludedAll.forEach { ExcludedPill(stringResource(it.label())) }
-                if (card.excludedMccs.isNotEmpty()) {
-                  ExcludedPill(
-                    stringResource(Res.string.detail_excluded_mcc, card.excludedMccs.size)
-                  )
+          itemsIndexed(card.upiRules, key = { i, _ -> "rule-$i" }) { i, rule ->
+            Box(
+              Modifier.animateItem(
+                  fadeInSpec = itemFade,
+                  placementSpec = itemPlace,
+                  fadeOutSpec = itemFade,
+                )
+                .then(sheetItem)
+                .then(contentFade)
+            ) {
+              RuleSection(i, rule, titles[i], card, owned, state.appNames, onSource, onReport)
+            }
+          }
+          val excludedAll = (card.excluded + card.excludedWhenMccUnknown).distinct()
+          if (excludedAll.isNotEmpty() || card.excludedMccs.isNotEmpty()) {
+            item(key = "excluded") {
+              Column(sheetItem.then(contentFade), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Title(stringResource(Res.string.detail_excluded))
+                FlowRow(
+                  horizontalArrangement = Arrangement.spacedBy(8.dp),
+                  verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                  // Plain pills: these are facts, not actions, so TalkBack shouldn't announce a
+                  // button.
+                  excludedAll.forEach { ExcludedPill(stringResource(it.label())) }
+                  if (card.excludedMccs.isNotEmpty()) {
+                    ExcludedPill(
+                      stringResource(Res.string.detail_excluded_mcc, card.excludedMccs.size)
+                    )
+                  }
                 }
               }
             }

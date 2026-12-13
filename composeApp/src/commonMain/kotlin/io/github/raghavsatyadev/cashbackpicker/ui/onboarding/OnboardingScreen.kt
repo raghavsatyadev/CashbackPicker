@@ -57,6 +57,10 @@ import io.github.raghavsatyadev.cashbackpicker.resources.onboard_scan_body
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_scan_title
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_skip
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_start
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncEmptyContent
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -65,6 +69,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 /**
  * First-run setup: three intro scenes, then cards and apps, then done. Skippable at every step;
@@ -74,6 +79,9 @@ import org.jetbrains.compose.resources.stringResource
 fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
   val bridge = LocalPlatformBridge.current
   val access = LocalTrackingAccess.current
+  val catalogSync = koinInject<CatalogSync>()
+  val syncTrigger = koinInject<CatalogSyncTrigger>()
+  val syncStatus by catalogSync.status.collectAsStateWithLifecycle()
   // Decided once per visit so the pager doesn't shift when the user allows it mid-setup.
   val showRestricted = remember(access) { access.restrictedLikely() }
   val state by viewModel.state.collectAsStateWithLifecycle()
@@ -83,6 +91,8 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
     viewModel::onEvent,
     onSource = bridge::openUrl,
     showRestricted = showRestricted,
+    syncStatus = syncStatus,
+    onRetrySync = syncTrigger::triggerSyncNow,
     onDone = {
       viewModel.onEvent(OnboardingEvent.Finish)
       onDone()
@@ -98,6 +108,8 @@ fun OnboardingContent(
   onDone: () -> Unit,
   showRestricted: Boolean = false,
   initialPage: Int = 0,
+  syncStatus: CatalogSyncStatus = CatalogSyncStatus(),
+  onRetrySync: () -> Unit = {},
 ) {
   val pages = remember(showRestricted) { Setup.pages(showRestricted) }
   val pager = rememberPagerState(initialPage = initialPage.coerceIn(0, pages.lastIndex)) { pages.size }
@@ -138,8 +150,12 @@ fun OnboardingContent(
         Setup.Page.SCAN -> Scene(LottieFiles.ONBOARD_SCAN, Res.string.onboard_scan_title, Res.string.onboard_scan_body)
         Setup.Page.REDIRECT ->
           Scene(LottieFiles.ONBOARD_REDIRECT, Res.string.onboard_redirect_title, Res.string.onboard_redirect_body)
-        Setup.Page.CARDS -> if (state.loaded) SetupCards(state, onEvent, onSource) else Loading()
-        Setup.Page.APPS -> if (state.loaded) SetupApps(state, onEvent, onSource) else Loading()
+        Setup.Page.CARDS ->
+          if (state.loaded) SetupCards(state, onEvent, onSource)
+          else CatalogSyncEmptyContent(status = syncStatus, onRetry = onRetrySync)
+        Setup.Page.APPS ->
+          if (state.loaded) SetupApps(state, onEvent, onSource)
+          else CatalogSyncEmptyContent(status = syncStatus, onRetry = onRetrySync)
         Setup.Page.RESTRICTED -> RestrictedPage()
         Setup.Page.DONE -> Scene(LottieFiles.CELEBRATE, Res.string.onboard_done_title, Res.string.onboard_done_body)
       }

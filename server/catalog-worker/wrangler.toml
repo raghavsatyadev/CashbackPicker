@@ -1,6 +1,6 @@
 # Catalogue Worker, deployed to the owner's Cloudflare account (workers.dev).
 # Secrets (never in this file): wrangler secret put HMAC_SECRET / CATALOG_SIGNING_KEY / ADMIN_TOKEN
-# Catalogue upload: wrangler kv key put --binding STORE catalog --path ../../composeApp/src/commonMain/composeResources/files/rules.json
+# Catalogue upload: wrangler kv key put --binding STORE catalog --path data/rules.json
 name = "cashbackpicker-catalog"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"

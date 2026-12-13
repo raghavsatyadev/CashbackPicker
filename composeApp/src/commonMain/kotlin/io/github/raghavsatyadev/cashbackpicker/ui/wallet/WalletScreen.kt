@@ -48,7 +48,12 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_tab_debit_count
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_title
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncEmptyContent
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
+import org.koin.compose.koinInject
 import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletFacets
@@ -70,6 +75,9 @@ fun WalletScreen(
   onManage: () -> Unit,
   onCard: (String) -> Unit = {},
 ) {
+  val catalogSync = koinInject<CatalogSync>()
+  val syncTrigger = koinInject<CatalogSyncTrigger>()
+  val syncStatus by catalogSync.status.collectAsStateWithLifecycle()
   val state by viewModel.state.collectAsStateWithLifecycle()
   WalletContent(
     state,
@@ -77,6 +85,8 @@ fun WalletScreen(
     onManage = onManage,
     onCard = onCard,
     onEvent = viewModel::onEvent,
+    syncStatus = syncStatus,
+    onRetrySync = syncTrigger::triggerSyncNow,
   )
 }
 
@@ -93,6 +103,8 @@ fun WalletContent(
   onManage: () -> Unit,
   onCard: (String) -> Unit = {},
   onEvent: (WalletEvent) -> Unit = {},
+  syncStatus: CatalogSyncStatus = CatalogSyncStatus(),
+  onRetrySync: () -> Unit = {},
 ) {
   val creditCards = remember(state.ownedCards, state.wallet.cards) { state.deckCards(CardKind.CREDIT) }
   val debitCards = remember(state.ownedCards, state.wallet.cards) { state.deckCards(CardKind.DEBIT) }
@@ -141,9 +153,11 @@ fun WalletContent(
   ) { padding ->
     when {
       state.catalog == null ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-          LoadingIndicator()
-        }
+        CatalogSyncEmptyContent(
+          status = syncStatus,
+          onRetry = onRetrySync,
+          modifier = Modifier.padding(padding),
+        )
       availableKinds.isEmpty() ->
         Column(
           Modifier.fillMaxSize()
