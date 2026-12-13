@@ -5593,7 +5593,7 @@
       "name": "IndianOil Axis Bank Visa credit card",
       "issuer": "Axis Bank",
       "network": "Visa",
-      "artColor": "#16141A",
+      "artColor": "#121014",
       "capPeriod": "MONTH",
       "annualFee": 500,
       "pointValueRupees": 0.2,
@@ -5678,7 +5678,7 @@
         "verified": false
       },
       "provider": "IndianOil",
-      "artAccentColor": "#8F1947",
+      "artAccentColor": "#C2186A",
       "artMotif": "PRISM"
     },
     {
@@ -6495,7 +6495,7 @@
       "name": "IDFC FIRST WOW! credit card",
       "issuer": "IDFC FIRST Bank",
       "network": "Visa / RuPay",
-      "artColor": "#6B4D18",
+      "artColor": "#8E1B26",
       "capPeriod": "STATEMENT_CYCLE",
       "pointValueRupees": 0.25,
       "pointProgramme": "IDFC FIRST Rewards",
@@ -6545,7 +6545,8 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artAccentColor": "#7A1E26"
+      "artAccentColor": "#C8CCD2",
+      "artMotif": "SPLIT"
     },
     {
       "id": "idfc_first_ashva",
@@ -7496,7 +7497,7 @@
       "name": "IndusInd Bank Tiger credit card",
       "issuer": "IndusInd Bank",
       "network": "Visa",
-      "artColor": "#17171A",
+      "artColor": "#0E0E10",
       "capPeriod": "CARD_YEAR",
       "pointValueRupees": 0.4,
       "pointProgramme": "IndusInd Tiger Reward Points",
@@ -7545,8 +7546,9 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#A65A18",
-      "artMotif": "PRISM"
+      "artAccentColor": "#B8BCC4",
+      "artMotif": "CLASSIC",
+      "portrait": true
     },
     {
       "id": "indusind_legend",
@@ -8329,7 +8331,7 @@
       "name": "YES Bank Marquee credit card",
       "issuer": "YES Bank",
       "network": "Mastercard / Visa",
-      "artColor": "#16181E",
+      "artColor": "#16171B",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 4999,
       "pointValueRupees": 0.25,
@@ -8389,7 +8391,8 @@
         "verified": false
       },
       "portrait": true,
-      "artAccentColor": "#D4143A"
+      "artAccentColor": "#C8102E",
+      "artMotif": "CLASSIC"
     },
     {
       "id": "yes_reserv",
@@ -9626,7 +9629,7 @@
       "name": "BOBCARD Easy credit card",
       "issuer": "Bank of Baroda (BOBCARD)",
       "network": "Visa / Mastercard / RuPay",
-      "artColor": "#1C2A45",
+      "artColor": "#1E5FB0",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 500,
       "pointValueRupees": 0.2,
@@ -9687,8 +9690,8 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artAccentColor": "#AD3F16",
-      "artMotif": "SPLIT"
+      "artAccentColor": "#5AA8E6",
+      "artMotif": "PRISM"
     },
     {
       "id": "snapdeal_bobcard_rupay",
@@ -10447,8 +10450,8 @@
       "kind": "DEBIT",
       "group": "hdfc_platinum_debit",
       "variant": "Classic Platinum",
-      "artColor": "#233B66",
-      "artAccentColor": "#858072",
+      "artColor": "#14182A",
+      "artAccentColor": "#8C96AA",
       "capPeriod": "MONTH",
       "annualFee": null,
       "excluded": [
@@ -10507,7 +10510,8 @@
         "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/easyshop-classic-platinum-debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "artMotif": "CLASSIC"
     },
     {
       "id": "hdfc_preferred_platinum_debit",
@@ -11168,9 +11172,9 @@
       "issuer": "Kotak Mahindra Bank",
       "network": "Visa",
       "kind": "DEBIT",
-      "artColor": "#1A1A22",
-      "artAccentColor": "#8C6523",
-      "artMotif": "METAL",
+      "artColor": "#121214",
+      "artAccentColor": "#C4162A",
+      "artMotif": "SPLIT",
       "capPeriod": "MONTH",
       "annualFee": null,
       "excluded": [
@@ -11815,8 +11819,8 @@
       "issuer": "IndusInd Bank",
       "network": "Mastercard / Visa",
       "kind": "DEBIT",
-      "artColor": "#1E2028",
-      "artAccentColor": "#A33B20",
+      "artColor": "#B81C2C",
+      "artAccentColor": "#E8A23A",
       "artMotif": "PRISM",
       "capPeriod": "MONTH",
       "annualFee": 499,
@@ -11851,7 +11855,8 @@
         "url": "https://www.indusind.com/in/en/personal/cards/debit-card/delights-debit-card.html",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "portrait": true
     },
     {
       "id": "indusind_pioneer_world_debit",
@@ -12389,8 +12394,8 @@
       "issuer": "HSBC",
       "network": "Visa",
       "kind": "DEBIT",
-      "artColor": "#1C1B24",
-      "artAccentColor": "#8F1830",
+      "artColor": "#0E0E10",
+      "artAccentColor": "#C8102E",
       "artMotif": "PRISM",
       "capPeriod": "MONTH",
       "annualFee": null,
@@ -12406,7 +12411,8 @@
         "url": "https://www.hsbc.co.in/debit-cards/",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "portrait": true
     }
   ],
   "apps": [
