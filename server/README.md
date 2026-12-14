@@ -62,10 +62,29 @@ npm run dev:wrangler   # wrangler dev (workerd/Miniflare) on 127.0.0.1:8787
 - `npm run dev` runs a plain Node stand-in (`dev-server.ts`) on the same port. Use it when
   wrangler isn't installed.
 
+### Split and delta sync
+
+The app reads `/v1/manifest`, then downloads only what moved: `/v1/rules/diff?from=A&to=B` (static
+rules delta), else `/v1/rules?v=B` (catalogue without `a2ui`), and `/v1/a2ui?v=R` when the templates
+changed. All are Ed25519-signed, carry no user data, and versioned URLs are `immutable`.
+`/v1/catalog` stays for older builds.
+
+- **A versioned URL never changes its bytes.** Publish changed content only under a higher `version`.
+  Locally, `seed:local` always makes `data/rules.json` version + 1; after editing content without a
+  new version, delete `.wrangler/state` so the edge cache doesn't serve the old bundle.
+- `manifest.a2uiVersion` is still the A2UI schema version (older builds compare it).
+  `a2uiRevision` is the template version: the catalogue's `a2uiVersion` field, else its `version`.
+- **Diffs:** keep the file you published last and pass it when seeding:
+  `npm run seed:local -- --prev <previous-rules.json>` (repeatable). The diff and its index are
+  written to `tmp/rules-diffs/`; unchanged templates keep their revision. `npm run dev` serves them
+  too, with `CATALOG_FILE=../../tmp/catalog-local.json`.
+- The edge cache uses the Workers Cache API, which does nothing on `*.workers.dev`; it needs a custom
+  domain.
+
 The app syncs through `CatalogSyncWorker` on start. Expected results:
 
 - The wrangler log shows `POST /v1/challenge 200`, then `POST /v1/attest 200`, then
-  `GET /v1/catalog?since=2 200`.
+  `GET /v1/manifest`, `GET /v1/rules?v=…` and `GET /v1/a2ui?v=…`, all 200.
 - Logcat shows `CatalogSync: catalogue sync: UPDATED`.
 - The wallet shows "Rates as of <date>-local".
 
@@ -73,8 +92,8 @@ The app syncs through `CatalogSyncWorker` on start. Expected results:
 
 Every request, unknown paths and bad tokens included, first passes a per-IP limit: 30 requests per
 60 s from the `RATE_LIMITER` binding in `wrangler.toml`. Over the limit, the Worker answers
-`429 {"error":"rate"}`. `/v1/catalog` also limits each attested key, and `/admin/*` has its own
-per-IP admin key on top. One app sync makes 3 requests, so real users stay far below the limit.
+`429 {"error":"rate"}`. The catalogue routes also limit each attested key, and `/admin/*` has its own
+per-IP admin key on top. One app sync makes at most 6 requests, so real users stay far below the limit.
 Cloudflare's limiter counts per data centre and is approximate. It stops scripted abuse; volumetric
 DDoS is handled by Cloudflare's own always-on protection in front of every Worker. A custom domain
 can add a WAF rate-limiting rule as well.
@@ -152,6 +171,10 @@ keeps it in memory only, so it resets on restart.
 6. Upload the catalogue and an empty revocation list:
    `npx wrangler kv key put catalog --binding STORE --remote --path ../../composeApp/src/commonMain/composeResources/files/rules.json`
    and `npx wrangler kv key put revocations '{"entries":{}}' --binding STORE --remote`.
+   For a later version with a diff, run `npm run seed:local -- --prev <published.json>` without
+   `--bump`, then upload `tmp/catalog-local.json` as `catalog`, `tmp/rules-diffs/<from>-<to>.json` as
+   `rules_diff:<from>:<to>`, and `tmp/rules-diffs/index-<to>.json` as `rules_diff_index:<to>` (same
+   `kv key put … --remote --path` form). Upload the diff keys before `catalog`.
 7. Run `npx wrangler deploy` and note the `https://….workers.dev` URL.
 8. In the untracked `secret.properties` at the repo root, add `catalogUrl=<that URL>` and
    `catalogPublicKey=<the public key from step 3>`. ProdRelease reads both

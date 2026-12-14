@@ -1,10 +1,11 @@
 // Local stand-in for `wrangler dev`: same handler, Node http on 0.0.0.0:8787 (reachable on
 // 127.0.0.1:8787, emulator 10.0.2.2:8787, and local Wi-Fi LAN IP). Set HOST=127.0.0.1 to restrict
 // to loopback only. Reads secrets from .dev.vars (run `node scripts/gen-dev-keys.ts` first) and
-// serves data/rules.json, or CATALOG_FILE if set.
+// serves data/rules.json, or CATALOG_FILE if set. Rules diffs come from ../../tmp/rules-diffs/, as
+// written by `seed-local.ts --prev` (serve its ../../tmp/catalog-local.json to match them).
 // Usage: node dev-server.ts
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { networkInterfaces } from "node:os";
 import { attachDefaultA2ui } from "./src/a2ui.ts";
@@ -35,6 +36,11 @@ const env: Env = {
 // Runtime signers live in memory here (wrangler dev keeps them in KV); they reset on restart.
 let signerDoc: SignerEntry[] = [];
 const catalogFile = process.env.CATALOG_FILE ?? new URL("data/rules.json", here);
+const diffDir = new URL("../../tmp/rules-diffs/", here);
+const readOptional = (name: string): string | null => {
+  const url = new URL(name, diffDir);
+  return existsSync(url) ? readFileSync(url, "utf8") : null;
+};
 const roots = GOOGLE_ROOT_PEMS.map((p) => parseCertificate(pemToDer(p)));
 
 let revoked = new Set<string>();
@@ -85,6 +91,8 @@ createServer(async (req, res) => {
       },
     },
     catalogJson: async () => JSON.stringify(attachDefaultA2ui(JSON.parse(readFileSync(catalogFile, "utf8")))),
+    rulesDiffJson: async (from, to) => readOptional(`${from}-${to}.json`),
+    rulesDiffVersions: async (to) => JSON.parse(readOptional(`index-${to}.json`) ?? "[]"),
     log: (m) => console.log(m),
   });
   console.log(req.method, req.url, response.status);

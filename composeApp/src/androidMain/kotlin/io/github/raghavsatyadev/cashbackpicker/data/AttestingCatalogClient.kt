@@ -43,21 +43,31 @@ internal class AttestingCatalogClient(private val config: CatalogConfig, private
     sinceVersion: Int,
     a2uiSinceVersion: Int,
     onStage: suspend (CatalogSyncStage) -> Unit,
-  ): CatalogFetch =
-    fetchInner(sinceVersion, a2uiSinceVersion, onStage).also {
+  ): CatalogFetch = fetchSigned("/v1/catalog?since=$sinceVersion&a2uiSince=$a2uiSinceVersion", onStage)
+
+  override suspend fun fetchRules(version: Int, onStage: suspend (CatalogSyncStage) -> Unit): CatalogFetch =
+    fetchSigned("/v1/rules?v=$version", onStage)
+
+  override suspend fun fetchRulesDelta(
+    fromVersion: Int,
+    toVersion: Int,
+    onStage: suspend (CatalogSyncStage) -> Unit,
+  ): CatalogFetch = fetchSigned("/v1/rules/diff?from=$fromVersion&to=$toVersion", onStage)
+
+  override suspend fun fetchA2ui(version: Int, onStage: suspend (CatalogSyncStage) -> Unit): CatalogFetch =
+    fetchSigned("/v1/a2ui?v=$version", onStage)
+
+  private suspend fun fetchSigned(path: String, onStage: suspend (CatalogSyncStage) -> Unit): CatalogFetch =
+    fetchInner(path, onStage).also {
       if (it is CatalogFetch.Failed) Log.w("CatalogSync", "fetch failed: ${it.reason}")
     }
 
-  private suspend fun fetchInner(
-    sinceVersion: Int,
-    a2uiSinceVersion: Int,
-    onStage: suspend (CatalogSyncStage) -> Unit,
-  ): CatalogFetch =
+  /** GETs [path] with the token and accepts the body only when its signature covers the exact bytes. */
+  private suspend fun fetchInner(path: String, onStage: suspend (CatalogSyncStage) -> Unit): CatalogFetch =
     withContext(Dispatchers.IO) {
       if (config.baseUrl.isBlank() || config.publicKey.isBlank()) return@withContext CatalogFetch.Failed("not-configured")
       onStage(CatalogSyncStage.FETCHING)
       var token = cachedToken() ?: attest() ?: return@withContext CatalogFetch.Failed("attest")
-      val path = "/v1/catalog?since=$sinceVersion&a2uiSince=$a2uiSinceVersion"
       var res = get(path, token)
       if (res.code == 401) {
         clearToken()

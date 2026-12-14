@@ -2,14 +2,19 @@ package io.github.raghavsatyadev.cashbackpicker.data
 
 import androidx.compose.runtime.Immutable
 import com.russhwolf.settings.Settings
+import io.github.raghavsatyadev.cashbackpicker.a2ui.A2UI_SCHEMA_VERSION
 import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCardDetailTemplate
 import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCardFaceTemplate
+import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCatalogBundle
 import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiValidator
 import io.github.raghavsatyadev.cashbackpicker.data.db.CatalogDao
+import io.github.raghavsatyadev.cashbackpicker.data.db.CatalogDiffEntity
 import io.github.raghavsatyadev.cashbackpicker.data.db.assembleCatalogFromDb
 import io.github.raghavsatyadev.cashbackpicker.data.db.toDbSnapshot
+import io.github.raghavsatyadev.cashbackpicker.data.db.toTemplateEntities
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.CatalogDiff
+import io.github.raghavsatyadev.cashbackpicker.rules.RulesDelta
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +29,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.nullable
 
 /** Lifecycle state of the Room-backed server catalogue. */
@@ -40,12 +46,16 @@ sealed interface CatalogLoadState {
 @Immutable
 data class CatalogVersions(val catalogVersion: Int, val a2uiVersion: Int)
 
+/** The signed body of `GET /v1/a2ui`. */
+@Serializable
+private data class A2uiDownload(val type: String, val version: Int, val a2ui: A2uiCatalogBundle)
+
 /** Picks whether a verified server catalogue may replace the currently stored one. */
 object CatalogChoice {
   /**
    * A verified download replaces [current] only when it parses, has at least one card, has a
-   * positive version, and advances either the catalogue version or the A2UI schema version without
-   * downgrading either (monotonic version guard).
+   * positive version, and advances the catalogue version, or keeps it and advances the A2UI schema
+   * or content version (monotonic version guard).
    */
   fun accept(current: Catalog?, downloaded: String): Catalog? {
     val parsed = runCatching { appJson.decodeFromString(Catalog.serializer(), downloaded) }.getOrNull() ?: return null
@@ -54,8 +64,11 @@ object CatalogChoice {
     val currentA2ui = current?.a2ui?.schemaVersion ?: 0
     val nextA2ui = parsed.a2ui?.schemaVersion ?: 0
     val newerCatalog = parsed.version > currentVersion
-    val newerA2uiSameCatalog = parsed.version == currentVersion && nextA2ui > currentA2ui
-    return parsed.takeIf { newerCatalog || newerA2uiSameCatalog }
+    // Without its own `a2uiVersion`, a catalogue's templates are versioned with it (as the server does).
+    val revision = if (parsed.a2ui == null) 0 else parsed.a2uiVersion.takeIf { it > 0 } ?: parsed.version
+    val newerA2uiSameCatalog =
+      parsed.version == currentVersion && (nextA2ui > currentA2ui || revision > (current?.a2uiVersion ?: 0))
+    return parsed.copy(a2uiVersion = revision).takeIf { newerCatalog || newerA2uiSameCatalog }
   }
 }
 
@@ -104,7 +117,7 @@ class CatalogRepository(
   /** Persisted catalogue & A2UI versions in Room (both 0 when Room is empty). */
   suspend fun storedVersions(): CatalogVersions {
     val c = rawOrNull() ?: return CatalogVersions(0, 0)
-    return CatalogVersions(c.version, c.a2ui?.schemaVersion ?: 0)
+    return CatalogVersions(c.version, c.a2uiVersion)
   }
 
   /** Validated A2UI card face template for [cardId] (or default), or null to use native `CardArt`. */
@@ -146,27 +159,86 @@ class CatalogRepository(
    * Atomically persists a signature-verified catalogue [json] to Room when it parses, has cards,
    * and has a strictly newer version than what is already stored. Returns true when accepted.
    */
-  @OptIn(ExperimentalTime::class)
-  suspend fun accept(json: String, signatureB64: String? = null): Boolean {
-    return mutex.withLock {
+  suspend fun accept(json: String, signatureB64: String? = null): Boolean =
+    mutex.withLock {
       val old = loadedLocked()
       val next = CatalogChoice.accept(old, json) ?: return@withLock false
-      val nowMs = Clock.System.now().toEpochMilliseconds()
-      val snapshot = next.toDbSnapshot(syncedAtMs = nowMs, signatureB64 = signatureB64)
+      val snapshot = next.toDbSnapshot(syncedAtMs = now(), signatureB64 = signatureB64)
       catalogDao.replaceCatalog(
         meta = snapshot.meta,
         cards = snapshot.cards,
         rules = snapshot.rules,
         templates = snapshot.templates,
       )
-      if (old != null) {
-        val diff = CatalogDiff.between(old, next)
-        if (!diff.isEmpty) diffSlot.update { diff }
-      }
-      current.value = next
-      _loadState.value = CatalogLoadState.Ready(next)
+      publishLocked(old, next)
       true
     }
+
+  /** Like [accept] for the rules-only bundle of `/v1/rules`: the stored A2UI templates stay. */
+  suspend fun acceptRules(json: String, signatureB64: String): Boolean =
+    mutex.withLock {
+      val old = loadedLocked()
+      val parsed = runCatching { appJson.decodeFromString(Catalog.serializer(), json) }.getOrNull() ?: return@withLock false
+      if (parsed.version <= (old?.version ?: 0) || parsed.cards.isEmpty()) return@withLock false
+      val next = parsed.copy(a2ui = old?.a2ui, a2uiVersion = old?.a2uiVersion ?: 0)
+      val snapshot = next.toDbSnapshot(syncedAtMs = now(), signatureB64 = signatureB64)
+      catalogDao.replaceRulesOnly(snapshot.meta, snapshot.cards, snapshot.rules)
+      publishLocked(old, next)
+      true
+    }
+
+  /** Applies a `/v1/rules/diff` body to the stored catalogue; false when it doesn't fit. */
+  suspend fun acceptRulesDelta(json: String, signatureB64: String): Boolean =
+    mutex.withLock {
+      val old = loadedLocked() ?: return@withLock false
+      val delta = runCatching { appJson.decodeFromString(RulesDelta.serializer(), json) }.getOrNull() ?: return@withLock false
+      val next = runCatching { delta.applyTo(old) }.getOrNull() ?: return@withLock false
+      val nowMs = now()
+      val snapshot = next.toDbSnapshot(syncedAtMs = nowMs, signatureB64 = signatureB64)
+      val upserted = delta.upsertCards.mapTo(HashSet()) { it.id }
+      catalogDao.applyRulesDelta(
+        meta = snapshot.meta,
+        upsertCards = snapshot.cards.filter { it.id in upserted },
+        upsertRules = snapshot.rules.filter { it.cardId in upserted },
+        removeCardIds = delta.removeCardIds,
+        cardOrder = delta.cardOrder,
+        diffEntity =
+          CatalogDiffEntity(
+            key = "${delta.fromVersion}->${delta.toVersion}",
+            fromVersion = delta.fromVersion,
+            toVersion = delta.toVersion,
+            appliedAtMs = nowMs,
+            payloadJson = json,
+            signatureB64 = signatureB64,
+          ),
+      )
+      publishLocked(old, next)
+      true
+    }
+
+  /** Replaces the A2UI templates with a newer `/v1/a2ui` bundle; needs a stored catalogue. */
+  suspend fun acceptA2ui(json: String, signatureB64: String): Boolean =
+    mutex.withLock {
+      val old = loadedLocked() ?: return@withLock false
+      val download = runCatching { appJson.decodeFromString(A2uiDownload.serializer(), json) }.getOrNull() ?: return@withLock false
+      val usable = download.type == "a2ui" && download.a2ui.schemaVersion == A2UI_SCHEMA_VERSION
+      if (!usable || download.version <= old.a2uiVersion) return@withLock false
+      catalogDao.replaceA2uiOnly(download.version, signatureB64, download.a2ui.toTemplateEntities(now()))
+      publishLocked(old, old.copy(a2ui = download.a2ui, a2uiVersion = download.version))
+      true
+    }
+
+  @OptIn(ExperimentalTime::class)
+  private fun now(): Long = Clock.System.now().toEpochMilliseconds()
+
+  /** Records what changed for the banner and publishes [next]; caller must hold [mutex]. */
+  private fun publishLocked(old: Catalog?, next: Catalog) {
+    if (old != null) {
+      val diff = CatalogDiff.between(old, next)
+      if (!diff.isEmpty) diffSlot.update { diff }
+    }
+    current.value = next
+    _loadState.value = CatalogLoadState.Ready(next)
   }
 
   fun dismissDiff() = diffSlot.update { null }
