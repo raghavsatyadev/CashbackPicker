@@ -30,6 +30,9 @@ kotlin {
 
   sourceSets {
     commonMain.dependencies {
+      // Opt-in, local-only crash and bug reports. api: the Android shell initializes it.
+      api(libs.diagnostics.core)
+      api(libs.diagnostics.ui)
       implementation(libs.bundles.compose.mp)
       implementation(libs.bundles.lifecycle.mp)
       implementation(libs.bundles.koin.mp)
