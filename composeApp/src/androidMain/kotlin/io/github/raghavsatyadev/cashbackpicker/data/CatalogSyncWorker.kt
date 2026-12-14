@@ -13,8 +13,21 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import org.koin.core.scope.Scope
+
+actual fun Scope.createCatalogSyncTrigger(): CatalogSyncTrigger {
+  val appContext = androidContext().applicationContext
+  val sync = get<CatalogSync>()
+  return object : CatalogSyncTrigger {
+    override fun triggerSyncNow() {
+      // A sync already in flight does the job; replacing it would restart the download.
+      if (!sync.status.value.isRunning) CatalogSyncWorker.syncNow(appContext)
+    }
+  }
+}
 
 /** Weekly catalogue refresh. A failed run retries with backoff; the bundled file stays the fallback. */
 class CatalogSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params), KoinComponent {
@@ -45,16 +58,24 @@ class CatalogSyncWorker(context: Context, params: WorkerParameters) : CoroutineW
           .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.HOURS)
           .build(),
       )
-      syncNow(context, ExistingWorkPolicy.KEEP)
+      syncNow(context, ExistingWorkPolicy.KEEP, online)
     }
 
-    fun syncNow(context: Context, policy: ExistingWorkPolicy = ExistingWorkPolicy.REPLACE) {
+    /**
+     * One sync as soon as possible. By default it replaces a queued or backed-off run and does not
+     * wait for a network, so being offline shows up in the UI as a failure with Retry.
+     */
+    fun syncNow(
+      context: Context,
+      policy: ExistingWorkPolicy = ExistingWorkPolicy.REPLACE,
+      constraints: Constraints = Constraints.NONE,
+    ) {
       WorkManager.getInstance(context)
         .enqueueUniqueWork(
           NOW,
           policy,
           OneTimeWorkRequestBuilder<CatalogSyncWorker>()
-            .setConstraints(online)
+            .setConstraints(constraints)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
             .build(),
         )

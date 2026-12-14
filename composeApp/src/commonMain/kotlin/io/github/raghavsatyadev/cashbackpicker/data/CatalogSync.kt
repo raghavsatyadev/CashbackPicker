@@ -20,7 +20,7 @@ data class CatalogManifest(
       (catalogVersion == local.catalogVersion && a2uiVersion > local.a2uiVersion)
 }
 
-/** Coarse progress stages surfaced in the empty-catalogue UI and API 36+ Live Update notification. */
+/** Coarse progress stages surfaced in the empty-catalogue UI. */
 enum class CatalogSyncStage {
   IDLE,
   FETCHING,
@@ -177,7 +177,7 @@ class CatalogSync(
   }
 }
 
-/** Platform trigger to kick off an immediate foreground/background catalogue sync. */
+/** Platform trigger to kick off an immediate catalogue sync. */
 interface CatalogSyncTrigger {
   fun triggerSyncNow()
 }
@@ -185,5 +185,5 @@ interface CatalogSyncTrigger {
 /** The platform's attesting client; Android uses AndroidKeyStore attestation. */
 expect fun createCatalogClient(config: CatalogConfig, settings: com.russhwolf.settings.Settings): CatalogClient
 
-/** Platform sync trigger; Android launches `CatalogSyncService` (dataSync FGS) or WorkManager fallback. */
+/** Platform sync trigger; Android enqueues `CatalogSyncWorker` through WorkManager. */
 expect fun org.koin.core.scope.Scope.createCatalogSyncTrigger(): CatalogSyncTrigger

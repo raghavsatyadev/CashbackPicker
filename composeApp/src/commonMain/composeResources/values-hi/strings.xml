@@ -275,7 +275,6 @@
   <string name="catalog_sync_failed_title">कैटलॉग सर्वर से संपर्क नहीं हो सका</string>
   <string name="catalog_sync_failed_body">इंटरनेट से जुड़ें और पुनः प्रयास करें। एक बार सिंक होने के बाद ऐप ऑफ़लाइन भी चलता है।</string>
   <string name="catalog_sync_retry">फिर से सिंक करें</string>
-  <string name="catalog_sync_live_fallback">Android 15 या पुराने संस्करण पर प्रगति सामान्य नोटिफ़िकेशन में दिखती है</string>
   <string name="history_edit_card">कार्ड</string>
   <string name="history_edit_card_none">कोई कार्ड नहीं</string>
   <string name="settings_action_add">जोड़ें</string>
