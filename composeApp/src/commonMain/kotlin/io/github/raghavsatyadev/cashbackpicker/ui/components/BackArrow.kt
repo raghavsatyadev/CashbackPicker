@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.components
 
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable

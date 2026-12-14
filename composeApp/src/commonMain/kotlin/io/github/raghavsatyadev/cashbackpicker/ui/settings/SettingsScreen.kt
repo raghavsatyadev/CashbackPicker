@@ -32,6 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.data.AppSettings
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.theme_dark
+import io.github.raghavsatyadev.cashbackpicker.resources.theme_dark_title
+import io.github.raghavsatyadev.cashbackpicker.resources.theme_light
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_chevron_right
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_edit_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_haptics
@@ -44,9 +47,10 @@ import io.github.raghavsatyadev.cashbackpicker.resources.settings_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_wallpaper
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_wallpaper_body
+import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.wallpaperColorsSupported
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -88,7 +92,13 @@ fun SettingsContent(
     LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding() + 6.dp, bottom = padding.calculateBottomPadding() + 32.dp + LocalTabBarInset.current)) {
       item(key = "cat-look") {
         SettingsCategoryCard(title = stringResource(Res.string.settings_look)) {
-          ThemePicker(state.themeMode, { onEvent(SettingsEvent.Theme(it)) })
+          ExpressiveThemeSwitchRow(
+            mode = state.themeMode,
+            onModeChange = { onEvent(SettingsEvent.Theme(it)) },
+            title = stringResource(Res.string.theme_dark_title),
+            lightLabel = stringResource(Res.string.theme_light),
+            darkLabel = stringResource(Res.string.theme_dark),
+          )
           if (wallpaperColorsSupported) {
             SwitchRow(
               stringResource(Res.string.settings_wallpaper),

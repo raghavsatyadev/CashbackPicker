@@ -43,7 +43,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.assistChipEdge
+import io.github.raghavsatyadev.appkit.theme.ui.assistChipEdge
 
 /** Verified/Unverified, "Checked YYYY-MM" and a chip that opens the bank's page. */
 @OptIn(ExperimentalLayoutApi::class)

@@ -31,13 +31,13 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_chevron_right
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_next
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_prev
 import io.github.raghavsatyadev.cashbackpicker.resources.months
-import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
+import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 
 /** "November 2026" from `2026-11`. */
 @Composable

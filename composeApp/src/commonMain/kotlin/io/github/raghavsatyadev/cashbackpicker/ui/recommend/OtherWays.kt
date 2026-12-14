@@ -39,7 +39,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
-import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.MilestoneLine
 import io.github.raghavsatyadev.cashbackpicker.ui.components.WarningChips
 import io.github.raghavsatyadev.cashbackpicker.ui.components.appLabel
@@ -50,7 +50,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.toPersistentList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.filterChipEdge
+import io.github.raghavsatyadev.appkit.theme.ui.filterChipEdge
 
 private const val BANK_GROUP = "bank-account"
 

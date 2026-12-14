@@ -54,7 +54,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
 import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
+import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource

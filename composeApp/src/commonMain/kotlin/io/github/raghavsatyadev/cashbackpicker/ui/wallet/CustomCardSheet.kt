@@ -85,7 +85,7 @@ import kotlin.time.Clock
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
+import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 import androidx.compose.foundation.shape.RoundedCornerShape
 
 /** "Card not listed?" tile at the end of a card list; opens [CustomCardSheet]. */

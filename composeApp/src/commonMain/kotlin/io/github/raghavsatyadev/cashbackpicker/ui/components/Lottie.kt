@@ -49,7 +49,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.home_scan
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import org.jetbrains.compose.resources.stringResource
 
 /** Paths of the generated animations (see `tools/lottie/gen.py`). */

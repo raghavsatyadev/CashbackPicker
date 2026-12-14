@@ -29,8 +29,8 @@ import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalReminderAccess
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalSurfaceAccess
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalTrackingAccess
-import io.github.raghavsatyadev.cashbackpicker.platform.LocalUpdateAccess
-import io.github.raghavsatyadev.cashbackpicker.platform.UpdateAccess
+import io.github.raghavsatyadev.appkit.updater.AppUpdates
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalAppUpdates
 import io.github.raghavsatyadev.cashbackpicker.platform.rememberAndroidPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderNotifier
 import io.github.raghavsatyadev.cashbackpicker.reminders.rememberAndroidReminderAccess
@@ -44,7 +44,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
-  private val updates: UpdateAccess by inject()
+  private val updates: AppUpdates by inject()
 
   /** UPI links shared to us from other apps, held until the UI picks them up. */
   private val shared = Channel<String>(Channel.BUFFERED)
@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     GoogleGmailAuth.attach(this)
-    updates.autoCheck()
+    updates.check(manual = false)
     if (savedInstanceState == null) {
       takeShared(intent)
       takeOpen(intent)
@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
         LocalTrackingAccess provides rememberAndroidTrackingAccess(),
         LocalReminderAccess provides rememberAndroidReminderAccess(),
         LocalSurfaceAccess provides rememberAndroidSurfaceAccess(),
-        LocalUpdateAccess provides updates,
+        LocalAppUpdates provides updates,
       ) {
         // Test tags double as resource ids, so UiAutomator journeys find controls in any language.
         @OptIn(ExperimentalComposeUiApi::class)

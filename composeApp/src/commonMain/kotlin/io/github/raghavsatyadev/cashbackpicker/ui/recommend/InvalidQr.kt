@@ -37,7 +37,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
+import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 
 /** How the user can get a readable QR back on the Recommend screen. */
 enum class QrRecovery {

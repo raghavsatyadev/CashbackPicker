@@ -22,7 +22,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.surface_add_widget_body
 import io.github.raghavsatyadev.cashbackpicker.resources.surface_add_widget_old
 import io.github.raghavsatyadev.cashbackpicker.resources.surface_add_widget_old_body
 import io.github.raghavsatyadev.cashbackpicker.resources.surface_shortcuts_hint
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 

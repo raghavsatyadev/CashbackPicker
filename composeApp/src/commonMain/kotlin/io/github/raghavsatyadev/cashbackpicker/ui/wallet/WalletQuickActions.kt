@@ -42,7 +42,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
+import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 import androidx.compose.foundation.border
 
 /** Delay share between each quick-action button's entrance. */

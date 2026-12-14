@@ -42,7 +42,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.backup_result_unreadabl
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_result_wrong_file
 import io.github.raghavsatyadev.cashbackpicker.track.ScanCoordinator
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.launch

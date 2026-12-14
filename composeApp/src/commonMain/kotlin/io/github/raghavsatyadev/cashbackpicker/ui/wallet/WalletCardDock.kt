@@ -52,7 +52,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
+import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 
 /** Test tag (exposed as a resource id on Android) of every "add or remove cards" entry point. */
 const val WALLET_MANAGE_TAG = "wallet_manage_action"

@@ -28,7 +28,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.onboard_cards_title
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ChipRow
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ToggleChip
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.AddCardTile
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.AppRow
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CustomCardDraft

@@ -54,7 +54,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_credit_limit
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_credit_limit_hint
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_due_day
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_installed
-import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_own_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_people_too
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_statement_day

@@ -6,15 +6,14 @@ import io.github.raghavsatyadev.cashbackpicker.devserver.DevServerHost
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncWorker
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsTransfer
 import io.github.raghavsatyadev.cashbackpicker.di.appModule
-import io.github.raghavsatyadev.cashbackpicker.platform.NoUpdateAccess
-import io.github.raghavsatyadev.cashbackpicker.platform.UpdateAccess
 import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderWorker
 import io.github.raghavsatyadev.cashbackpicker.track.AlertScanWorker
-import io.github.raghavsatyadev.cashbackpicker.update.AndroidUpdater
 import io.github.raghavsatyadev.cashbackpicker.widget.WidgetRefresher
-import io.github.raghavsatyadev.diagnostics.AndroidDiagnosticsPlatform
-import io.github.raghavsatyadev.diagnostics.DiagnosticsConfig
-import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.diagnostics.AndroidDiagnosticsPlatform
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsConfig
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.settings.AgentSettingsDrop
+import io.github.raghavsatyadev.appkit.updater.AppUpdates
 import kotlinx.coroutines.MainScope
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.GlobalContext
@@ -39,10 +38,8 @@ class CashbackApp : Application() {
     val buildModule = module {
       single { CatalogConfig(DevServerHost.resolve(BuildConfig.CATALOG_URL), BuildConfig.VERSION_NAME, BuildConfig.CATALOG_PUBLIC_KEY) }
       single { io.github.raghavsatyadev.cashbackpicker.track.MailConfig(DevServerHost.resolve(BuildConfig.GMAIL_API_URL), BuildConfig.GMAIL_OAUTH_CLIENT_ID) }
-      single<UpdateAccess> {
-        if (BuildConfig.SELF_UPDATE_ENABLED) AndroidUpdater(androidContext(), BuildConfig.VERSION_NAME)
-        else NoUpdateAccess
-      }
+      // Dev/Git: GitHub Releases self-updater; Prod (Play): no-op. See src/{Dev,Git,Prod}/.../AppUpdatesFactory.kt.
+      single<AppUpdates> { createAppUpdates(androidContext()) }
     }
     startKoin {
       androidContext(this@CashbackApp)

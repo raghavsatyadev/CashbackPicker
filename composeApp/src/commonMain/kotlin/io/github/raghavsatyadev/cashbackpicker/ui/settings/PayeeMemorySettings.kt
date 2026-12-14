@@ -21,7 +21,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.payees_header
 import io.github.raghavsatyadev.cashbackpicker.resources.payees_person
 import io.github.raghavsatyadev.cashbackpicker.resources.payees_shop
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 

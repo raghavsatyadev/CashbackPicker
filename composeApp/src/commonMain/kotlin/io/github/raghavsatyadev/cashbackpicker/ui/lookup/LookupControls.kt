@@ -42,7 +42,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.lookup_home_bar
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_mode_online
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_mode_pos
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_mode_upi
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.controlBorder
+import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 

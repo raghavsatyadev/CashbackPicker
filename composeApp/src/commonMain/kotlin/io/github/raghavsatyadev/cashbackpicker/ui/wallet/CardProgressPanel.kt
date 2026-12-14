@@ -44,7 +44,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.assistChipEdge
+import io.github.raghavsatyadev.appkit.theme.ui.assistChipEdge
 
 /**
  * This card year's spend against the card's rate tiers and milestones. The app only sees payments

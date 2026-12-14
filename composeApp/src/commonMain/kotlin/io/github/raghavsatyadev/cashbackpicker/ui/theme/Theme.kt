@@ -1,6 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
+import io.github.raghavsatyadev.appkit.components.LocalHapticsOn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -15,6 +15,8 @@ import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.material3.dynamicColorScheme
 import com.materialkolor.material3.rememberDynamicColorScheme
+import io.github.raghavsatyadev.appkit.theme.ui.expressiveTypography
+import io.github.raghavsatyadev.appkit.theme.ui.withContrastFloor
 
 /**
  * "Charcoal Dust": a near-black seed (hue 280). The Expressive style keeps its indigo-periwinkle
@@ -56,7 +58,7 @@ fun brandColorScheme(dark: Boolean, amoled: Boolean = false): ColorScheme =
 
 @Composable
 fun CashbackTheme(
-  dark: Boolean = isSystemInDarkTheme(),
+  dark: Boolean = true,
   animationsEnabled: Boolean = true,
   wallpaperColours: Boolean = false,
   hapticsOn: Boolean = true,
@@ -83,7 +85,7 @@ fun CashbackTheme(
       tertiaryContainer = brand.tertiaryContainer,
       onTertiaryContainer = brand.onTertiaryContainer,
     )?.withContrastFloor() ?: brand.withContrastFloor()
-  val typography = rememberAppTypography(dark = dark)
+  val typography = expressiveTypography(darkTheme = dark)
   CompositionLocalProvider(
     LocalAnimationsEnabled provides animationsEnabled,
     LocalHapticsOn provides hapticsOn,
