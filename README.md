@@ -47,6 +47,7 @@ CashbackPicker has no user accounts, no analytics SDKs, and no cloud sync. Your 
 
 - **QR scanning (no camera permission needed):** Uses the Google Play services code scanner, which reads the QR in a system sheet and hands only the decoded `upi://` text to the app.
 - **Internet:** Downloads the weekly Ed25519-signed card reward catalogue (rates and caps only). Never sends your wallet or payment history over the network.
+- **Self-update (GitHub APK only):** Asks GitHub for the latest release at most once a day, and downloads and installs it only when you tap. Android then asks you to allow installs from this app. The Play Store build has neither the check nor the install permission.
 - **SMS, Notifications, and Gmail (optional, off by default):** If you turn on automatic spend tracking in Settings, bank alert messages or read-only Gmail bank alerts are parsed on-device to update your monthly cap totals. Nothing leaves the phone.
 
 <details>

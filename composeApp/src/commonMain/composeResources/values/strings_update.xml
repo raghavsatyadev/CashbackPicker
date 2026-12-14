@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="update_section">Updates</string>
+  <string name="update_check">Check for updates</string>
+  <string name="update_current">Version %1$s</string>
+  <string name="update_checking">Checking GitHub…</string>
+  <string name="update_up_to_date">Version %1$s is the latest</string>
+  <string name="update_check_failed">Couldn't check. Try again when you're online.</string>
+  <string name="update_available_title">App update</string>
+  <string name="update_available_body">Version %1$s is available on GitHub.</string>
+  <string name="update_downloading">Downloading version %1$s…</string>
+  <string name="update_permission_body">Android needs your OK to install the update. Tap Continue, allow installs from this app, come back and tap Continue again.</string>
+  <string name="update_ready_body">Version %1$s is downloaded.</string>
+  <string name="update_failed_body">The update couldn't be downloaded or opened.</string>
+  <string name="update_download">Download</string>
+  <string name="update_continue">Continue</string>
+  <string name="update_install">Install</string>
+  <string name="update_retry">Retry</string>
+  <string name="update_later">Later</string>
+  <string name="update_cancel">Cancel</string>
+</resources>
