@@ -146,6 +146,11 @@ class WalletStore(settings: Settings) {
     w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(dueDay = day?.coerceIn(1, 28)) else it })
   }
 
+  /** The networks the user holds on a card that offers a choice. */
+  fun setNetworks(cardId: String, networks: List<String>) = slot.update { w ->
+    w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(selectedNetworks = networks) else it })
+  }
+
   /** The card's credit limit in rupees; null or zero clears it, so limit-based caps stop applying. */
   fun setCreditLimit(cardId: String, limit: Double?) = slot.update { w ->
     w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(creditLimit = limit?.takeIf { l -> l > 0.0 }) else it })

@@ -78,6 +78,8 @@ data class CardEntity(
   val milestonesJson: String,
   val sourceJson: String?,
   val custom: Boolean,
+  @ColumnInfo(defaultValue = "'[]'") val availableNetworksJson: String = "[]",
+  @ColumnInfo(defaultValue = "1") val maxNetworks: Int = 1,
 )
 
 @Entity(
@@ -114,6 +116,7 @@ data class RewardRuleEntity(
   val sourceJson: String?,
   val lastVerified: String?,
   @ColumnInfo(defaultValue = "'[]'") val merchantIdsJson: String = "[]",
+  @ColumnInfo(defaultValue = "'[]'") val networksJson: String = "[]",
 )
 
 @Entity(
@@ -273,6 +276,8 @@ private fun CardProduct.toEntity(sortOrder: Int): CardEntity =
     milestonesJson = appJson.encodeToString(milestoneListSer, milestones),
     sourceJson = source?.let { appJson.encodeToString(Source.serializer(), it) },
     custom = custom,
+    availableNetworksJson = appJson.encodeToString(stringListSer, availableNetworks),
+    maxNetworks = maxNetworks,
   )
 
 private fun CardEntity.toDomain(rules: List<RewardRule>): CardProduct =
@@ -295,6 +300,9 @@ private fun CardEntity.toDomain(rules: List<RewardRule>): CardProduct =
     pointValueRupees = pointValueRupees,
     pointProgramme = pointProgramme,
     network = network,
+    availableNetworks =
+      runCatching { appJson.decodeFromString(stringListSer, availableNetworksJson) }.getOrDefault(emptyList()),
+    maxNetworks = maxNetworks,
     kind = CardKind.entries.firstOrNull { it.name == kind } ?: CardKind.CREDIT,
     portrait = portrait,
     virtualOnly = virtualOnly,
@@ -315,6 +323,7 @@ private fun RewardRule.toEntity(cardId: String, ruleIndex: Int): RewardRuleEntit
     categoriesJson = appJson.encodeToString(categoryListSer, categories),
     mccsJson = appJson.encodeToString(stringListSer, mccs),
     merchantIdsJson = appJson.encodeToString(stringListSer, merchantIds),
+    networksJson = appJson.encodeToString(stringListSer, networks),
     minAmount = minAmount,
     monthlyCap = monthlyCap,
     capMatchesOtherCashback = capMatchesOtherCashback,
@@ -349,4 +358,5 @@ private fun RewardRuleEntity.toDomain(): RewardRule =
     merchantIds = runCatching { appJson.decodeFromString(stringListSer, merchantIdsJson) }.getOrDefault(emptyList()),
     capGroup = capGroup,
     monthlyCapPercentOfLimit = monthlyCapPercentOfLimit,
+    networks = runCatching { appJson.decodeFromString(stringListSer, networksJson) }.getOrDefault(emptyList()),
   )

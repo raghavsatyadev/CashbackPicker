@@ -38,6 +38,8 @@ data class OwnedCard(
   val alertBank: String? = null,
   /** Other versions of this card the user switched from; their logged spend still counts this card year. */
   val formerIds: List<String> = emptyList(),
+  /** Networks the user holds on a card that offers a choice; empty means the catalogue default. */
+  val selectedNetworks: List<String> = emptyList(),
 )
 
 @Serializable

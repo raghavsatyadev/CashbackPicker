@@ -97,7 +97,7 @@ class HomeViewModel(
             wallet.cards
               .mapNotNull { owned ->
                 catalog.card(owned.cardId)?.let {
-                  CardChoice(it.id, it.name, it.issuer, it.network, it.artColor, owned.last4, it.artAccentColor, it.artMotif, it.portrait)
+                  CardChoice(it.id, it.name, it.issuer, it.displayNetwork(owned), it.artColor, owned.last4, it.artAccentColor, it.artMotif, it.portrait)
                 }
               }
               .toImmutableList(),

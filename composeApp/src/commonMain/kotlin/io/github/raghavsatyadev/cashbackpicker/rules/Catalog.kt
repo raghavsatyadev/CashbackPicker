@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.rules
 
 import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCatalogBundle
+import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantEntry
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
@@ -101,6 +102,8 @@ data class RewardRule(
    * [categories] and [mccs] check. Keep [categories] set for older builds, which ignore this field.
    */
   val merchantIds: List<String> = emptyList(),
+  /** Card networks this rate is paid on (case-insensitive); empty means any network of the card. */
+  val networks: List<String> = emptyList(),
   /**
    * Rules of one card that share a capGroup draw on one cap budget, e.g. Tata Neu's UPI NeuCoins
    * capped at 500 a month across both rules. The id must not contain `#`.
@@ -119,6 +122,10 @@ data class RewardRule(
       mccs.isNotEmpty() && mcc != null -> mcc in mccs
       else -> categories.isEmpty() || category in categories
     }
+
+  /** Whether a card running on [activeNetworks] earns this rule. */
+  fun appliesToNetworks(activeNetworks: List<String>): Boolean =
+    networks.isEmpty() || activeNetworks.any { a -> networks.any { it.equals(a, ignoreCase = true) } }
 
   /** Whether this rule applies to [mode], treating [PayMode.CARD] as both POS and online card spend. */
   fun matchesMode(mode: PayMode, virtualOnly: Boolean = false): Boolean =
@@ -186,6 +193,10 @@ data class CardProduct(
   val pointProgramme: String? = null,
   /** Network wordmark on the card art (or "UPI / IMPS" for a bank account). */
   val network: String = "RuPay",
+  /** Networks the issuer lets the holder choose from; empty means [network] is fixed. */
+  val availableNetworks: List<String> = emptyList(),
+  /** How many of [availableNetworks] one holder can have at once (2 for dual-network cards). */
+  val maxNetworks: Int = 1,
   /** Instrument type: credit card, debit card, or bank account. */
   val kind: CardKind = CardKind.CREDIT,
   /** True when the real card face is printed vertically (portrait 53.98 × 85.6 mm). */
@@ -205,12 +216,33 @@ data class CardProduct(
   val feeWithGst: Double?
     get() = annualFee?.let { it * (1 + GST_RATE) }
 
-  /** True when the card or account can pay a UPI QR. */
+  /**
+   * The networks [owned]'s card runs on: the user's picks, else the catalogue default in [network].
+   * A card with no choice always returns its [network].
+   */
+  fun effectiveNetworks(owned: OwnedCard?): List<String> {
+    if (availableNetworks.isEmpty()) return listOf(network)
+    return owned
+      ?.selectedNetworks
+      ?.filter { n -> availableNetworks.any { it.equals(n, ignoreCase = true) } }
+      ?.take(maxNetworks)
+      ?.takeIf { it.isNotEmpty() }
+      ?: network.split("+").map { it.trim() }.filter { it.isNotEmpty() }.take(maxNetworks)
+        .ifEmpty { listOf(availableNetworks.first()) }
+  }
+
+  /** The network wordmark for [owned]'s card face, e.g. "Mastercard + Amex". */
+  fun displayNetwork(owned: OwnedCard?): String = effectiveNetworks(owned).joinToString(" + ")
+
+  /** True when [owned]'s card or account can pay a UPI QR; a credit card needs RuPay among its picks. */
+  fun supportsUpiFor(owned: OwnedCard?): Boolean =
+    kind == CardKind.BANK_ACCOUNT ||
+      (kind == CardKind.CREDIT && effectiveNetworks(owned).any { it.contains("RuPay", ignoreCase = true) }) ||
+      (availableNetworks.isEmpty() && upiRules.any { r -> r.modes.any { it.isUpi } })
+
+  /** [supportsUpiFor] with the catalogue's default networks. */
   val supportsUpi: Boolean
-    get() =
-      kind == CardKind.BANK_ACCOUNT ||
-        (kind == CardKind.CREDIT && network.contains("RuPay", ignoreCase = true)) ||
-        upiRules.any { r -> r.modes.any { it.isUpi } }
+    get() = supportsUpiFor(null)
 
   val funding: Funding
     get() = if (kind == CardKind.CREDIT) Funding.RUPAY_CREDIT else Funding.BANK_ACCOUNT

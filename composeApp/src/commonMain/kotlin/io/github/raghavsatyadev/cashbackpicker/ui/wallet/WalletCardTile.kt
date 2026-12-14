@@ -98,6 +98,7 @@ internal fun WalletCardTile(
   source: Source?,
   onToggle: () -> Unit,
   onDetails: () -> Unit,
+  network: String = card.network,
   hasExtra: Boolean = false,
   extra: @Composable () -> Unit = {},
 ) {
@@ -167,7 +168,7 @@ internal fun WalletCardTile(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
       ) {
-        StageCardArt(card, owned)
+        StageCardArt(card, owned, network)
         Column(
           modifier = Modifier.weight(1f),
           verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -256,12 +257,12 @@ internal fun RatePill(text: String, modifier: Modifier = Modifier) {
 
 /** The tile's card on the shared M stage rail, centering vertical portrait cards cleanly. */
 @Composable
-private fun StageCardArt(card: CardProduct, owned: Boolean) {
+private fun StageCardArt(card: CardProduct, owned: Boolean, network: String) {
   Box(Modifier.width(CardArtSize.M.width), contentAlignment = Alignment.Center) {
     CardArt(
       card.name,
       card.issuer,
-      card.network,
+      network,
       card.artColor,
       artAccentColor = card.artAccentColor,
       artMotif = card.artMotif,

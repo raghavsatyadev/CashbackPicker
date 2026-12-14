@@ -139,6 +139,7 @@ internal fun RuleSection(
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Text(title, style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"))
+      if (rule.networks.isNotEmpty()) NetworkBadge(rule.networks)
       Text(
         if (rule.viaApps.isEmpty()) viaLabel(rule, appNames)
         else stringResource(Res.string.detail_via, viaLabel(rule, appNames)),
@@ -173,6 +174,19 @@ internal fun RuleSection(
         Text(stringResource(Res.string.detail_report))
       }
     }
+  }
+}
+
+/** The only networks this rate is paid on. */
+@Composable
+private fun NetworkBadge(networks: List<String>) {
+  val s = MaterialTheme.colorScheme
+  Surface(shape = MaterialTheme.shapes.small, color = s.secondaryContainer, contentColor = s.onSecondaryContainer) {
+    Text(
+      networks.joinToString(" / "),
+      style = MaterialTheme.typography.labelMedium,
+      modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+    )
   }
 }
 

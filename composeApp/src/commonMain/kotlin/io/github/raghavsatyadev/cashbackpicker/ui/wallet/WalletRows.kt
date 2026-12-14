@@ -90,7 +90,7 @@ internal fun CardRow(
   hasVariants: Boolean = false,
   variants: @Composable () -> Unit = {},
 ) {
-  val (headline, baseExtra) = cardRateParts(card, spent)
+  val (headline, baseExtra) = cardRateParts(card, spent, owned)
   val customBadge = if (card.custom) stringResource(Res.string.custom_badge) else null
   val kindBadge = cardKindOrFormLabel(card)
   val stageSubtitle =
@@ -102,6 +102,7 @@ internal fun CardRow(
     rateHeadline = headline,
     stageSubtitle = stageSubtitle,
     owned = owned != null,
+    network = owned?.let { card.displayNetwork(it) } ?: card.network,
     source = card.source,
     onToggle = { onEvent(WalletEvent.ToggleCard(card.id)) },
     onDetails = { onDetails(card.id) },
@@ -155,12 +156,16 @@ internal fun cardKindOrFormLabel(card: CardProduct): String? =
  * optional base-rate suffix (`"1.5% on UPI"`) shown next to the bank issuer on the stage.
  */
 @Composable
-internal fun cardRateParts(card: CardProduct, spent: Double): Pair<String?, String?> {
-  if (card.upiRules.isEmpty()) return null to null
-  val general = card.upiRules.filter { it.categories.isEmpty() }.maxOfOrNull { Milestones.tierRate(it, spent) }
-  val top = card.upiRules.maxOf { r -> maxOf(r.ratePercent, r.tiers.maxOfOrNull { it.ratePercent } ?: 0.0) }
-  val base = general ?: card.upiRules.minOf { it.ratePercent }
-  val baseRes = if (card.supportsUpi) Res.string.wallet_auto_rate else Res.string.option_rate
+internal fun cardRateParts(card: CardProduct, spent: Double, owned: OwnedCard? = null): Pair<String?, String?> {
+  // An owned card quotes only what its networks earn; the catalogue quotes the best on offer.
+  val rules =
+    if (owned == null) card.upiRules
+    else card.effectiveNetworks(owned).let { active -> card.upiRules.filter { it.appliesToNetworks(active) } }
+  if (rules.isEmpty()) return null to null
+  val general = rules.filter { it.categories.isEmpty() }.maxOfOrNull { Milestones.tierRate(it, spent) }
+  val top = rules.maxOf { r -> maxOf(r.ratePercent, r.tiers.maxOfOrNull { it.ratePercent } ?: 0.0) }
+  val base = general ?: rules.minOf { it.ratePercent }
+  val baseRes = if (card.supportsUpiFor(owned)) Res.string.wallet_auto_rate else Res.string.option_rate
   val baseLine = stringResource(baseRes, formatRate(base))
   return if (top > base) {
     val upTo = stringResource(Res.string.wallet_auto_rate_up_to, formatRate(top))

@@ -59,7 +59,7 @@ internal fun OwnedCardRow(
   onEdit: (() -> Unit)? = null,
 ) {
   val s = MaterialTheme.colorScheme
-  val (headline, _) = cardRateParts(card, spent)
+  val (headline, _) = cardRateParts(card, spent, owned)
   val press = remember { MutableInteractionSource() }
   Surface(
     onClick = onOpen,
@@ -80,7 +80,7 @@ internal fun OwnedCardRow(
         CardArt(
           card.name,
           card.issuer,
-          card.network,
+          card.displayNetwork(owned),
           card.artColor,
           artAccentColor = card.artAccentColor,
           artMotif = card.artMotif,
