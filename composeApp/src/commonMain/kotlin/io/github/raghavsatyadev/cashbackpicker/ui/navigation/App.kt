@@ -59,6 +59,7 @@ import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LocalShowBack
 import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.home.HomeScreen
+import io.github.raghavsatyadev.cashbackpicker.ui.lookup.LookupScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.insights.InsightsScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.OnboardingScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.Setup
@@ -299,9 +300,13 @@ fun App(
                                 onWallet = ::openManage,
                                 onHistory = ::openHistory,
                                 onInsights = ::openInsights,
+                                onLookup = { if (backStack.lastOrNull() != LookupRoute) backStack.add(LookupRoute) },
                                 entry = entry,
                                 onEntryHandled = { entry = null },
                               )
+                            }
+                            entry<LookupRoute> { key ->
+                              LookupScreen({ backStack.remove(key) }, onCard = ::openCard, onWallet = ::openManage)
                             }
                             entry<RecommendRoute> { route ->
                               RecommendScreen(
