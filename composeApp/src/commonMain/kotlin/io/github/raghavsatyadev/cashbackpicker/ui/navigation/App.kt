@@ -71,6 +71,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.SurfaceSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.TrackingSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.UpdateSettings
+import io.github.raghavsatyadev.cashbackpicker.ui.settings.diagnosticsSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.CashbackTheme
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
@@ -80,6 +81,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CardDetailScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.ManageWalletScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.WalletScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.whatif.WhatIfScreen
+import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsHost
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -127,6 +129,7 @@ fun App(
         hapticsOn = settings.hapticsOn,
       ) {
         UpdateHost()
+        DiagnosticsHost()
         val walletStore = koinInject<WalletStore>()
         val firstRun = remember {
           Setup.shouldShow(settingsStore.settings.value.onboardingDone, walletStore.wallet.value)
@@ -413,6 +416,7 @@ fun App(
                                                   donate()
                                                   backup()
                                                   updates()
+                                                  diagnosticsSettings()
                                                 },
                                               )
                                             }

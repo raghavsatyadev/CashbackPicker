@@ -2,6 +2,7 @@
 # and MaterialKolor are the newest releases on GitHub on that date.
 
 [versions]
+localDiagnostics = "0.1.1"
 
 # App identity (working name; see .agents/rules/project.md)
 releaseAppName = "CashbackPicker"
@@ -70,6 +71,8 @@ uiautomator = "2.4.1"
 androidx-junit = "1.4.0-alpha04"
 
 [libraries]
+diagnostics-core = { module = "com.github.raghavsatyadev.LocalDiagnostics:diagnostics-core", version.ref = "localDiagnostics" }
+diagnostics-ui = { module = "com.github.raghavsatyadev.LocalDiagnostics:diagnostics-ui", version.ref = "localDiagnostics" }
 androidx-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "splashscreen" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "baselineprofile" }
