@@ -1,10 +1,10 @@
 import java.util.Properties
 
 plugins {
-  alias(libs.plugins.android.application)
-  alias(libs.plugins.compose.multiplatform)
-  alias(libs.plugins.compose.compiler)
-  alias(libs.plugins.baselineprofile)
+  alias(appkit.plugins.android.application)
+  alias(appkit.plugins.compose.multiplatform)
+  alias(appkit.plugins.compose.compiler)
+  alias(appkit.plugins.baselineprofile)
   alias(libs.plugins.screenshot)
 }
 
@@ -193,26 +193,26 @@ tasks
 
 dependencies {
   implementation(projects.composeApp)
-  implementation(libs.compose.activity)
-  implementation(libs.androidx.splashscreen)
-  implementation(libs.compose.ui.preview)
-  implementation(libs.compose.foundation.mp)
+  implementation(appkit.androidx.activity.compose)
+  implementation(appkit.androidx.splashscreen)
+  implementation(appkit.androidx.compose.ui.tooling.preview)
+  implementation(appkit.compose.foundation)
   // Pin androidx foundation to the androidx.compose.ui version (a mismatch crashed release builds).
-  implementation(libs.compose.foundation)
-  implementation(libs.compose.material3.mp)
-  implementation(libs.koin.android)
-  implementation(libs.androidx.profileinstaller)
+  implementation(appkit.androidx.compose.foundation)
+  implementation(appkit.compose.material3)
+  implementation(appkit.koin.android)
+  implementation(appkit.androidx.profileinstaller)
   "baselineProfile"(projects.baselineprofile)
   // Self-updater APK installer: sideloaded builds only. ProdRelease stays Play-clean.
   "DevImplementation"(appkit.appkit.updater.android.installer)
   "GitImplementation"(appkit.appkit.updater.android.installer)
-  debugImplementation(libs.compose.ui.tooling)
+  debugImplementation(appkit.androidx.compose.ui.tooling)
 
   screenshotTestImplementation(projects.composeApp)
-  screenshotTestImplementation(libs.screenshot.validation.api)
-  screenshotTestImplementation(libs.compose.ui.tooling)
-  screenshotTestImplementation(libs.bundles.compose.mp)
-  screenshotTestImplementation(libs.kotlinx.collections.immutable)
+  screenshotTestImplementation(appkit.screenshot.validation.api)
+  screenshotTestImplementation(appkit.androidx.compose.ui.tooling)
+  screenshotTestImplementation(appkit.bundles.compose.mp)
+  screenshotTestImplementation(appkit.kotlinx.collections.immutable)
 }
 
 // Rendering every screenshot preview needs more than the test JVM's 512 MB default.
