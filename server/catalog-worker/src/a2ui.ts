@@ -211,7 +211,7 @@ export function attachDefaultA2ui(catalog: Record<string, unknown>): Record<stri
     const rules = (card.upiRules ?? []) as Record<string, unknown>[];
     const maxRate = rules.reduce((best, r) => Math.max(best, Number(r.ratePercent ?? 0)), 0);
 
-    if (id === "kiwi_yes_rupay_neon") {
+    if (id === "kiwi_neon_rupay") {
       cardFaces[id] = buildKiwiNeonFace();
     } else if (typeof card.artColor === "string" && HEX_COLOR.test(card.artColor)) {
       cardFaces[id] = {

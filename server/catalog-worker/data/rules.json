@@ -1,6 +1,6 @@
 {
-  "version": 21,
-  "updatedOn": "2026-12-13",
+  "version": 22,
+  "updatedOn": "2026-12-14",
   "cards": [
     {
       "id": "kiwi_yes_rupay",
@@ -76,7 +76,7 @@
     },
     {
       "id": "axis_supermoney_rupay",
-      "name": "Axis Bank SUPERMONEY RuPay (SuperCard Pro)",
+      "name": "Axis SuperMoney Pro",
       "issuer": "Axis Bank",
       "capPeriod": "STATEMENT_CYCLE",
       "excluded": [
@@ -84,7 +84,11 @@
         "RENT",
         "GOVERNMENT",
         "GAMBLING",
-        "FINANCIAL"
+        "FINANCIAL",
+        "UTILITIES",
+        "INSURANCE",
+        "EDUCATION",
+        "JEWELLERY"
       ],
       "upiRules": [
         {
@@ -100,7 +104,7 @@
           "note": "Since 1 Jan 2026 the 3% is capped each statement cycle at the cashback this card earned on other spends, but never below ₹100. With no other spends that is ₹100 a cycle.",
           "source": {
             "url": "https://www.axis.bank.in/docs/default-source/default-document-library/credit-cards/axis-bank-supermoney-rupay-credit-card.pdf",
-            "checkedOn": "2026-11-28",
+            "checkedOn": "2026-12-14",
             "verified": true
           },
           "minAmount": 100
@@ -110,20 +114,22 @@
           "viaApps": [],
           "modes": [
             "SCAN",
-            "HANDOFF"
+            "HANDOFF",
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "minAmount": 100,
           "note": "1% on other UPI and card spends; nothing below ₹100.",
           "source": {
             "url": "https://www.axis.bank.in/docs/default-source/default-document-library/credit-cards/axis-bank-supermoney-rupay-credit-card.pdf",
-            "checkedOn": "2026-11-28",
+            "checkedOn": "2026-12-14",
             "verified": true
           }
         }
       ],
       "source": {
         "url": "https://www.axis.bank.in/docs/default-source/default-document-library/credit-cards/axis-bank-supermoney-rupay-credit-card.pdf",
-        "checkedOn": "2026-11-28",
+        "checkedOn": "2026-12-14",
         "verified": true
       },
       "provider": "super.money",
@@ -269,7 +275,7 @@
     },
     {
       "id": "kiwi_neon_rupay",
-      "name": "Kiwi RuPay credit card with Neon",
+      "name": "Kiwi YES Bank Neon",
       "issuer": "YES Bank via Kiwi",
       "excluded": [
         "FUEL",
@@ -295,7 +301,7 @@
           "note": "Neon pays 2% on Scan & Pay. At ₹50k, ₹1L and ₹1.5L of spend in the membership year a milestone tops the year's spend up to 3%, 4% and 5%. Monthly cashback is capped at 1% of the credit limit (resets on the 1st), across both rules; milestone top-ups don't count toward it. Enter your credit limit on the card to apply the cap. Kiwis count per full ₹100.",
           "source": {
             "url": "https://gokiwi.in/neon/neon2",
-            "checkedOn": "2026-11-30",
+            "checkedOn": "2026-12-14",
             "verified": true
           },
           "tiers": [
@@ -329,7 +335,7 @@
           "note": "Payments opened from another app count as online spends. Kiwis count per full ₹100.",
           "source": {
             "url": "https://gokiwi.in/neon/neon2",
-            "checkedOn": "2026-11-30",
+            "checkedOn": "2026-12-14",
             "verified": true
           },
           "minAmount": 100,
@@ -340,7 +346,7 @@
       ],
       "source": {
         "url": "https://gokiwi.in/neon/neon2",
-        "checkedOn": "2026-11-30",
+        "checkedOn": "2026-12-14",
         "verified": true
       },
       "annualFee": 999,
@@ -354,10 +360,9 @@
     },
     {
       "id": "idfc_power_plus_rupay",
-      "name": "IDFC FIRST Power+ RuPay",
+      "name": "IDFC FIRST Power+",
       "issuer": "IDFC FIRST Bank",
       "excluded": [
-        "FUEL",
         "RENT",
         "GOVERNMENT",
         "GAMBLING",
@@ -366,16 +371,21 @@
       ],
       "upiRules": [
         {
-          "ratePercent": 0.5,
+          "ratePercent": 5,
           "modes": [
-            "SCAN",
-            "HANDOFF"
+            "CARD_POS",
+            "CARD_ONLINE"
+          ],
+          "categories": [
+            "FUEL"
           ],
           "minAmount": 150,
-          "note": "3 reward points per ₹150 on UPI, worth ₹0.25 each. No UPI rewards on fuel, insurance or EMI.",
+          "blockRupees": 150,
+          "monthlyCap": 600,
+          "note": "30X Reward Points (5% at ₹0.25/RP) on HPCL fuel up to ₹10,000 spend (2,400 RP / ₹600) per statement cycle, plus 1.5% Happy Coins via HP Pay (up to 600 coins/month).",
           "source": {
-            "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/FIRST-Power-plus-Product-Guide-26th-Sept.pdf",
-            "checkedOn": "2026-11-30",
+            "url": "https://www.idfcfirst.bank.in/credit-card/fuel-credit-card/power-plus",
+            "checkedOn": "2026-12-14",
             "verified": true
           }
         },
@@ -383,25 +393,45 @@
           "ratePercent": 5,
           "modes": [
             "SCAN",
-            "HANDOFF"
+            "HANDOFF",
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
           "categories": [
             "GROCERY",
             "UTILITIES"
           ],
           "minAmount": 150,
+          "blockRupees": 150,
           "monthlyCap": 100,
-          "note": "30X points on grocery and utility shops by MCC, up to 400 points (₹100) a month for grocery and utility together. The guide lists this by shop type; that it applies to UPI is our reading.",
+          "note": "30X Reward Points (5% at ₹0.25/RP) on grocery and utility MCCs, capped at 400 RP (₹100) per statement cycle. Also 5% on IDFC FIRST FASTag via IDFC app (up to 200 RP/cycle).",
           "source": {
-            "url": "https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/pdf/FIRST-Power-plus-Product-Guide-26th-Sept.pdf",
-            "checkedOn": "2026-11-30",
-            "verified": false
+            "url": "https://www.idfcfirst.bank.in/credit-card/fuel-credit-card/power-plus",
+            "checkedOn": "2026-12-14",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 0.5,
+          "modes": [
+            "SCAN",
+            "HANDOFF",
+            "CARD_POS",
+            "CARD_ONLINE"
+          ],
+          "minAmount": 150,
+          "blockRupees": 150,
+          "note": "3X Reward Points per ₹150 (0.5% at ₹0.25/RP) on other eligible UPI and retail card spends.",
+          "source": {
+            "url": "https://www.idfcfirst.bank.in/credit-card/fuel-credit-card/power-plus",
+            "checkedOn": "2026-12-14",
+            "verified": true
           }
         }
       ],
       "source": {
         "url": "https://www.idfcfirst.bank.in/credit-card/fuel-credit-card/power-plus",
-        "checkedOn": "2026-11-30",
+        "checkedOn": "2026-12-14",
         "verified": true
       },
       "annualFee": 499,
@@ -419,11 +449,12 @@
       "provider": "HPCL",
       "artColor": "#16181E",
       "artAccentColor": "#B84314",
-      "artMotif": "SPLIT"
+      "artMotif": "SPLIT",
+      "capPeriod": "STATEMENT_CYCLE"
     },
     {
       "id": "bob_eterna_rupay",
-      "name": "BOBCARD Eterna RuPay",
+      "name": "BoB Eterna",
       "issuer": "Bank of Baroda (BOBCARD)",
       "excluded": [
         "FUEL",
@@ -492,24 +523,47 @@
       ],
       "upiRules": [
         {
+          "ratePercent": 3.75,
+          "modes": [
+            "CARD_POS",
+            "CARD_ONLINE"
+          ],
+          "categories": [
+            "DINING",
+            "TRAVEL",
+            "SHOPPING"
+          ],
+          "minAmount": 100,
+          "blockRupees": 100,
+          "monthlyCap": 1250,
+          "note": "5X Reward Points (15 RP per ₹100 = 3.75% at ₹0.25/RP) on dining, online shopping, travel and international card spends, capped at 5,000 RP (₹1,250) per statement cycle.",
+          "source": {
+            "url": "https://media.bobcard.co.in/media/ioxnz3mm/product-feature-reward-mitc.pdf",
+            "checkedOn": "2026-12-14",
+            "verified": true
+          }
+        },
+        {
           "ratePercent": 0.75,
           "modes": [
             "SCAN",
-            "HANDOFF"
+            "HANDOFF",
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
-          "note": "UPI earns core points only: 3 per ₹100, redeemable as cashback at ₹0.25 each, nothing below ₹100. BOBCARD's terms say UPI never earns the 5X points. No points at any merchant code in MITC Annexure 1, which covers supermarkets (5411), convenience stores (5499), fast food (5814), insurance, education, rent, government, telecom (4814), tolls and local transport. Other grocery shops earn when the QR carries their merchant code. With no merchant code, groceries are skipped because the app can't tell them apart.",
+          "minAmount": 100,
+          "blockRupees": 100,
+          "note": "Core 3 RP per ₹100 (0.75% at ₹0.25/RP) on UPI and other eligible card spends; nothing below ₹100. UPI never earns 5X. MITC Annexure 1 MCCs (supermarkets 5411, convenience 5499, fast food 5814, telecom 4814, etc.) earn 0.",
           "source": {
             "url": "https://media.bobcard.co.in/media/ioxnz3mm/product-feature-reward-mitc.pdf",
-            "checkedOn": "2026-12-05",
+            "checkedOn": "2026-12-14",
             "verified": true
-          },
-          "minAmount": 100,
-          "blockRupees": 100
+          }
         }
       ],
       "source": {
         "url": "https://www.bobcard.co.in/credit-card-types/eterna",
-        "checkedOn": "2026-11-30",
+        "checkedOn": "2026-12-14",
         "verified": true
       },
       "milestones": [
@@ -530,7 +584,8 @@
       "annualFee": 2499,
       "artColor": "#041B3D",
       "artAccentColor": "#B08A35",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "capPeriod": "STATEMENT_CYCLE"
     },
     {
       "id": "hdfc_upi_rupay",
@@ -842,40 +897,91 @@
     },
     {
       "id": "jupiter_edge_plus_csb",
-      "name": "Jupiter Edge+ CSB Bank RuPay",
+      "name": "Jupiter Edge+",
       "issuer": "CSB Bank",
       "excluded": [
         "FUEL",
         "RENT",
         "INSURANCE",
-        "FINANCIAL"
+        "FINANCIAL",
+        "GOVERNMENT",
+        "UTILITIES",
+        "GAMBLING"
       ],
       "upiRules": [
+        {
+          "ratePercent": 10,
+          "modes": [
+            "CARD_ONLINE"
+          ],
+          "categories": [
+            "SHOPPING",
+            "ELECTRONICS"
+          ],
+          "merchantIds": [
+            "amazon",
+            "flipkart",
+            "myntra",
+            "tata_cliq",
+            "ajio",
+            "nykaa",
+            "croma",
+            "reliance_digital"
+          ],
+          "monthlyCap": 2000,
+          "note": "10% back as Jupiter Jewels (50% Jewels; 5 Jewels = ₹1) on partner shopping brands (Amazon, Flipkart, Myntra, Ajio, Nykaa, Tata CLiQ, Croma, Reliance Digital), capped at 10,000 Jewels (₹2,000) per cycle and 3,000 Jewels (₹600) per merchant; requires ₹15,000 qualified cycle spend to unlock full 10%.",
+          "source": {
+            "url": "https://jupiter.money/edge-plus-upi-rupay-credit-card/",
+            "checkedOn": "2026-12-14",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 5,
+          "modes": [
+            "CARD_ONLINE"
+          ],
+          "categories": [
+            "TRAVEL"
+          ],
+          "monthlyCap": 1000,
+          "note": "5% back as Jupiter Jewels (25% Jewels; 5 Jewels = ₹1) on Jupiter Flights / travel, capped at 5,000 Jewels (₹1,000) per statement cycle.",
+          "source": {
+            "url": "https://jupiter.money/edge-plus-upi-rupay-credit-card/",
+            "checkedOn": "2026-12-14",
+            "verified": true
+          }
+        },
         {
           "ratePercent": 1,
           "modes": [
             "SCAN",
-            "HANDOFF"
+            "HANDOFF",
+            "CARD_POS",
+            "CARD_ONLINE"
           ],
-          "note": "Jupiter's FAQ says a flat 1% back on eligible UPI spends (its banner says 5% Jewels; 5 Jewels = ₹1). No UPI cap stated.",
+          "note": "1% back as Jupiter Jewels (5% Jewels; 5 Jewels = ₹1) on eligible UPI spends via the Jupiter app and all other retail card spends.",
           "source": {
             "url": "https://jupiter.money/edge-plus-upi-rupay-credit-card/",
-            "checkedOn": "2026-11-30",
-            "verified": false
+            "checkedOn": "2026-12-14",
+            "verified": true
           }
         }
       ],
       "source": {
         "url": "https://jupiter.money/edge-plus-upi-rupay-credit-card/",
-        "checkedOn": "2026-11-30",
-        "verified": false
+        "checkedOn": "2026-12-14",
+        "verified": true
       },
       "pointValueRupees": 0.2,
       "pointProgramme": "Jupiter Jewels",
       "provider": "Jupiter",
       "artColor": "#23252C",
       "artAccentColor": "#A8362E",
-      "artMotif": "SPLIT"
+      "artMotif": "SPLIT",
+      "network": "RuPay + Mastercard",
+      "capPeriod": "STATEMENT_CYCLE",
+      "annualFee": null
     },
     {
       "id": "icici_coral_rupay",
@@ -1176,7 +1282,7 @@
       "issuer": "HSBC",
       "network": "Visa",
       "artColor": "#B62646",
-      "capPeriod": "MONTH",
+      "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 999,
       "milestones": [
         {
@@ -1223,7 +1329,7 @@
           "note": "10% accelerated cashback up to ₹1,200 a month across dining, food delivery, grocery, shopping and utility spends (card POS or online; Visa cannot pay on UPI).",
           "source": {
             "url": "https://www.hsbc.bank.in/credit-cards/products/live-plus/",
-            "checkedOn": "2026-12-12",
+            "checkedOn": "2026-12-14",
             "verified": true
           }
         },
@@ -1236,14 +1342,14 @@
           "note": "1.5% unlimited cashback on all other eligible domestic retail card spends. Fuel, rent, wallet loads, insurance, education and EMI earn nothing.",
           "source": {
             "url": "https://www.hsbc.bank.in/credit-cards/products/live-plus/",
-            "checkedOn": "2026-12-12",
+            "checkedOn": "2026-12-14",
             "verified": true
           }
         }
       ],
       "source": {
         "url": "https://www.hsbc.bank.in/credit-cards/products/live-plus/",
-        "checkedOn": "2026-12-12",
+        "checkedOn": "2026-12-14",
         "verified": true
       },
       "artAccentColor": "#2B4A86",
@@ -1488,9 +1594,9 @@
     },
     {
       "id": "hdfc_millennia",
-      "name": "HDFC Bank Millennia",
+      "name": "HDFC Millennia",
       "issuer": "HDFC Bank",
-      "network": "Visa / Mastercard / Diners Club",
+      "network": "Visa / Mastercard",
       "artColor": "#1F528B",
       "capPeriod": "MONTH",
       "annualFee": 1000,
@@ -1539,8 +1645,8 @@
           "note": "5% CashPoints on 10 online partners (Amazon, Flipkart, Myntra, Swiggy, Zomato, BookMyShow, Cult.fit, Sony LIV, Tata CLiQ and Uber), capped at 1,000 CashPoints (₹1,000) a calendar month. 1 CP = ₹1 statement credit (max 3,000 CP redeemed as cash/month; ₹50 + GST redemption fee).",
           "source": {
             "url": "https://www.hdfc.bank.in/credit-cards/millennia-credit-card",
-            "checkedOn": "2026-12-12",
-            "verified": false
+            "checkedOn": "2026-12-14",
+            "verified": true
           }
         },
         {
@@ -1554,15 +1660,15 @@
           "note": "1% CashPoints on all other eligible card spends (except EMI and wallet loads), capped at 1,000 CashPoints a calendar month. Also gives a ₹1,000 brand voucher on ₹1 lakh spend in a calendar quarter.",
           "source": {
             "url": "https://www.hdfc.bank.in/credit-cards/millennia-credit-card",
-            "checkedOn": "2026-12-12",
-            "verified": false
+            "checkedOn": "2026-12-14",
+            "verified": true
           }
         }
       ],
       "source": {
         "url": "https://www.hdfc.bank.in/credit-cards/millennia-credit-card",
-        "checkedOn": "2026-12-12",
-        "verified": false
+        "checkedOn": "2026-12-14",
+        "verified": true
       },
       "artAccentColor": "#2A6BB0",
       "artMotif": "CLASSIC"
@@ -1663,7 +1769,7 @@
     },
     {
       "id": "swiggy_hdfc_blck",
-      "name": "Swiggy BLCK HDFC Bank",
+      "name": "Swiggy HDFC BLCK",
       "issuer": "HDFC Bank",
       "network": "Mastercard",
       "provider": "Swiggy",
@@ -1711,7 +1817,7 @@
           "note": "10% cashback on Swiggy food delivery, Instamart, Dineout and Genie orders (min ₹249), capped at ₹1,500 per statement cycle.",
           "source": {
             "url": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
-            "checkedOn": "2026-12-13",
+            "checkedOn": "2026-12-14",
             "verified": true
           }
         },
@@ -1731,7 +1837,7 @@
           "note": "5% cashback on eligible online shopping MCCs across apparel, electronics, department stores and entertainment (min ₹100), capped at ₹1,500 per statement cycle.",
           "source": {
             "url": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
-            "checkedOn": "2026-12-13",
+            "checkedOn": "2026-12-14",
             "verified": true
           }
         },
@@ -1741,18 +1847,18 @@
             "CARD_POS",
             "CARD_ONLINE"
           ],
-          "monthlyCap": 500,
-          "note": "1% cashback on other eligible offline POS and online spends, capped at ₹500 per statement cycle.",
+          "monthlyCap": 1000,
+          "note": "1% cashback on other eligible offline POS and online spends, capped at ₹1,000 per statement cycle (higher than Ornge's ₹500 cap).",
           "source": {
             "url": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
-            "checkedOn": "2026-12-13",
+            "checkedOn": "2026-12-14",
             "verified": true
           }
         }
       ],
       "source": {
         "url": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
-        "checkedOn": "2026-12-13",
+        "checkedOn": "2026-12-14",
         "verified": true
       },
       "artMotif": "METAL"
@@ -4153,7 +4259,7 @@
     },
     {
       "id": "amazon_pay_icici",
-      "name": "Amazon Pay ICICI Bank",
+      "name": "ICICI Amazon Pay",
       "issuer": "ICICI Bank",
       "network": "Visa",
       "artColor": "#0C0C0E",
@@ -4165,7 +4271,9 @@
         "RENT",
         "GOVERNMENT",
         "FINANCIAL",
-        "GAMBLING"
+        "GAMBLING",
+        "JEWELLERY",
+        "EDUCATION"
       ],
       "upiRules": [
         {
@@ -4188,8 +4296,8 @@
           "note": "5% uncapped Amazon Pay balance on Amazon.in for Prime members (3% for non-Prime; excludes gold/silver coins, gift cards and EMI).",
           "source": {
             "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card",
-            "checkedOn": "2026-12-12",
-            "verified": false
+            "checkedOn": "2026-12-14",
+            "verified": true
           }
         },
         {
@@ -4210,8 +4318,8 @@
           "note": "2% uncapped Amazon Pay balance on bill payments on Amazon and 100+ Amazon Pay partner merchants.",
           "source": {
             "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card",
-            "checkedOn": "2026-12-12",
-            "verified": false
+            "checkedOn": "2026-12-14",
+            "verified": true
           }
         },
         {
@@ -4223,15 +4331,15 @@
           "note": "1% uncapped Amazon Pay balance on all other eligible domestic and international card spends.",
           "source": {
             "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card",
-            "checkedOn": "2026-12-12",
-            "verified": false
+            "checkedOn": "2026-12-14",
+            "verified": true
           }
         }
       ],
       "source": {
         "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/amazon-pay-credit-card",
-        "checkedOn": "2026-12-12",
-        "verified": false
+        "checkedOn": "2026-12-14",
+        "verified": true
       },
       "provider": "Amazon Pay",
       "artAccentColor": "#D9531E",
@@ -4389,7 +4497,7 @@
     },
     {
       "id": "icici_sapphiro",
-      "name": "ICICI Bank Sapphiro",
+      "name": "ICICI Sapphiro",
       "issuer": "ICICI Bank",
       "network": "Visa / Mastercard / Amex",
       "artColor": "#152C89",
@@ -4416,7 +4524,8 @@
         "GOVERNMENT",
         "EDUCATION",
         "FINANCIAL",
-        "GAMBLING"
+        "GAMBLING",
+        "JEWELLERY"
       ],
       "upiRules": [
         {
@@ -4434,8 +4543,8 @@
           "note": "1 RP per ₹100 on utilities and insurance (up to ₹80,000 spend/month).",
           "source": {
             "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/sapphiro-credit-card",
-            "checkedOn": "2026-12-12",
-            "verified": false
+            "checkedOn": "2026-12-14",
+            "verified": true
           }
         },
         {
@@ -4448,15 +4557,15 @@
           "note": "2 RP per ₹100 (0.5%; 3 RP/₹100 = 0.75% on dual Amex variant) on domestic retail; 4 RP/₹100 (1%) international.",
           "source": {
             "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/sapphiro-credit-card",
-            "checkedOn": "2026-12-12",
-            "verified": false
+            "checkedOn": "2026-12-14",
+            "verified": true
           }
         }
       ],
       "source": {
         "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/sapphiro-credit-card",
-        "checkedOn": "2026-12-12",
-        "verified": false
+        "checkedOn": "2026-12-14",
+        "verified": true
       },
       "artAccentColor": "#3A5FBF",
       "artMotif": "PRISM"
@@ -10584,9 +10693,9 @@
     },
     {
       "id": "hdfc_classic_platinum_debit",
-      "name": "HDFC Bank Classic Platinum debit card",
+      "name": "HDFC Classic Platinum",
       "issuer": "HDFC Bank",
-      "network": "Visa / Mastercard / RuPay",
+      "network": "Visa / RuPay",
       "kind": "DEBIT",
       "group": "hdfc_platinum_debit",
       "variant": "Classic Platinum",
@@ -10619,7 +10728,7 @@
           "note": "1 CashBack point (worth ₹1) per ₹100 spent on telecom and utilities; shared ₹750 monthly cap across EasyShop Platinum categories (lifetime free with Classic Banking; ₹850 + GST otherwise).",
           "source": {
             "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/easyshop-classic-platinum-debit-card",
-            "checkedOn": "2026-12-12",
+            "checkedOn": "2026-12-14",
             "verified": true
           }
         },
@@ -10641,14 +10750,14 @@
           "note": "1 CashBack point (worth ₹1) per ₹200 spent on groceries, supermarkets, restaurants, apparel and entertainment; within the ₹750 monthly cap.",
           "source": {
             "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/easyshop-classic-platinum-debit-card",
-            "checkedOn": "2026-12-12",
+            "checkedOn": "2026-12-14",
             "verified": true
           }
         }
       ],
       "source": {
         "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/easyshop-classic-platinum-debit-card",
-        "checkedOn": "2026-12-12",
+        "checkedOn": "2026-12-14",
         "verified": true
       },
       "artMotif": "CLASSIC"
@@ -11033,7 +11142,7 @@
     },
     {
       "id": "icici_titanium_debit",
-      "name": "ICICI Bank Titanium debit card",
+      "name": "ICICI Titanium",
       "issuer": "ICICI Bank",
       "network": "Mastercard / Visa",
       "kind": "DEBIT",
@@ -11061,14 +11170,14 @@
           "note": "1 ICICI Bank Reward Point (worth ₹0.25) per ₹200 spent on domestic merchant POS and online purchases (lifetime free with ICICI Salary accounts).",
           "source": {
             "url": "https://www.icicibank.com/personal-banking/cards/debit-card/titanium-debit-card",
-            "checkedOn": "2026-12-12",
+            "checkedOn": "2026-12-14",
             "verified": true
           }
         }
       ],
       "source": {
         "url": "https://www.icicibank.com/personal-banking/cards/debit-card/titanium-debit-card",
-        "checkedOn": "2026-12-12",
+        "checkedOn": "2026-12-14",
         "verified": true
       },
       "artMotif": "PRISM"
@@ -12572,6 +12681,40 @@
         "verified": true
       },
       "portrait": true
+    },
+    {
+      "id": "hdfc_classic_savings",
+      "name": "HDFC Classic Savings",
+      "issuer": "HDFC Bank",
+      "network": "UPI",
+      "kind": "BANK_ACCOUNT",
+      "artColor": "#0E2A5C",
+      "artAccentColor": "#1E4B99",
+      "artMotif": "CLASSIC",
+      "annualFee": null,
+      "upiRules": [],
+      "source": {
+        "url": "https://www.hdfcbank.com/personal/save/high-networth-banking/premier-banking/classic",
+        "checkedOn": "2026-12-14",
+        "verified": true
+      }
+    },
+    {
+      "id": "icici_salary_account",
+      "name": "ICICI Salary",
+      "issuer": "ICICI Bank",
+      "network": "UPI",
+      "kind": "BANK_ACCOUNT",
+      "artColor": "#8C2D12",
+      "artAccentColor": "#C85A17",
+      "artMotif": "CLASSIC",
+      "annualFee": null,
+      "upiRules": [],
+      "source": {
+        "url": "https://www.icicibank.com/personal-banking/accounts/salary-account",
+        "checkedOn": "2026-12-14",
+        "verified": true
+      }
     }
   ],
   "apps": [
@@ -13154,103 +13297,769 @@
     }
   ],
   "merchants": [
-    {"id": "swiggy_instamart", "category": "GROCERY", "names": ["swiggy instamart", "instamart"]},
-    {"id": "blinkit", "category": "GROCERY", "names": ["blinkit", "grofers", "blink commerce"]},
-    {"id": "zepto", "category": "GROCERY", "names": ["zepto", "zeptonow", "kiranakart"]},
-    {"id": "bigbasket", "category": "GROCERY", "names": ["bigbasket", "big basket", "bbnow", "bb now", "supermarket grocery supplies"]},
-    {"id": "amazon_fresh", "category": "GROCERY", "names": ["amazon fresh"]},
-    {"id": "flipkart_minutes", "category": "GROCERY", "names": ["flipkart minutes", "flipkart grocery"]},
-    {"id": "jiomart", "category": "GROCERY", "names": ["jiomart", "jio mart"]},
-    {"id": "dmart", "category": "GROCERY", "names": ["dmart", "d mart", "avenue supermarts"]},
-    {"id": "reliance_grocery", "category": "GROCERY", "names": ["reliance fresh", "reliance smart"]},
-    {"id": "more_retail", "category": "GROCERY", "names": ["more retail", "more supermarket"]},
-    {"id": "spencers", "category": "GROCERY", "names": ["spencers"]},
-    {"id": "natures_basket", "category": "GROCERY", "names": ["natures basket"]},
-    {"id": "ratnadeep", "category": "GROCERY", "names": ["ratnadeep", "ratnadeep supermarket", "ratnadeep retail"]},
-    {"id": "star_bazaar", "category": "GROCERY", "names": ["star bazaar"]},
-    {"id": "swiggy_dineout", "category": "DINING", "names": ["swiggy dineout", "dineout"]},
-    {"id": "eazydiner", "category": "DINING", "names": ["eazydiner", "eazy diner"]},
-    {"id": "swiggy", "category": "DINING", "names": ["swiggy", "bundl technologies"]},
-    {"id": "zomato", "category": "DINING", "names": ["zomato"]},
-    {"id": "dominos", "category": "DINING", "names": ["dominos", "dominos pizza", "jubilant foodworks"]},
-    {"id": "mcdonalds", "category": "DINING", "names": ["mcdonalds", "mc donalds"]},
-    {"id": "kfc", "category": "DINING", "names": ["kfc"]},
-    {"id": "burger_king", "category": "DINING", "names": ["burger king"]},
-    {"id": "pizza_hut", "category": "DINING", "names": ["pizza hut", "pizzahut"]},
-    {"id": "starbucks", "category": "DINING", "names": ["starbucks"]},
-    {"id": "haldirams", "category": "DINING", "names": ["haldiram", "haldirams"]},
-    {"id": "chaayos", "category": "DINING", "names": ["chaayos"]},
-    {"id": "third_wave", "category": "DINING", "names": ["third wave coffee"]},
-    {"id": "amazon", "category": "SHOPPING", "names": ["amazon"]},
-    {"id": "flipkart", "category": "SHOPPING", "names": ["flipkart", "flipkart internet"]},
-    {"id": "myntra", "category": "SHOPPING", "names": ["myntra", "myntra designs"]},
-    {"id": "ajio", "category": "SHOPPING", "names": ["ajio"]},
-    {"id": "nykaa", "category": "SHOPPING", "names": ["nykaa", "fsn e commerce"]},
-    {"id": "meesho", "category": "SHOPPING", "names": ["meesho"]},
-    {"id": "tata_cliq", "category": "SHOPPING", "names": ["tata cliq", "tatacliq", "tata unistore"]},
-    {"id": "ikea", "category": "SHOPPING", "names": ["ikea"]},
-    {"id": "decathlon", "category": "SHOPPING", "names": ["decathlon"]},
-    {"id": "croma", "category": "ELECTRONICS", "names": ["croma"]},
-    {"id": "reliance_digital", "category": "ELECTRONICS", "names": ["reliance digital"]},
-    {"id": "vijay_sales", "category": "ELECTRONICS", "names": ["vijay sales"]},
-    {"id": "irctc", "category": "TRAVEL", "names": ["irctc"]},
-    {"id": "makemytrip", "category": "TRAVEL", "names": ["makemytrip", "make my trip"]},
-    {"id": "goibibo", "category": "TRAVEL", "names": ["goibibo"]},
-    {"id": "cleartrip", "category": "TRAVEL", "names": ["cleartrip"]},
-    {"id": "ixigo", "category": "TRAVEL", "names": ["ixigo"]},
-    {"id": "indigo", "category": "TRAVEL", "names": ["indigo", "goindigo", "interglobe aviation"]},
-    {"id": "air_india", "category": "TRAVEL", "names": ["air india", "airindia"]},
-    {"id": "uber", "category": "TRAVEL", "names": ["uber", "uber rides", "uberrides"]},
-    {"id": "ola", "category": "TRAVEL", "names": ["ola", "ola cabs", "olacabs", "ani technologies"]},
-    {"id": "rapido", "category": "TRAVEL", "names": ["rapido"]},
-    {"id": "redbus", "category": "TRAVEL", "names": ["redbus"]},
-    {"id": "indian_oil", "category": "FUEL", "names": ["indian oil", "indianoil", "iocl"]},
-    {"id": "bharat_petroleum", "category": "FUEL", "names": ["bharat petroleum", "bpcl"]},
-    {"id": "hindustan_petroleum", "category": "FUEL", "names": ["hindustan petroleum", "hpcl"]},
-    {"id": "jio_bp", "category": "FUEL", "names": ["jio bp", "jiobp"]},
-    {"id": "shell", "category": "FUEL", "names": ["shell"]},
-    {"id": "nayara", "category": "FUEL", "names": ["nayara"]},
-    {"id": "jio", "category": "TELECOM", "names": ["jio", "reliance jio"]},
-    {"id": "airtel", "category": "TELECOM", "names": ["airtel"]},
-    {"id": "vi", "category": "TELECOM", "names": ["vodafone", "vodafone idea", "vi recharge", "vi prepaid", "vi postpaid"]},
-    {"id": "bsnl", "category": "TELECOM", "names": ["bsnl"]},
-    {"id": "act", "category": "TELECOM", "names": ["act fibernet", "act broadband", "atria convergence"]},
-    {"id": "bescom", "category": "UTILITIES", "names": ["bescom"]},
-    {"id": "msedcl", "category": "UTILITIES", "names": ["msedcl", "mahavitaran"]},
-    {"id": "tata_power", "category": "UTILITIES", "names": ["tata power"]},
-    {"id": "adani_electricity", "category": "UTILITIES", "names": ["adani electricity"]},
-    {"id": "torrent_power", "category": "UTILITIES", "names": ["torrent power"]},
-    {"id": "tangedco", "category": "UTILITIES", "names": ["tangedco", "tneb"]},
-    {"id": "bses", "category": "UTILITIES", "names": ["bses"]},
-    {"id": "mahanagar_gas", "category": "UTILITIES", "names": ["mahanagar gas"]},
-    {"id": "igl", "category": "UTILITIES", "names": ["igl", "indraprastha gas"]},
-    {"id": "airtel_payments_bank", "category": "FINANCIAL", "names": ["airtel payments bank"]},
-    {"id": "apollo", "category": "HEALTH", "names": ["apollo pharmacy", "apollo hospitals", "apollo 247"]},
-    {"id": "pharmeasy", "category": "HEALTH", "names": ["pharmeasy"]},
-    {"id": "tata_1mg", "category": "HEALTH", "names": ["tata 1mg", "1mg"]},
-    {"id": "netmeds", "category": "HEALTH", "names": ["netmeds"]},
-    {"id": "medplus", "category": "HEALTH", "names": ["medplus"]},
-    {"id": "bookmyshow", "category": "ENTERTAINMENT", "names": ["bookmyshow", "book my show", "bigtree entertainment"]},
-    {"id": "pvr_inox", "category": "ENTERTAINMENT", "names": ["pvr", "inox", "pvr inox"]},
-    {"id": "netflix", "category": "ENTERTAINMENT", "names": ["netflix"]},
-    {"id": "hotstar", "category": "ENTERTAINMENT", "names": ["hotstar", "jio hotstar", "jiohotstar"]},
-    {"id": "spotify", "category": "ENTERTAINMENT", "names": ["spotify"]},
-    {"id": "tanishq", "category": "JEWELLERY", "names": ["tanishq", "tanishq jewellery", "titan tanishq"]},
-    {"id": "kalyan", "category": "JEWELLERY", "names": ["kalyan jewellers", "kalyan jewellery"]},
-    {"id": "malabar", "category": "JEWELLERY", "names": ["malabar gold", "malabar gold and diamonds"]},
-    {"id": "lic", "category": "INSURANCE", "names": ["lic", "life insurance corporation"]},
-    {"id": "policybazaar", "category": "INSURANCE", "names": ["policybazaar"]},
-    {"id": "dream11", "category": "GAMBLING", "names": ["dream11"]},
-    {"id": "mpl", "category": "GAMBLING", "names": ["mpl"]},
-    {"id": "swiggy_genie", "category": "SERVICES", "names": ["swiggy genie"]},
-    {"id": "urban_company", "category": "SERVICES", "names": ["urban company", "urbancompany"]},
-    {"id": "cult_fit", "category": "SERVICES", "names": ["cult fit", "cultfit", "curefit"]},
-    {"id": "sony_liv", "category": "ENTERTAINMENT", "names": ["sony liv", "sonyliv"]},
-    {"id": "oyo", "category": "TRAVEL", "names": ["oyo rooms", "oyo hotels", "oravel stays"]},
-    {"id": "easemytrip", "category": "TRAVEL", "names": ["easemytrip", "ease my trip"]},
-    {"id": "yatra", "category": "TRAVEL", "names": ["yatra online"]},
-    {"id": "district", "category": "ENTERTAINMENT", "names": ["district by zomato", "district movies"]},
-    {"id": "samsung", "category": "ELECTRONICS", "names": ["samsung", "samsung india"]},
-    {"id": "marks_spencer", "category": "SHOPPING", "names": ["marks spencer", "marks and spencer"]}
+    {
+      "id": "swiggy_instamart",
+      "category": "GROCERY",
+      "names": [
+        "swiggy instamart",
+        "instamart"
+      ]
+    },
+    {
+      "id": "blinkit",
+      "category": "GROCERY",
+      "names": [
+        "blinkit",
+        "grofers",
+        "blink commerce"
+      ]
+    },
+    {
+      "id": "zepto",
+      "category": "GROCERY",
+      "names": [
+        "zepto",
+        "zeptonow",
+        "kiranakart"
+      ]
+    },
+    {
+      "id": "bigbasket",
+      "category": "GROCERY",
+      "names": [
+        "bigbasket",
+        "big basket",
+        "bbnow",
+        "bb now",
+        "supermarket grocery supplies"
+      ]
+    },
+    {
+      "id": "amazon_fresh",
+      "category": "GROCERY",
+      "names": [
+        "amazon fresh"
+      ]
+    },
+    {
+      "id": "flipkart_minutes",
+      "category": "GROCERY",
+      "names": [
+        "flipkart minutes",
+        "flipkart grocery"
+      ]
+    },
+    {
+      "id": "jiomart",
+      "category": "GROCERY",
+      "names": [
+        "jiomart",
+        "jio mart"
+      ]
+    },
+    {
+      "id": "dmart",
+      "category": "GROCERY",
+      "names": [
+        "dmart",
+        "d mart",
+        "avenue supermarts"
+      ]
+    },
+    {
+      "id": "reliance_grocery",
+      "category": "GROCERY",
+      "names": [
+        "reliance fresh",
+        "reliance smart"
+      ]
+    },
+    {
+      "id": "more_retail",
+      "category": "GROCERY",
+      "names": [
+        "more retail",
+        "more supermarket"
+      ]
+    },
+    {
+      "id": "spencers",
+      "category": "GROCERY",
+      "names": [
+        "spencers"
+      ]
+    },
+    {
+      "id": "natures_basket",
+      "category": "GROCERY",
+      "names": [
+        "natures basket"
+      ]
+    },
+    {
+      "id": "ratnadeep",
+      "category": "GROCERY",
+      "names": [
+        "ratnadeep",
+        "ratnadeep supermarket",
+        "ratnadeep retail"
+      ]
+    },
+    {
+      "id": "star_bazaar",
+      "category": "GROCERY",
+      "names": [
+        "star bazaar"
+      ]
+    },
+    {
+      "id": "swiggy_dineout",
+      "category": "DINING",
+      "names": [
+        "swiggy dineout",
+        "dineout"
+      ]
+    },
+    {
+      "id": "eazydiner",
+      "category": "DINING",
+      "names": [
+        "eazydiner",
+        "eazy diner"
+      ]
+    },
+    {
+      "id": "swiggy",
+      "category": "DINING",
+      "names": [
+        "swiggy",
+        "bundl technologies"
+      ]
+    },
+    {
+      "id": "zomato",
+      "category": "DINING",
+      "names": [
+        "zomato"
+      ]
+    },
+    {
+      "id": "dominos",
+      "category": "DINING",
+      "names": [
+        "dominos",
+        "dominos pizza",
+        "jubilant foodworks"
+      ]
+    },
+    {
+      "id": "mcdonalds",
+      "category": "DINING",
+      "names": [
+        "mcdonalds",
+        "mc donalds"
+      ]
+    },
+    {
+      "id": "kfc",
+      "category": "DINING",
+      "names": [
+        "kfc"
+      ]
+    },
+    {
+      "id": "burger_king",
+      "category": "DINING",
+      "names": [
+        "burger king"
+      ]
+    },
+    {
+      "id": "pizza_hut",
+      "category": "DINING",
+      "names": [
+        "pizza hut",
+        "pizzahut"
+      ]
+    },
+    {
+      "id": "starbucks",
+      "category": "DINING",
+      "names": [
+        "starbucks"
+      ]
+    },
+    {
+      "id": "haldirams",
+      "category": "DINING",
+      "names": [
+        "haldiram",
+        "haldirams"
+      ]
+    },
+    {
+      "id": "chaayos",
+      "category": "DINING",
+      "names": [
+        "chaayos"
+      ]
+    },
+    {
+      "id": "third_wave",
+      "category": "DINING",
+      "names": [
+        "third wave coffee"
+      ]
+    },
+    {
+      "id": "amazon",
+      "category": "SHOPPING",
+      "names": [
+        "amazon"
+      ]
+    },
+    {
+      "id": "flipkart",
+      "category": "SHOPPING",
+      "names": [
+        "flipkart",
+        "flipkart internet"
+      ]
+    },
+    {
+      "id": "myntra",
+      "category": "SHOPPING",
+      "names": [
+        "myntra",
+        "myntra designs"
+      ]
+    },
+    {
+      "id": "ajio",
+      "category": "SHOPPING",
+      "names": [
+        "ajio"
+      ]
+    },
+    {
+      "id": "nykaa",
+      "category": "SHOPPING",
+      "names": [
+        "nykaa",
+        "fsn e commerce"
+      ]
+    },
+    {
+      "id": "meesho",
+      "category": "SHOPPING",
+      "names": [
+        "meesho"
+      ]
+    },
+    {
+      "id": "tata_cliq",
+      "category": "SHOPPING",
+      "names": [
+        "tata cliq",
+        "tatacliq",
+        "tata unistore"
+      ]
+    },
+    {
+      "id": "ikea",
+      "category": "SHOPPING",
+      "names": [
+        "ikea"
+      ]
+    },
+    {
+      "id": "decathlon",
+      "category": "SHOPPING",
+      "names": [
+        "decathlon"
+      ]
+    },
+    {
+      "id": "croma",
+      "category": "ELECTRONICS",
+      "names": [
+        "croma"
+      ]
+    },
+    {
+      "id": "reliance_digital",
+      "category": "ELECTRONICS",
+      "names": [
+        "reliance digital"
+      ]
+    },
+    {
+      "id": "vijay_sales",
+      "category": "ELECTRONICS",
+      "names": [
+        "vijay sales"
+      ]
+    },
+    {
+      "id": "irctc",
+      "category": "TRAVEL",
+      "names": [
+        "irctc"
+      ]
+    },
+    {
+      "id": "makemytrip",
+      "category": "TRAVEL",
+      "names": [
+        "makemytrip",
+        "make my trip"
+      ]
+    },
+    {
+      "id": "goibibo",
+      "category": "TRAVEL",
+      "names": [
+        "goibibo"
+      ]
+    },
+    {
+      "id": "cleartrip",
+      "category": "TRAVEL",
+      "names": [
+        "cleartrip"
+      ]
+    },
+    {
+      "id": "ixigo",
+      "category": "TRAVEL",
+      "names": [
+        "ixigo"
+      ]
+    },
+    {
+      "id": "indigo",
+      "category": "TRAVEL",
+      "names": [
+        "indigo",
+        "goindigo",
+        "interglobe aviation"
+      ]
+    },
+    {
+      "id": "air_india",
+      "category": "TRAVEL",
+      "names": [
+        "air india",
+        "airindia"
+      ]
+    },
+    {
+      "id": "uber",
+      "category": "TRAVEL",
+      "names": [
+        "uber",
+        "uber rides",
+        "uberrides"
+      ]
+    },
+    {
+      "id": "ola",
+      "category": "TRAVEL",
+      "names": [
+        "ola",
+        "ola cabs",
+        "olacabs",
+        "ani technologies"
+      ]
+    },
+    {
+      "id": "rapido",
+      "category": "TRAVEL",
+      "names": [
+        "rapido"
+      ]
+    },
+    {
+      "id": "redbus",
+      "category": "TRAVEL",
+      "names": [
+        "redbus"
+      ]
+    },
+    {
+      "id": "indian_oil",
+      "category": "FUEL",
+      "names": [
+        "indian oil",
+        "indianoil",
+        "iocl"
+      ]
+    },
+    {
+      "id": "bharat_petroleum",
+      "category": "FUEL",
+      "names": [
+        "bharat petroleum",
+        "bpcl"
+      ]
+    },
+    {
+      "id": "hindustan_petroleum",
+      "category": "FUEL",
+      "names": [
+        "hindustan petroleum",
+        "hpcl"
+      ]
+    },
+    {
+      "id": "jio_bp",
+      "category": "FUEL",
+      "names": [
+        "jio bp",
+        "jiobp"
+      ]
+    },
+    {
+      "id": "shell",
+      "category": "FUEL",
+      "names": [
+        "shell"
+      ]
+    },
+    {
+      "id": "nayara",
+      "category": "FUEL",
+      "names": [
+        "nayara"
+      ]
+    },
+    {
+      "id": "jio",
+      "category": "TELECOM",
+      "names": [
+        "jio",
+        "reliance jio"
+      ]
+    },
+    {
+      "id": "airtel",
+      "category": "TELECOM",
+      "names": [
+        "airtel"
+      ]
+    },
+    {
+      "id": "vi",
+      "category": "TELECOM",
+      "names": [
+        "vodafone",
+        "vodafone idea",
+        "vi recharge",
+        "vi prepaid",
+        "vi postpaid"
+      ]
+    },
+    {
+      "id": "bsnl",
+      "category": "TELECOM",
+      "names": [
+        "bsnl"
+      ]
+    },
+    {
+      "id": "act",
+      "category": "TELECOM",
+      "names": [
+        "act fibernet",
+        "act broadband",
+        "atria convergence"
+      ]
+    },
+    {
+      "id": "bescom",
+      "category": "UTILITIES",
+      "names": [
+        "bescom"
+      ]
+    },
+    {
+      "id": "msedcl",
+      "category": "UTILITIES",
+      "names": [
+        "msedcl",
+        "mahavitaran"
+      ]
+    },
+    {
+      "id": "tata_power",
+      "category": "UTILITIES",
+      "names": [
+        "tata power"
+      ]
+    },
+    {
+      "id": "adani_electricity",
+      "category": "UTILITIES",
+      "names": [
+        "adani electricity"
+      ]
+    },
+    {
+      "id": "torrent_power",
+      "category": "UTILITIES",
+      "names": [
+        "torrent power"
+      ]
+    },
+    {
+      "id": "tangedco",
+      "category": "UTILITIES",
+      "names": [
+        "tangedco",
+        "tneb"
+      ]
+    },
+    {
+      "id": "bses",
+      "category": "UTILITIES",
+      "names": [
+        "bses"
+      ]
+    },
+    {
+      "id": "mahanagar_gas",
+      "category": "UTILITIES",
+      "names": [
+        "mahanagar gas"
+      ]
+    },
+    {
+      "id": "igl",
+      "category": "UTILITIES",
+      "names": [
+        "igl",
+        "indraprastha gas"
+      ]
+    },
+    {
+      "id": "airtel_payments_bank",
+      "category": "FINANCIAL",
+      "names": [
+        "airtel payments bank"
+      ]
+    },
+    {
+      "id": "apollo",
+      "category": "HEALTH",
+      "names": [
+        "apollo pharmacy",
+        "apollo hospitals",
+        "apollo 247"
+      ]
+    },
+    {
+      "id": "pharmeasy",
+      "category": "HEALTH",
+      "names": [
+        "pharmeasy"
+      ]
+    },
+    {
+      "id": "tata_1mg",
+      "category": "HEALTH",
+      "names": [
+        "tata 1mg",
+        "1mg"
+      ]
+    },
+    {
+      "id": "netmeds",
+      "category": "HEALTH",
+      "names": [
+        "netmeds"
+      ]
+    },
+    {
+      "id": "medplus",
+      "category": "HEALTH",
+      "names": [
+        "medplus"
+      ]
+    },
+    {
+      "id": "bookmyshow",
+      "category": "ENTERTAINMENT",
+      "names": [
+        "bookmyshow",
+        "book my show",
+        "bigtree entertainment"
+      ]
+    },
+    {
+      "id": "pvr_inox",
+      "category": "ENTERTAINMENT",
+      "names": [
+        "pvr",
+        "inox",
+        "pvr inox"
+      ]
+    },
+    {
+      "id": "netflix",
+      "category": "ENTERTAINMENT",
+      "names": [
+        "netflix"
+      ]
+    },
+    {
+      "id": "hotstar",
+      "category": "ENTERTAINMENT",
+      "names": [
+        "hotstar",
+        "jio hotstar",
+        "jiohotstar"
+      ]
+    },
+    {
+      "id": "spotify",
+      "category": "ENTERTAINMENT",
+      "names": [
+        "spotify"
+      ]
+    },
+    {
+      "id": "tanishq",
+      "category": "JEWELLERY",
+      "names": [
+        "tanishq",
+        "tanishq jewellery",
+        "titan tanishq"
+      ]
+    },
+    {
+      "id": "kalyan",
+      "category": "JEWELLERY",
+      "names": [
+        "kalyan jewellers",
+        "kalyan jewellery"
+      ]
+    },
+    {
+      "id": "malabar",
+      "category": "JEWELLERY",
+      "names": [
+        "malabar gold",
+        "malabar gold and diamonds"
+      ]
+    },
+    {
+      "id": "lic",
+      "category": "INSURANCE",
+      "names": [
+        "lic",
+        "life insurance corporation"
+      ]
+    },
+    {
+      "id": "policybazaar",
+      "category": "INSURANCE",
+      "names": [
+        "policybazaar"
+      ]
+    },
+    {
+      "id": "dream11",
+      "category": "GAMBLING",
+      "names": [
+        "dream11"
+      ]
+    },
+    {
+      "id": "mpl",
+      "category": "GAMBLING",
+      "names": [
+        "mpl"
+      ]
+    },
+    {
+      "id": "swiggy_genie",
+      "category": "SERVICES",
+      "names": [
+        "swiggy genie"
+      ]
+    },
+    {
+      "id": "urban_company",
+      "category": "SERVICES",
+      "names": [
+        "urban company",
+        "urbancompany"
+      ]
+    },
+    {
+      "id": "cult_fit",
+      "category": "SERVICES",
+      "names": [
+        "cult fit",
+        "cultfit",
+        "curefit"
+      ]
+    },
+    {
+      "id": "sony_liv",
+      "category": "ENTERTAINMENT",
+      "names": [
+        "sony liv",
+        "sonyliv"
+      ]
+    },
+    {
+      "id": "oyo",
+      "category": "TRAVEL",
+      "names": [
+        "oyo rooms",
+        "oyo hotels",
+        "oravel stays"
+      ]
+    },
+    {
+      "id": "easemytrip",
+      "category": "TRAVEL",
+      "names": [
+        "easemytrip",
+        "ease my trip"
+      ]
+    },
+    {
+      "id": "yatra",
+      "category": "TRAVEL",
+      "names": [
+        "yatra online"
+      ]
+    },
+    {
+      "id": "district",
+      "category": "ENTERTAINMENT",
+      "names": [
+        "district by zomato",
+        "district movies"
+      ]
+    },
+    {
+      "id": "samsung",
+      "category": "ELECTRONICS",
+      "names": [
+        "samsung",
+        "samsung india"
+      ]
+    },
+    {
+      "id": "marks_spencer",
+      "category": "SHOPPING",
+      "names": [
+        "marks spencer",
+        "marks and spencer"
+      ]
+    }
   ]
 }
