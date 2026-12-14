@@ -12,8 +12,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -34,7 +36,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.catalog_diff_title
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_diff_versions
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_updated
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_updated_see
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_close_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_trending_up
+import io.github.raghavsatyadev.cashbackpicker.resources.import_close
 import io.github.raghavsatyadev.cashbackpicker.rules.CatalogDiff
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import org.jetbrains.compose.resources.painterResource
@@ -75,14 +79,34 @@ internal fun CatalogBanner(diff: CatalogDiff, onOpen: () -> Unit, modifier: Modi
 /** Card by card: what the new catalogue added, removed or re-rated. */
 @Composable
 internal fun CatalogDiffSheet(diff: CatalogDiff, onClose: () -> Unit) {
-  ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-    Column(Modifier.padding(horizontal = 20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-      Text(stringResource(Res.string.catalog_diff_title), style = MaterialTheme.typography.headlineSmall)
-      Text(
-        stringResource(Res.string.catalog_diff_versions, diff.fromVersion.toString(), diff.toVersion.toString()),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+  val sheetState =
+    rememberModalBottomSheetState(
+      skipPartiallyExpanded = true,
+      confirmValueChange = { it != SheetValue.Hidden },
+    )
+  ModalBottomSheet(
+    onDismissRequest = onClose,
+    sheetState = sheetState,
+    sheetGesturesEnabled = false,
+    dragHandle = null,
+  ) {
+    Column(
+      Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp).navigationBarsPadding(),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Text(stringResource(Res.string.catalog_diff_title), style = MaterialTheme.typography.headlineSmall)
+          Text(
+            stringResource(Res.string.catalog_diff_versions, diff.fromVersion.toString(), diff.toVersion.toString()),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        IconButton(onClick = onClose) {
+          Icon(painterResource(Res.drawable.ic_close_filled), stringResource(Res.string.import_close))
+        }
+      }
       LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f, fill = false)) {
         items(diff.added, key = { "add-$it" }) { Line(stringResource(Res.string.catalog_diff_added, it)) }
         items(diff.removed, key = { "rm-$it" }) { Line(stringResource(Res.string.catalog_diff_removed, it)) }
