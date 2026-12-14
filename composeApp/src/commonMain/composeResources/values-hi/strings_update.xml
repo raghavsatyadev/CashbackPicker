@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="update_section">अपडेट</string>
+  <string name="update_check">अपडेट जाँचें</string>
+  <string name="update_current">वर्शन %1$s</string>
+  <string name="update_checking">GitHub पर जाँच हो रही है…</string>
+  <string name="update_up_to_date">वर्शन %1$s सबसे नया है</string>
+  <string name="update_check_failed">जाँच नहीं हो सकी। ऑनलाइन होने पर फिर कोशिश करें।</string>
+  <string name="update_available_title">ऐप अपडेट</string>
+  <string name="update_available_body">GitHub पर वर्शन %1$s उपलब्ध है।</string>
+  <string name="update_downloading">वर्शन %1$s डाउनलोड हो रहा है…</string>
+  <string name="update_permission_body">अपडेट इंस्टॉल करने के लिए Android को आपकी अनुमति चाहिए। आगे बढ़ें पर टैप करें, इस ऐप से इंस्टॉल की अनुमति दें, लौटकर फिर आगे बढ़ें पर टैप करें।</string>
+  <string name="update_ready_body">वर्शन %1$s डाउनलोड हो गया है।</string>
+  <string name="update_failed_body">अपडेट डाउनलोड या खुल नहीं सका।</string>
+  <string name="update_download">डाउनलोड करें</string>
+  <string name="update_continue">आगे बढ़ें</string>
+  <string name="update_install">इंस्टॉल करें</string>
+  <string name="update_retry">फिर कोशिश करें</string>
+  <string name="update_later">बाद में</string>
+  <string name="update_cancel">रद्द करें</string>
+</resources>

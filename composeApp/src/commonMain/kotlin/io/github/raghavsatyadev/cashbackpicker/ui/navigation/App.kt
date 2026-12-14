@@ -70,10 +70,12 @@ import io.github.raghavsatyadev.cashbackpicker.ui.settings.ReminderSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.SurfaceSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.TrackingSettings
+import io.github.raghavsatyadev.cashbackpicker.ui.settings.UpdateSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.CashbackTheme
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.ThemeRevealHost
+import io.github.raghavsatyadev.cashbackpicker.ui.update.UpdateHost
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CardDetailScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.ManageWalletScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.WalletScreen
@@ -124,6 +126,7 @@ fun App(
         wallpaperColours = settings.useWallpaperColours,
         hapticsOn = settings.hapticsOn,
       ) {
+        UpdateHost()
         val walletStore = koinInject<WalletStore>()
         val firstRun = remember {
           Setup.shouldShow(settingsStore.settings.value.onboardingDone, walletStore.wallet.value)
@@ -390,26 +393,29 @@ fun App(
                             }
                             entry<SettingsRoute>(metadata = tabRoot) {
                               RailRoot(SettingsRoute) {
-                                BackupSettings { backup ->
-                                  PayeeMemorySettings { payees ->
-                                    MerchantDonateSettings { donate ->
-                                      SurfaceSettings { surfaces ->
-                                        ReminderSettings { reminders ->
-                                          TrackingSettings { tracking ->
-                                            SettingsScreen(
-                                              koinViewModel(),
-                                              onBack = { backStack.remove(SettingsRoute) },
-                                              onEditWallet = ::openManage,
-                                              onRedoSetup = ::openOnboarding,
-                                              extra = {
-                                                tracking()
-                                                reminders()
-                                                surfaces()
-                                                payees()
-                                                donate()
-                                                backup()
-                                              },
-                                            )
+                                UpdateSettings { updates ->
+                                  BackupSettings { backup ->
+                                    PayeeMemorySettings { payees ->
+                                      MerchantDonateSettings { donate ->
+                                        SurfaceSettings { surfaces ->
+                                          ReminderSettings { reminders ->
+                                            TrackingSettings { tracking ->
+                                              SettingsScreen(
+                                                koinViewModel(),
+                                                onBack = { backStack.remove(SettingsRoute) },
+                                                onEditWallet = ::openManage,
+                                                onRedoSetup = ::openOnboarding,
+                                                extra = {
+                                                  tracking()
+                                                  reminders()
+                                                  surfaces()
+                                                  payees()
+                                                  donate()
+                                                  backup()
+                                                  updates()
+                                                },
+                                              )
+                                            }
                                           }
                                         }
                                       }

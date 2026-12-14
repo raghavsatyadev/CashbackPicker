@@ -62,11 +62,22 @@ android {
       dimension = "isPlayStoreVersion"
       applicationId = libs.versions.appIdProd.get()
       resValue("string", "app_name", libs.versions.releaseAppName.get())
+      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
+    }
+    // The GitHub Releases APK: same app as Prod, plus the in-app self-updater (src/Git).
+    create("Git") {
+      dimension = "isPlayStoreVersion"
+      applicationId = libs.versions.appIdProd.get()
+      resValue("string", "app_name", libs.versions.releaseAppName.get())
+      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
+      // No Git flavor in :baselineprofile: GitRelease is the same code, so it uses Prod's profile.
+      matchingFallbacks += "Prod"
     }
     create("Dev") {
       dimension = "isPlayStoreVersion"
       applicationId = "${libs.versions.appIdProd.get()}.debug"
       resValue("string", "app_name", "${libs.versions.releaseAppName.get()} [D]")
+      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
     }
   }
   buildFeatures {
@@ -105,7 +116,7 @@ android {
     }
     getByName("release") {
       // Production Worker URL and signing key arrive with deploy (D8); empty means "use bundled".
-      // ProdRelease refuses to build without both (verifyProdReleaseSecrets below).
+      // ProdRelease and GitRelease refuse to build without both (verifyProdReleaseSecrets below).
       buildConfigField("String", "CATALOG_URL", "\"$catalogUrlRelease\"")
       buildConfigField("String", "CATALOG_PUBLIC_KEY", "\"$catalogPublicKeyRelease\"")
       // Gmail needs the release Google OAuth client; blank keeps the Settings row "not set up".
@@ -147,15 +158,17 @@ androidComponents {
   beforeVariants { variant ->
     if (
       (variant.flavorName == "Dev" && variant.buildType != "debug") ||
-        (variant.flavorName == "Prod" && variant.buildType == "debug")
+        (variant.flavorName == "Prod" && variant.buildType == "debug") ||
+        (variant.flavorName == "Git" && variant.buildType != "release")
     ) {
       variant.enable = false
     }
   }
 }
 
-// ProdRelease must ship the production catalogue Worker URL and signing key. A blank value would
-// silently fall back to the bundled catalogue, so fail the build up front. DevDebug is unaffected.
+// ProdRelease and GitRelease must ship the production catalogue Worker URL and signing key. A blank
+// value would silently fall back to the bundled catalogue, so fail the build up front. DevDebug is
+// unaffected.
 val verifyProdReleaseSecrets by tasks.registering {
   val url = catalogUrlRelease
   val key = catalogPublicKeyRelease
@@ -167,7 +180,7 @@ val verifyProdReleaseSecrets by tasks.registering {
       )
     if (missing.isNotEmpty()) {
       throw GradleException(
-        "ProdRelease needs ${missing.joinToString(" and ")} in secret.properties (repo root, untracked). " +
+        "Release builds need ${missing.joinToString(" and ")} in secret.properties (repo root, untracked). " +
           "Add the production catalogue Worker URL and its Ed25519 public key, then rebuild."
       )
     }
@@ -175,7 +188,7 @@ val verifyProdReleaseSecrets by tasks.registering {
 }
 
 tasks
-  .matching { it.name == "preProdReleaseBuild" }
+  .matching { it.name == "preProdReleaseBuild" || it.name == "preGitReleaseBuild" }
   .configureEach { dependsOn(verifyProdReleaseSecrets) }
 
 dependencies {

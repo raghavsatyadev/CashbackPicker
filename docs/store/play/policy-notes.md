@@ -72,7 +72,8 @@ Without this, every Play install fails attestation and never gets catalogue upda
 ## Release format
 
 - Upload an Android App Bundle from the SMS-free `play` build type (`:androidCMP:bundleProdPlay`,
-  to add), not the APK. ProdRelease stays the GitHub sideload APK with SMS.
+  to add), not the APK. GitRelease is the GitHub sideload APK (with SMS and the self-updater);
+  ProdRelease has no self-updater or install permission.
 - A Play-signed install and a locally signed install of the same package cannot update each other
   (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Never install a Play build over the sideloaded app on
   the Mi 11X `64e3f5b9`: that needs an uninstall. Use another device or internal app sharing.
