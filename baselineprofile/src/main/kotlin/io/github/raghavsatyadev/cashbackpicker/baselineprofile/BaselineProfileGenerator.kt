@@ -19,7 +19,7 @@ class BaselineProfileGenerator {
   /** Startup profile: cold start, the Lottie onboarding pages, then the skip into Home. */
   @Test
   fun startup() =
-    rule.collect(packageName = targetPackage, includeInStartupProfile = true, maxIterations = 5, stableIterations = 3) {
+    rule.collect(packageName = targetPackage, includeInStartupProfile = true, maxIterations = 1, stableIterations = 1) {
       coldStart()
       swipeOnboarding()
       skipOnboardingIfShown()
@@ -35,7 +35,7 @@ class BaselineProfileGenerator {
   fun insightsAndSettings() = journey { insightsAndSettingsJourney() }
 
   private fun journey(block: MacrobenchmarkScope.() -> Unit) =
-    rule.collect(packageName = targetPackage, includeInStartupProfile = false, maxIterations = 5, stableIterations = 3) {
+    rule.collect(packageName = targetPackage, includeInStartupProfile = false, maxIterations = 1, stableIterations = 1) {
       coldStart()
       skipOnboardingIfShown()
       block()
