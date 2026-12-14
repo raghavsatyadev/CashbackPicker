@@ -27,8 +27,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.scan_notif_title_sms
 import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_running
 import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_running_unknown
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -60,11 +60,8 @@ class AlertScanForegroundService : Service() {
     val action = intent?.action
     if (action == ACTION_PAUSE) {
       val target = intent.getStringExtra(EXTRA_SOURCE)?.let { name -> ScanSource.entries.firstOrNull { it.name == name } }
-      if (target != null) {
-        pauseFlags[target]?.set(true)
-      } else {
-        pauseFlags.values.forEach { it.set(true) }
-      }
+      ScanExecutionState.requestPause(target)
+      AlertScanWorker.scheduleSoon(this)
       if (jobs.isEmpty()) stopForegroundAndSelf()
       return START_NOT_STICKY
     }
@@ -92,12 +89,15 @@ class AlertScanForegroundService : Service() {
     val existing = jobs[source]
     if (existing != null && existing.isActive) return
 
-    val pauseFlag = pauseFlags.getOrPut(source) { AtomicBoolean(false) }
-    pauseFlag.set(false)
-    activeSources[source] = true
+    val pauseFlag = ScanExecutionState.tryAcquire(source)
+    if (pauseFlag == null) {
+      // AlertScanWorker is already on this source.
+      if (jobs.isEmpty()) stopForegroundAndSelf()
+      return
+    }
 
     val job =
-      serviceScope.launch {
+      serviceScope.launch(start = CoroutineStart.LAZY) {
         try {
           val onProgress: suspend (ScanCheckpoint) -> Unit = { cp ->
             latestProgress[source] = cp
@@ -118,7 +118,6 @@ class AlertScanForegroundService : Service() {
               )
           }
         } finally {
-          activeSources.remove(source)
           latestProgress.remove(source)
           jobs.remove(source)
           if (jobs.isEmpty()) {
@@ -129,6 +128,9 @@ class AlertScanForegroundService : Service() {
         }
       }
     jobs[source] = job
+    // Also runs when the job is cancelled before its body starts.
+    job.invokeOnCompletion { ScanExecutionState.release(source) }
+    job.start()
   }
 
   private fun stopForegroundAndSelf() {
@@ -266,8 +268,6 @@ class AlertScanForegroundService : Service() {
   }
 
   override fun onDestroy() {
-    activeSources.clear()
-    pauseFlags.clear()
     serviceScope.cancel()
     super.onDestroy()
   }
@@ -282,21 +282,19 @@ class AlertScanForegroundService : Service() {
     private const val LIVE_MAX_PROGRESS = 1000
     private const val ACCENT = 0xFFE0A100.toInt()
 
-    private val activeSources = ConcurrentHashMap<ScanSource, Boolean>()
-    private val pauseFlags = ConcurrentHashMap<ScanSource, AtomicBoolean>()
-
-    fun isSourceActive(source: ScanSource): Boolean = activeSources[source] == true
-
-    fun requestPause(context: Context, source: ScanSource) {
-      pauseFlags.getOrPut(source) { AtomicBoolean(true) }.set(true)
-      if (isSourceActive(source)) {
-        val intent =
-          Intent(context, AlertScanForegroundService::class.java).apply {
-            action = ACTION_PAUSE
-            putExtra(EXTRA_SOURCE, source.name)
-          }
-        runCatching { context.startService(intent) }
-      }
+    /** Starts a scan; throws [IllegalStateException] when a background start is not allowed (Android 12+). */
+    fun start(context: Context, source: ScanSource, fullScan: Boolean) {
+      val intent =
+        Intent(context, AlertScanForegroundService::class.java).apply {
+          action = ACTION_START
+          putExtra(EXTRA_SOURCE, source.name)
+          putExtra(EXTRA_FULL_SCAN, fullScan)
+        }
+      context.startForegroundService(intent)
     }
+
+    fun isSourceActive(source: ScanSource): Boolean = ScanExecutionState.isActive(source)
+
+    fun requestPause(source: ScanSource) = ScanExecutionState.requestPause(source)
   }
 }

@@ -1,7 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.track
 
 import android.content.Context
-import android.content.Intent
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.scope.Scope
@@ -10,17 +9,15 @@ actual fun Scope.createScanPlatformDriver(): ScanPlatformDriver = AndroidScanDri
 
 private class AndroidScanDriver(private val context: Context) : ScanPlatformDriver {
   override fun startScan(source: ScanSource, fullScan: Boolean) {
-    val intent =
-      Intent(context, AlertScanForegroundService::class.java).apply {
-        action = AlertScanForegroundService.ACTION_START
-        putExtra(AlertScanForegroundService.EXTRA_SOURCE, source.name)
-        putExtra(AlertScanForegroundService.EXTRA_FULL_SCAN, fullScan)
-      }
-    context.startForegroundService(intent)
+    AlertScanForegroundService.start(context, source, fullScan)
   }
 
   override fun pauseScan(source: ScanSource) {
-    AlertScanForegroundService.requestPause(context, source)
+    AlertScanForegroundService.requestPause(source)
+  }
+
+  override fun scheduleAutoScan() {
+    AlertScanWorker.scheduleSoon(context)
   }
 
   override fun isActive(source: ScanSource): Boolean = AlertScanForegroundService.isSourceActive(source)
