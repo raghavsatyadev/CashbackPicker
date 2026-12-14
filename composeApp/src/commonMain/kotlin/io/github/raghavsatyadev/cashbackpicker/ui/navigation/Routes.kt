@@ -29,6 +29,9 @@ import kotlinx.serialization.modules.subclass
 
 @Serializable data object OnboardingRoute : NavKey
 
+/** Search a shop or brand and rank the wallet for it. */
+@Serializable data object LookupRoute : NavKey
+
 val navConfig = SavedStateConfiguration {
   serializersModule = SerializersModule {
     polymorphic(NavKey::class) {
@@ -42,6 +45,7 @@ val navConfig = SavedStateConfiguration {
       subclass(WhatIfRoute::class)
       subclass(SettingsRoute::class)
       subclass(OnboardingRoute::class)
+      subclass(LookupRoute::class)
     }
   }
 }

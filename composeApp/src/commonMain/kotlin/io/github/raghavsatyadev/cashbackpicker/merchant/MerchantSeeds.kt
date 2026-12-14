@@ -96,6 +96,7 @@ object MerchantSeeds {
       // Entertainment
       seed("bookmyshow", Category.ENTERTAINMENT, "bookmyshow", "book my show")
       seed("pvr_inox", Category.ENTERTAINMENT, "pvr", "inox", "pvr inox")
+      seed("district", Category.ENTERTAINMENT, "district by zomato", "district movies", "zomato district")
       seed("netflix", Category.ENTERTAINMENT, "netflix")
       seed("hotstar", Category.ENTERTAINMENT, "hotstar", "jio hotstar", "jiohotstar")
       seed("spotify", Category.ENTERTAINMENT, "spotify")

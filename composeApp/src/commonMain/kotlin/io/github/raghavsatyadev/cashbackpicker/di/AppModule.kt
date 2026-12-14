@@ -26,6 +26,7 @@ import io.github.raghavsatyadev.cashbackpicker.track.createScanPlatformDriver
 import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.home.HomeViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.insights.InsightsViewModel
+import io.github.raghavsatyadev.cashbackpicker.ui.lookup.LookupViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.OnboardingViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsViewModel
@@ -67,5 +68,6 @@ val appModule = module {
   viewModel { HistoryViewModel(get(), get(), get()) }
   viewModel { InsightsViewModel(get(), get(), get(), get()) }
   viewModel { SettingsViewModel(get()) }
+  viewModel { LookupViewModel(get(), get(), get()) }
   viewModel { OnboardingViewModel(get(), get(), get()) }
 }

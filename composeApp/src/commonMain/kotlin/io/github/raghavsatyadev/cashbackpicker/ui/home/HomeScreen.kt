@@ -47,6 +47,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.home_tagline
 import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction
 import io.github.raghavsatyadev.cashbackpicker.surfaces.PasteCheck
 import io.github.raghavsatyadev.cashbackpicker.ui.components.PaymentRow
+import io.github.raghavsatyadev.cashbackpicker.ui.lookup.LookupBar
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ScanHero
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemeToggleButton
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -66,6 +67,7 @@ fun HomeScreen(
   onWallet: () -> Unit,
   onHistory: () -> Unit,
   onInsights: () -> Unit,
+  onLookup: () -> Unit,
   entry: EntryAction? = null,
   onEntryHandled: () -> Unit = {},
 ) {
@@ -131,6 +133,7 @@ fun HomeScreen(
     onDiff = { seeingDiff = true },
     themeMode = settings.themeMode,
     onThemeMode = { mode -> settingsStore.update { it.copy(themeMode = mode) } },
+    onLookup = onLookup,
   )
   val diff = state.catalogDiff
   if (seeingDiff && diff != null) {
@@ -197,6 +200,8 @@ fun HomeContent(
   onDiff: () -> Unit = {},
   themeMode: ThemeMode = ThemeMode.SYSTEM,
   onThemeMode: (ThemeMode) -> Unit = {},
+  /** Opens merchant search; the bar is hidden when null. */
+  onLookup: (() -> Unit)? = null,
 ) {
   Scaffold(
     topBar = {
@@ -217,6 +222,7 @@ fun HomeContent(
         ),
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+      if (onLookup != null) item(key = "lookup") { LookupBar(onLookup) }
       item(key = "hero") {
         Column(
           horizontalAlignment = Alignment.CenterHorizontally,
@@ -272,6 +278,7 @@ private fun HomeLightPreview() {
       onPaste = {},
       onWallet = {},
       onHistory = {},
+      onLookup = {},
     )
   }
 }
@@ -288,6 +295,7 @@ private fun HomeDarkPreview() {
       onPaste = {},
       onWallet = {},
       onHistory = {},
+      onLookup = {},
     )
   }
 }
