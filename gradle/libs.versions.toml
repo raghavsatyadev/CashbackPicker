@@ -21,7 +21,7 @@ versionCode = "1"
 versionName = "0.1.0"
 
 # Plugins
-agp = "9.6.0-alpha08"
+agp = "9.6.0-alpha09"
 kotlin = "2.5.0"
 hotswan = "2.4.1"
 foojay = "1.0.0"
