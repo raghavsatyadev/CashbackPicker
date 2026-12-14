@@ -37,7 +37,6 @@ import io.github.raghavsatyadev.cashbackpicker.resources.catalog_updated_see
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_trending_up
 import io.github.raghavsatyadev.cashbackpicker.rules.CatalogDiff
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -87,11 +86,11 @@ internal fun CatalogDiffSheet(diff: CatalogDiff, onClose: () -> Unit) {
       LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f, fill = false)) {
         items(diff.added, key = { "add-$it" }) { Line(stringResource(Res.string.catalog_diff_added, it)) }
         items(diff.removed, key = { "rm-$it" }) { Line(stringResource(Res.string.catalog_diff_removed, it)) }
-        items(diff.changed.withIndex().toList(), key = { "ch-${it.value.cardId}" }) { (i, c) ->
+        items(diff.changed, key = { "ch-${it.cardId}" }) { c ->
           Surface(
             shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.fillMaxWidth().staggerIn(i),
+            modifier = Modifier.fillMaxWidth().animateItem(),
           ) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
               Text(c.name, style = MaterialTheme.typography.titleSmall)
