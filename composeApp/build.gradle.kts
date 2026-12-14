@@ -3,13 +3,13 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // Shared app: UPI parsing, the reward engine, every screen and the theme. androidMain only bridges
 // to the camera scanner, the UPI app hand-off and the photo picker.
 plugins {
-  alias(libs.plugins.kotlin.multiplatform)
-  alias(libs.plugins.kotlin.multiplatform.library)
-  alias(libs.plugins.compose.multiplatform)
-  alias(libs.plugins.compose.compiler)
-  alias(libs.plugins.kotlin.serialization)
-  alias(libs.plugins.ksp)
-  alias(libs.plugins.room3)
+  alias(appkit.plugins.kotlin.multiplatform)
+  alias(appkit.plugins.kotlin.multiplatform.library)
+  alias(appkit.plugins.compose.multiplatform)
+  alias(appkit.plugins.compose.compiler)
+  alias(appkit.plugins.kotlin.serialization)
+  alias(appkit.plugins.ksp)
+  alias(appkit.plugins.room3)
 }
 
 kotlin {
@@ -37,37 +37,33 @@ kotlin {
       api(appkit.appkit.settings.transfer)
       implementation(appkit.bundles.appkit.theme)
       implementation(appkit.bundles.appkit.ui)
-      implementation(libs.bundles.compose.mp)
-      implementation(libs.bundles.lifecycle.mp)
-      implementation(libs.bundles.koin.mp)
-      implementation(libs.navigation3.ui.mp)
-      implementation(libs.kotlinx.coroutines.core)
-      implementation(libs.kotlinx.serialization.json)
-      implementation(libs.kotlinx.collections.immutable)
+      implementation(appkit.bundles.compose.mp)
+      implementation(appkit.bundles.lifecycle.mp)
+      implementation(appkit.bundles.koin.mp)
+      implementation(appkit.navigation3.ui.mp)
+      implementation(appkit.kotlinx.coroutines.core)
+      implementation(appkit.kotlinx.serialization.json)
+      implementation(appkit.kotlinx.collections.immutable)
       implementation(libs.compottie)
       implementation(libs.materialkolor)
-      implementation(libs.multiplatform.settings)
-      implementation(libs.multiplatform.settings.no.arg)
-      implementation(libs.androidx.room3.runtime)
-      implementation(libs.androidx.sqlite.bundled)
+      implementation(appkit.bundles.multiplatform.settings)
+      implementation(appkit.bundles.room.mp)
     }
     androidMain.dependencies {
-      implementation(libs.compose.activity)
-      implementation(libs.compose.ui.preview)
-      implementation(libs.koin.android)
-      implementation(libs.play.services.auth)
-      implementation(libs.play.services.code.scanner)
+      implementation(appkit.androidx.activity.compose)
+      implementation(appkit.androidx.compose.ui.tooling.preview)
+      implementation(appkit.koin.android)
+      implementation(appkit.play.services.auth)
+      implementation(appkit.play.services.code.scanner)
       implementation(libs.play.services.mlkit.text.recognition)
       implementation(libs.mlkit.barcode.scanning)
-      implementation(libs.work.runtime)
-      implementation(libs.glance.appwidget)
-      implementation(libs.glance.material3)
+      implementation(appkit.androidx.work.runtime)
+      implementation(appkit.bundles.glance)
       // Android runs ahead of CMP: androidx Navigation 3 alpha and Compose Animation alpha bring
       // SharedContentConfig / DeferredTransitionBehavior.SeekToTarget for predictive back.
-      implementation(libs.navigation3.ui)
-      implementation(libs.navigation3.runtime)
-      implementation(libs.lifecycle.viewmodel.navigation3)
-      implementation(libs.compose.animation)
+      implementation(appkit.bundles.navigation)
+      implementation(appkit.lifecycle.viewmodel.navigation3)
+      implementation(appkit.androidx.compose.animation)
     }
   }
 
@@ -88,5 +84,5 @@ room3 {
 }
 
 dependencies {
-  add("kspAndroid", libs.androidx.room3.compiler)
+  add("kspAndroid", appkit.room3.compiler.mp)
 }

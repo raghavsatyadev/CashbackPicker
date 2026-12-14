@@ -1,22 +1,22 @@
 plugins {
-  alias(libs.plugins.android.application) apply false
-  alias(libs.plugins.android.test) apply false
-  alias(libs.plugins.baselineprofile) apply false
-  alias(libs.plugins.kotlin.multiplatform) apply false
-  alias(libs.plugins.kotlin.multiplatform.library) apply false
-  alias(libs.plugins.kotlin.serialization) apply false
-  alias(libs.plugins.compose.compiler) apply false
-  alias(libs.plugins.hotswan.compiler) apply false
-  alias(libs.plugins.compose.multiplatform) apply false
+  alias(appkit.plugins.android.application) apply false
+  alias(appkit.plugins.android.test) apply false
+  alias(appkit.plugins.baselineprofile) apply false
+  alias(appkit.plugins.kotlin.multiplatform) apply false
+  alias(appkit.plugins.kotlin.multiplatform.library) apply false
+  alias(appkit.plugins.kotlin.serialization) apply false
+  alias(appkit.plugins.compose.compiler) apply false
+  alias(appkit.plugins.hotswan.compiler) apply false
+  alias(appkit.plugins.compose.multiplatform) apply false
   alias(libs.plugins.screenshot) apply false
-  alias(libs.plugins.ksp) apply false
-  alias(libs.plugins.room3) apply false
+  alias(appkit.plugins.ksp) apply false
+  alias(appkit.plugins.room3) apply false
 }
 
 // The androidx tooling libs (compose-ui) run ahead of Compose Multiplatform, which still maps
 // foundation/animation to an older androidx release. Mixed Compose versions crash R8 builds at
 // runtime (NoClassDefFoundError: ComposeUiFlags), so keep every androidx Compose core group on one.
-val composeUi: String = libs.versions.compose.ui.get()
+val composeUi: String = appkit.versions.compose.ui.get()
 val alignedComposeGroups =
   setOf(
     "androidx.compose.animation",
