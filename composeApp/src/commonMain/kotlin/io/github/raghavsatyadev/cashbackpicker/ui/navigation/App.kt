@@ -104,7 +104,7 @@ fun App(
     when (catalogLoadState) {
       is CatalogLoadState.Empty -> catalogSyncTrigger.triggerSyncNow()
       is CatalogLoadState.Ready -> {
-        // Lightweight GET /v1/manifest check; only triggers full dataSync pull if server is newer.
+        // Lightweight GET /v1/manifest check; only triggers a full pull if the server is newer.
         if (catalogSync.hasNewerOnServer()) catalogSyncTrigger.triggerSyncNow()
       }
       CatalogLoadState.Loading -> Unit

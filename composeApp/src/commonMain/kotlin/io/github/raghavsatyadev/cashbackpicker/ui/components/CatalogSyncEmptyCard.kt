@@ -29,7 +29,6 @@ import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_body
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_failed_body
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_failed_title
-import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_live_fallback
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_retry
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_stage_fetch
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_stage_save
@@ -50,7 +49,6 @@ fun CatalogSyncEmptyContent(
   status: CatalogSyncStatus,
   onRetry: () -> Unit,
   modifier: Modifier = Modifier,
-  showLiveFallbackHint: Boolean = false,
 ) {
   val failed = status.stage == CatalogSyncStage.FAILED
   val s = MaterialTheme.colorScheme
@@ -108,14 +106,6 @@ fun CatalogSyncEmptyContent(
             SyncStagePill(stringResource(Res.string.catalog_sync_stage_fetch), active = stepIndex >= 0)
             SyncStagePill(stringResource(Res.string.catalog_sync_stage_verify), active = stepIndex >= 1)
             SyncStagePill(stringResource(Res.string.catalog_sync_stage_save), active = stepIndex >= 2)
-          }
-          if (showLiveFallbackHint) {
-            Text(
-              stringResource(Res.string.catalog_sync_live_fallback),
-              style = MaterialTheme.typography.labelMedium,
-              color = s.onSurfaceVariant,
-              textAlign = TextAlign.Center,
-            )
           }
         } else {
           status.detail?.takeIf { it.isNotBlank() }?.let { reason ->
@@ -181,12 +171,11 @@ private fun CatalogSyncVerifyingDarkPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun CatalogSyncLiveFallbackLightPreview() {
+private fun CatalogSyncSavingLightPreview() {
   PreviewHost(dark = false) {
     CatalogSyncEmptyContent(
       status = CatalogSyncStatus(stage = CatalogSyncStage.SAVING),
       onRetry = {},
-      showLiveFallbackHint = true,
     )
   }
 }
