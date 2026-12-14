@@ -135,6 +135,28 @@ private val MIGRATION_4_5 =
     }
   }
 
+private val MIGRATION_5_6 =
+  object : Migration(5, 6) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+      connection.execSQL(
+        """
+        CREATE TABLE IF NOT EXISTS `catalog_diffs` (
+          `key` TEXT NOT NULL,
+          `fromVersion` INTEGER NOT NULL,
+          `toVersion` INTEGER NOT NULL,
+          `appliedAtMs` INTEGER NOT NULL,
+          `payloadJson` TEXT NOT NULL,
+          `signatureB64` TEXT NOT NULL,
+          PRIMARY KEY(`key`)
+        )
+        """.trimIndent()
+      )
+      // 0 makes the next sync fetch the A2UI bundle once.
+      connection.execSQL("ALTER TABLE `catalog_meta` ADD COLUMN `a2uiVersion` INTEGER NOT NULL DEFAULT 0")
+      connection.execSQL("ALTER TABLE `catalog_meta` ADD COLUMN `a2uiSignatureB64` TEXT")
+    }
+  }
+
 actual fun Scope.createCashbackDatabase(): CashbackDatabase {
   val appContext = androidContext().applicationContext
   val dbFile = appContext.getDatabasePath("cashbackpicker.db")
@@ -142,7 +164,7 @@ actual fun Scope.createCashbackDatabase(): CashbackDatabase {
       context = appContext,
       name = dbFile.absolutePath,
     )
-    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)
     .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)

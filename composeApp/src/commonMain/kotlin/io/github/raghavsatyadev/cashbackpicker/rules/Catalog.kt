@@ -322,6 +322,8 @@ data class Catalog(
   val a2ui: A2uiCatalogBundle? = null,
   /** Brand payees, laid over the built-in [io.github.raghavsatyadev.cashbackpicker.merchant.MerchantSeeds]. */
   val merchants: List<MerchantEntry> = emptyList(),
+  /** Content version of [a2ui] (not its schema version); it moves apart from [version]. */
+  val a2uiVersion: Int = 0,
 ) {
   fun card(id: String): CardProduct? = cards.firstOrNull { it.id == id }
 

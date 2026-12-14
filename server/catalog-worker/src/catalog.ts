@@ -7,7 +7,10 @@ import { b64decode, b64encode, utf8 } from "./b64.ts";
 
 export interface CatalogMeta {
   version: number;
+  /** A2UI schema version, as older apps compare it. */
   a2uiVersion: number;
+  /** Template content version: the catalogue's `a2uiVersion` field, else its version; 0 without A2UI. */
+  a2uiRevision: number;
   updatedOn: string;
 }
 
@@ -35,7 +38,7 @@ function checkRuleMerchantIds(rule: Record<string, unknown>, merchantIds: Set<st
 }
 
 /** Checks the optional rule fields the app reads (block rounding, MCC rules, shared caps, limit caps). */
-function checkCardRules(card: Record<string, unknown>, merchantIds: Set<string>): void {
+export function checkCardRules(card: Record<string, unknown>, merchantIds: Set<string>): void {
   if (card.kind !== undefined && !["CREDIT", "DEBIT", "BANK_ACCOUNT"].includes(String(card.kind))) {
     throw new Error("card kind");
   }
@@ -105,8 +108,11 @@ export function validateCatalog(json: string): CatalogMeta {
   validateA2uiBundle(c.a2ui);
   const a2uiObj = c.a2ui as { schemaVersion?: unknown } | undefined;
   const a2uiVersion = typeof a2uiObj?.schemaVersion === "number" ? a2uiObj.schemaVersion : 0;
+  const own = c.a2uiVersion;
+  if (own !== undefined && !(Number.isInteger(own) && (own as number) >= 1)) throw new Error("a2uiVersion");
+  const a2uiRevision = c.a2ui === undefined ? 0 : ((own as number | undefined) ?? c.version);
   const updatedOn = typeof c.updatedOn === "string" ? c.updatedOn : "";
-  return { version: c.version, a2uiVersion, updatedOn };
+  return { version: c.version, a2uiVersion, a2uiRevision, updatedOn };
 }
 
 // Mirrors composeApp track/AlertTemplates.kt (SenderRule). The app itself ignores unknown keys, so
@@ -177,11 +183,8 @@ export function importSigningKey(pkcs8b64: string): Promise<CryptoKey> {
   return k;
 }
 
-export interface SignedCatalog {
+export interface SignedCatalog extends CatalogMeta {
   body: string;
-  version: number;
-  a2uiVersion: number;
-  updatedOn: string;
   signature: string;
 }
 
@@ -193,9 +196,9 @@ let lastSigned: (SignedCatalog & { key: string }) | null = null;
 export async function signedCatalog(pkcs8b64: string, body: string): Promise<SignedCatalog> {
   const hit = lastSigned;
   if (hit && hit.key === pkcs8b64 && hit.body === body) return hit;
-  const { version, a2uiVersion, updatedOn } = validateCatalog(body);
+  const meta = validateCatalog(body);
   const signature = await signCatalog(pkcs8b64, body);
-  lastSigned = { key: pkcs8b64, body, version, a2uiVersion, updatedOn, signature };
+  lastSigned = { key: pkcs8b64, body, ...meta, signature };
   return lastSigned;
 }
 

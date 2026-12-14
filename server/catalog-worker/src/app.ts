@@ -6,6 +6,7 @@
 // POST /v1/attest {chain, appVersion} -> {token, expiresAt}
 // GET  /v1/catalog[?since=N]    Bearer token -> catalogue JSON + X-Catalog-Signature, or 204;
 //                               also limited per attested key
+// GET  /v1/manifest, /v1/rules, /v1/a2ui, /v1/rules/diff   split and delta sync (bundles.ts)
 // /admin/signers[...]           ADMIN_TOKEN bearer -> edit the runtime signer allow-list (admin.ts);
 //                               also limited on its own per-IP admin key
 // No request carries user data: the attestation chain identifies a key, not a person.
@@ -13,6 +14,7 @@
 import { handleAdmin } from "./admin.ts";
 import { b64decode } from "./b64.ts";
 import { BodyTooLarge, isJson, readCapped } from "./body.ts";
+import { bundle, manifest, rulesDiff } from "./bundles.ts";
 import { signedCatalog } from "./catalog.ts";
 import { issueChallenge } from "./challenge.ts";
 import { JSON_HEADERS, json } from "./http.ts";
@@ -41,6 +43,11 @@ export interface SignerStore {
   write(entries: SignerEntry[]): Promise<void>;
 }
 
+export interface EdgeCache {
+  match(url: string): Promise<Response | undefined>;
+  put(url: string, res: Response): void;
+}
+
 export interface Deps {
   now(): number;
   limiter: Limiter;
@@ -51,6 +58,12 @@ export interface Deps {
   /** Raw KV signer document, read and written by the admin endpoints. Never cached. */
   signerStore: SignerStore;
   catalogJson(): Promise<string | null>;
+  /** Static rules delta between two catalogue versions, or null if none was published. */
+  rulesDiffJson(from: number, to: number): Promise<string | null>;
+  /** The `from` versions a delta to [to] exists for. */
+  rulesDiffVersions(to: number): Promise<number[]>;
+  /** Edge cache for immutable versioned URLs; absent where there is none (the Node dev server). */
+  edgeCache?: EdgeCache;
   log?(msg: string): void;
 }
 
@@ -68,6 +81,9 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
     }
     if (url.pathname === "/v1/manifest" && req.method === "GET") return await manifest(req, env, deps);
     if (url.pathname === "/v1/catalog" && req.method === "GET") return await catalog(req, url, env, deps);
+    if (url.pathname === "/v1/rules" && req.method === "GET") return await bundle("rules", req, url, env, deps);
+    if (url.pathname === "/v1/a2ui" && req.method === "GET") return await bundle("a2ui", req, url, env, deps);
+    if (url.pathname === "/v1/rules/diff" && req.method === "GET") return await rulesDiff(req, url, env, deps);
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
       return await handleAdmin(req, url, env, deps, ip);
     }
@@ -116,32 +132,18 @@ async function attest(req: Request, env: Env, deps: Deps): Promise<Response> {
   return json(200, { token, expiresAt });
 }
 
-async function manifest(req: Request, env: Env, deps: Deps): Promise<Response> {
+/** Bearer token plus the per-key rate limit; null when the request may go on. */
+export async function authorize(req: Request, env: Env, deps: Deps): Promise<Response | null> {
   const auth = req.headers.get("authorization") ?? "";
   const claims = auth.startsWith("Bearer ") ? await readToken(env.HMAC_SECRET, auth.slice(7), deps.now()) : null;
   if (!claims) return json(401, { error: "token" });
   if (!(await deps.limiter.limit({ key: "key:" + claims.k })).success) return json(429, { error: "rate" });
-  const body = await deps.catalogJson();
-  if (!body) return json(503, { error: "no-catalog" });
-  const { version, a2uiVersion, updatedOn } = await signedCatalog(env.CATALOG_SIGNING_KEY, body);
-  return new Response(
-    JSON.stringify({ catalogVersion: version, a2uiVersion, updatedOn }),
-    {
-      status: 200,
-      headers: {
-        ...JSON_HEADERS,
-        "X-Catalog-Version": String(version),
-        "X-A2UI-Version": String(a2uiVersion),
-      },
-    },
-  );
+  return null;
 }
 
 async function catalog(req: Request, url: URL, env: Env, deps: Deps): Promise<Response> {
-  const auth = req.headers.get("authorization") ?? "";
-  const claims = auth.startsWith("Bearer ") ? await readToken(env.HMAC_SECRET, auth.slice(7), deps.now()) : null;
-  if (!claims) return json(401, { error: "token" });
-  if (!(await deps.limiter.limit({ key: "key:" + claims.k })).success) return json(429, { error: "rate" });
+  const denied = await authorize(req, env, deps);
+  if (denied) return denied;
   const body = await deps.catalogJson();
   if (!body) return json(503, { error: "no-catalog" });
   const { version, a2uiVersion, signature } = await signedCatalog(env.CATALOG_SIGNING_KEY, body);

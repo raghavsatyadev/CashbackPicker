@@ -39,6 +39,9 @@ data class CatalogMetaEntity(
   val alertTemplatesJson: String?,
   val signatureB64: String?,
   @ColumnInfo(defaultValue = "'[]'") val merchantsJson: String = "[]",
+  /** A2UI content version; [signatureB64] signs the rules (or delta), [a2uiSignatureB64] the templates. */
+  @ColumnInfo(defaultValue = "0") val a2uiVersion: Int = 0,
+  val a2uiSignatureB64: String? = null,
 ) {
   companion object {
     const val SINGLETON_ID = 1
@@ -137,6 +140,17 @@ data class A2uiTemplateEntity(
   }
 }
 
+/** A signed rules delta this device applied, keyed `from->to`. */
+@Entity(tableName = "catalog_diffs")
+data class CatalogDiffEntity(
+  @PrimaryKey val key: String,
+  val fromVersion: Int,
+  val toVersion: Int,
+  val appliedAtMs: Long,
+  val payloadJson: String,
+  val signatureB64: String,
+)
+
 private val stringListSer = ListSerializer(String.serializer())
 private val categoryListSer = ListSerializer(Category.serializer())
 private val payModeListSer = ListSerializer(PayMode.serializer())
@@ -165,6 +179,7 @@ internal fun Catalog.toDbSnapshot(syncedAtMs: Long, signatureB64: String?): Cata
       alertTemplatesJson = alertTemplates?.let { appJson.encodeToString(AlertTemplates.serializer(), it) },
       signatureB64 = signatureB64,
       merchantsJson = appJson.encodeToString(merchantListSer, merchants),
+      a2uiVersion = a2uiVersion,
     )
   val cardEntities = ArrayList<CardEntity>(cards.size)
   val ruleEntities = ArrayList<RewardRuleEntity>(cards.size * 2)
@@ -174,32 +189,34 @@ internal fun Catalog.toDbSnapshot(syncedAtMs: Long, signatureB64: String?): Cata
       ruleEntities += rule.toEntity(cardId = card.id, ruleIndex = ruleIndex)
     }
   }
+  return CatalogDbSnapshot(meta, cardEntities, ruleEntities, a2ui?.toTemplateEntities(syncedAtMs).orEmpty())
+}
+
+internal fun A2uiCatalogBundle.toTemplateEntities(syncedAtMs: Long): List<A2uiTemplateEntity> {
   val templateEntities = mutableListOf<A2uiTemplateEntity>()
-  a2ui?.let { bundle ->
-    bundle.cardFaces.forEach { (cardId, tpl) ->
-      templateEntities +=
-        A2uiTemplateEntity(
-          id = "${A2uiTemplateEntity.KIND_CARD_FACE}:$cardId",
-          kind = A2uiTemplateEntity.KIND_CARD_FACE,
-          cardId = cardId,
-          schemaVersion = tpl.schemaVersion,
-          payloadJson = appJson.encodeToString(A2uiCardFaceTemplate.serializer(), tpl),
-          updatedAtMs = syncedAtMs,
-        )
-    }
-    bundle.cardDetails.forEach { (cardId, tpl) ->
-      templateEntities +=
-        A2uiTemplateEntity(
-          id = "${A2uiTemplateEntity.KIND_CARD_DETAIL}:$cardId",
-          kind = A2uiTemplateEntity.KIND_CARD_DETAIL,
-          cardId = cardId,
-          schemaVersion = tpl.schemaVersion,
-          payloadJson = appJson.encodeToString(A2uiCardDetailTemplate.serializer(), tpl),
-          updatedAtMs = syncedAtMs,
-        )
-    }
+  cardFaces.forEach { (cardId, tpl) ->
+    templateEntities +=
+      A2uiTemplateEntity(
+        id = "${A2uiTemplateEntity.KIND_CARD_FACE}:$cardId",
+        kind = A2uiTemplateEntity.KIND_CARD_FACE,
+        cardId = cardId,
+        schemaVersion = tpl.schemaVersion,
+        payloadJson = appJson.encodeToString(A2uiCardFaceTemplate.serializer(), tpl),
+        updatedAtMs = syncedAtMs,
+      )
   }
-  return CatalogDbSnapshot(meta, cardEntities, ruleEntities, templateEntities)
+  cardDetails.forEach { (cardId, tpl) ->
+    templateEntities +=
+      A2uiTemplateEntity(
+        id = "${A2uiTemplateEntity.KIND_CARD_DETAIL}:$cardId",
+        kind = A2uiTemplateEntity.KIND_CARD_DETAIL,
+        cardId = cardId,
+        schemaVersion = tpl.schemaVersion,
+        payloadJson = appJson.encodeToString(A2uiCardDetailTemplate.serializer(), tpl),
+        updatedAtMs = syncedAtMs,
+      )
+  }
+  return templateEntities
 }
 
 internal fun assembleCatalogFromDb(
@@ -247,6 +264,7 @@ internal fun assembleCatalogFromDb(
     groups = groups,
     a2ui = bundle,
     merchants = merchants,
+    a2uiVersion = meta.a2uiVersion,
   )
 }
 

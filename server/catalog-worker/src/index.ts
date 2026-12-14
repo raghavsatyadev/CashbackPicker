@@ -1,8 +1,9 @@
-// Cloudflare Worker entry. KV STORE holds "catalog" (the signed-over JSON) and "revocations"
+// Cloudflare Worker entry. KV STORE holds "catalog" (the signed-over JSON), "rules_diff:<from>:<to>"
+// with its "rules_diff_index:<to>" list of `from` versions, and "revocations"
 // (Google's status list, refreshed daily by the cron trigger). KV SIGNERS holds "signers", the
 // runtime signer allow-list edited through /admin/signers.
 
-import { handle, type Env, type Limiter, type SignerStore } from "./app.ts";
+import { handle, type EdgeCache, type Env, type Limiter, type SignerStore } from "./app.ts";
 import { pemToDer } from "./b64.ts";
 import { fetchRevocations, parseRevocations } from "./revocation.ts";
 import { GOOGLE_ROOT_PEMS } from "./roots.ts";
@@ -12,6 +13,10 @@ import { parseCertificate } from "./x509.ts";
 interface KV {
   get(key: string): Promise<string | null>;
   put(key: string, value: string): Promise<void>;
+}
+
+interface Ctx {
+  waitUntil(p: Promise<unknown>): void;
 }
 
 interface WorkerEnv extends Env {
@@ -58,8 +63,23 @@ function signerStore(env: WorkerEnv): SignerStore {
   };
 }
 
+// Looked up only after the token and rate checks in bundles.ts. The Cache API is a no-op on
+// *.workers.dev; it takes effect on a custom domain.
+function edgeCache(ctx: Ctx): EdgeCache {
+  const cache = (caches as unknown as { default: Cache }).default;
+  return {
+    match: (url) => cache.match(new Request(url)),
+    put: (url, res) => ctx.waitUntil(cache.put(new Request(url), res)),
+  };
+}
+
+async function diffVersions(env: WorkerEnv, to: number): Promise<number[]> {
+  const text = await env.STORE.get("rules_diff_index:" + to);
+  return text ? (JSON.parse(text) as number[]) : [];
+}
+
 export default {
-  fetch(req: Request, env: WorkerEnv): Promise<Response> {
+  fetch(req: Request, env: WorkerEnv, ctx: Ctx): Promise<Response> {
     return handle(req, env, {
       now: () => Date.now(),
       limiter: env.RATE_LIMITER,
@@ -68,6 +88,9 @@ export default {
       signers: () => cachedSigners(env),
       signerStore: signerStore(env),
       catalogJson: () => env.STORE.get("catalog"),
+      rulesDiffJson: (from, to) => env.STORE.get(`rules_diff:${from}:${to}`),
+      rulesDiffVersions: (to) => diffVersions(env, to),
+      edgeCache: edgeCache(ctx),
       log: (m) => console.log(m),
     });
   },
