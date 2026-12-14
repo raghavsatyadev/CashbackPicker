@@ -215,6 +215,7 @@ data class WalletQuery(
         c.name,
         c.issuer,
         c.network,
+        c.availableNetworks.joinToString(" "),
         c.variant,
         prov,
         CardGroups.title(c, groups).takeIf { c.group != null },
@@ -222,7 +223,7 @@ data class WalletQuery(
       (c.id != LEGACY_OTHER_CARD || wallet.ownsCard(c.id)) &&
       (!mineOnly || wallet.ownsCard(c.id) || c.group in ownedGroups) &&
       (!verifiedOnly || c.source?.verified == true) &&
-      (!upiOnly || c.supportsUpi) &&
+      (!upiOnly || c.offersUpi(wallet)) &&
       (!ltfOnly || c.annualFee == null) &&
       (kinds.isEmpty() || c.kind in kinds) &&
       (formFactor == null ||
@@ -329,8 +330,15 @@ private val KNOWN_PROVIDERS: List<Pair<String, String>> =
     "Taj" to "Taj",
   )
 
+/** An owned card answers for the networks picked; a catalogue card for any it can be issued on. */
+private fun CardProduct.offersUpi(wallet: Wallet): Boolean {
+  val owned = wallet.cards.firstOrNull { it.cardId == id }
+  if (owned != null) return supportsUpiFor(owned)
+  return supportsUpi || (kind == CardKind.CREDIT && availableNetworks.any { it.equals("RuPay", ignoreCase = true) })
+}
+
 private fun CardProduct.matchesNetwork(target: String): Boolean =
-  network.split('/', ',', '+').any { part ->
+  (network.split('/', ',', '+') + availableNetworks).any { part ->
     val clean = part.trim()
     clean.equals(target, ignoreCase = true) ||
       (target.equals("Diners Club", ignoreCase = true) && clean.startsWith("Diners", ignoreCase = true))

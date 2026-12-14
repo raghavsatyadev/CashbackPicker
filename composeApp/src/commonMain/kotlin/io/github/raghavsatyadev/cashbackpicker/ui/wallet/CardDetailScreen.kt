@@ -184,6 +184,7 @@ fun CardDetailContent(
             topInset = padding.calculateTopPadding(),
             band = heroColor,
             last4 = owned?.last4,
+            network = owned?.let { card.displayNetwork(it) } ?: card.network,
           )
         }
         item(key = "sheet-header") {

@@ -14,6 +14,12 @@ export interface CatalogMeta {
 const isMcc = (v: unknown) => typeof v === "string" && /^\d{4}$/.test(v);
 const isStrings = (v: unknown) => Array.isArray(v) && v.every((s) => typeof s === "string");
 
+const isNetworkList = (v: unknown): v is string[] =>
+  Array.isArray(v) &&
+  v.length > 0 &&
+  v.every((s) => typeof s === "string" && s.trim() !== "") &&
+  new Set(v.map((s) => (s as string).toLowerCase())).size === v.length;
+
 /** `merchantIds` replaces categories in the app; categories stay as the fallback for older builds. */
 function checkRuleMerchantIds(rule: Record<string, unknown>, merchantIds: Set<string>): boolean {
   const ids = rule.merchantIds;
@@ -46,7 +52,24 @@ function checkCardRules(card: Record<string, unknown>, merchantIds: Set<string>)
       throw new Error("card " + k);
     }
   }
+  const available = card.availableNetworks;
+  if (available !== undefined && !isNetworkList(available)) throw new Error("card availableNetworks " + card.id);
+  const max = card.maxNetworks;
+  if (max !== undefined) {
+    const limit = Array.isArray(available) ? available.length : 1;
+    if (!(Number.isInteger(max) && (max as number) >= 1 && (max as number) <= limit)) {
+      throw new Error("card maxNetworks " + card.id);
+    }
+  }
+  // Networks a rule may name: the card's choices, or its fixed `network` wordmark.
+  const offered = new Set(
+    [...((available ?? []) as string[]), ...String(card.network ?? "RuPay").split(/[+\/]/)].map((n) => n.trim().toLowerCase()),
+  );
   for (const rule of (card.upiRules ?? []) as Record<string, unknown>[]) {
+    const nets = rule.networks;
+    if (nets !== undefined && !(isNetworkList(nets) && nets.every((n) => offered.has(n.toLowerCase())))) {
+      throw new Error("rule networks " + card.id);
+    }
     if (rule.blockRupees !== undefined && !(typeof rule.blockRupees === "number" && rule.blockRupees > 0)) {
       throw new Error("rule blockRupees");
     }

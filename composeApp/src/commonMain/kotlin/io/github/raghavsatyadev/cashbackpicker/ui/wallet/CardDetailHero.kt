@@ -87,6 +87,7 @@ internal fun CardDetailHeroArt(
   topInset: Dp = 0.dp,
   band: (() -> Color)? = null,
   last4: String? = null,
+  network: String = card.network,
 ) {
   val sheet = detailSheetColor()
   val wash = detailHeroColor(card)
@@ -113,7 +114,7 @@ internal fun CardDetailHeroArt(
     CardArt(
       card.name,
       card.issuer,
-      card.network,
+      network,
       card.artColor,
       artAccentColor = card.artAccentColor,
       artMotif = card.artMotif,
@@ -145,7 +146,7 @@ internal fun CardDetailSheetHeader(
   modifier: Modifier = Modifier,
   contentFade: Modifier = Modifier,
 ) {
-  val (headline, _) = cardRateParts(card, state.yearSpend)
+  val (headline, _) = cardRateParts(card, state.yearSpend, state.owned)
   val owned = state.owned
   Column(
     modifier.fillMaxWidth().padding(horizontal = 16.dp).animateContentSize(AppMotion.effects()),

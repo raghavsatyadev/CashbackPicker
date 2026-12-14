@@ -78,8 +78,11 @@ object RewardEngine {
       val card = input.catalog.card(owned.cardId)?.let { PointValues.apply(it, owned) } ?: continue
       if (!isShop && card.kind != CardKind.BANK_ACCOUNT) continue
       if (isShop && card.excludesShop(input.category, input.mcc)) continue
-      if (card.supportsUpi) {
-        val viaApps = card.upiRules.filter { r -> r.modes.any { it.isUpi } }.flatMap { it.viaApps }
+      val activeNetworks = card.effectiveNetworks(owned)
+      val supportsUpi = card.supportsUpiFor(owned)
+      val rules = card.upiRules.filter { it.appliesToNetworks(activeNetworks) }
+      if (supportsUpi) {
+        val viaApps = rules.filter { r -> r.modes.any { it.isUpi } }.flatMap { it.viaApps }
         val apps: List<String?> =
           (viaApps + input.wallet.apps.map { it.appId })
             .distinct()
@@ -103,10 +106,10 @@ object RewardEngine {
           null -> PayMode.CARD
         }
       if (cardMode != null) {
-        val hasCardRules = card.upiRules.any { it.matchesMode(cardMode, card.virtualOnly) }
-        if (hasCardRules || (!card.supportsUpi && (owned.userRatePercent ?: 0.0) > 0.0)) {
+        val hasCardRules = rules.any { it.matchesMode(cardMode, card.virtualOnly) }
+        if (hasCardRules || (!supportsUpi && (owned.userRatePercent ?: 0.0) > 0.0)) {
           val cardApps: List<String?> =
-            (listOf(null) + card.upiRules.filter { it.matchesMode(cardMode, card.virtualOnly) }.flatMap { it.viaApps }).distinct()
+            (listOf(null) + rules.filter { it.matchesMode(cardMode, card.virtualOnly) }.flatMap { it.viaApps }).distinct()
           for (appId in cardApps) {
             cardOption(input, card, owned, appId, cardMode)?.let(::add)
           }
@@ -124,9 +127,13 @@ object RewardEngine {
   ): PayOption? {
     val warnings = mutableListOf<OptionWarning>()
     val spent = input.yearSpend[card.id] ?: 0.0
-    val indexed = card.upiRules.withIndex()
+    val activeNetworks = card.effectiveNetworks(owned)
+    val supportsUpi = card.supportsUpiFor(owned)
+    // Filtered after indexing: cap keys are rule indices.
     val candidates =
-      indexed
+      card.upiRules
+        .withIndex()
+        .filter { (_, r) -> r.appliesToNetworks(activeNetworks) }
         .filter { (_, r) -> appId?.let { r.viaApps.isEmpty() || it in r.viaApps } ?: r.viaApps.isEmpty() }
         .filter { (_, r) -> r.matchesMode(mode, card.virtualOnly) }
         .filter { (_, r) -> r.appliesTo(input.mcc, input.category, input.merchantId) }
@@ -163,7 +170,7 @@ object RewardEngine {
     } else if (
       owned.userRatePercent != null &&
         owned.userRatePercent > 0 &&
-        ((mode.isCard && !card.supportsUpi) || (!mode.isCard && card.supportsUpi))
+        ((mode.isCard && !supportsUpi) || (!mode.isCard && supportsUpi))
     ) {
       rate = owned.userRatePercent
       warnings += OptionWarning.USER_RATE
@@ -198,7 +205,7 @@ object RewardEngine {
       cardArtColor = card.artColor,
       cardArtAccentColor = card.artAccentColor,
       cardArtMotif = card.artMotif,
-      cardNetwork = card.network,
+      cardNetwork = card.displayNetwork(owned),
       cardPortrait = card.portrait,
       cardKind = card.kind,
       appId = appId,

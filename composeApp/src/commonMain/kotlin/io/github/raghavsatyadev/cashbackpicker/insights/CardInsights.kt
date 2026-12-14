@@ -68,7 +68,7 @@ object CardInsights {
         cardId = card.id,
         name = card.name,
         issuer = card.issuer,
-        network = card.network,
+        network = card.displayNetwork(owned),
         artColor = card.artColor,
         artAccentColor = card.artAccentColor,
         artMotif = card.artMotif,

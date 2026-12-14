@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.rules
 
 import androidx.compose.runtime.Immutable
+import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 
@@ -47,7 +48,7 @@ object WhyNot {
         val card = input.catalog.card(owned.cardId) ?: return@mapNotNull null
         val mine = rec.options.filter { it.cardId == card.id }
         if (best != null && mine.firstOrNull()?.key == best.key) return@mapNotNull null
-        cardReason(input, PointValues.apply(card, owned), owned.userRatePercent, mine, isShop)
+        cardReason(input, PointValues.apply(card, owned), owned, mine, isShop)
       }
     val apps =
       if (!isShop) emptyList()
@@ -63,7 +64,7 @@ object WhyNot {
   private fun cardReason(
     input: EngineInput,
     card: CardProduct,
-    userRate: Double?,
+    owned: OwnedCard,
     mine: List<PayOption>,
     isShop: Boolean,
   ): WhyNotItem {
@@ -72,14 +73,17 @@ object WhyNot {
     if (!isShop && card.kind == CardKind.CREDIT) return item(LossReason.PERSON_NO_CREDIT)
     if (isShop && card.excludesShop(input.category, input.mcc)) return item(LossReason.EXCLUDED_CATEGORY)
     val top = mine.firstOrNull()
+    val userRate = owned.userRatePercent
+    val activeNetworks = card.effectiveNetworks(owned)
+    val rules = card.upiRules.filter { it.appliesToNetworks(activeNetworks) }
     if (top == null) {
-      val min = input.amount?.let { amt -> card.upiRules.mapNotNull { it.minAmount }.filter { amt < it }.minOrNull() }
+      val min = input.amount?.let { amt -> rules.mapNotNull { it.minAmount }.filter { amt < it }.minOrNull() }
       return when {
         min != null -> item(LossReason.BELOW_MINIMUM, min)
-        card.upiRules.isEmpty() && (userRate == null || userRate <= 0.0) -> item(LossReason.NO_UPI_RATE)
-        card.upiRules.isNotEmpty() &&
-          card.supportsUpi &&
-          card.upiRules.filter { r -> r.modes.any { it.isUpi } }.flatMap { it.viaApps }.let { ids ->
+        rules.isEmpty() && (userRate == null || userRate <= 0.0) -> item(LossReason.NO_UPI_RATE)
+        rules.isNotEmpty() &&
+          card.supportsUpiFor(owned) &&
+          rules.filter { r -> r.modes.any { it.isUpi } }.flatMap { it.viaApps }.let { ids ->
             ids.isNotEmpty() && ids.all { input.catalog.app(it)?.acceptsRupayCredit == false }
           } -> item(LossReason.APP_NO_CREDIT)
         else -> item(LossReason.NO_UPI_RATE)
@@ -88,7 +92,7 @@ object WhyNot {
     return when {
       OptionWarning.CAP_REACHED in top.warnings -> item(LossReason.CAP_USED)
       OptionWarning.BELOW_MINIMUM in top.warnings ->
-        item(LossReason.BELOW_MINIMUM, card.upiRules.mapNotNull { it.minAmount }.minOrNull())
+        item(LossReason.BELOW_MINIMUM, rules.mapNotNull { it.minAmount }.minOrNull())
       else -> item(LossReason.LOWER_REWARD).copy(ratePercent = top.ratePercent, rewardRupees = top.rewardRupees)
     }
   }

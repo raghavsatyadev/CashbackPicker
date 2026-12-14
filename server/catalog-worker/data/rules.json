@@ -1,5 +1,5 @@
 {
-  "version": 22,
+  "version": 23,
   "updatedOn": "2026-12-14",
   "cards": [
     {
@@ -981,7 +981,12 @@
       "artMotif": "SPLIT",
       "network": "RuPay + Mastercard",
       "capPeriod": "STATEMENT_CYCLE",
-      "annualFee": null
+      "annualFee": null,
+      "availableNetworks": [
+        "RuPay",
+        "Mastercard"
+      ],
+      "maxNetworks": 2
     },
     {
       "id": "icici_coral_rupay",
@@ -1671,7 +1676,13 @@
         "verified": true
       },
       "artAccentColor": "#2A6BB0",
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "Diners Club"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "swiggy_hdfc",
@@ -1946,7 +1957,13 @@
         "verified": true
       },
       "artAccentColor": "#B48A34",
-      "artMotif": "SPLIT"
+      "artMotif": "SPLIT",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "Diners Club"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hdfc_infinia_metal",
@@ -1995,7 +2012,12 @@
         "verified": false
       },
       "artAccentColor": "#3E6AA8",
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hdfc_dcb_metal",
@@ -2210,7 +2232,13 @@
         "verified": false
       },
       "artAccentColor": "#1C5DA8",
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hdfc_freedom",
@@ -2288,7 +2316,13 @@
         "verified": false
       },
       "artAccentColor": "#D62B38",
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "RuPay",
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "indianoil_hdfc",
@@ -2391,7 +2425,12 @@
       },
       "provider": "IndianOil",
       "artAccentColor": "#E9B350",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hdfc_pixel_go_rupay",
@@ -2450,7 +2489,12 @@
         "verified": false
       },
       "artAccentColor": "#6CCBF0",
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "RuPay",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hdfc_pixel_play",
@@ -2542,7 +2586,12 @@
         "verified": false
       },
       "artAccentColor": "#F25CA8",
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "marriott_bonvoy_hdfc",
@@ -2786,7 +2835,12 @@
       },
       "artAccentColor": "#E8B923",
       "portrait": true,
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "sbi_simplyclick",
@@ -2880,7 +2934,12 @@
       },
       "artAccentColor": "#C89AA0",
       "artMotif": "CLASSIC",
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "sbi_prime",
@@ -2975,7 +3034,14 @@
         "verified": true
       },
       "artAccentColor": "#7A3D9B",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "Amex",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "sbi_elite",
@@ -3067,7 +3133,13 @@
         "verified": true
       },
       "artAccentColor": "#7A5A3A",
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "Amex"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "bpcl_sbi",
@@ -3257,7 +3329,12 @@
       },
       "provider": "BPCL",
       "artAccentColor": "#B8862B",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "irctc_sbi_rupay",
@@ -3412,7 +3489,12 @@
       },
       "provider": "IRCTC",
       "artAccentColor": "#6A4BA8",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "RuPay",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "paytm_sbi",
@@ -3480,7 +3562,12 @@
       },
       "provider": "Paytm",
       "artAccentColor": "#2A5599",
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "paytm_sbi_select",
@@ -3567,7 +3654,12 @@
       },
       "provider": "Paytm",
       "artAccentColor": "#2A2E38",
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "sbi_miles",
@@ -3640,7 +3732,12 @@
       },
       "portrait": true,
       "artAccentColor": "#7D6580",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "sbi_miles_prime",
@@ -3713,7 +3810,12 @@
       },
       "portrait": true,
       "artAccentColor": "#8FD3D8",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "sbi_miles_elite",
@@ -3792,7 +3894,12 @@
       },
       "portrait": true,
       "artAccentColor": "#9A6B2E",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "reliance_sbi",
@@ -3865,7 +3972,12 @@
       "provider": "Reliance",
       "artAccentColor": "#8F1A22",
       "portrait": true,
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "RuPay",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "reliance_sbi_prime",
@@ -3958,7 +4070,12 @@
       "provider": "Reliance",
       "artAccentColor": "#9C7A34",
       "portrait": true,
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "RuPay",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "titan_sbi",
@@ -4140,7 +4257,12 @@
       },
       "provider": "Flipkart",
       "artAccentColor": "#3D62D6",
-      "artMotif": "SPLIT"
+      "artMotif": "SPLIT",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "sbi_pulse",
@@ -4255,7 +4377,12 @@
         "verified": false
       },
       "artAccentColor": "#8C6A22",
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "amazon_pay_icici",
@@ -4419,7 +4546,12 @@
         "verified": false
       },
       "artAccentColor": "#E0553A",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "icici_rubyx",
@@ -4493,13 +4625,19 @@
         "verified": false
       },
       "artAccentColor": "#2A0B12",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "Amex"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "icici_sapphiro",
       "name": "ICICI Sapphiro",
       "issuer": "ICICI Bank",
-      "network": "Visa / Mastercard / Amex",
+      "network": "Mastercard",
       "artColor": "#152C89",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 3500,
@@ -4554,11 +4692,49 @@
             "CARD_ONLINE"
           ],
           "blockRupees": 100,
-          "note": "2 RP per ₹100 (0.5%; 3 RP/₹100 = 0.75% on dual Amex variant) on domestic retail; 4 RP/₹100 (1%) international.",
+          "note": "2 RP per ₹100 (0.5%) on domestic retail; 4 RP/₹100 (1%) international.",
           "source": {
             "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/sapphiro-credit-card",
             "checkedOn": "2026-12-14",
             "verified": true
+          },
+          "networks": [
+            "Mastercard",
+            "RuPay"
+          ]
+        },
+        {
+          "ratePercent": 0.75,
+          "modes": [
+            "CARD_POS",
+            "CARD_ONLINE"
+          ],
+          "networks": [
+            "Amex"
+          ],
+          "blockRupees": 100,
+          "note": "3 RP per ₹100 (0.75%) on domestic retail on the Amex card.",
+          "source": {
+            "url": "https://www.icici.bank.in/personal-banking/cards/credit-card/sapphiro-credit-card",
+            "checkedOn": "2026-12-14",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 0.5,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "networks": [
+            "RuPay"
+          ],
+          "blockRupees": 100,
+          "note": "UPI on the RuPay card earns the same 2 RP per ₹100 (0.5%) as card retail.",
+          "source": {
+            "url": "https://www.icicibank.com/personal-banking/cards/credit-card/rupay-credit-cards-on-upi",
+            "checkedOn": "2026-12-14",
+            "verified": false
           }
         }
       ],
@@ -4568,7 +4744,13 @@
         "verified": true
       },
       "artAccentColor": "#3A5FBF",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Mastercard",
+        "Amex",
+        "RuPay"
+      ],
+      "maxNetworks": 2
     },
     {
       "id": "icici_emeralde_private_metal",
@@ -4717,13 +4899,19 @@
       "provider": "HPCL",
       "artAccentColor": "#7A3F8A",
       "portrait": true,
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "makemytrip_icici",
       "name": "MakeMyTrip ICICI Bank",
       "issuer": "ICICI Bank",
-      "network": "Mastercard / RuPay",
+      "network": "Mastercard + RuPay",
       "artColor": "#14151A",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 999,
@@ -4790,7 +4978,12 @@
       "provider": "MakeMyTrip",
       "artAccentColor": "#E89B2D",
       "artMotif": "PRISM",
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 2
     },
     {
       "id": "adani_one_icici_platinum",
@@ -5120,7 +5313,12 @@
       },
       "provider": "Flipkart",
       "artAccentColor": "#B02A74",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "airtel_axis",
@@ -5230,7 +5428,13 @@
       },
       "provider": "Airtel",
       "artAccentColor": "#8A1E3E",
-      "artMotif": "SPLIT"
+      "artMotif": "SPLIT",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "axis_ace",
@@ -5470,7 +5674,12 @@
         "verified": false
       },
       "artAccentColor": "#B0175C",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "axis_atlas",
@@ -5665,7 +5874,12 @@
       },
       "artAccentColor": "#B81D5B",
       "portrait": true,
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "axis_reserve",
@@ -5935,7 +6149,13 @@
         "verified": false
       },
       "artAccentColor": "#D61A5E",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "axis_neo",
@@ -5982,7 +6202,13 @@
         "verified": true
       },
       "artAccentColor": "#B81557",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "RuPay",
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "axis_rewards",
@@ -6063,7 +6289,12 @@
         "verified": false
       },
       "artAccentColor": "#A81856",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "samsung_axis_signature",
@@ -6531,7 +6762,12 @@
       },
       "artAccentColor": "#1E4FA8",
       "artMotif": "SPLIT",
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "idfc_first_classic",
@@ -6592,7 +6828,12 @@
         "verified": false
       },
       "artAccentColor": "#4098E8",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "idfc_first_select",
@@ -6653,7 +6894,12 @@
         "verified": false
       },
       "artAccentColor": "#D8604A",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "idfc_first_wealth",
@@ -6714,7 +6960,12 @@
         "verified": false
       },
       "artAccentColor": "#3B82D6",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "idfc_first_wow",
@@ -6772,7 +7023,12 @@
         "verified": false
       },
       "artAccentColor": "#C8CCD2",
-      "artMotif": "SPLIT"
+      "artMotif": "SPLIT",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "idfc_first_ashva",
@@ -7005,7 +7261,7 @@
       "id": "indigo_idfc_first_rupay",
       "name": "IndiGo IDFC FIRST Dual",
       "issuer": "IDFC FIRST Bank",
-      "network": "Mastercard / RuPay",
+      "network": "Mastercard + RuPay",
       "artColor": "#0E0E12",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 4999,
@@ -7072,7 +7328,12 @@
       "provider": "IndiGo",
       "artAccentColor": "#D8312A",
       "artMotif": "PRISM",
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 2
     },
     {
       "id": "kotak_zen_signature",
@@ -7232,7 +7493,13 @@
         "verified": true
       },
       "artAccentColor": "#5C6360",
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "indianoil_kotak_rupay",
@@ -7472,7 +7739,12 @@
       "portrait": true,
       "provider": "IndiGo",
       "artAccentColor": "#E8ECF2",
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "kotak_white",
@@ -7517,7 +7789,12 @@
         "verified": false
       },
       "artAccentColor": "#A8ADB5",
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "kotak_white_reserve",
@@ -7659,7 +7936,12 @@
       },
       "provider": "EazyDiner",
       "artAccentColor": "#F2A050",
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "eazydiner_indusind_signature",
@@ -8006,7 +8288,12 @@
         "verified": false
       },
       "artAccentColor": "#D4AF37",
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "Mastercard",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "indusind_avios_visa_infinite",
@@ -8181,7 +8468,12 @@
       "provider": "ixigo",
       "artAccentColor": "#8E939C",
       "artMotif": "CLASSIC",
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "au_lit",
@@ -8225,7 +8517,12 @@
       },
       "portrait": true,
       "artAccentColor": "#E84E24",
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "au_spont_rupay",
@@ -8339,7 +8636,12 @@
       },
       "artAccentColor": "#5A8BE8",
       "portrait": true,
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "au_altura_plus",
@@ -8389,7 +8691,12 @@
       },
       "artAccentColor": "#2E75D8",
       "artMotif": "PRISM",
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "au_vetta",
@@ -8483,7 +8790,12 @@
       },
       "artAccentColor": "#D62432",
       "artMotif": "PRISM",
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "au_zenith_plus",
@@ -8559,7 +8871,12 @@
       },
       "portrait": true,
       "artAccentColor": "#C6A24C",
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "yes_marquee",
@@ -8627,7 +8944,12 @@
       },
       "portrait": true,
       "artAccentColor": "#C8102E",
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Mastercard",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "yes_reserv",
@@ -8697,7 +9019,12 @@
       },
       "artAccentColor": "#2553B8",
       "artMotif": "PRISM",
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Mastercard",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "yes_pop_club_rupay",
@@ -8858,7 +9185,12 @@
       },
       "artAccentColor": "#B7E0D8",
       "artMotif": "CLASSIC",
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "yes_finbooster",
@@ -8953,7 +9285,13 @@
       },
       "artAccentColor": "#2C98D8",
       "artMotif": "PRISM",
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "yes_uni_goldx",
@@ -8998,7 +9336,12 @@
       },
       "provider": "Uni",
       "artAccentColor": "#E5B73B",
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "yes_klick_rupay",
@@ -9165,7 +9508,12 @@
         "verified": false
       },
       "artAccentColor": "#C8A252",
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "sc_easemytrip",
@@ -9378,7 +9726,13 @@
         "verified": false
       },
       "artAccentColor": "#B8963A",
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Mastercard",
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "rbl_play",
@@ -9413,7 +9767,12 @@
       },
       "artAccentColor": "#E53955",
       "artMotif": "CLASSIC",
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "rbl_world_safari",
@@ -9582,7 +9941,12 @@
       "provider": "IndianOil",
       "artAccentColor": "#2048A8",
       "artMotif": "PRISM",
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "RuPay",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "indianoil_rbl_xtra",
@@ -9670,7 +10034,12 @@
       "provider": "IndianOil",
       "artAccentColor": "#233C9E",
       "artMotif": "PRISM",
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "RuPay",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "rbl_irctc_rupay",
@@ -9796,7 +10165,12 @@
         "verified": true
       },
       "artAccentColor": "#C83828",
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "bob_select",
@@ -9865,7 +10239,13 @@
         "verified": true
       },
       "artAccentColor": "#D49B38",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "bob_easy",
@@ -9934,7 +10314,13 @@
         "verified": true
       },
       "artAccentColor": "#5AA8E6",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "snapdeal_bobcard_rupay",
@@ -10089,7 +10475,12 @@
       },
       "provider": "HPCL",
       "artAccentColor": "#B8D632",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "RuPay",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "irctc_bobcard_rupay",
@@ -10280,7 +10671,13 @@
         "verified": false
       },
       "artAccentColor": "#9EA5B0",
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "federal_imperio",
@@ -10342,7 +10739,13 @@
         "verified": false
       },
       "artAccentColor": "#8A8C90",
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "federal_celesta",
@@ -10404,7 +10807,13 @@
       },
       "artAccentColor": "#7E8086",
       "portrait": true,
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "slice_sfb_rupay",
@@ -10760,7 +11169,12 @@
         "checkedOn": "2026-12-14",
         "verified": true
       },
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hdfc_preferred_platinum_debit",
@@ -10831,7 +11245,13 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hdfc_imperia_platinum_debit",
@@ -10902,7 +11322,12 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hdfc_millennia_debit",
@@ -10958,7 +11383,12 @@
         "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/millennia-debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hdfc_moneyback_debit",
@@ -11000,7 +11430,12 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hdfc_rewards_debit",
@@ -11047,7 +11482,12 @@
         "url": "https://www.hdfcbank.com/personal/pay/cards/debit-cards/rewards-debit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hdfc_times_points_debit",
@@ -11180,7 +11620,12 @@
         "checkedOn": "2026-12-14",
         "verified": true
       },
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Mastercard",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "icici_coral_debit",
@@ -11224,7 +11669,13 @@
         "url": "https://www.icicibank.com/personal-banking/cards/debit-card/coral-debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "icici_rubyx_debit",
@@ -11268,7 +11719,12 @@
         "url": "https://www.icicibank.com/personal-banking/cards/debit-card/rubyx-debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "icici_sapphiro_debit",
@@ -11312,7 +11768,12 @@
         "url": "https://www.icicibank.com/personal-banking/cards/debit-card/sapphiro-debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "icici_smart_shopper_debit",
@@ -11354,7 +11815,13 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "kotak_811_super_debit",
@@ -11419,7 +11886,12 @@
         "url": "https://www.kotak811.com/open-zero-balance-savings-account",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "kotak_privy_league_debit",
@@ -11521,7 +11993,12 @@
         "url": "https://www.axisbank.com/retail/cards/debit-cards/liberty-debit-card",
         "checkedOn": "2026-12-12",
         "verified": false
-      }
+      },
+      "availableNetworks": [
+        "Mastercard",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "axis_prestige_debit",
@@ -11565,7 +12042,12 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Mastercard",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "axis_priority_debit",
@@ -11609,7 +12091,12 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "axis_burgundy_debit",
@@ -11653,7 +12140,12 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "Mastercard",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "axis_value_plus_debit",
@@ -11695,7 +12187,13 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "RuPay",
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "sbi_classic_global_debit",
@@ -11739,7 +12237,13 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "sbi_gold_debit",
@@ -11783,7 +12287,12 @@
         "checkedOn": "2026-12-12",
         "verified": true
       },
-      "artMotif": "CLASSIC"
+      "artMotif": "CLASSIC",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "sbi_platinum_debit",
@@ -11827,7 +12336,13 @@
         "url": "https://sbi.co.in/web/personal-banking/cards/debit-card/sbi-platinum-international-debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "sbi_rupay_select_debit",
@@ -11927,7 +12442,12 @@
         "url": "https://sbi.co.in/web/personal-banking/cards/debit-card/sbi-ioc-global-debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "sbi_virtual_rupay_debit",
@@ -11969,7 +12489,13 @@
         "url": "https://sbi.co.in/web/personal-banking/cards/debit-card/sbi-virtual-debit-card",
         "checkedOn": "2026-12-12",
         "verified": true
-      }
+      },
+      "availableNetworks": [
+        "RuPay",
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "idfc_first_classic_debit",
@@ -12115,7 +12641,12 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Mastercard",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "indusind_pioneer_world_debit",
@@ -12522,7 +13053,12 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "federal_celesta_debit",
@@ -12565,7 +13101,13 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Visa",
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "rbl_enterprise_signature_debit",
@@ -12609,7 +13151,12 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Visa",
+        "Mastercard"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "yes_prosperity_reserv_debit",
@@ -12654,7 +13201,12 @@
         "checkedOn": "2026-12-12",
         "verified": false
       },
-      "portrait": true
+      "portrait": true,
+      "availableNetworks": [
+        "Mastercard",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hsbc_premier_debit",

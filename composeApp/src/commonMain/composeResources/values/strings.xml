@@ -281,4 +281,6 @@
     <item>November</item>
     <item>December</item>
   </string-array>
+  <string name="wallet_network">Network</string>
+  <string name="wallet_networks_pick">Networks (pick up to %1$s)</string>
 </resources>

@@ -69,6 +69,9 @@ internal fun OwnedCardSettings(
       if (variants.size > 1) {
         VariantPicker(variantKind, variants, owned.cardId) { onEvent(WalletEvent.SelectVariant(owned.cardId, it)) }
       }
+      if (card.availableNetworks.size > 1) {
+        NetworkPicker(card, owned) { onEvent(WalletEvent.SelectNetworks(owned.cardId, it)) }
+      }
       if (card.annualFee != null) {
         Row(
           verticalAlignment = Alignment.CenterVertically,

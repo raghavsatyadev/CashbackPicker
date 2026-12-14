@@ -69,6 +69,8 @@ sealed interface WalletEvent {
 
   data class CreditLimit(val cardId: String, val limit: Double?) : WalletEvent
 
+  data class SelectNetworks(val cardId: String, val networks: List<String>) : WalletEvent
+
   data class DueDay(val cardId: String, val day: Int?) : WalletEvent
 
   data class PointValue(val cardId: String, val value: Double?) : WalletEvent
@@ -160,6 +162,7 @@ internal fun WalletStore.apply(event: WalletEvent, nowMs: Long = Clock.System.no
     is WalletEvent.SpentElsewhere -> setSpentElsewhere(event.cardId, event.amount, nowMs)
     is WalletEvent.StatementDay -> setStatementDay(event.cardId, event.day)
     is WalletEvent.CreditLimit -> setCreditLimit(event.cardId, event.limit)
+    is WalletEvent.SelectNetworks -> setNetworks(event.cardId, event.networks)
     is WalletEvent.DueDay -> setDueDay(event.cardId, event.day)
     is WalletEvent.PointValue -> setPointValue(event.cardId, event.value)
     is WalletEvent.LifetimeFree -> setLifetimeFree(event.cardId, event.free)
