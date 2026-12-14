@@ -58,7 +58,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
 import org.jetbrains.compose.resources.stringResource
 

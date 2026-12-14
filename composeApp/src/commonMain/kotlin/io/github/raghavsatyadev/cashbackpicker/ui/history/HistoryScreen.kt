@@ -54,7 +54,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.track.rememberStatementPicker
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
-import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech

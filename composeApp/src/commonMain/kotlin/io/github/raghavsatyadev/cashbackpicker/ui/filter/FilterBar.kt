@@ -40,11 +40,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_check_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_close_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_search
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_sort
-import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.filterChipEdge
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.assistChipEdge
+import io.github.raghavsatyadev.appkit.theme.ui.filterChipEdge
+import io.github.raghavsatyadev.appkit.theme.ui.assistChipEdge
 
 /** A pill-shaped search box with a clear button once there's text. */
 @Composable

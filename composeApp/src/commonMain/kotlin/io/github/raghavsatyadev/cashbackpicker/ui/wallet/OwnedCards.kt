@@ -32,7 +32,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
-import io.github.raghavsatyadev.cashbackpicker.ui.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.cardPress
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey

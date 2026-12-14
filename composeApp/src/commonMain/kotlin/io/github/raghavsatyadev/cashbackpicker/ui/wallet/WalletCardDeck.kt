@@ -45,7 +45,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.renderAboveSharedCards
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import kotlin.math.roundToInt
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList

@@ -28,7 +28,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.history_delete
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_action
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_delete
 import io.github.raghavsatyadev.cashbackpicker.ui.components.PaymentRow
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource

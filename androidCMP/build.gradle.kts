@@ -197,10 +197,15 @@ dependencies {
   implementation(libs.androidx.splashscreen)
   implementation(libs.compose.ui.preview)
   implementation(libs.compose.foundation.mp)
+  // Pin androidx foundation to the androidx.compose.ui version (a mismatch crashed release builds).
+  implementation(libs.compose.foundation)
   implementation(libs.compose.material3.mp)
   implementation(libs.koin.android)
   implementation(libs.androidx.profileinstaller)
   "baselineProfile"(projects.baselineprofile)
+  // Self-updater APK installer: sideloaded builds only. ProdRelease stays Play-clean.
+  "DevImplementation"(appkit.appkit.updater.android.installer)
+  "GitImplementation"(appkit.appkit.updater.android.installer)
   debugImplementation(libs.compose.ui.tooling)
 
   screenshotTestImplementation(projects.composeApp)

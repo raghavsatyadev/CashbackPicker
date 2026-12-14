@@ -34,7 +34,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
-import io.github.raghavsatyadev.cashbackpicker.data.ThemeMode
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -44,12 +45,13 @@ import io.github.raghavsatyadev.cashbackpicker.resources.home_qr_not_found
 import io.github.raghavsatyadev.cashbackpicker.resources.home_recent
 import io.github.raghavsatyadev.cashbackpicker.resources.home_see_all
 import io.github.raghavsatyadev.cashbackpicker.resources.home_tagline
+import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_dark
+import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_light
 import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction
 import io.github.raghavsatyadev.cashbackpicker.surfaces.PasteCheck
 import io.github.raghavsatyadev.cashbackpicker.ui.components.PaymentRow
 import io.github.raghavsatyadev.cashbackpicker.ui.lookup.LookupBar
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ScanHero
-import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemeToggleButton
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
@@ -198,8 +200,8 @@ fun HomeContent(
   onReview: () -> Unit = {},
   onManual: () -> Unit = {},
   onDiff: () -> Unit = {},
-  themeMode: ThemeMode = ThemeMode.SYSTEM,
-  onThemeMode: (ThemeMode) -> Unit = {},
+  themeMode: AppThemeMode = AppThemeMode.DARK,
+  onThemeMode: (AppThemeMode) -> Unit = {},
   /** Opens merchant search; the bar is hidden when null. */
   onLookup: (() -> Unit)? = null,
 ) {
@@ -207,7 +209,14 @@ fun HomeContent(
     topBar = {
       TopAppBar(
         title = { Text(stringResource(Res.string.app_name), fontWeight = FontWeight.SemiBold) },
-        actions = { ThemeToggleButton(themeMode, onThemeMode) },
+        actions = {
+          ExpressiveThemeToggleButton(
+            mode = themeMode,
+            onModeChange = onThemeMode,
+            toLightLabel = stringResource(Res.string.theme_switch_to_light),
+            toDarkLabel = stringResource(Res.string.theme_switch_to_dark),
+          )
+        },
       )
     },
     snackbarHost = { SnackbarHost(snackbar) },

@@ -34,7 +34,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.reminder_run_now
 import io.github.raghavsatyadev.cashbackpicker.resources.reminder_run_now_body
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_reminders
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_reminders_body
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject

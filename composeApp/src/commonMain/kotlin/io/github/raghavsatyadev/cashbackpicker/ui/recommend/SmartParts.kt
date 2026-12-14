@@ -38,10 +38,10 @@ import io.github.raghavsatyadev.cashbackpicker.smart.AmountPresets
 import io.github.raghavsatyadev.cashbackpicker.smart.LastTime
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.filterChipEdge
+import io.github.raghavsatyadev.appkit.theme.ui.filterChipEdge
 
 /** "Last time: Axis via super.money, ₹12 back", sitting on top of the hero option. */
 @Composable

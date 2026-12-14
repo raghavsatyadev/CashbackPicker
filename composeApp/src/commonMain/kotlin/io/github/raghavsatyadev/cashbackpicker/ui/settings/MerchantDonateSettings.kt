@@ -23,7 +23,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.donate_row_body
 import io.github.raghavsatyadev.cashbackpicker.resources.donate_title
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.MerchantDonationLink
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject

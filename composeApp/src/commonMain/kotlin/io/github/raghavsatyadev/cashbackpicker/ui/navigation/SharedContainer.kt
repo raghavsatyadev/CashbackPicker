@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 
+import io.github.raghavsatyadev.appkit.nav3.rememberSeekableSharedContentState
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState

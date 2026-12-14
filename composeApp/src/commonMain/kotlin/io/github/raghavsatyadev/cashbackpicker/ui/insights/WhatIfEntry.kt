@@ -17,7 +17,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.whatif_entry_title
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CONTAINER_KEY
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CORNER
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import org.jetbrains.compose.resources.stringResource
 
 /** Insights card that opens the What-if replay. */

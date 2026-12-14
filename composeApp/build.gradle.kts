@@ -30,9 +30,13 @@ kotlin {
 
   sourceSets {
     commonMain.dependencies {
-      // Opt-in, local-only crash and bug reports. api: the Android shell initializes it.
-      api(libs.diagnostics.core)
-      api(libs.diagnostics.ui)
+      // AppKit. api: the Android shell initializes diagnostics, binds the updater and registers
+      // the agent settings drop.
+      api(appkit.bundles.appkit.diagnostics)
+      api(appkit.bundles.appkit.updater.play.clean)
+      api(appkit.appkit.settings.transfer)
+      implementation(appkit.bundles.appkit.theme)
+      implementation(appkit.bundles.appkit.ui)
       implementation(libs.bundles.compose.mp)
       implementation(libs.bundles.lifecycle.mp)
       implementation(libs.bundles.koin.mp)

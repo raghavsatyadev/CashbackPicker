@@ -3,7 +3,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.settings
 import androidx.lifecycle.ViewModel
 import io.github.raghavsatyadev.cashbackpicker.data.AppSettings
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
-import io.github.raghavsatyadev.cashbackpicker.data.ThemeMode
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import kotlinx.coroutines.flow.StateFlow
 
 sealed interface SettingsEvent {
@@ -11,7 +11,7 @@ sealed interface SettingsEvent {
 
   data class Haptics(val on: Boolean) : SettingsEvent
 
-  data class Theme(val mode: ThemeMode) : SettingsEvent
+  data class Theme(val mode: AppThemeMode) : SettingsEvent
 }
 
 class SettingsViewModel(private val store: SettingsStore) : ViewModel() {

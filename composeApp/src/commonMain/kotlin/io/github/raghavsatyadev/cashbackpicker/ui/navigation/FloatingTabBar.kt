@@ -47,8 +47,8 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.mutedOn
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.UiContrast
+import io.github.raghavsatyadev.appkit.theme.ui.mutedOn
+import io.github.raghavsatyadev.appkit.theme.ui.UiContrast
 
 /**
  * M3 Expressive floating tab bar for phone widths (< 600.dp), paired with [AdaptiveRail].

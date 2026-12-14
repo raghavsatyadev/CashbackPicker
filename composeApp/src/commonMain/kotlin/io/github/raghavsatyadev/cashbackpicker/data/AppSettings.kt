@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.data
 
 import com.russhwolf.settings.Settings
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
 
@@ -33,8 +34,9 @@ data class TrackingPrefs(
 data class AppSettings(
   val onboardingDone: Boolean = false,
   val useWallpaperColours: Boolean = false,
-  /** Light, dark or follow the phone. */
-  val themeMode: ThemeMode = ThemeMode.SYSTEM,
+  /** Light or dark; a legacy "SYSTEM" reads back as dark. */
+  @Serializable(with = AppThemeModeSerializer::class)
+  val themeMode: AppThemeMode = AppThemeMode.DARK,
   val hapticsOn: Boolean = true,
   /** The camera explainer was shown before the first scan. */
   val scanExplained: Boolean = false,

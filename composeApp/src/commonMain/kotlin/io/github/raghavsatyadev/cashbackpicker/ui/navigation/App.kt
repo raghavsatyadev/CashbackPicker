@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -72,17 +71,19 @@ import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.SurfaceSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.TrackingSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.UpdateSettings
+import io.github.raghavsatyadev.cashbackpicker.ui.settings.rememberUpdateStrings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.diagnosticsSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.CashbackTheme
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.ThemeRevealHost
-import io.github.raghavsatyadev.cashbackpicker.ui.update.UpdateHost
+import io.github.raghavsatyadev.appkit.theme.ThemeRevealHost
+import io.github.raghavsatyadev.appkit.updater.ui.UpdateDialog
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalAppUpdates
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CardDetailScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.ManageWalletScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.WalletScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.whatif.WhatIfScreen
-import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsHost
+import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsHost
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -116,20 +117,20 @@ fun App(
     }
   }
   val settings by settingsStore.settings.collectAsState()
-  val dark = settings.themeMode.isDark(isSystemInDarkTheme())
+  val dark = settings.themeMode.isDark
   LaunchedEffect(dark) { onDarkChange(dark) }
   CompositionLocalProvider(
     LocalPlatformBridge provides bridge,
     LocalA2uiBundle provides a2uiBundle,
   ) {
-    ThemeRevealHost(themeKey = dark) {
+    ThemeRevealHost(themeKey = settings.themeMode) {
       CashbackTheme(
         dark = dark,
         animationsEnabled = animations,
         wallpaperColours = settings.useWallpaperColours,
         hapticsOn = settings.hapticsOn,
       ) {
-        UpdateHost()
+        UpdateDialog(LocalAppUpdates.current, strings = rememberUpdateStrings())
         DiagnosticsHost()
         val walletStore = koinInject<WalletStore>()
         val firstRun = remember {
