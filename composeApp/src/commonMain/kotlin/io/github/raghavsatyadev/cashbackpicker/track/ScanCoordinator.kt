@@ -22,6 +22,9 @@ interface ScanPlatformDriver {
   fun pauseScan(source: ScanSource)
 
   fun isActive(source: ScanSource): Boolean
+
+  /** Queues a scan for the next good moment (Android: idle, Wi-Fi, battery not low). */
+  fun scheduleAutoScan() {}
 }
 
 expect fun Scope.createScanPlatformDriver(): ScanPlatformDriver
@@ -59,5 +62,10 @@ class ScanCoordinator(
 
   fun pause(source: ScanSource) {
     driver.pauseScan(source)
+    scheduleAutoScan()
+  }
+
+  fun scheduleAutoScan() {
+    driver.scheduleAutoScan()
   }
 }

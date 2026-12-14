@@ -9,6 +9,7 @@ import io.github.raghavsatyadev.cashbackpicker.di.appModule
 import io.github.raghavsatyadev.cashbackpicker.platform.NoUpdateAccess
 import io.github.raghavsatyadev.cashbackpicker.platform.UpdateAccess
 import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderWorker
+import io.github.raghavsatyadev.cashbackpicker.track.AlertScanWorker
 import io.github.raghavsatyadev.cashbackpicker.update.AndroidUpdater
 import io.github.raghavsatyadev.cashbackpicker.widget.WidgetRefresher
 import io.github.raghavsatyadev.diagnostics.AndroidDiagnosticsPlatform
@@ -53,6 +54,7 @@ class CashbackApp : Application() {
     )
     CatalogSyncWorker.schedule(this)
     ReminderWorker.schedule(this)
+    AlertScanWorker.schedule(this)
     WidgetRefresher.start(this)
   }
 }

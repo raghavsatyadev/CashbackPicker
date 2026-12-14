@@ -97,6 +97,7 @@ fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
 
   fun startSms(fullScan: Boolean) {
     store.setTracking { it.copy(sms = true) }
+    scanCoordinator.scheduleAutoScan()
     if (fullScan || tracking.smsBackfilledAt == null) {
       scanCoordinator.startOrResume(ScanSource.SMS, fullScan = fullScan)
     }
@@ -153,7 +154,10 @@ fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
             scope.launch {
               val ok = gmailSync.connect()
               gmailSignInFailed = !ok
-              if (ok) scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = false)
+              if (ok) {
+                scanCoordinator.scheduleAutoScan()
+                scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = false)
+              }
             }
           }
         },
@@ -165,7 +169,10 @@ fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
             scope.launch {
               val ok = gmailSync.connect()
               gmailSignInFailed = !ok
-              if (ok) scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = true)
+              if (ok) {
+                scanCoordinator.scheduleAutoScan()
+                scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = true)
+              }
             }
           }
         },
