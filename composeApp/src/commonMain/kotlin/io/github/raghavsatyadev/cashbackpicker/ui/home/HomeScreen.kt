@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -22,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
@@ -36,6 +39,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.app_name
 import io.github.raghavsatyadev.cashbackpicker.resources.home_hero_prompt
 import io.github.raghavsatyadev.cashbackpicker.resources.home_paste_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.home_qr_not_found
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_settings_outline
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_open
 import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_dark
 import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_light
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
@@ -48,6 +53,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -65,6 +71,7 @@ fun HomeScreen(
   onInsights: () -> Unit,
   onLookup: () -> Unit,
   onCard: (String) -> Unit = {},
+  onSettings: () -> Unit = {},
   entry: EntryAction? = null,
   onEntryHandled: () -> Unit = {},
 ) {
@@ -136,6 +143,7 @@ fun HomeScreen(
     onLookup = onLookup,
     onCategory = { viewModel.onEvent(HomeEvent.SelectCategory(it)) },
     onCard = onCard,
+    onSettings = onSettings,
   )
   val diff = state.catalogDiff
   if (seeingDiff && diff != null) {
@@ -206,6 +214,7 @@ fun HomeContent(
   onLookup: (() -> Unit)? = null,
   onCategory: (Category) -> Unit = {},
   onCard: (String) -> Unit = {},
+  onSettings: () -> Unit = {},
 ) {
   Scaffold(
     topBar = {
@@ -215,10 +224,15 @@ fun HomeContent(
           ExpressiveThemeToggleButton(
             mode = themeMode,
             onModeChange = onThemeMode,
-            modifier = Modifier.padding(end = 12.dp),
             toLightLabel = stringResource(Res.string.theme_switch_to_light),
             toDarkLabel = stringResource(Res.string.theme_switch_to_dark),
           )
+          val settingsLabel = stringResource(Res.string.settings_open)
+          IconTooltip(settingsLabel) {
+            IconButton(onClick = onSettings, modifier = Modifier.padding(end = 4.dp)) {
+              Icon(painterResource(Res.drawable.ic_settings_outline), settingsLabel)
+            }
+          }
         },
       )
     },

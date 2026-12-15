@@ -12,6 +12,7 @@ import io.github.raghavsatyadev.cashbackpicker.lookup.LookupCardResult
 import io.github.raghavsatyadev.cashbackpicker.lookup.MerchantChannel
 import io.github.raghavsatyadev.cashbackpicker.lookup.MerchantLookupEngine
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.merchant.MccCategories
 import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantSuggestion
 import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
 import io.github.raghavsatyadev.cashbackpicker.rules.AppMatcher
@@ -97,7 +98,7 @@ class HomeViewModel(
   private val tracker: Tracker,
   private val catalogs: CatalogRepository,
 ) : ViewModel() {
-  private val selectedCategory = MutableStateFlow(Category.DINING)
+  private val selectedCategory = MutableStateFlow<Category?>(null)
   private val installedApps = MutableStateFlow<List<InstalledApp>>(emptyList())
 
   private val heroInputs = combine(selectedCategory, installedApps, catalogs.pendingDiff) { cat, apps, diff ->
@@ -115,15 +116,16 @@ class HomeViewModel(
         val nowMs = Clock.System.now().toEpochMilliseconds()
         val month = IndiaTime.monthKey(nowMs)
         val thisMonth = payments.filter { it.month == month }
+        val activeCategory = category ?: defaultCategoryFor(payments)
         val ranking =
           if (wallet.cards.isEmpty()) {
             null
           } else {
-            val mode = MerchantChannel.defaultFor(null, category)
+            val mode = MerchantChannel.defaultFor(null, activeCategory)
             MerchantLookupEngine.rank(
               query = "",
-              resolvedMerchant = MerchantSuggestion(null, "", category),
-              category = category,
+              resolvedMerchant = MerchantSuggestion(null, "", activeCategory),
+              category = activeCategory,
               amount = null,
               mode = mode,
               wallet = wallet,
@@ -159,7 +161,7 @@ class HomeViewModel(
               }
               .toImmutableList(),
           catalogDiff = diff,
-          selectedCategory = category,
+          selectedCategory = activeCategory,
           topPick = ranking?.results?.firstOrNull(),
           runnerUpCount = ((ranking?.results?.size ?: 0) - 1).coerceAtLeast(0),
         )
@@ -186,7 +188,21 @@ class HomeViewModel(
     }
   }
 
+  private fun defaultCategoryFor(payments: List<LoggedPayment>): Category {
+    val fallback = HOME_QUICK_CATEGORIES.first()
+    if (payments.size < MIN_PAYMENTS_FOR_DEFAULT_CATEGORY) return fallback
+    val counts =
+      payments
+        .mapNotNull { it.category ?: MccCategories.of(it.mcc) }
+        .filter { it in HOME_QUICK_CATEGORIES }
+        .groupingBy { it }
+        .eachCount()
+    if (counts.isEmpty()) return fallback
+    return HOME_QUICK_CATEGORIES.maxBy { counts[it] ?: 0 }
+  }
+
   private companion object {
     const val RECENT = 5
+    const val MIN_PAYMENTS_FOR_DEFAULT_CATEGORY = 3
   }
 }
