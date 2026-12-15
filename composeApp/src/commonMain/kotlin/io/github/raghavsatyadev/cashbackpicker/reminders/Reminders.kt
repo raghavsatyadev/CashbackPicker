@@ -6,6 +6,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.JsonSlot
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.ReminderPrefs
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
+import io.github.raghavsatyadev.cashbackpicker.insights.Insights
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
 import io.github.raghavsatyadev.cashbackpicker.rules.Fees
@@ -54,7 +55,7 @@ object Reminders {
         val card = catalog.card(owned.cardId)?.let { Fees.apply(PointValues.apply(it, owned), owned) } ?: continue
         val name = owned.nickname ?: card.name
         val spent = yearSpend[owned.cardId] ?: 0.0
-        val yearStart = Milestones.cardYearStart(nowMs, owned.yearStartMonth)
+        val yearStart = Milestones.cardYearStart(nowMs, owned.yearStartMonth, owned.yearStartDay)
         if (prefs.billDue && owned.dueDay != null) {
           val due = Cycles.nextDayOfMonth(nowMs, owned.dueDay)
           val days = Cycles.daysUntil(nowMs, due)
@@ -85,8 +86,7 @@ object Reminders {
         if (prefs.feeWaiverAtRisk && card.annualFee != null) {
           val waiver = card.milestones.filter { it.kind == MilestoneKind.FEE_WAIVER }.minByOrNull { it.spend }
           if (waiver != null && spent < waiver.spend) {
-            val (y, m) = yearStart.split('-').map { it.toInt() }
-            val days = Cycles.daysUntil(nowMs, IndiaTime.startOfDay(y, m + 12, 1))
+            val days = Insights.daysLeftInCardYear(nowMs, yearStart)
             if (days in 1..FEE_DAYS) {
               add(Reminder(ReminderKind.FEE_WAIVER, "fee|${card.id}|$yearStart", card.id, name, days = days, amount = waiver.spend - spent))
             }

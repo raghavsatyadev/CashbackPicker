@@ -12,11 +12,13 @@ data class OwnedCard(
   val cardId: String,
   /** The user's own rate, used when no catalog rule matches. */
   val userRatePercent: Double? = null,
-  /** Month (1-12) the card year starts: the card's anniversary or membership date. Null is January. */
+  /** Month (1-12) the card year or membership starts: the card's anniversary or membership date. Null is January. */
   val yearStartMonth: Int? = null,
+  /** Day of month (1-31) the card year or membership starts (e.g. Kiwi Neon purchase date). Null is the 1st. */
+  val yearStartDay: Int? = null,
   /** Spent on this card this card year outside CashbackPicker, as the user entered it. */
   val spentElsewhere: Double? = null,
-  /** `yyyy-MM` card-year start that [spentElsewhere] belongs to; a stale figure is ignored. */
+  /** `yyyy-MM-dd` (or legacy `yyyy-MM`) card-year start that [spentElsewhere] belongs to; a stale figure is ignored. */
   val spentElsewhereYear: String? = null,
   /** Day of month (1-28) the statement is generated; null means calendar months. */
   val statementDay: Int? = null,

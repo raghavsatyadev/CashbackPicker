@@ -35,10 +35,7 @@ object Cycles {
       CapPeriod.MONTH -> IndiaTime.startOfDay(y, m, 1)
       CapPeriod.STATEMENT_CYCLE -> cycleStart(nowMs, owned?.statementDay)
       CapPeriod.QUARTER -> IndiaTime.startOfDay(y, ((m - 1) / 3) * 3 + 1, 1)
-      CapPeriod.CARD_YEAR -> {
-        val (sy, sm) = Milestones.cardYearStart(nowMs, owned?.yearStartMonth).split('-').map { it.toInt() }
-        IndiaTime.startOfDay(sy, sm, 1)
-      }
+      CapPeriod.CARD_YEAR -> Milestones.cardYearStartMs(nowMs, owned?.yearStartMonth, owned?.yearStartDay)
     }
   }
 

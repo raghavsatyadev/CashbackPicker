@@ -9,13 +9,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,11 +27,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.action_cancel
+import io.github.raghavsatyadev.cashbackpicker.resources.action_done
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_check_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.months
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_all_reached
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_membership_start
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_spent_elsewhere
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_spent_year
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_year_start
@@ -119,12 +126,23 @@ internal fun CardProgressPanel(
           )
         }
       }
-      YearStartChip(owned.yearStartMonth) { onEvent(WalletEvent.YearStart(card.id, it)) }
+      val isMembership =
+        remember(card) {
+          card.variant != null || card.upiRules.any { it.tiersRetroactive }
+        }
+      YearStartChip(
+        month = owned.yearStartMonth,
+        day = owned.yearStartDay,
+        isMembership = isMembership,
+        onDate = { m, d -> onEvent(WalletEvent.YearStart(card.id, m, d)) },
+      )
       val start =
-        remember(owned.yearStartMonth) { Milestones.cardYearStart(nowMs(), owned.yearStartMonth) }
+        remember(owned.yearStartMonth, owned.yearStartDay) {
+          Milestones.cardYearStart(nowMs(), owned.yearStartMonth, owned.yearStartDay)
+        }
       AmountField(
         Res.string.wallet_spent_elsewhere,
-        owned.spentElsewhere.takeIf { owned.spentElsewhereYear == start },
+        owned.spentElsewhere.takeIf { Milestones.matchesCardYear(owned.spentElsewhereYear, start) },
       ) {
         onEvent(WalletEvent.SpentElsewhere(card.id, it))
       }
@@ -132,26 +150,56 @@ internal fun CardProgressPanel(
   }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun YearStartChip(month: Int?, onMonth: (Int) -> Unit) {
+private fun YearStartChip(
+  month: Int?,
+  day: Int?,
+  isMembership: Boolean,
+  onDate: (month: Int, day: Int) -> Unit,
+) {
   val names = stringArrayResource(Res.array.months)
   var open by remember { mutableStateOf(false) }
-  val current = names.getOrNull((month ?: 1) - 1).orEmpty()
+  val startMonth = (month ?: 1).coerceIn(1, 12)
+  val startDay = (day ?: 1).coerceIn(1, 31)
+  val monthName = names.getOrNull(startMonth - 1).orEmpty()
+  val formattedDate = "$startDay $monthName"
+  val labelRes = if (isMembership) Res.string.wallet_membership_start else Res.string.wallet_year_start
   Box {
     AssistChip(
       onClick = { open = true },
-      label = { Text(stringResource(Res.string.wallet_year_start, current)) },
+      label = { Text(stringResource(labelRes, formattedDate)) },
       border = assistChipEdge(),
     )
-    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-      names.forEachIndexed { i, name ->
-        DropdownMenuItem(
-          text = { Text(name) },
-          onClick = {
-            onMonth(i + 1)
-            open = false
-          },
+    if (open) {
+      val (initYear, initMonth, initDay) =
+        remember(month, day) { Milestones.cardYearStartDate(nowMs(), month, day) }
+      val pickerState =
+        rememberDatePickerState(
+          initialSelectedDateMillis = IndiaTime.utcStartOfDay(initYear, initMonth, initDay),
         )
+      DatePickerDialog(
+        onDismissRequest = { open = false },
+        confirmButton = {
+          TextButton(
+            onClick = {
+              pickerState.selectedDateMillis?.let { utcMs ->
+                val (_, pickedMonth, pickedDay) = IndiaTime.utcDate(utcMs)
+                onDate(pickedMonth, pickedDay)
+              }
+              open = false
+            },
+          ) {
+            Text(stringResource(Res.string.action_done))
+          }
+        },
+        dismissButton = {
+          TextButton(onClick = { open = false }) {
+            Text(stringResource(Res.string.action_cancel))
+          }
+        },
+      ) {
+        DatePicker(state = pickerState)
       }
     }
   }

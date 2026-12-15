@@ -262,6 +262,9 @@
   <string name="wallet_variant">Variant</string>
   <string name="wallet_all_reached">Every milestone reached this year</string>
   <string name="wallet_year_start">Card year starts: %1$s</string>
+  <string name="wallet_membership_start">Membership starts: %1$s</string>
+  <string name="action_done">Done</string>
+  <string name="action_cancel">Cancel</string>
   <string name="wallet_spent_elsewhere">Spent outside this app this card year</string>
   <string name="catalog_sync_title">Downloading signed card catalogue</string>
   <string name="catalog_sync_body">Card rates are fetched once from the server and verified with Ed25519 before saving locally for offline use.</string>

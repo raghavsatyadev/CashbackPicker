@@ -30,20 +30,47 @@ data class CardProgress(
 
 /** Card-year spend, rate tiers and milestones. All dates are India time. */
 object Milestones {
-  /** `yyyy-MM` the current card year started, for a year starting in [startMonth] (1-12). */
-  fun cardYearStart(nowMs: Long, startMonth: Int?): String {
-    val (y, m) = IndiaTime.monthKey(nowMs).split('-').map { it.toInt() }
-    val start = (startMonth ?: 1).coerceIn(1, 12)
-    val year = if (m >= start) y else y - 1
-    return "$year-${start.toString().padStart(2, '0')}"
+  /** `yyyy-MM-dd` the current card/membership year started, for a year starting on [startMonth]/[startDay]. */
+  fun cardYearStart(nowMs: Long, startMonth: Int?, startDay: Int? = null): String {
+    val (y, m, d) = cardYearStartDate(nowMs, startMonth, startDay)
+    return "$y-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}"
   }
+
+  /** `(year, month, day)` in India time when the current card/membership year started. */
+  fun cardYearStartDate(nowMs: Long, startMonth: Int?, startDay: Int? = null): Triple<Int, Int, Int> {
+    val (y, m, d) = IndiaTime.date(nowMs)
+    val sm = (startMonth ?: 1).coerceIn(1, 12)
+    val rawDay = (startDay ?: 1).coerceIn(1, 31)
+    val dayThisYear = rawDay.coerceAtMost(IndiaTime.daysInMonth(y, sm))
+    return if (m > sm || (m == sm && d >= dayThisYear)) {
+      Triple(y, sm, dayThisYear)
+    } else {
+      val prevYear = y - 1
+      Triple(prevYear, sm, rawDay.coerceAtMost(IndiaTime.daysInMonth(prevYear, sm)))
+    }
+  }
+
+  /** Epoch ms (00:00 India time) when the current card/membership year started. */
+  fun cardYearStartMs(nowMs: Long, startMonth: Int?, startDay: Int? = null): Long {
+    val (y, m, d) = cardYearStartDate(nowMs, startMonth, startDay)
+    return IndiaTime.startOfDay(y, m, d)
+  }
+
+  /** True when [spentElsewhereYear] (`yyyy-MM-dd` or legacy `yyyy-MM`) belongs to [currentStart]. */
+  fun matchesCardYear(spentElsewhereYear: String?, currentStart: String): Boolean =
+    spentElsewhereYear != null &&
+      (spentElsewhereYear == currentStart || spentElsewhereYear == currentStart.take(7))
 
   /** Spend on each owned card this card year: logged payments plus what the user says they spent elsewhere. */
   fun yearSpend(cards: List<OwnedCard>, payments: List<LoggedPayment>, nowMs: Long): Map<String, Double> =
     cards.associate { owned ->
-      val start = cardYearStart(nowMs, owned.yearStartMonth)
-      val logged = payments.filter { (it.cardId == owned.cardId || it.cardId in owned.formerIds) && it.month >= start }.sumOf { it.amount }
-      val elsewhere = if (owned.spentElsewhereYear == start) owned.spentElsewhere ?: 0.0 else 0.0
+      val start = cardYearStart(nowMs, owned.yearStartMonth, owned.yearStartDay)
+      val startMs = cardYearStartMs(nowMs, owned.yearStartMonth, owned.yearStartDay)
+      val logged =
+        payments
+          .filter { (it.cardId == owned.cardId || it.cardId in owned.formerIds) && it.atEpochMs >= startMs && it.atEpochMs <= nowMs }
+          .sumOf { it.amount }
+      val elsewhere = if (matchesCardYear(owned.spentElsewhereYear, start)) owned.spentElsewhere ?: 0.0 else 0.0
       owned.cardId to logged + elsewhere
     }
 

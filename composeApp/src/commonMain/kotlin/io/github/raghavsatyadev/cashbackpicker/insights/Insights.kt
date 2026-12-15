@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.insights
 
 import androidx.compose.runtime.Immutable
+import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 
@@ -91,11 +92,14 @@ object Insights {
     return "$year-${mon.toString().padStart(2, '0')}"
   }
 
-  /** Whole days from [nowMs] until the card year that started at [yearStart] (`yyyy-MM`) ends. */
+  /** Whole days from [nowMs] until the card/membership year that started at [yearStart] (`yyyy-MM-dd` or `yyyy-MM`) ends. */
   fun daysLeftInCardYear(nowMs: Long, yearStart: String): Int {
-    val end = shiftMonth(yearStart, 12)
-    val (y, m) = end.split('-').map { it.toInt() }
-    val endDay = daysFromCivil(y, m, 1)
+    val parts = yearStart.split('-').mapNotNull { it.toIntOrNull() }
+    val sy = parts.getOrNull(0) ?: return 0
+    val sm = (parts.getOrNull(1) ?: 1).coerceIn(1, 12)
+    val sd = (parts.getOrNull(2) ?: 1).coerceIn(1, 31)
+    val endYear = sy + 1
+    val endDay = daysFromCivil(endYear, sm, sd.coerceAtMost(IndiaTime.daysInMonth(endYear, sm)))
     val today = (nowMs + IST_OFFSET_MS).floorDiv(DAY_MS)
     return (endDay - today).toInt().coerceAtLeast(0)
   }

@@ -59,7 +59,7 @@ object CardInsights {
       val rule = card.upiRules.firstOrNull { it.tiers.isNotEmpty() }
       val next = Milestones.next(card, rule, spent)
       val fraction = next?.let { (spent / (spent + it.spendLeft)).toFloat().coerceIn(0f, 1f) } ?: 1f
-      val start = Milestones.cardYearStart(nowMs, owned.yearStartMonth)
+      val start = Milestones.cardYearStart(nowMs, owned.yearStartMonth, owned.yearStartDay)
       val waiver =
         card.milestones.firstOrNull { it.kind == MilestoneKind.FEE_WAIVER }?.let {
           FeeWaiver(spent, it.spend, Insights.daysLeftInCardYear(nowMs, start), spent >= it.spend)
