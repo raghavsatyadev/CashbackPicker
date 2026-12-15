@@ -4,12 +4,19 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
-import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
-import io.github.raghavsatyadev.cashbackpicker.rules.CatalogDiff
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
+import io.github.raghavsatyadev.cashbackpicker.lookup.LookupCardResult
+import io.github.raghavsatyadev.cashbackpicker.lookup.MerchantChannel
+import io.github.raghavsatyadev.cashbackpicker.lookup.MerchantLookupEngine
+import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantSuggestion
+import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
+import io.github.raghavsatyadev.cashbackpicker.rules.AppMatcher
+import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
+import io.github.raghavsatyadev.cashbackpicker.rules.CatalogDiff
 import io.github.raghavsatyadev.cashbackpicker.track.PendingStore
 import io.github.raghavsatyadev.cashbackpicker.track.PendingTxn
 import io.github.raghavsatyadev.cashbackpicker.track.Tracker
@@ -22,11 +29,12 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** An owned card as the tracking sheets show it. */
 @Immutable
@@ -55,6 +63,12 @@ data class HomeUiState(
   val cards: ImmutableList<CardChoice> = persistentListOf(),
   /** What the last catalogue download changed, until the user has seen it. */
   val catalogDiff: CatalogDiff? = null,
+  /** Quick category currently ranked for the hero "#1 Best Card" recommendation. */
+  val selectedCategory: Category = Category.DINING,
+  /** Top recommended card for [selectedCategory], or null when wallet has no matching card. */
+  val topPick: LookupCardResult? = null,
+  /** Count of additional owned cards that also earn rewards for [selectedCategory]. */
+  val runnerUpCount: Int = 0,
 )
 
 sealed interface HomeEvent {
@@ -66,9 +80,16 @@ sealed interface HomeEvent {
   data class AddManual(val cardId: String, val amount: Double, val note: String?) : HomeEvent
 
   data object DismissDiff : HomeEvent
+
+  data class SelectCategory(val category: Category) : HomeEvent
+
+  data class InstalledApps(val apps: List<InstalledApp>) : HomeEvent
 }
 
-/** The month's running total, the latest payments and alerts to check, all from local storage. */
+/**
+ * Powers the focused hero Home screen: instant #1 best card for the selected quick category,
+ * plus compact monthly total, pending alerts, and catalogue update notices.
+ */
 class HomeViewModel(
   private val paymentLog: PaymentLog,
   walletStore: WalletStore,
@@ -76,16 +97,42 @@ class HomeViewModel(
   private val tracker: Tracker,
   private val catalogs: CatalogRepository,
 ) : ViewModel() {
+  private val selectedCategory = MutableStateFlow(Category.DINING)
+  private val installedApps = MutableStateFlow<List<InstalledApp>>(emptyList())
+
+  private val heroInputs = combine(selectedCategory, installedApps, catalogs.pendingDiff) { cat, apps, diff ->
+    Triple(cat, apps, diff)
+  }
+
   @OptIn(ExperimentalTime::class)
   val state: StateFlow<HomeUiState> =
-    combine(paymentLog.payments, walletStore.wallet, pendingStore.pending, catalogs.catalogs, catalogs.pendingDiff) {
+    combine(paymentLog.payments, walletStore.wallet, pendingStore.pending, catalogs.catalogs, heroInputs) {
         payments,
         wallet,
         pending,
         catalog,
-        diff ->
-        val month = IndiaTime.monthKey(Clock.System.now().toEpochMilliseconds())
+        (category, installed, diff) ->
+        val nowMs = Clock.System.now().toEpochMilliseconds()
+        val month = IndiaTime.monthKey(nowMs)
         val thisMonth = payments.filter { it.month == month }
+        val ranking =
+          if (wallet.cards.isEmpty()) {
+            null
+          } else {
+            val mode = MerchantChannel.defaultFor(null, category)
+            MerchantLookupEngine.rank(
+              query = "",
+              resolvedMerchant = MerchantSuggestion(null, "", category),
+              category = category,
+              amount = null,
+              mode = mode,
+              wallet = wallet,
+              catalog = catalog,
+              payments = payments,
+              installed = AppMatcher.resolve(catalog, installed),
+              nowMs = nowMs,
+            )
+          }
         HomeUiState(
           earnedThisMonth = thisMonth.sumOf { it.earned },
           paymentsThisMonth = thisMonth.size,
@@ -97,11 +144,24 @@ class HomeViewModel(
             wallet.cards
               .mapNotNull { owned ->
                 catalog.card(owned.cardId)?.let {
-                  CardChoice(it.id, it.name, it.issuer, it.displayNetwork(owned), it.artColor, owned.last4, it.artAccentColor, it.artMotif, it.portrait)
+                  CardChoice(
+                    it.id,
+                    it.name,
+                    it.issuer,
+                    it.displayNetwork(owned),
+                    it.artColor,
+                    owned.last4,
+                    it.artAccentColor,
+                    it.artMotif,
+                    it.portrait,
+                  )
                 }
               }
               .toImmutableList(),
           catalogDiff = diff,
+          selectedCategory = category,
+          topPick = ranking?.results?.firstOrNull(),
+          runnerUpCount = ((ranking?.results?.size ?: 0) - 1).coerceAtLeast(0),
         )
       }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
@@ -117,6 +177,8 @@ class HomeViewModel(
       is HomeEvent.Confirm -> viewModelScope.launch { tracker.confirm(event.pendingId, event.cardId) }
       is HomeEvent.Dismiss -> tracker.dismiss(event.pendingId)
       HomeEvent.DismissDiff -> catalogs.dismissDiff()
+      is HomeEvent.SelectCategory -> selectedCategory.value = event.category
+      is HomeEvent.InstalledApps -> installedApps.value = event.apps
       is HomeEvent.AddManual ->
         viewModelScope.launch {
           tracker.addManual(event.cardId, event.amount, event.note, Clock.System.now().toEpochMilliseconds())

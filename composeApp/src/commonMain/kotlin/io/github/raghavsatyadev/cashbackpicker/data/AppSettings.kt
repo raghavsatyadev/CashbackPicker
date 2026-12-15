@@ -33,6 +33,8 @@ data class TrackingPrefs(
 @Serializable
 data class AppSettings(
   val onboardingDone: Boolean = false,
+  /** Primary goal chosen during adaptive onboarding (e.g. "checkout_fast", "track_caps", "auto_import"). */
+  val onboardingGoal: String? = null,
   val useWallpaperColours: Boolean = false,
   /** Light or dark; a legacy "SYSTEM" reads back as dark. */
   @Serializable(with = AppThemeModeSerializer::class)

@@ -302,6 +302,7 @@ fun App(
                                 onHistory = ::openHistory,
                                 onInsights = ::openInsights,
                                 onLookup = { if (backStack.lastOrNull() != LookupRoute) backStack.add(LookupRoute) },
+                                onCard = ::openCard,
                                 entry = entry,
                                 onEntryHandled = { entry = null },
                               )
