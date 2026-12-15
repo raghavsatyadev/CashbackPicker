@@ -136,13 +136,22 @@
                 ]
               },
               "yearStartMonth": {
-                "description": "Month (1-12) the card year starts, i.e. the card's anniversary month. null = January.",
+                "description": "Month (1-12) the card year or membership starts. null = January.",
                 "type": [
                   "integer",
                   "null"
                 ],
                 "minimum": 1,
                 "maximum": 12
+              },
+              "yearStartDay": {
+                "description": "Day of month (1-31) the card year or membership starts (e.g. Kiwi Neon start date). null = 1st.",
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 31
               },
               "spentElsewhere": {
                 "description": "Rupees spent on this card this card year outside the app, as the user entered it. null = none.",

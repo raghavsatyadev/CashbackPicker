@@ -61,7 +61,7 @@ sealed interface WalletEvent {
 
   data class CardRate(val cardId: String, val rate: Double?) : WalletEvent
 
-  data class YearStart(val cardId: String, val month: Int?) : WalletEvent
+  data class YearStart(val cardId: String, val month: Int?, val day: Int? = null) : WalletEvent
 
   data class SpentElsewhere(val cardId: String, val amount: Double?) : WalletEvent
 
@@ -158,7 +158,7 @@ internal fun WalletStore.apply(event: WalletEvent, nowMs: Long = Clock.System.no
     is WalletEvent.ToggleCard -> toggleCard(event.cardId)
     is WalletEvent.SelectVariant -> selectVariant(event.fromId, event.toId)
     is WalletEvent.CardRate -> setCardRate(event.cardId, event.rate)
-    is WalletEvent.YearStart -> setCardYearStart(event.cardId, event.month, nowMs)
+    is WalletEvent.YearStart -> setCardYearStart(event.cardId, event.month, event.day, nowMs)
     is WalletEvent.SpentElsewhere -> setSpentElsewhere(event.cardId, event.amount, nowMs)
     is WalletEvent.StatementDay -> setStatementDay(event.cardId, event.day)
     is WalletEvent.CreditLimit -> setCreditLimit(event.cardId, event.limit)

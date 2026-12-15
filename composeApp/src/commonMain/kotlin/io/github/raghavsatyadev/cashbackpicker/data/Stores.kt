@@ -108,16 +108,19 @@ class WalletStore(settings: Settings) {
     w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(userRatePercent = rate) else it })
   }
 
-  /** Moves the card year; a spent-elsewhere figure follows it into the new year. */
-  fun setCardYearStart(cardId: String, month: Int?, nowMs: Long) = slot.update { w ->
+  /** Moves the card/membership year start date; a spent-elsewhere figure follows it into the new year. */
+  fun setCardYearStart(cardId: String, month: Int?, day: Int? = null, nowMs: Long) = slot.update { w ->
+    val cleanMonth = month?.coerceIn(1, 12)
+    val cleanDay = day?.coerceIn(1, 31)
     w.copy(
       cards =
         w.cards.map {
           if (it.cardId != cardId) it
           else
             it.copy(
-              yearStartMonth = month,
-              spentElsewhereYear = it.spentElsewhere?.let { Milestones.cardYearStart(nowMs, month) },
+              yearStartMonth = cleanMonth,
+              yearStartDay = cleanDay,
+              spentElsewhereYear = it.spentElsewhere?.let { Milestones.cardYearStart(nowMs, cleanMonth, cleanDay) },
             )
         }
     )
@@ -132,7 +135,7 @@ class WalletStore(settings: Settings) {
           else
             it.copy(
               spentElsewhere = amount,
-              spentElsewhereYear = amount?.let { _ -> Milestones.cardYearStart(nowMs, it.yearStartMonth) },
+              spentElsewhereYear = amount?.let { _ -> Milestones.cardYearStart(nowMs, it.yearStartMonth, it.yearStartDay) },
             )
         }
     )
@@ -251,6 +254,25 @@ object IndiaTime {
     val (y, m, d) = civilFromDays((epochMs + IST_OFFSET_MS).floorDiv(86_400_000L))
     return Triple(y.toInt(), m, d)
   }
+
+  /** Number of calendar days in [month] (1-12) of [year]. */
+  fun daysInMonth(year: Int, month: Int): Int =
+    when (month) {
+      1, 3, 5, 7, 8, 10, 12 -> 31
+      4, 6, 9, 11 -> 30
+      2 -> if ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0) 29 else 28
+      else -> 30
+    }
+
+  /** Calendar date `(year, month, day)` from UTC midnight epoch ms (as used by Material DatePicker). */
+  fun utcDate(utcMs: Long): Triple<Int, Int, Int> {
+    val (y, m, d) = civilFromDays(utcMs.floorDiv(86_400_000L))
+    return Triple(y.toInt(), m, d)
+  }
+
+  /** UTC midnight epoch ms for `(year, month, day)` (as expected by Material DatePicker). */
+  fun utcStartOfDay(year: Int, month: Int, day: Int): Long =
+    daysFromCivil(year, month, day) * 86_400_000L
 
   /** Epoch ms of 00:00 India time on the given day. Day and month overflow roll forward (31 Feb is 3 Mar). */
   fun startOfDay(year: Int, month: Int, day: Int): Long {
