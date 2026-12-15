@@ -95,6 +95,8 @@ sealed interface HistoryEvent {
 
   data object ResetImport : HistoryEvent
 
+  data object DismissPasswordPrompt : HistoryEvent
+
   data class ApplyReconcile(val matches: List<ReconcileMatch>) : HistoryEvent
 }
 
@@ -192,6 +194,15 @@ class HistoryViewModel(
         lastParsedTxns = emptyList()
         _importState.value = StatementImportUiState()
       }
+      HistoryEvent.DismissPasswordPrompt -> {
+        _importState.update {
+          it.copy(
+            lockedFileNames = persistentListOf(),
+            unlockedCountBeforePrompt = 0,
+            wrongPasswordAttempt = false,
+          )
+        }
+      }
       is HistoryEvent.ApplyReconcile -> viewModelScope.launch { applyMatches(event.matches) }
     }
   }
@@ -221,8 +232,24 @@ class HistoryViewModel(
             reading = false,
             downloadingOcrModel = false,
             ocrDownloadPercent = null,
+            lockedFileNames = persistentListOf(),
+            unlockedCountBeforePrompt = 0,
+            wrongPasswordAttempt = false,
             parsedLoaded = false,
             failure = result.reason,
+          )
+        }
+      }
+      is StatementReadResult.NeedsPassword -> {
+        _importState.update {
+          it.copy(
+            reading = false,
+            downloadingOcrModel = false,
+            ocrDownloadPercent = null,
+            lockedFileNames = result.lockedFileNames.toImmutableList(),
+            unlockedCountBeforePrompt = result.unlockedItems.size,
+            wrongPasswordAttempt = result.wrongPasswordAttempt,
+            failure = null,
           )
         }
       }
@@ -266,6 +293,9 @@ class HistoryViewModel(
         reading = false,
         downloadingOcrModel = false,
         ocrDownloadPercent = null,
+        lockedFileNames = persistentListOf(),
+        unlockedCountBeforePrompt = 0,
+        wrongPasswordAttempt = false,
         fileNames = fileNames,
         partialFailureCount = partialFailures,
         selectedCardId = selectedCardId,

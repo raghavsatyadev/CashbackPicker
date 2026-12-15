@@ -15,14 +15,17 @@ import io.github.raghavsatyadev.cashbackpicker.data.createCatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.data.db.CashbackDatabase
 import io.github.raghavsatyadev.cashbackpicker.data.db.createCashbackDatabase
 import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderLog
+import io.github.raghavsatyadev.cashbackpicker.track.GmailPdfAttachmentProcessor
 import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
 import io.github.raghavsatyadev.cashbackpicker.track.MailClient
 import io.github.raghavsatyadev.cashbackpicker.track.PendingStore
 import io.github.raghavsatyadev.cashbackpicker.track.ScanCoordinator
 import io.github.raghavsatyadev.cashbackpicker.track.ScanPlatformDriver
+import io.github.raghavsatyadev.cashbackpicker.track.StatementPasswordStore
 import io.github.raghavsatyadev.cashbackpicker.track.Tracker
 import io.github.raghavsatyadev.cashbackpicker.track.createMailClient
 import io.github.raghavsatyadev.cashbackpicker.track.createScanPlatformDriver
+import io.github.raghavsatyadev.cashbackpicker.track.createStatementPasswordStore
 import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.home.HomeViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.insights.InsightsViewModel
@@ -54,8 +57,10 @@ val appModule = module {
   single { PendingStore(get()) }
   single { ReminderLog(get()) }
   single { Tracker(get(), get(), get(), get(), get(), get()) }
+  single<StatementPasswordStore> { createStatementPasswordStore() }
   single<MailClient> { createMailClient(get(), get()) }
-  single { GmailSync(get(), get(), get(), get()) }
+  single { GmailPdfAttachmentProcessor(get(), get(), get(), get()) }
+  single { GmailSync(get(), get(), get(), get(), get()) }
   single<ScanPlatformDriver> { createScanPlatformDriver() }
   single { ScanCoordinator(get(), get()) }
   single { BackupService(get(), get(), get(), get(), get(), get()) }

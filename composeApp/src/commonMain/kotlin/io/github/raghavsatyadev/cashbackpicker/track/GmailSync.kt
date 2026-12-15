@@ -14,6 +14,14 @@ data class MailConfig(val baseUrl: String, val oauthClientId: String = "") {
   val googleSignIn: Boolean get() = enabled && oauthClientId.isNotBlank()
 }
 
+/** Metadata for a PDF attachment discovered on a Gmail message. */
+data class MailAttachment(
+  val attachmentId: String,
+  val filename: String,
+  val mimeType: String,
+  val sizeBytes: Long,
+)
+
 /** One mail as the client hands it over. Only parsed fields outlive [GmailSync.run], plus the text of a mail left for review (dropped once reviewed). */
 data class MailItem(
   val from: String,
@@ -22,6 +30,8 @@ data class MailItem(
   val atEpochMs: Long,
   /** The top `Authentication-Results` (or `ARC-Authentication-Results`) header value, if the mail has one. */
   val authResults: String? = null,
+  /** PDF attachments (<= 15 MB) present on the message. */
+  val attachments: List<MailAttachment> = emptyList(),
 )
 
 /** One page of Gmail message IDs from `users.messages.list`. */
@@ -43,6 +53,9 @@ interface MailClient {
   suspend fun listSince(sinceMs: Long): List<String> = listPage(sinceMs = sinceMs, pageToken = null, maxResults = 100).ids
 
   suspend fun get(id: String): MailItem?
+
+  /** Downloads raw bytes for a Gmail message attachment, or null if unavailable or over the size cap. */
+  suspend fun getAttachment(messageId: String, attachmentId: String): ByteArray? = null
 }
 
 /**
@@ -54,6 +67,7 @@ class GmailSync(
   private val client: MailClient,
   private val tracker: Tracker,
   private val settings: SettingsStore,
+  private val pdfProcessor: GmailPdfAttachmentProcessor? = null,
 ) {
   val available: Boolean get() = config.enabled
 
@@ -75,6 +89,7 @@ class GmailSync(
     settings.setTracking { it.copy(gmail = false) }
     safe { client.signOut() }
     tracker.forgetPending(PaymentSource.EMAIL)
+    pdfProcessor?.clearLockedSummary()
   }
 
   /** Reads mail since the last sync (first time: [firstSinceMs]); returns how many payments it added (logged or to review). */
@@ -97,6 +112,9 @@ class GmailSync(
         )
       val r = tracker.ingest(alert)
       if (r == IngestResult.LOGGED || r == IngestResult.REVIEW) found++
+      if (mail.attachments.isNotEmpty() && pdfProcessor != null) {
+        found += safe { pdfProcessor.process(id, mail) } ?: 0
+      }
     }
     settings.setTracking { it.copy(gmailSyncedAt = nowMs) }
     return found

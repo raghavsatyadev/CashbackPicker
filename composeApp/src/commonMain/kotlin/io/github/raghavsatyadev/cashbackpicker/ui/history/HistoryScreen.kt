@@ -129,6 +129,9 @@ fun HistoryScreen(
       onToggleNew = { viewModel.onEvent(HistoryEvent.ToggleImportNew(it)) },
       onSelectAllNew = { viewModel.onEvent(HistoryEvent.SelectAllImportNew) },
       onClearNew = { viewModel.onEvent(HistoryEvent.ClearImportNew) },
+      onUnlockPassword = picker.unlockWithPassword,
+      onSkipLocked = picker.skipLocked,
+      onDismissPasswordPrompt = { viewModel.onEvent(HistoryEvent.DismissPasswordPrompt) },
       onApply = {
         showImport = false
         scope.launch {

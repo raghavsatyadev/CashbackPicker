@@ -18,6 +18,7 @@ import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
 
 private const val MAX_STATEMENT_BYTES = 15 * 1024 * 1024
 
@@ -30,6 +31,7 @@ actual fun rememberStatementPicker(
 ): StatementPicker {
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
+  val passwordStore = koinInject<StatementPasswordStore>()
   val defaultOcr = remember(context) { AndroidImageOcr(context) }
   DisposableEffect(defaultOcr) { onDispose { defaultOcr.close() } }
   val activeOcr = imageOcr ?: defaultOcr
@@ -40,21 +42,117 @@ actual fun rememberStatementPicker(
   val currentResult by rememberUpdatedState(onResult)
 
   var lastUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
+  var pendingLockedUris by remember { mutableStateOf<List<Pair<Uri, String>>>(emptyList()) }
+  var accumulatedItems by remember { mutableStateOf<List<StatementReadItem>>(emptyList()) }
+  var accumulatedFailures by remember { mutableStateOf<List<Pair<String?, StatementReadFailure>>>(emptyList()) }
 
   fun readSelected(uris: List<Uri>) {
     if (uris.isEmpty()) return
     lastUris = uris
+    pendingLockedUris = emptyList()
+    accumulatedItems = emptyList()
+    accumulatedFailures = emptyList()
     currentReading(true)
     scope.launch {
       try {
-        val result = StatementReader.readUris(context, uris, currentOcr, currentProgress)
-        if (result is StatementReadResult.Batch) {
+        val outcome =
+          StatementReader.readUrisWithLockTracking(
+            context = context,
+            uris = uris,
+            imageOcr = currentOcr,
+            passwords = passwordStore.candidatePasswords(),
+            onProgress = currentProgress,
+          )
+        if (outcome.lockedUris.isNotEmpty()) {
+          pendingLockedUris = outcome.lockedUris
+          accumulatedItems = outcome.items
+          accumulatedFailures = outcome.otherFailures
+          currentResult(
+            StatementReadResult.NeedsPassword(
+              lockedFileNames = outcome.lockedUris.map { it.second },
+              unlockedItems = outcome.items,
+              otherFailures = outcome.otherFailures,
+              wrongPasswordAttempt = false,
+            )
+          )
+        } else {
           lastUris = emptyList()
+          currentResult(outcome.toFinalResult())
         }
-        currentResult(result)
       } finally {
         currentReading(false)
       }
+    }
+  }
+
+  fun unlockLocked(password: String, label: String, saveToVault: Boolean) {
+    val locked = pendingLockedUris
+    if (locked.isEmpty()) return
+    val trimmedPw = password.trim()
+    if (trimmedPw.isEmpty()) return
+    currentReading(true)
+    scope.launch {
+      try {
+        val candidates = listOf(trimmedPw) + passwordStore.candidatePasswords()
+        val outcome =
+          StatementReader.readUrisWithLockTracking(
+            context = context,
+            uris = locked.map { it.first },
+            imageOcr = currentOcr,
+            passwords = candidates,
+            onProgress = currentProgress,
+          )
+        val newlyUnlocked = outcome.items.isNotEmpty()
+        if (newlyUnlocked && saveToVault) {
+          passwordStore.save(label, trimmedPw)
+        }
+        val mergedItems = accumulatedItems + outcome.items
+        val mergedFailures = accumulatedFailures + outcome.otherFailures
+        if (outcome.lockedUris.isEmpty()) {
+          pendingLockedUris = emptyList()
+          accumulatedItems = emptyList()
+          accumulatedFailures = emptyList()
+          lastUris = emptyList()
+          val finalResult =
+            if (mergedItems.isEmpty()) {
+              StatementReadResult.Unavailable(
+                mergedFailures.firstOrNull()?.second ?: StatementReadFailure.UNREADABLE
+              )
+            } else {
+              StatementReadResult.Batch(items = mergedItems, failures = mergedFailures)
+            }
+          currentResult(finalResult)
+        } else {
+          pendingLockedUris = outcome.lockedUris
+          accumulatedItems = mergedItems
+          accumulatedFailures = mergedFailures
+          currentResult(
+            StatementReadResult.NeedsPassword(
+              lockedFileNames = outcome.lockedUris.map { it.second },
+              unlockedItems = mergedItems,
+              otherFailures = mergedFailures,
+              wrongPasswordAttempt = !newlyUnlocked,
+            )
+          )
+        }
+      } finally {
+        currentReading(false)
+      }
+    }
+  }
+
+  fun skipLockedFiles() {
+    val locked = pendingLockedUris
+    val items = accumulatedItems
+    val failures = accumulatedFailures + locked.map { it.second to StatementReadFailure.ENCRYPTED_PDF }
+    pendingLockedUris = emptyList()
+    accumulatedItems = emptyList()
+    accumulatedFailures = emptyList()
+    lastUris = emptyList()
+    if (items.isEmpty()) {
+      currentResult(StatementReadResult.Unavailable(StatementReadFailure.ENCRYPTED_PDF))
+    } else {
+      currentResult(StatementReadResult.Batch(items = items, failures = failures))
     }
   }
 
@@ -78,10 +176,29 @@ actual fun rememberStatementPicker(
     },
     retry = { readSelected(lastUris) },
     canRetry = lastUris.isNotEmpty(),
+    unlockWithPassword = ::unlockLocked,
+    skipLocked = ::skipLockedFiles,
   )
 }
 
 internal object StatementReader {
+  internal data class BatchOutcome(
+    val items: List<StatementReadItem>,
+    val lockedUris: List<Pair<Uri, String>>,
+    val otherFailures: List<Pair<String?, StatementReadFailure>>,
+    val fatalUnavailable: StatementReadFailure? = null,
+  ) {
+    fun toFinalResult(): StatementReadResult {
+      if (fatalUnavailable != null) return StatementReadResult.Unavailable(fatalUnavailable)
+      val allFailures = otherFailures + lockedUris.map { it.second to StatementReadFailure.ENCRYPTED_PDF }
+      return if (items.isEmpty()) {
+        StatementReadResult.Unavailable(allFailures.firstOrNull()?.second ?: StatementReadFailure.UNREADABLE)
+      } else {
+        StatementReadResult.Batch(items = items, failures = allFailures)
+      }
+    }
+  }
+
   private data class UriMeta(
     val displayName: String?,
     val mime: String,
@@ -98,11 +215,30 @@ internal object StatementReader {
     context: Context,
     uris: List<Uri>,
     imageOcr: ImageOcr? = null,
+    passwords: List<String> = emptyList(),
     onProgress: (StatementReadProgress) -> Unit = {},
-  ): StatementReadResult =
+  ): StatementReadResult {
+    val outcome = readUrisWithLockTracking(context, uris, imageOcr, passwords, onProgress)
+    if (outcome.lockedUris.isNotEmpty()) {
+      return StatementReadResult.NeedsPassword(
+        lockedFileNames = outcome.lockedUris.map { it.second },
+        unlockedItems = outcome.items,
+        otherFailures = outcome.otherFailures,
+      )
+    }
+    return outcome.toFinalResult()
+  }
+
+  suspend fun readUrisWithLockTracking(
+    context: Context,
+    uris: List<Uri>,
+    imageOcr: ImageOcr? = null,
+    passwords: List<String> = emptyList(),
+    onProgress: (StatementReadProgress) -> Unit = {},
+  ): BatchOutcome =
     withContext(Dispatchers.IO) {
       if (uris.isEmpty()) {
-        return@withContext StatementReadResult.Unavailable(StatementReadFailure.UNREADABLE)
+        return@withContext BatchOutcome(emptyList(), emptyList(), emptyList(), StatementReadFailure.UNREADABLE)
       }
       val metaList = uris.map { it to inspectUri(context, it) }
       val hasImages = metaList.any { it.second.isImage }
@@ -114,13 +250,24 @@ internal object StatementReader {
           }
         ocrReady = status == OcrModelStatus.READY
         if (!ocrReady && metaList.all { it.second.isImage }) {
-          return@withContext StatementReadResult.Unavailable(StatementReadFailure.OCR_MODEL_UNAVAILABLE)
+          return@withContext BatchOutcome(
+            emptyList(),
+            emptyList(),
+            emptyList(),
+            StatementReadFailure.OCR_MODEL_UNAVAILABLE,
+          )
         }
       } else if (hasImages && imageOcr == null && metaList.all { it.second.isImage }) {
-        return@withContext StatementReadResult.Unavailable(StatementReadFailure.IMAGE_OCR_UNAVAILABLE)
+        return@withContext BatchOutcome(
+          emptyList(),
+          emptyList(),
+          emptyList(),
+          StatementReadFailure.IMAGE_OCR_UNAVAILABLE,
+        )
       }
 
       val items = mutableListOf<StatementReadItem>()
+      val lockedUris = mutableListOf<Pair<Uri, String>>()
       val failures = mutableListOf<Pair<String?, StatementReadFailure>>()
 
       metaList.forEachIndexed { index, (uri, meta) ->
@@ -131,20 +278,20 @@ internal object StatementReader {
             else StatementReadFailure.OCR_MODEL_UNAVAILABLE
           failures.add(meta.displayName to reason)
         } else {
-          when (val single = readSingle(context, uri, meta, imageOcr)) {
+          when (val single = readSingle(context, uri, meta, imageOcr, passwords)) {
             is SingleRead.Ok -> items.add(StatementReadItem(single.text, meta.displayName))
-            is SingleRead.Fail -> failures.add(meta.displayName to single.reason)
+            is SingleRead.Fail ->
+              if (single.reason == StatementReadFailure.ENCRYPTED_PDF) {
+                lockedUris.add(uri to (meta.displayName ?: "statement_${index + 1}.pdf"))
+              } else {
+                failures.add(meta.displayName to single.reason)
+              }
           }
         }
         onProgress(StatementReadProgress.Reading(completed = index + 1, total = metaList.size, currentName = meta.displayName))
       }
 
-      if (items.isEmpty()) {
-        val firstFailure = failures.firstOrNull()?.second ?: StatementReadFailure.UNREADABLE
-        StatementReadResult.Unavailable(firstFailure)
-      } else {
-        StatementReadResult.Batch(items = items, failures = failures)
-      }
+      BatchOutcome(items = items, lockedUris = lockedUris, otherFailures = failures)
     }
 
   private fun inspectUri(context: Context, uri: Uri): UriMeta {
@@ -165,6 +312,7 @@ internal object StatementReader {
     uri: Uri,
     meta: UriMeta,
     imageOcr: ImageOcr?,
+    passwords: List<String>,
   ): SingleRead {
     val sizeBytes = meta.declaredSizeBytes ?: probeSizeBytes(context, uri)
     if (sizeBytes != null && sizeBytes > MAX_STATEMENT_BYTES) {
@@ -192,7 +340,7 @@ internal object StatementReader {
         (bytes.size >= 5 && String(bytes, 0, 5, Charsets.US_ASCII) == "%PDF-")
 
     if (isPdf) {
-      return when (val extracted = PdfTextExtractor.extract(bytes)) {
+      return when (val extracted = PdfTextExtractor.extract(bytes, passwords, context)) {
         is PdfExtractResult.Text -> SingleRead.Ok(extracted.text)
         PdfExtractResult.Encrypted -> SingleRead.Fail(StatementReadFailure.ENCRYPTED_PDF)
         PdfExtractResult.Empty -> SingleRead.Fail(StatementReadFailure.SCANNED_OR_EMPTY_PDF)

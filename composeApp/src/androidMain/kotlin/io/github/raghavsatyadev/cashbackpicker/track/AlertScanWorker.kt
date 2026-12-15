@@ -42,6 +42,7 @@ class AlertScanWorker(context: Context, params: WorkerParameters) : CoroutineWor
   private val evidenceDao: AlertEvidenceDao by inject()
   private val mailConfig: MailConfig by inject()
   private val mailClient: MailClient by inject()
+  private val pdfProcessor: GmailPdfAttachmentProcessor by inject()
 
   override suspend fun doWork(): Result {
     val prefs = settingsStore.settings.value.tracking
@@ -88,7 +89,7 @@ class AlertScanWorker(context: Context, params: WorkerParameters) : CoroutineWor
           ScanSource.SMS ->
             SmsChunkScanner(applicationContext, tracker, settingsStore, checkpointDao).run(fullScan, pauseFlag) {}
           ScanSource.GMAIL ->
-            GmailChunkScanner(mailConfig, mailClient, tracker, settingsStore, checkpointDao, evidenceDao)
+            GmailChunkScanner(mailConfig, mailClient, tracker, settingsStore, checkpointDao, evidenceDao, pdfProcessor)
               .run(fullScan, pauseFlag) {}
         }
       }

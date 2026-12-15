@@ -297,4 +297,29 @@
     <item>नवंबर</item>
     <item>दिसंबर</item>
   </string-array>
+  <string name="stmt_pw_dialog_title">सुरक्षित PDF अनलॉक करें</string>
+  <string name="stmt_pw_locked_count">%1$s PDF के लिए पासवर्ड चाहिए: %2$s</string>
+  <string name="stmt_pw_locked_more">%1$s +%2$s और</string>
+  <string name="stmt_pw_bank_hint">भारतीय बैंक PDF में अक्सर नाम के पहले 4 अक्षर + जन्मतिथि (DDMM) या कार्ड के आख़िरी 4 अंक होते हैं।</string>
+  <string name="stmt_pw_password_label">PDF पासवर्ड</string>
+  <string name="stmt_pw_wrong_error">यह पासवर्ड PDF को अनलॉक नहीं कर सका। बैंक फ़ॉर्मैट जाँचें और फिर प्रयास करें।</string>
+  <string name="stmt_pw_show">दिखाएँ</string>
+  <string name="stmt_pw_hide">छिपाएँ</string>
+  <string name="stmt_pw_save_checkbox">भविष्य के स्टेटमेंट के लिए इस डिवाइस पर एन्क्रिप्टेड सेव करें</string>
+  <string name="stmt_pw_label_hint">बैंक या कार्ड का नाम (वैकल्पिक)</string>
+  <string name="stmt_pw_label_placeholder">जैसे HDFC, SBI, Kiwi</string>
+  <string name="stmt_pw_unlock_cta">अनलॉक और इम्पोर्ट करें</string>
+  <string name="stmt_pw_skip_locked">लॉक की गई छोड़ें</string>
+  <string name="settings_stmt_pw_title">स्टेटमेंट पासवर्ड</string>
+  <string name="settings_stmt_pw_body_empty">मैनुअल और Gmail स्टेटमेंट PDF के लिए पासवर्ड डिवाइस पर एन्क्रिप्टेड सेव करें</string>
+  <string name="settings_stmt_pw_body_count">%1$s सेव · इस डिवाइस पर एन्क्रिप्टेड</string>
+  <string name="settings_stmt_pw_body_locked">%1$s Gmail PDF को पासवर्ड चाहिए — यहाँ जोड़ें और फिर सिंक करें</string>
+  <string name="settings_stmt_pw_sheet_body">सेव किए गए पासवर्ड Android Keystore से एन्क्रिप्टेड रहते हैं और कभी फ़ोन से बाहर नहीं जाते। PDF अपलोड और Gmail अटैचमेंट में अपने-आप उपयोग होते हैं।</string>
+  <string name="settings_stmt_pw_empty">अभी कोई स्टेटमेंट पासवर्ड सेव नहीं है।</string>
+  <string name="settings_stmt_pw_masked_hint">इस डिवाइस पर एन्क्रिप्टेड सेव</string>
+  <string name="settings_stmt_pw_add">पासवर्ड जोड़ें</string>
+  <string name="settings_stmt_pw_save">एन्क्रिप्टेड सेव करें</string>
+  <string name="settings_stmt_pw_delete_cd">%1$s पासवर्ड हटाएँ</string>
+  <string name="settings_stmt_pw_gmail_locked">सिंक के दौरान %1$s एन्क्रिप्टेड Gmail PDF अनलॉक नहीं हो सकीं। नीचे बैंक का स्टेटमेंट पासवर्ड जोड़ें और Gmail फिर सिंक करें।</string>
+  <string name="settings_stmt_pw_gmail_locked_senders">%2$s की %1$s एन्क्रिप्टेड Gmail PDF अनलॉक नहीं हो सकीं। नीचे पासवर्ड जोड़ें और Gmail फिर सिंक करें।</string>
 </resources>

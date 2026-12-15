@@ -74,8 +74,47 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
       val auth =
         m.payload.headers.firstOrNull { it.name.equals("Authentication-Results", true) }?.value
           ?: m.payload.headers.firstOrNull { it.name.equals("ARC-Authentication-Results", true) }?.value
-      MailItem(header("From"), header("Subject"), body, m.internalDate.toLongOrNull() ?: return@withContext null, auth)
+      val attachments = mutableListOf<MailAttachment>()
+      collectPdfAttachments(m.payload, attachments)
+      MailItem(
+        from = header("From"),
+        subject = header("Subject"),
+        body = body,
+        atEpochMs = m.internalDate.toLongOrNull() ?: return@withContext null,
+        authResults = auth,
+        attachments = attachments,
+      )
     }
+
+  override suspend fun getAttachment(messageId: String, attachmentId: String): ByteArray? =
+    withContext(Dispatchers.IO) {
+      val encodedId = URLEncoder.encode(attachmentId, "UTF-8")
+      val raw = authed("/gmail/v1/users/me/messages/$messageId/attachments/$encodedId")
+      val decoded = appJson.decodeFromString(AttachmentResponse.serializer(), raw)
+      if (decoded.size > MAX_PDF_ATTACHMENT_BYTES) return@withContext null
+      val data = decoded.data?.takeIf { it.isNotBlank() } ?: return@withContext null
+      val bytes = Base64.getUrlDecoder().decode(data)
+      if (bytes.size > MAX_PDF_ATTACHMENT_BYTES) null else bytes
+    }
+
+  private fun collectPdfAttachments(p: Part, out: MutableList<MailAttachment>) {
+    val attId = p.body?.attachmentId?.takeIf { it.isNotBlank() }
+    val size = p.body?.size ?: 0L
+    val isPdf =
+      p.mimeType.equals("application/pdf", ignoreCase = true) ||
+        p.filename.lowercase().endsWith(".pdf")
+    if (isPdf && attId != null && size in 0L..MAX_PDF_ATTACHMENT_BYTES) {
+      out.add(
+        MailAttachment(
+          attachmentId = attId,
+          filename = p.filename.ifBlank { "statement.pdf" },
+          mimeType = p.mimeType.ifBlank { "application/pdf" },
+          sizeBytes = size,
+        )
+      )
+    }
+    p.parts.forEach { collectPdfAttachments(it, out) }
+  }
 
   private fun plainText(p: Part): String? {
     if (p.mimeType == "text/plain" && p.body?.data != null) return String(Base64.getUrlDecoder().decode(p.body.data))
@@ -153,15 +192,23 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
 
   @Serializable private class Header(val name: String, val value: String)
 
-  @Serializable private class Body(val data: String? = null)
+  @Serializable
+  private class Body(
+    val data: String? = null,
+    val attachmentId: String? = null,
+    val size: Long = 0L,
+  )
 
   @Serializable
   private class Part(
     val mimeType: String = "",
+    val filename: String = "",
     val headers: List<Header> = emptyList(),
     val body: Body? = null,
     val parts: List<Part> = emptyList(),
   )
+
+  @Serializable private class AttachmentResponse(val size: Long = 0L, val data: String? = null)
 
   @Serializable private class Message(val snippet: String = "", val internalDate: String = "", val payload: Part = Part())
 
@@ -170,5 +217,6 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
     const val MAX_RETRIES = 4
     const val BASE_BACKOFF_MS = 1_000L
     const val MAX_BACKOFF_MS = 30_000L
+    const val MAX_PDF_ATTACHMENT_BYTES = 15L * 1024 * 1024
   }
 }

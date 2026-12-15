@@ -8,3 +8,14 @@
 # build: "Could not instantiate ...CommonComponentRegistrar"), which breaks QR-from-photo.
 -keep class com.google.mlkit.**.*Registrar { <init>(); }
 -keep class com.google.android.gms.internal.mlkit_vision_barcode.** { <init>(); }
+
+# PDFBox-Android + BouncyCastle (on-device encrypted PDF statement unlocking).
+-keep class com.tom_roush.pdfbox.** { *; }
+-keep class com.tom_roush.fontbox.** { *; }
+-keep class com.tom_roush.harmony.** { *; }
+-keep class org.bouncycastle.** { *; }
+-dontwarn com.tom_roush.pdfbox.**
+-dontwarn com.tom_roush.fontbox.**
+-dontwarn org.bouncycastle.**
+-dontwarn javax.naming.**
+-dontwarn javax.security.**

@@ -23,6 +23,7 @@ internal class GmailChunkScanner(
   private val settingsStore: SettingsStore,
   private val checkpointDao: ScanCheckpointDao,
   private val evidenceDao: AlertEvidenceDao,
+  private val pdfProcessor: GmailPdfAttachmentProcessor? = null,
 ) {
   suspend fun run(
     fullScan: Boolean,
@@ -46,6 +47,9 @@ internal class GmailChunkScanner(
       fullScan &&
         previous != null &&
         (previous.status == ScanStatus.PAUSED || previous.status == ScanStatus.FAILED)
+    if (fullScan && !resuming) {
+      pdfProcessor?.clearLockedSummary()
+    }
     val sinceMs =
       if (fullScan) null
       else (previous?.lastItemEpochMs ?: settingsStore.settings.value.tracking.gmailSyncedAt ?: (nowMs - CATCHUP_WINDOW_MS))
@@ -116,6 +120,9 @@ internal class GmailChunkScanner(
                 )
               val res = tracker.ingest(alert, force = true)
               if (res == IngestResult.LOGGED || res == IngestResult.REVIEW) chunkMatched++
+              if (mail.attachments.isNotEmpty() && pdfProcessor != null) {
+                chunkMatched += pdfProcessor.process(msgId, mail)
+              }
             }
           }
           lastItemId = msgId
