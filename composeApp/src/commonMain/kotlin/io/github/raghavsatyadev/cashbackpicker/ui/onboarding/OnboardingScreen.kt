@@ -1,102 +1,200 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
 package io.github.raghavsatyadev.cashbackpicker.ui.onboarding
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.toShape
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
-import io.github.raghavsatyadev.cashbackpicker.platform.LocalTrackingAccess
-import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_continue
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_done_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_done_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_page
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ranked_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ranked_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_redirect_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_redirect_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_scan_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_scan_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_skip
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_start
+import io.github.raghavsatyadev.appkit.onboarding.OnboardingAnswers
+import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowLabels
+import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowScaffold
+import io.github.raghavsatyadev.appkit.onboarding.rememberOnboardingFlowState
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
-import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncEmptyContent
-import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
-import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalReminderAccess
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalSurfaceAccess
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalTrackingAccess
+import io.github.raghavsatyadev.cashbackpicker.platform.TrackingStatus
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_back
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_continue
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_cta
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_skip
+import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
+import io.github.raghavsatyadev.cashbackpicker.track.ScanCoordinator
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
+/** Live platform capability snapshot for in-flow onboarding setup actions. */
+@Immutable
+data class OnboardingSetupEnv(
+  val canRequestTile: Boolean = false,
+  val tileAdded: Boolean = false,
+  val canPinWidget: Boolean = false,
+  val widgetPinned: Boolean = false,
+  val notificationsAllowed: Boolean = false,
+  val gmailAvailable: Boolean = false,
+  val gmailConnecting: Boolean = false,
+  val trackingStatus: TrackingStatus = TrackingStatus(),
+)
+
+/** Callbacks wired to platform bridges for in-flow onboarding setup steps. */
+data class OnboardingSetupActions(
+  val onRequestTile: () -> Unit = {},
+  val onPinWidget: () -> Unit = {},
+  val onEnableCapAlerts: () -> Unit = {},
+  val onEnableMilestoneAlerts: () -> Unit = {},
+  val onEnableBillAlerts: () -> Unit = {},
+  val onConnectGmail: () -> Unit = {},
+  val onOpenListenerSettings: () -> Unit = {},
+  val onRequestSms: () -> Unit = {},
+  val onOpenAppInfo: () -> Unit = {},
+)
+
 /**
- * First-run setup: three intro scenes, then cards and apps, then done. Skippable at every step;
- * skipping or finishing both mark setup done, and Settings can run it again.
+ * Adaptive branching first-run setup powered by AppKit [OnboardingFlowScaffold].
+ * Skippable at every step; skipping or finishing marks onboarding done and saves the chosen goal.
  */
 @Composable
 fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
   val bridge = LocalPlatformBridge.current
-  val access = LocalTrackingAccess.current
+  val trackingAccess = LocalTrackingAccess.current
+  val reminderAccess = LocalReminderAccess.current
+  val surfaceAccess = LocalSurfaceAccess.current
   val catalogSync = koinInject<CatalogSync>()
   val syncTrigger = koinInject<CatalogSyncTrigger>()
+  val gmailSync = koinInject<GmailSync>()
+  val scanCoordinator = koinInject<ScanCoordinator>()
   val syncStatus by catalogSync.status.collectAsStateWithLifecycle()
-  // Decided once per visit so the pager doesn't shift when the user allows it mid-setup.
-  val showRestricted = remember(access) { access.restrictedLikely() }
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val scope = rememberCoroutineScope()
+
+  var trackingStatus by remember { mutableStateOf(trackingAccess.status()) }
+  var notificationsAllowed by remember { mutableStateOf(reminderAccess.notificationsAllowed()) }
+  var tileAdded by remember { mutableStateOf(false) }
+  var widgetPinned by remember { mutableStateOf(false) }
+  var gmailConnecting by remember { mutableStateOf(false) }
+  val showRestricted = remember(trackingAccess) { trackingAccess.restrictedLikely() }
+
+  LifecycleResumeEffect(trackingAccess, reminderAccess) {
+    trackingStatus = trackingAccess.status()
+    notificationsAllowed = reminderAccess.notificationsAllowed()
+    onPauseOrDispose {}
+  }
+
   LaunchedEffect(Unit) { viewModel.onEvent(OnboardingEvent.InstalledApps(bridge.installedUpiApps())) }
+
+  fun withNotifications(enable: () -> Unit) {
+    if (notificationsAllowed) {
+      enable()
+    } else {
+      reminderAccess.requestNotifications { granted ->
+        notificationsAllowed = granted
+        if (granted) enable()
+      }
+    }
+  }
+
+  val setupEnv =
+    OnboardingSetupEnv(
+      canRequestTile = surfaceAccess.canRequestTile(),
+      tileAdded = tileAdded,
+      canPinWidget = surfaceAccess.canPinWidget(),
+      widgetPinned = widgetPinned,
+      notificationsAllowed = notificationsAllowed,
+      gmailAvailable = gmailSync.available,
+      gmailConnecting = gmailConnecting,
+      trackingStatus = trackingStatus,
+    )
+
+  val setupActions =
+    OnboardingSetupActions(
+      onRequestTile = { surfaceAccess.requestAddTile { tileAdded = it } },
+      onPinWidget = {
+        surfaceAccess.pinWidget()
+        widgetPinned = true
+      },
+      onEnableCapAlerts = {
+        withNotifications { viewModel.onEvent(OnboardingEvent.SetReminders { it.copy(capUsedUp = true) }) }
+      },
+      onEnableMilestoneAlerts = {
+        withNotifications {
+          viewModel.onEvent(OnboardingEvent.SetReminders { it.copy(nearMilestone = true, feeWaiverAtRisk = true) })
+        }
+      },
+      onEnableBillAlerts = {
+        withNotifications {
+          viewModel.onEvent(OnboardingEvent.SetReminders { it.copy(billDue = true, spentNudge = true) })
+        }
+      },
+      onConnectGmail = {
+        if (!gmailConnecting) {
+          gmailConnecting = true
+          scope.launch {
+            val ok = gmailSync.connect()
+            gmailConnecting = false
+            if (ok) {
+              scanCoordinator.scheduleAutoScan()
+              scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = false)
+            }
+          }
+        }
+      },
+      onOpenListenerSettings = {
+        viewModel.onEvent(OnboardingEvent.SetTracking { it.copy(notifications = true) })
+        trackingAccess.openListenerSettings()
+      },
+      onRequestSms = {
+        trackingAccess.requestSms { granted ->
+          trackingStatus = trackingAccess.status()
+          if (granted) {
+            viewModel.onEvent(OnboardingEvent.SetTracking { it.copy(sms = true) })
+            scanCoordinator.scheduleAutoScan()
+            scanCoordinator.startOrResume(ScanSource.SMS, fullScan = false)
+          }
+        }
+      },
+      onOpenAppInfo = trackingAccess::openAppInfo,
+    )
+
   OnboardingContent(
-    state,
-    viewModel::onEvent,
+    state = state,
+    onEvent = viewModel::onEvent,
     onSource = bridge::openUrl,
-    showRestricted = showRestricted,
-    syncStatus = syncStatus,
-    onRetrySync = syncTrigger::triggerSyncNow,
     onDone = {
       viewModel.onEvent(OnboardingEvent.Finish)
       onDone()
     },
+    showRestricted = showRestricted,
+    syncStatus = syncStatus,
+    onRetrySync = syncTrigger::triggerSyncNow,
+    setupEnv = setupEnv,
+    setupActions = setupActions,
   )
 }
 
@@ -110,54 +208,67 @@ fun OnboardingContent(
   initialPage: Int = 0,
   syncStatus: CatalogSyncStatus = CatalogSyncStatus(),
   onRetrySync: () -> Unit = {},
+  setupEnv: OnboardingSetupEnv = OnboardingSetupEnv(),
+  setupActions: OnboardingSetupActions = OnboardingSetupActions(),
 ) {
-  val pages = remember(showRestricted) { Setup.pages(showRestricted) }
-  val pager = rememberPagerState(initialPage = initialPage.coerceIn(0, pages.lastIndex)) { pages.size }
-  val scope = rememberCoroutineScope()
-  val haptics = rememberAppHaptics()
-  val last = pager.currentPage == pages.lastIndex
-  Scaffold(
-    bottomBar = {
-      Row(
-        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        TextButton(onClick = onDone, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.onboard_skip)) }
-        Spacer(Modifier.weight(1f))
-        PageDots(pager.currentPage, pages.size)
-        Spacer(Modifier.weight(1f))
-        Button(
-          onClick = {
-            if (last) {
-              haptics.confirm()
-              onDone()
-            } else {
-              haptics.tick()
-              scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
-            }
-          },
-          shapes = ButtonDefaults.shapes(),
-        ) {
-          Text(stringResource(if (last) Res.string.onboard_start else Res.string.onboard_continue))
-        }
-      }
+  var showFullCardSheet by remember { mutableStateOf(false) }
+  val copy = rememberOnboardingCopy(state)
+  val labels =
+    OnboardingFlowLabels(
+      back = stringResource(Res.string.onboard_back),
+      next = stringResource(Res.string.onboard_continue),
+      skip = stringResource(Res.string.onboard_skip),
+      done = stringResource(Res.string.onboard_ready_cta),
+    )
+
+  val initialGoal = state.settings.onboardingGoal ?: OnboardingGoalIds.CHECKOUT_FAST
+  val initialAnswers = remember(initialGoal) { OnboardingAnswers().withOption(OnboardingGoalIds.GOAL_STEP, initialGoal) }
+
+  val flowState =
+    rememberOnboardingFlowState(
+      initialAnswers = initialAnswers,
+      onComplete = { finalAnswers ->
+        onEvent(OnboardingEvent.SaveGoal(finalAnswers.selectedOption(OnboardingGoalIds.GOAL_STEP)))
+        onDone()
+      },
+    ) { answers ->
+      resolveOnboardingSteps(
+        answers = answers,
+        copy = copy,
+        state = state,
+        onEvent = onEvent,
+        showRestricted = showRestricted,
+        syncStatus = syncStatus,
+        onRetrySync = onRetrySync,
+        onOpenFullPicker = { showFullCardSheet = true },
+        setupEnv = setupEnv,
+        setupActions = setupActions,
+      )
     }
-  ) { padding ->
-    HorizontalPager(pager, Modifier.fillMaxSize().statusBarsPadding().padding(bottom = padding.calculateBottomPadding())) { i ->
-      when (pages[i]) {
-        Setup.Page.RANKED ->
-          Scene(LottieFiles.ONBOARD_WALLET, Res.string.onboard_ranked_title, Res.string.onboard_ranked_body)
-        Setup.Page.SCAN -> Scene(LottieFiles.ONBOARD_SCAN, Res.string.onboard_scan_title, Res.string.onboard_scan_body)
-        Setup.Page.REDIRECT ->
-          Scene(LottieFiles.ONBOARD_REDIRECT, Res.string.onboard_redirect_title, Res.string.onboard_redirect_body)
-        Setup.Page.CARDS ->
-          if (state.loaded) SetupCards(state, onEvent, onSource)
-          else CatalogSyncEmptyContent(status = syncStatus, onRetry = onRetrySync)
-        Setup.Page.APPS ->
-          if (state.loaded) SetupApps(state, onEvent, onSource)
-          else CatalogSyncEmptyContent(status = syncStatus, onRetry = onRetrySync)
-        Setup.Page.RESTRICTED -> RestrictedPage()
-        Setup.Page.DONE -> Scene(LottieFiles.CELEBRATE, Res.string.onboard_done_title, Res.string.onboard_done_body)
+
+  LaunchedEffect(initialPage) {
+    if (initialPage == Setup.Page.CARDS.ordinal) {
+      flowState.jumpTo(OnboardingGoalIds.WALLET_STEP)
+    }
+  }
+
+  OnboardingFlowScaffold(
+    state = flowState,
+    labels = labels,
+    onSkip = {
+      onEvent(OnboardingEvent.SaveGoal(flowState.answers.selectedOption(OnboardingGoalIds.GOAL_STEP)))
+      onDone()
+    },
+  )
+
+  if (showFullCardSheet) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+      onDismissRequest = { showFullCardSheet = false },
+      sheetState = sheetState,
+    ) {
+      Box(Modifier.fillMaxSize().padding(bottom = 16.dp)) {
+        SetupCards(state = state, onEvent = onEvent, onSource = onSource)
       }
     }
   }
@@ -201,47 +312,5 @@ fun sampleOnboardingState() =
     cards = PreviewFixtures.cards,
     apps = PreviewFixtures.apps,
     installedIds = PreviewFixtures.installedIds,
+    catalog = Catalog(version = 1, updatedOn = "2026-12-15", cards = PreviewFixtures.cards, apps = PreviewFixtures.apps),
   )
-
-@Composable
-private fun Scene(lottie: String, title: org.jetbrains.compose.resources.StringResource, body: org.jetbrains.compose.resources.StringResource) {
-  Column(
-    Modifier.fillMaxSize().padding(24.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-  ) {
-    ThemedLottie(lottie, Modifier.size(260.dp))
-    Text(stringResource(title), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-    Text(
-      stringResource(body),
-      style = MaterialTheme.typography.bodyLarge,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-    )
-  }
-}
-
-@Composable
-private fun Loading() {
-  Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingIndicator() }
-}
-
-/** Page dots: the current one grows into a cookie shape in the primary colour. */
-@Composable
-private fun PageDots(current: Int, count: Int) {
-  val label = stringResource(Res.string.onboard_page, (current + 1).toString(), count.toString())
-  Row(Modifier.semantics { contentDescription = label }, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-    repeat(count) { i ->
-      val on = i == current
-      val size by animateDpAsState(if (on) 14.dp else 8.dp, MaterialTheme.motionScheme.fastSpatialSpec(), label = "dot")
-      val colour by
-        animateColorAsState(
-          if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-          MaterialTheme.motionScheme.fastEffectsSpec(),
-          label = "dotColour",
-        )
-      val shape = if (on) MaterialShapes.Cookie9Sided.toShape() else MaterialShapes.Circle.toShape()
-      Box(Modifier.size(size).clip(shape).background(colour))
-    }
-  }
-}

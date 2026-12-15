@@ -22,4 +22,87 @@
   <string name="scan_explain_title">Scanning uses Google's scanner</string>
   <string name="scan_explain_body">The camera opens in Google Play services, not in this app. We only get the text of the QR code, and we never see the picture.</string>
   <string name="scan_explain_ok">Open scanner</string>
+
+  <!-- Adaptive onboarding -->
+  <string name="onboard_goal_eyebrow">Personalize CashbackPicker</string>
+  <string name="onboard_goal_title">What's your main goal?</string>
+  <string name="onboard_goal_subtitle">We'll tailor setup and highlight the tools you'll use first.</string>
+  <string name="onboard_goal_checkout_title">Pick the best card at checkout fast</string>
+  <string name="onboard_goal_checkout_body">Scan any UPI QR or search a shop to see your #1 card in a second.</string>
+  <string name="onboard_goal_checkout_badge">Popular</string>
+  <string name="onboard_goal_caps_title">Track monthly cashback caps &amp; milestones</string>
+  <string name="onboard_goal_caps_body">Know how much cap is left and get alerted before rewards drop.</string>
+  <string name="onboard_goal_import_title">Auto-import spends from statements &amp; Gmail</string>
+  <string name="onboard_goal_import_body">Keep caps accurate automatically on-device with Gmail, SMS, or bank alerts.</string>
+
+  <string name="onboard_wallet_eyebrow">Step 2 · Your Wallet</string>
+  <string name="onboard_wallet_title">Add the cards you carry</string>
+  <string name="onboard_wallet_subtitle">Pick your cards now so Home immediately shows your #1 pick. We never ask for card numbers.</string>
+  <string name="onboard_wallet_browse_all">Browse all %1$s cards</string>
+  <string name="onboard_wallet_apps_heading">Installed UPI apps (preselected)</string>
+  <string name="onboard_wallet_count">%1$s cards · %2$s UPI apps selected</string>
+
+  <string name="onboard_checkout_eyebrow">Fast Checkout Setup</string>
+  <string name="onboard_checkout_title">Set up 1-tap checkout</string>
+  <string name="onboard_checkout_subtitle">Launch the scanner from anywhere at the counter. All items are optional.</string>
+  <string name="onboard_checkout_camera_title">Google QR scanner ready</string>
+  <string name="onboard_checkout_camera_body">Runs inside Google Play services — CashbackPicker only receives the QR text.</string>
+  <string name="onboard_checkout_camera_action">Confirm</string>
+  <string name="onboard_checkout_tile_title">Quick Settings scan tile</string>
+  <string name="onboard_checkout_tile_body">Pull down the shade and tap once to scan at any shop counter.</string>
+  <string name="onboard_checkout_tile_action">Add tile</string>
+  <string name="onboard_checkout_widget_title">Home screen shortcut widget</string>
+  <string name="onboard_checkout_widget_body">Pin a 1-tap Scan &amp; Lookup widget right on your launcher.</string>
+  <string name="onboard_checkout_widget_action">Pin widget</string>
+
+  <string name="onboard_caps_eyebrow">Cap &amp; Milestone Alerts</string>
+  <string name="onboard_caps_title">Protect every cashback rupee</string>
+  <string name="onboard_caps_subtitle">Turn on on-device alerts before a monthly cap runs out or a milestone is close.</string>
+  <string name="onboard_caps_alert_title">Monthly cap alerts</string>
+  <string name="onboard_caps_alert_body">Warn me when a card is close to or hits its monthly cashback cap.</string>
+  <string name="onboard_caps_milestone_title">Milestone &amp; fee-waiver nudges</string>
+  <string name="onboard_caps_milestone_body">Remind me when yearly spend is near a fee waiver or bonus tier.</string>
+  <string name="onboard_caps_bill_title">Billing cycle &amp; spend check-in</string>
+  <string name="onboard_caps_bill_body">Monthly reminder to keep statement cycles and external spends accurate.</string>
+  <string name="onboard_caps_enable">Enable</string>
+
+  <string name="onboard_import_eyebrow">On-Device Auto-Import</string>
+  <string name="onboard_import_title">Sync spends privately</string>
+  <string name="onboard_import_subtitle">Everything parses on your phone — nothing is ever uploaded. Skip any source you don't want.</string>
+  <string name="onboard_import_gmail_title">Gmail bank alerts</string>
+  <string name="onboard_import_gmail_body">Read-only access to bank transaction emails on your device.</string>
+  <string name="onboard_import_gmail_action">Connect</string>
+  <string name="onboard_import_notif_title">Bank notification alerts</string>
+  <string name="onboard_import_notif_body">Catch card spend notifications automatically as they arrive.</string>
+  <string name="onboard_import_notif_action">Allow</string>
+  <string name="onboard_import_sms_title">SMS bank alerts</string>
+  <string name="onboard_import_sms_body">Parse debit and credit card SMS alerts locally to update caps.</string>
+  <string name="onboard_import_sms_action">Grant</string>
+  <string name="onboard_import_restricted_title">Allow restricted settings</string>
+  <string name="onboard_import_restricted_body">Sideloaded installs need one tap in App Info before Android allows SMS or notification access.</string>
+  <string name="onboard_import_restricted_action">Open App Info</string>
+
+  <string name="onboard_demo_eyebrow">How It Works</string>
+  <string name="onboard_demo_title">Merchant or QR → #1 Best Card</string>
+  <string name="onboard_demo_subtitle">Tap a category below to preview your live best card right now.</string>
+  <string name="onboard_demo_video_title">Instant #1 Best Card + % Return</string>
+  <string name="onboard_demo_video_subtitle">Scan a UPI QR or search any shop — ranked by live rate, remaining cap, and UPI app offer.</string>
+  <string name="onboard_demo_bullet_1">Redirect-only: we never touch your money, PIN, or card numbers.</string>
+  <string name="onboard_demo_bullet_2">Tracks live monthly caps, milestones, and UPI app cashback.</string>
+  <string name="onboard_demo_bullet_3">Works offline at checkout for instant QR &amp; merchant picks.</string>
+  <string name="onboard_demo_try_title">Try a live category pick</string>
+  <string name="onboard_demo_empty_hint">Add a card on the previous step to see your live wallet pick here.</string>
+
+  <string name="onboard_ready_eyebrow">All Set</string>
+  <string name="onboard_ready_title">You're ready to save</string>
+  <string name="onboard_ready_subtitle">Your Home screen is tuned to pick the best card the moment you pay.</string>
+  <string name="onboard_ready_cta">Start picking</string>
+  <string name="onboard_summary_goal">Focus</string>
+  <string name="onboard_summary_wallet">Wallet</string>
+  <string name="onboard_summary_wallet_empty">Add cards anytime in Wallet</string>
+  <string name="onboard_summary_feature">Active setup</string>
+  <string name="onboard_summary_checkout_active">1-tap QR scan &amp; shop lookup</string>
+  <string name="onboard_summary_caps_active">Cap &amp; milestone alerts ready</string>
+  <string name="onboard_summary_import_active">On-device spend tracking</string>
+  <string name="onboard_back">Back</string>
 </resources>

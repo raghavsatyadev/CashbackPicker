@@ -1,23 +1,14 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.home
 
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,42 +17,45 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
+import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
+import io.github.raghavsatyadev.cashbackpicker.lookup.LookupMode
+import io.github.raghavsatyadev.cashbackpicker.lookup.MerchantLookupEngine
+import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantSuggestion
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.app_name
+import io.github.raghavsatyadev.cashbackpicker.resources.home_hero_prompt
 import io.github.raghavsatyadev.cashbackpicker.resources.home_paste_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.home_qr_not_found
-import io.github.raghavsatyadev.cashbackpicker.resources.home_recent
-import io.github.raghavsatyadev.cashbackpicker.resources.home_see_all
-import io.github.raghavsatyadev.cashbackpicker.resources.home_tagline
 import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_dark
 import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_light
+import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction
 import io.github.raghavsatyadev.cashbackpicker.surfaces.PasteCheck
-import io.github.raghavsatyadev.cashbackpicker.ui.components.PaymentRow
 import io.github.raghavsatyadev.cashbackpicker.ui.lookup.LookupBar
-import io.github.raghavsatyadev.cashbackpicker.ui.components.ScanHero
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-/** Start screen: scan (camera, photo or pasted link), this month's rewards, recent payments. */
+/**
+ * Focused Hero Home screen answering one question fast: "Which card should I pay with right now?"
+ * Merchant/category search + 1-tap Scan QR + quick category chips + instant #1 Best Card result.
+ * Full wallet management, history ledger, analytics, and statement import live in their dedicated tabs.
+ */
 @Composable
 fun HomeScreen(
   viewModel: HomeViewModel,
@@ -70,6 +64,7 @@ fun HomeScreen(
   onHistory: () -> Unit,
   onInsights: () -> Unit,
   onLookup: () -> Unit,
+  onCard: (String) -> Unit = {},
   entry: EntryAction? = null,
   onEntryHandled: () -> Unit = {},
 ) {
@@ -84,6 +79,9 @@ fun HomeScreen(
   val settings by settingsStore.settings.collectAsStateWithLifecycle()
   val snackbar = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
+
+  LaunchedEffect(Unit) { viewModel.onEvent(HomeEvent.InstalledApps(bridge.installedUpiApps())) }
+
   LaunchedEffect(Unit) {
     bridge.events.collect { event ->
       val msg =
@@ -136,6 +134,8 @@ fun HomeScreen(
     themeMode = settings.themeMode,
     onThemeMode = { mode -> settingsStore.update { it.copy(themeMode = mode) } },
     onLookup = onLookup,
+    onCategory = { viewModel.onEvent(HomeEvent.SelectCategory(it)) },
+    onCard = onCard,
   )
   val diff = state.catalogDiff
   if (seeingDiff && diff != null) {
@@ -204,6 +204,8 @@ fun HomeContent(
   onThemeMode: (AppThemeMode) -> Unit = {},
   /** Opens merchant search; the bar is hidden when null. */
   onLookup: (() -> Unit)? = null,
+  onCategory: (Category) -> Unit = {},
+  onCard: (String) -> Unit = {},
 ) {
   Scaffold(
     topBar = {
@@ -227,50 +229,53 @@ fun HomeContent(
         PaddingValues(
           start = 20.dp,
           end = 20.dp,
-          top = padding.calculateTopPadding(),
+          top = padding.calculateTopPadding() + 4.dp,
           bottom = padding.calculateBottomPadding() + 24.dp + LocalTabBarInset.current,
         ),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+      verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      if (onLookup != null) item(key = "lookup") { LookupBar(onLookup) }
-      item(key = "hero") {
-        Column(
-          horizontalAlignment = Alignment.CenterHorizontally,
-          modifier = Modifier.fillMaxWidth(),
-        ) {
-          ScanHero(Modifier.size(200.dp), onClick = onScan)
-          Text(
-            stringResource(Res.string.home_tagline),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+      item(key = "prompt") {
+        Text(
+          text = stringResource(Res.string.home_hero_prompt),
+          style = MaterialTheme.typography.headlineSmall,
+          fontWeight = FontWeight.Bold,
+        )
+      }
+      if (onLookup != null) {
+        item(key = "lookup") { LookupBar(onLookup) }
+      }
+      item(key = "actions") { ScanActions(onScan, onPickImage, onPaste) }
+      if (state.walletEmpty) {
+        item(key = "setup") { SetupCard(onWallet) }
+      } else {
+        item(key = "categories") {
+          HomeCategoryChips(selected = state.selectedCategory, onSelect = onCategory)
+        }
+        item(key = "best-card") {
+          HomeBestCardHero(
+            category = state.selectedCategory,
+            topPick = state.topPick,
+            runnerUpCount = state.runnerUpCount,
+            onCard = onCard,
+            onCompareAll = { onLookup?.invoke() ?: onWallet() },
           )
         }
       }
       state.catalogDiff?.let { d ->
         item(key = "catalog-diff") { CatalogBanner(d, onDiff, Modifier.animateItem()) }
       }
-      item(key = "actions") { ScanActions(onScan, onPickImage, onPaste) }
-      if (state.walletEmpty) item(key = "setup") { SetupCard(onWallet) }
-      item(key = "month") { MonthCard(state, onInsights) }
-      if (state.cards.isNotEmpty())
-        item(key = "track") { TrackRow(state.pending.size, onReview, onManual) }
-      if (state.recent.isNotEmpty()) {
-        item(key = "recent-title") {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-              stringResource(Res.string.home_recent),
-              style = MaterialTheme.typography.titleMedium,
-              modifier = Modifier.weight(1f),
-            )
-            TextButton(onClick = onHistory, shapes = ButtonDefaults.shapes(), modifier = Modifier.heightIn(min = 48.dp)) {
-              Text(stringResource(Res.string.home_see_all))
-            }
-          }
+      if (state.pending.isNotEmpty()) {
+        item(key = "pending") {
+          HomePendingBanner(pendingCount = state.pending.size, onReview = onReview)
         }
-        itemsIndexed(state.recent, key = { _, p -> p.id }) { i, p ->
-          PaymentRow(p, state.names, Modifier.staggerIn(i))
-        }
+      }
+      item(key = "compact-strip") {
+        HomeCompactStrip(
+          earnedThisMonth = state.earnedThisMonth,
+          hasCards = state.cards.isNotEmpty(),
+          onInsights = onInsights,
+          onManual = onManual,
+        )
       }
     }
   }
@@ -326,8 +331,22 @@ private fun HomeEmptyWalletPreview() {
   }
 }
 
-fun sampleHomeState() =
-  HomeUiState(
+fun sampleHomeState(): HomeUiState {
+  val catalog = Catalog(version = 1, updatedOn = "2026-12-15", cards = PreviewFixtures.cards, apps = PreviewFixtures.apps)
+  val ranking =
+    MerchantLookupEngine.rank(
+      query = "",
+      resolvedMerchant = MerchantSuggestion(null, "", Category.DINING),
+      category = Category.DINING,
+      amount = null,
+      mode = LookupMode.UPI_QR,
+      wallet = PreviewFixtures.wallet,
+      catalog = catalog,
+      payments = emptyList(),
+      installed = emptyMap(),
+      nowMs = 1_796_303_400_000L,
+    )
+  return HomeUiState(
     earnedThisMonth = 612.5,
     paymentsThisMonth = 18,
     recent = PreviewFixtures.samplePayments,
@@ -344,4 +363,8 @@ fun sampleHomeState() =
           last4 = "4821",
         )
       ),
+    selectedCategory = Category.DINING,
+    topPick = ranking.results.firstOrNull(),
+    runnerUpCount = (ranking.results.size - 1).coerceAtLeast(0),
   )
+}

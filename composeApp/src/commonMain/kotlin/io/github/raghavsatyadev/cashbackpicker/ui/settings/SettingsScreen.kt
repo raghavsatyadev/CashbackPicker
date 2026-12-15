@@ -36,6 +36,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.theme_dark
 import io.github.raghavsatyadev.cashbackpicker.resources.theme_dark_title
 import io.github.raghavsatyadev.cashbackpicker.resources.theme_light
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_chevron_right
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_goal_caps_title
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_goal_checkout_title
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_goal_import_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_edit_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_haptics
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_haptics_body
@@ -119,9 +122,16 @@ fun SettingsContent(
         }
       }
       item(key = "cat-wallet") {
+        val goalSummary =
+          when (state.onboardingGoal) {
+            "checkout_fast" -> stringResource(Res.string.onboard_goal_checkout_title)
+            "track_caps" -> stringResource(Res.string.onboard_goal_caps_title)
+            "auto_import" -> stringResource(Res.string.onboard_goal_import_title)
+            else -> null
+          }
         SettingsCategoryCard(title = stringResource(Res.string.settings_wallet)) {
           LinkRow(stringResource(Res.string.settings_edit_wallet), onClick = onEditWallet)
-          LinkRow(stringResource(Res.string.settings_redo_setup), onClick = onRedoSetup)
+          LinkRow(stringResource(Res.string.settings_redo_setup), body = goalSummary, onClick = onRedoSetup)
         }
       }
       extra()
