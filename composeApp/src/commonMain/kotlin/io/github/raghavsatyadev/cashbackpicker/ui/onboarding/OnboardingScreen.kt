@@ -26,6 +26,7 @@ import io.github.raghavsatyadev.appkit.onboarding.OnboardingAnswers
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowLabels
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowScaffold
 import io.github.raghavsatyadev.appkit.onboarding.rememberOnboardingFlowState
+import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
@@ -40,6 +41,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.onboard_back
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_continue
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_cta
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_skip
+import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_dark
+import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_light
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
 import io.github.raghavsatyadev.cashbackpicker.track.ScanCoordinator
@@ -258,6 +261,14 @@ fun OnboardingContent(
     onSkip = {
       onEvent(OnboardingEvent.SaveGoal(flowState.answers.selectedOption(OnboardingGoalIds.GOAL_STEP)))
       onDone()
+    },
+    topBarTrailing = {
+      ExpressiveThemeToggleButton(
+        mode = state.settings.themeMode,
+        onModeChange = { onEvent(OnboardingEvent.SetThemeMode(it)) },
+        toLightLabel = stringResource(Res.string.theme_switch_to_light),
+        toDarkLabel = stringResource(Res.string.theme_switch_to_dark),
+      )
     },
   )
 

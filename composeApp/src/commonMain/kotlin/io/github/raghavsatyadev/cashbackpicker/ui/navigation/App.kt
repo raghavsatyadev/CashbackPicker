@@ -303,6 +303,7 @@ fun App(
                                 onInsights = ::openInsights,
                                 onLookup = { if (backStack.lastOrNull() != LookupRoute) backStack.add(LookupRoute) },
                                 onCard = ::openCard,
+                                onSettings = { selectTab(RailTab.SETTINGS) },
                                 entry = entry,
                                 onEntryHandled = { entry = null },
                               )

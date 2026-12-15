@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.onboarding
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.cashbackpicker.data.AppSettings
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.ReminderPrefs
@@ -79,6 +80,8 @@ sealed interface OnboardingEvent {
 
   data class SetTracking(val transform: (TrackingPrefs) -> TrackingPrefs) : OnboardingEvent
 
+  data class SetThemeMode(val mode: AppThemeMode) : OnboardingEvent
+
   /** Skip or finish: either way setup never shows again on its own. */
   data object Finish : OnboardingEvent
 }
@@ -135,6 +138,7 @@ class OnboardingViewModel(
       OnboardingEvent.ConfirmScanExplain -> settingsStore.update { it.copy(scanExplained = true) }
       is OnboardingEvent.SetReminders -> settingsStore.setReminders(event.transform)
       is OnboardingEvent.SetTracking -> settingsStore.setTracking(event.transform)
+      is OnboardingEvent.SetThemeMode -> settingsStore.update { it.copy(themeMode = event.mode) }
       OnboardingEvent.Finish -> settingsStore.update { it.copy(onboardingDone = true) }
     }
   }
