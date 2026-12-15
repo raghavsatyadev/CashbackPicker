@@ -49,6 +49,7 @@ class AlertScanForegroundService : Service() {
   private val evidenceDao: AlertEvidenceDao by inject()
   private val mailConfig: MailConfig by inject()
   private val mailClient: MailClient by inject()
+  private val pdfProcessor: GmailPdfAttachmentProcessor by inject()
 
   private val jobs = ConcurrentHashMap<ScanSource, Job>()
   private val latestProgress = ConcurrentHashMap<ScanSource, ScanCheckpoint>()
@@ -111,7 +112,7 @@ class AlertScanForegroundService : Service() {
                 onProgress = onProgress,
               )
             ScanSource.GMAIL ->
-              GmailChunkScanner(mailConfig, mailClient, tracker, settingsStore, checkpointDao, evidenceDao).run(
+              GmailChunkScanner(mailConfig, mailClient, tracker, settingsStore, checkpointDao, evidenceDao, pdfProcessor).run(
                 fullScan = fullScan,
                 pauseRequested = pauseFlag,
                 onProgress = onProgress,

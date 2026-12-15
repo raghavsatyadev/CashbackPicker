@@ -86,6 +86,9 @@ data class StatementImportUiState(
   val ocrDownloadPercent: Int? = null,
   val fileNames: ImmutableList<String> = persistentListOf(),
   val partialFailureCount: Int = 0,
+  val lockedFileNames: ImmutableList<String> = persistentListOf(),
+  val unlockedCountBeforePrompt: Int = 0,
+  val wrongPasswordAttempt: Boolean = false,
   val cards: ImmutableList<ImportCardOption> = persistentListOf(),
   val selectedCardId: String? = null,
   val parsedLoaded: Boolean = false,
@@ -110,6 +113,9 @@ fun StatementImportSheet(
   onToggleNew: (String) -> Unit,
   onSelectAllNew: () -> Unit,
   onClearNew: () -> Unit,
+  onUnlockPassword: (password: String, label: String, saveToVault: Boolean) -> Unit = { _, _, _ -> },
+  onSkipLocked: () -> Unit = {},
+  onDismissPasswordPrompt: () -> Unit = {},
   onApply: () -> Unit,
   onDismiss: () -> Unit,
 ) {
@@ -131,6 +137,17 @@ fun StatementImportSheet(
       onClearNew = onClearNew,
       onApply = onApply,
       onClose = onDismiss,
+    )
+  }
+  if (state.lockedFileNames.isNotEmpty()) {
+    StatementPasswordDialog(
+      lockedFileNames = state.lockedFileNames,
+      unlockedCount = state.unlockedCountBeforePrompt,
+      wrongPasswordAttempt = state.wrongPasswordAttempt,
+      busy = state.reading,
+      onUnlock = onUnlockPassword,
+      onSkipLocked = onSkipLocked,
+      onDismiss = onDismissPasswordPrompt,
     )
   }
 }

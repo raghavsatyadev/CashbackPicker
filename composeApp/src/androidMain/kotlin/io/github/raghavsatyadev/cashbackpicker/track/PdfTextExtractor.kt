@@ -1,21 +1,18 @@
 package io.github.raghavsatyadev.cashbackpicker.track
 
+import android.content.Context
 import java.io.ByteArrayOutputStream
 import java.util.zip.DataFormatException
 import java.util.zip.Inflater
 import kotlin.math.abs
 
-internal sealed interface PdfExtractResult {
-  data class Text(val text: String) : PdfExtractResult
-
-  data object Encrypted : PdfExtractResult
-
-  data object Empty : PdfExtractResult
-}
+actual fun extractPdfText(bytes: ByteArray, passwords: List<String>): PdfExtractResult =
+  PdfTextExtractor.extract(bytes, passwords)
 
 /**
- * Lightweight on-device PDF text extractor (FlateDecode + BT..ET text operators + ToUnicode CMap).
- * Purely local: never invokes network or external services, and fails safely on scanned/encrypted PDFs.
+ * On-device PDF text extractor: fast lightweight path (FlateDecode + BT..ET + ToUnicode CMap) for
+ * unencrypted PDFs, with PDFBox-Android fallback for encrypted or complex PDFs.
+ * Purely local: never invokes network or external services.
  */
 internal object PdfTextExtractor {
   private const val MAX_STREAM_OUT_BYTES = 4 * 1024 * 1024
@@ -25,7 +22,16 @@ internal object PdfTextExtractor {
   private val streamStart = "stream".toByteArray(Charsets.US_ASCII)
   private val streamEnd = "endstream".toByteArray(Charsets.US_ASCII)
 
-  fun extract(bytes: ByteArray): PdfExtractResult {
+  fun init(context: Context) {
+    PdfBoxExtractor.ensureInitialized(context)
+  }
+
+  fun extract(
+    bytes: ByteArray,
+    passwords: List<String> = emptyList(),
+    context: Context? = null,
+  ): PdfExtractResult {
+    if (context != null) PdfBoxExtractor.ensureInitialized(context)
     if (bytes.size < 8) return PdfExtractResult.Empty
     val headerProbe = String(bytes, 0, minOf(bytes.size, 1024), Charsets.ISO_8859_1)
     if (!headerProbe.contains("%PDF-")) return PdfExtractResult.Empty
@@ -33,8 +39,15 @@ internal object PdfTextExtractor {
     val tailStart = maxOf(0, bytes.size - 8192)
     val tailProbe = String(bytes, tailStart, bytes.size - tailStart, Charsets.ISO_8859_1)
     if (encryptRx.containsMatchIn(headerProbe) || encryptRx.containsMatchIn(tailProbe)) {
-      return PdfExtractResult.Encrypted
+      return PdfBoxExtractor.extract(bytes, passwords)
     }
+
+    val fast = extractLightweight(bytes)
+    if (fast is PdfExtractResult.Text) return fast
+    return PdfBoxExtractor.extract(bytes, passwords)
+  }
+
+  private fun extractLightweight(bytes: ByteArray): PdfExtractResult {
 
     val decodedStreams = mutableListOf<String>()
     val unicodeMap = HashMap<Int, String>()

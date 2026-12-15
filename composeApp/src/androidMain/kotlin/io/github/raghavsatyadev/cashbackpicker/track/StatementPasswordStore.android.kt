@@ -1,0 +1,163 @@
+package io.github.raghavsatyadev.cashbackpicker.track
+
+import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import io.github.raghavsatyadev.cashbackpicker.data.appJson
+import java.io.File
+import java.security.KeyStore
+import java.util.UUID
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.scope.Scope
+
+actual fun Scope.createStatementPasswordStore(): StatementPasswordStore {
+  val appContext = androidContext().applicationContext
+  PdfTextExtractor.init(appContext)
+  return AndroidStatementPasswordStore(appContext)
+}
+
+/**
+ * Android Keystore AES-256-GCM backed vault stored in `noBackupFilesDir`.
+ * File format: `[12-byte GCM IV][ciphertext + 16-byte GCM tag]`.
+ */
+internal class AndroidStatementPasswordStore(context: Context) : StatementPasswordStore {
+  private val lock = Any()
+  private val vaultFile = File(context.noBackupFilesDir, VAULT_FILE_NAME)
+  private var records: List<VaultRecord> = readRecordsLocked()
+  private val _entries = MutableStateFlow(records.toPublicEntries())
+  override val entries: StateFlow<List<SavedStatementPassword>> = _entries.asStateFlow()
+
+  override fun candidatePasswords(): List<String> =
+    synchronized(lock) {
+      records.map { it.password }.distinct()
+    }
+
+  override fun save(label: String, password: String) {
+    val cleanPassword = password.trim()
+    if (cleanPassword.isEmpty()) return
+    val cleanLabel = label.trim().ifEmpty { DEFAULT_LABEL }.take(MAX_LABEL_LEN)
+    val nowMs = System.currentTimeMillis()
+    synchronized(lock) {
+      val updated =
+        records
+          .filterNot { it.password == cleanPassword || it.label.equals(cleanLabel, ignoreCase = true) }
+          .toMutableList()
+      updated.add(
+        0,
+        VaultRecord(
+          id = UUID.randomUUID().toString(),
+          label = cleanLabel,
+          password = cleanPassword,
+          addedAtEpochMs = nowMs,
+        ),
+      )
+      writeRecordsLocked(updated)
+      records = updated
+      _entries.value = updated.toPublicEntries()
+    }
+  }
+
+  override fun remove(id: String) {
+    synchronized(lock) {
+      val updated = records.filterNot { it.id == id }
+      if (updated.size == records.size) return
+      writeRecordsLocked(updated)
+      records = updated
+      _entries.value = updated.toPublicEntries()
+    }
+  }
+
+  override fun clear() {
+    synchronized(lock) {
+      records = emptyList()
+      _entries.value = emptyList()
+      runCatching { if (vaultFile.exists()) vaultFile.delete() }
+    }
+  }
+
+  private fun readRecordsLocked(): List<VaultRecord> {
+    if (!vaultFile.exists()) return emptyList()
+    return runCatching {
+      val raw = vaultFile.readBytes()
+      if (raw.size <= GCM_IV_BYTES + 16) return emptyList()
+      val iv = raw.copyOfRange(0, GCM_IV_BYTES)
+      val cipherBytes = raw.copyOfRange(GCM_IV_BYTES, raw.size)
+      val cipher = Cipher.getInstance(TRANSFORMATION)
+      cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(GCM_TAG_BITS, iv))
+      val plain = cipher.doFinal(cipherBytes).decodeToString()
+      appJson.decodeFromString(ListSerializer(VaultRecord.serializer()), plain)
+    }.getOrElse { emptyList() }
+  }
+
+  private fun writeRecordsLocked(list: List<VaultRecord>) {
+    if (list.isEmpty()) {
+      runCatching { if (vaultFile.exists()) vaultFile.delete() }
+      return
+    }
+    runCatching {
+      val plainBytes = appJson.encodeToString(ListSerializer(VaultRecord.serializer()), list).encodeToByteArray()
+      val cipher = Cipher.getInstance(TRANSFORMATION)
+      cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+      val iv = cipher.iv
+      val encrypted = cipher.doFinal(plainBytes)
+      val combined = ByteArray(iv.size + encrypted.size)
+      System.arraycopy(iv, 0, combined, 0, iv.size)
+      System.arraycopy(encrypted, 0, combined, iv.size, encrypted.size)
+      val tmp = File(vaultFile.parentFile, "$VAULT_FILE_NAME.tmp")
+      tmp.writeBytes(combined)
+      if (!tmp.renameTo(vaultFile)) {
+        vaultFile.writeBytes(combined)
+        tmp.delete()
+      }
+    }
+  }
+
+  private fun getOrCreateKey(): SecretKey {
+    val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+    val existing = ks.getKey(KEY_ALIAS, null) as? SecretKey
+    if (existing != null) return existing
+    val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
+    val spec =
+      KeyGenParameterSpec.Builder(
+        KEY_ALIAS,
+        KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+      )
+        .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+        .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+        .setKeySize(256)
+        .build()
+    gen.init(spec)
+    return gen.generateKey()
+  }
+
+  private fun List<VaultRecord>.toPublicEntries(): List<SavedStatementPassword> =
+    map { SavedStatementPassword(id = it.id, label = it.label, addedAtEpochMs = it.addedAtEpochMs) }
+
+  @Serializable
+  private data class VaultRecord(
+    val id: String,
+    val label: String,
+    val password: String,
+    val addedAtEpochMs: Long,
+  )
+
+  private companion object {
+    const val ANDROID_KEYSTORE = "AndroidKeyStore"
+    const val KEY_ALIAS = "cashbackpicker_stmt_pw_v1"
+    const val TRANSFORMATION = "AES/GCM/NoPadding"
+    const val GCM_IV_BYTES = 12
+    const val GCM_TAG_BITS = 128
+    const val VAULT_FILE_NAME = "stmt_pw_vault.bin"
+    const val DEFAULT_LABEL = "General"
+    const val MAX_LABEL_LEN = 48
+  }
+}

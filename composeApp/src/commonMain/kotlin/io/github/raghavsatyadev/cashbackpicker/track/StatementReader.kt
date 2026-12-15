@@ -29,6 +29,13 @@ sealed interface StatementReadResult {
     val failures: List<Pair<String?, StatementReadFailure>> = emptyList(),
   ) : StatementReadResult
 
+  data class NeedsPassword(
+    val lockedFileNames: List<String>,
+    val unlockedItems: List<StatementReadItem>,
+    val otherFailures: List<Pair<String?, StatementReadFailure>> = emptyList(),
+    val wrongPasswordAttempt: Boolean = false,
+  ) : StatementReadResult
+
   data class Unavailable(val reason: StatementReadFailure) : StatementReadResult
 }
 
@@ -54,6 +61,8 @@ class StatementPicker(
   val launch: () -> Unit,
   val retry: () -> Unit,
   val canRetry: Boolean,
+  val unlockWithPassword: (password: String, label: String, saveToVault: Boolean) -> Unit = { _, _, _ -> },
+  val skipLocked: () -> Unit = {},
 )
 
 /**

@@ -58,6 +58,7 @@ kotlin {
       implementation(appkit.play.services.code.scanner)
       implementation(libs.play.services.mlkit.text.recognition)
       implementation(libs.mlkit.barcode.scanning)
+      implementation(libs.pdfbox.android)
       implementation(appkit.androidx.work.runtime)
       implementation(appkit.bundles.glance)
       // Android runs ahead of CMP: androidx Navigation 3 alpha and Compose Animation alpha bring

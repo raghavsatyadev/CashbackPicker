@@ -42,12 +42,40 @@ import io.github.raghavsatyadev.cashbackpicker.resources.listener_title
 import io.github.raghavsatyadev.cashbackpicker.resources.restricted_body
 import io.github.raghavsatyadev.cashbackpicker.resources.restricted_open
 import io.github.raghavsatyadev.cashbackpicker.resources.restricted_title
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_body
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_failed
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_local
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_local_body
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_off
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_signin_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_needs_access
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_notifications
@@ -56,8 +84,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_sms
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_sms_body
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_tracking
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_tracking_body
+import io.github.raghavsatyadev.cashbackpicker.track.GmailPdfAttachmentProcessor
 import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
 import io.github.raghavsatyadev.cashbackpicker.track.ScanCoordinator
+import io.github.raghavsatyadev.cashbackpicker.track.StatementPasswordStore
+import kotlinx.collections.immutable.toImmutableList
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
@@ -69,6 +100,7 @@ import org.koin.compose.koinInject
 private enum class TrackSheet {
   LISTENER,
   RESTRICTED,
+  STATEMENT_PASSWORDS,
 }
 
 /**
@@ -87,6 +119,10 @@ fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   val scope = rememberCoroutineScope()
   val haptics = rememberAppHaptics()
   val gmailSync = koinInject<GmailSync>()
+  val passwordStore = koinInject<StatementPasswordStore>()
+  val savedPasswords by passwordStore.entries.collectAsStateWithLifecycle()
+  val pdfProcessor = koinInject<GmailPdfAttachmentProcessor>()
+  val lockedPdfs by pdfProcessor.lockedSummary.collectAsStateWithLifecycle()
   var gmailSignInFailed by remember { mutableStateOf(false) }
 
   LifecycleResumeEffect(access) {
@@ -198,6 +234,12 @@ fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
         scanCoordinator.pause(ScanSource.GMAIL)
       },
       onFixListener = { sheet = TrackSheet.LISTENER },
+      savedPasswordCount = savedPasswords.size,
+      lockedPdfCount = lockedPdfs.lockedCount,
+      onOpenStatementPasswords = {
+        haptics.tick()
+        sheet = TrackSheet.STATEMENT_PASSWORDS
+      },
     )
   }
 
@@ -228,6 +270,14 @@ fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
         onSecondary = { sheet = null },
         onDismiss = { sheet = null },
       )
+    TrackSheet.STATEMENT_PASSWORDS ->
+      StatementPasswordsSheet(
+        entries = savedPasswords.toImmutableList(),
+        lockedSummary = lockedPdfs,
+        onAdd = { label, password -> passwordStore.save(label, password) },
+        onDelete = { id -> passwordStore.remove(id) },
+        onDismiss = { sheet = null },
+      )
     null -> Unit
   }
 }
@@ -245,6 +295,9 @@ private fun LazyListScope.trackingRows(
   gmail: GmailRow?,
   onGmailPause: () -> Unit,
   onFixListener: () -> Unit,
+  savedPasswordCount: Int,
+  lockedPdfCount: Int,
+  onOpenStatementPasswords: () -> Unit,
 ) {
   item(key = "cat-tracking") {
     SettingsCategoryCard(
@@ -294,6 +347,19 @@ private fun LazyListScope.trackingRows(
           onPause = onGmailPause,
         )
       }
+      val pwBody =
+        when {
+          lockedPdfCount > 0 ->
+            stringResource(Res.string.settings_stmt_pw_body_locked, lockedPdfCount.toString())
+          savedPasswordCount > 0 ->
+            stringResource(Res.string.settings_stmt_pw_body_count, savedPasswordCount.toString())
+          else -> stringResource(Res.string.settings_stmt_pw_body_empty)
+        }
+      LinkRow(
+        title = stringResource(Res.string.settings_stmt_pw_title),
+        body = pwBody,
+        onClick = onOpenStatementPasswords,
+      )
     }
   }
 }

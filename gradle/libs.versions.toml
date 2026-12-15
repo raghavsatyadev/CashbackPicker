@@ -27,10 +27,12 @@ compottie = "2.4.0"
 materialKolor = "6.1.0"
 play-services-mlkit-text-recognition = "19.0.2"
 mlkit-barcode = "17.3.0"
+pdfbox-android = "2.0.27.0"
 
 [libraries]
 play-services-mlkit-text-recognition = { module = "com.google.android.gms:play-services-mlkit-text-recognition", version.ref = "play-services-mlkit-text-recognition" }
 mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkit-barcode" }
+pdfbox-android = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfbox-android" }
 
 # Lottie (Compose Multiplatform renderer) and seed-colour schemes
 compottie = { module = "io.github.alexzhirkevich:compottie", version.ref = "compottie" }
