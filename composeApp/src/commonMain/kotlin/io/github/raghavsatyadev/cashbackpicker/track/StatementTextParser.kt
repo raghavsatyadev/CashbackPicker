@@ -62,7 +62,11 @@ internal object StatementTextParser {
   private val longDigitsRx = Regex("""\b\d{7,}\b""")
   private val dateOrRefTokenRx = Regex("""\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?\b""", RegexOption.IGNORE_CASE)
 
-  fun parse(rawText: String, nowMs: Long = Clock.System.now().toEpochMilliseconds()): List<ImportedTxn> {
+  fun parse(
+    rawText: String,
+    nowMs: Long = Clock.System.now().toEpochMilliseconds(),
+    pointValueRupees: Double? = null,
+  ): List<ImportedTxn> {
     val lines =
       rawText
         .replace("\r\n", "\n")
@@ -74,25 +78,38 @@ internal object StatementTextParser {
 
     val csvHeader = parseCsvHeader(lines.first())
     if (csvHeader != null && lines.size > 1) {
-      val parsedCsv = lines.drop(1).mapNotNull { parseCsvRow(it, csvHeader, nowMs) }
+      val parsedCsv = lines.drop(1).mapNotNull { parseCsvRow(it, csvHeader, nowMs, pointValueRupees) }
       if (parsedCsv.isNotEmpty()) return parsedCsv
     }
 
     val result = mutableListOf<ImportedTxn>()
     var pendingMerchant: String? = null
     var pendingDate: Long? = null
+    var tableRewardMode = StatementCashbackParser.TableRewardMode.NONE
 
     var i = 0
     while (i < lines.size) {
       val line = lines[i]
-      if (skipLineRx.containsMatchIn(line) || billPaymentRx.containsMatchIn(line)) {
+      val detectedHeader = StatementCashbackParser.detectTableRewardMode(line)
+      if (detectedHeader != null) {
+        tableRewardMode = detectedHeader
+        pendingMerchant = null
+        pendingDate = null
+        i++
+        continue
+      }
+      if (
+        skipLineRx.containsMatchIn(line) ||
+          billPaymentRx.containsMatchIn(line) ||
+          StatementCashbackParser.isCashbackCreditOrSummaryRow(line)
+      ) {
         pendingMerchant = null
         pendingDate = null
         i++
         continue
       }
 
-      val (cashback, cbRanges) = extractCashback(line)
+      val (cashback, cbRanges) = extractCashback(line, pointValueRupees)
       val dateMatch = extractDate(line, nowMs)
       val amtMatch = extractTransactionAmount(line, cbRanges, hasDate = dateMatch != null || pendingDate != null)
 
@@ -124,15 +141,25 @@ internal object StatementTextParser {
       val merchant = lineMerchant ?: pendingMerchant
       val dateMs = dateMatch?.epochMs ?: pendingDate
 
-      var finalCashback = cashback
+      var finalCashback =
+        cashback
+          ?: StatementCashbackParser.extractTrailingTableCashback(
+            line = line,
+            amountEndInclusive = amtMatch.range.last,
+            txnAmount = amtMatch.amount,
+            mode = tableRewardMode,
+            pointValueRupees = pointValueRupees,
+          )
       if (finalCashback == null && i + 1 < lines.size) {
         val next = lines[i + 1]
-        val (nextCb, nextCbRanges) = extractCashback(next)
-        val nextDate = extractDate(next, nowMs)
-        val nextAmt = extractTransactionAmount(next, nextCbRanges, hasDate = nextDate != null)
-        if (nextCb != null && nextAmt == null) {
-          finalCashback = nextCb
-          i++
+        if (!StatementCashbackParser.isCashbackCreditOrSummaryRow(next)) {
+          val (nextCb, nextCbRanges) = extractCashback(next, pointValueRupees)
+          val nextDate = extractDate(next, nowMs)
+          val nextAmt = extractTransactionAmount(next, nextCbRanges, hasDate = nextDate != null)
+          if (nextCb != null && nextAmt == null) {
+            finalCashback = nextCb
+            i++
+          }
         }
       }
 
@@ -151,7 +178,13 @@ internal object StatementTextParser {
     return result
   }
 
-  private data class CsvColumns(val date: Int, val merchant: Int, val amount: Int, val cashback: Int)
+  private data class CsvColumns(
+    val date: Int,
+    val merchant: Int,
+    val amount: Int,
+    val cashback: Int,
+    val cashbackHeader: String = "",
+  )
 
   private fun parseCsvHeader(line: String): CsvColumns? {
     val cells = splitCsv(line).map { it.trim().lowercase() }
@@ -162,13 +195,38 @@ internal object StatementTextParser {
     val merchantIdx =
       cells.indexOfFirst { it in setOf("payee", "merchant", "description", "narration", "particulars", "details", "name") }
     val cashbackIdx =
-      cells.indexOfFirst { it in setOf("earned", "cashback", "reward", "rewards", "cb") }
-    return CsvColumns(dateIdx, merchantIdx, amountIdx, cashbackIdx)
+      cells.indexOfFirst {
+        it in
+          setOf(
+            "earned",
+            "cashback",
+            "cashback earned",
+            "reward",
+            "rewards",
+            "rewards earned",
+            "reward points",
+            "points",
+            "points earned",
+            "pts",
+            "rp",
+            "cb",
+            "neucoins",
+            "kiwis",
+          )
+      }
+    val cbHeader = cashbackIdx.takeIf { it >= 0 }?.let { cells[it] }.orEmpty()
+    return CsvColumns(dateIdx, merchantIdx, amountIdx, cashbackIdx, cbHeader)
   }
 
-  private fun parseCsvRow(line: String, cols: CsvColumns, nowMs: Long): ImportedTxn? {
+  private fun parseCsvRow(
+    line: String,
+    cols: CsvColumns,
+    nowMs: Long,
+    pointValueRupees: Double?,
+  ): ImportedTxn? {
     val cells = splitCsv(line)
     val rawAmt = cells.getOrNull(cols.amount)?.trim() ?: return null
+    if (rawAmt.endsWith("cr", ignoreCase = true)) return null
     val amount = parseNumber(rawAmt.replace(Regex("""[₹+\s]|rs\.?|inr|dr|cr""", RegexOption.IGNORE_CASE), "")) ?: return null
     if (amount <= 0.0) return null
     val dateMs = cols.date.takeIf { it >= 0 }?.let { cells.getOrNull(it) }?.let { extractDate(it, nowMs)?.epochMs }
@@ -178,14 +236,16 @@ internal object StatementTextParser {
         ?.let { cells.getOrNull(it)?.trim() }
         ?.takeIf { it.isNotBlank() }
         ?.let { cleanMerchant(it, emptyList()) ?: it }
+    if (merchant != null && StatementCashbackParser.isCashbackCreditOrSummaryRow(merchant)) return null
     val cashback =
       cols.cashback
         .takeIf { it >= 0 }
         ?.let { cells.getOrNull(it)?.trim() }
         ?.takeIf { it.isNotBlank() }
         ?.let { cell ->
-          extractCashback(cell).first
+          extractCashback(cell, pointValueRupees).first
             ?: parseNumber(cell.replace(Regex("""[₹+\s]|rs\.?|inr""", RegexOption.IGNORE_CASE), ""))
+              ?.let { StatementCashbackParser.convertCsvCell(it, cols.cashbackHeader, pointValueRupees) }
         }
     return ImportedTxn(
       amount = roundPaise(amount),
@@ -296,7 +356,10 @@ internal object StatementTextParser {
     return IndiaTime.startOfDay(year, month, day)
   }
 
-  private fun extractCashback(text: String): Pair<Double?, List<IntRange>> {
+  private fun extractCashback(
+    text: String,
+    pointValueRupees: Double? = null,
+  ): Pair<Double?, List<IntRange>> {
     val ranges = mutableListOf<IntRange>()
     var found: Double? = null
 
@@ -315,16 +378,26 @@ internal object StatementTextParser {
       val pts = parseNumber(m.groupValues[1])
       val unit = m.groupValues[2].lowercase()
       val rate =
-        when {
-          unit.startsWith("kiwi") -> 0.25
-          unit.startsWith("neucoin") -> 1.0
-          unit.startsWith("jewel") -> 0.2
-          else -> 0.25
-        }
+        pointValueRupees?.takeIf { it > 0.0 }
+          ?: when {
+            unit.startsWith("kiwi") -> 0.25
+            unit.startsWith("neucoin") -> 1.0
+            unit.startsWith("jewel") -> 0.2
+            else -> 0.25
+          }
       val resolved = explicitRupees ?: pts?.let { it * rate }
       if (resolved != null && resolved >= 0.0) {
         if (found == null) found = resolved
         ranges.add(m.range)
+      }
+    }
+
+    if (found == null) {
+      val (genericPtsRupees, genericRange) =
+        StatementCashbackParser.extractInlineGenericPoints(text, pointValueRupees)
+      if (genericPtsRupees != null && genericRange != null) {
+        found = genericPtsRupees
+        ranges.add(genericRange)
       }
     }
 
@@ -369,7 +442,11 @@ internal object StatementTextParser {
       val decMatch =
         decimalAmtRx
           .findAll(text)
-          .filterNot { overlaps(it.range) || isBalanceContext(it.range.first) }
+          .filterNot {
+            overlaps(it.range) ||
+              isBalanceContext(it.range.first) ||
+              StatementCashbackParser.isFollowedByCredit(text, it.range.last + 1)
+          }
           .firstOrNull()
       if (decMatch != null) {
         val value = parseNumber(decMatch.groupValues[1])

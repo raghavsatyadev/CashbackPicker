@@ -9,6 +9,10 @@
 -keep class com.google.mlkit.**.*Registrar { <init>(); }
 -keep class com.google.android.gms.internal.mlkit_vision_barcode.** { <init>(); }
 
+# ML Kit GenAI Prompt (on-device AICore / Gemini Nano).
+-keep class com.google.mlkit.genai.** { *; }
+-dontwarn com.google.mlkit.genai.**
+
 # PDFBox-Android + BouncyCastle (on-device encrypted PDF statement unlocking).
 -keep class com.tom_roush.pdfbox.** { *; }
 -keep class com.tom_roush.fontbox.** { *; }

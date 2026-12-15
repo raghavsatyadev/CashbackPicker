@@ -96,6 +96,7 @@ data class StatementImportUiState(
   val selectedMatchIds: ImmutableSet<String> = persistentSetOf(),
   val newPayments: ImmutableList<ImportNewPayment> = persistentListOf(),
   val selectedNewIds: ImmutableSet<String> = persistentSetOf(),
+  val aiCashbackCount: Int = 0,
   val failure: StatementReadFailure? = null,
 )
 
@@ -140,11 +141,16 @@ fun StatementImportSheet(
     )
   }
   if (state.lockedFileNames.isNotEmpty()) {
+    val selectedCardLabel =
+      remember(state.cards, state.selectedCardId) {
+        state.cards.firstOrNull { it.id == state.selectedCardId }?.label.orEmpty()
+      }
     StatementPasswordDialog(
       lockedFileNames = state.lockedFileNames,
       unlockedCount = state.unlockedCountBeforePrompt,
       wrongPasswordAttempt = state.wrongPasswordAttempt,
       busy = state.reading,
+      defaultLabel = selectedCardLabel,
       onUnlock = onUnlockPassword,
       onSkipLocked = onSkipLocked,
       onDismiss = onDismissPasswordPrompt,
@@ -255,6 +261,9 @@ fun StatementImportSheetContent(
     }
 
     if (state.parsedLoaded && !busy && state.failure == null) {
+      if (state.aiCashbackCount > 0) {
+        AiCashbackBadge(state.aiCashbackCount)
+      }
       if (state.partialFailureCount > 0) {
         Text(
           stringResource(Res.string.import_partial_skipped, state.partialFailureCount.toString()),

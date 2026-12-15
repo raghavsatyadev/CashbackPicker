@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_error_outline_filled
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_star_filled
+import io.github.raghavsatyadev.cashbackpicker.resources.import_ai_cashback_badge
 import io.github.raghavsatyadev.cashbackpicker.resources.import_card_auto
 import io.github.raghavsatyadev.cashbackpicker.resources.import_card_fill
 import io.github.raghavsatyadev.cashbackpicker.resources.import_card_label
@@ -353,6 +355,28 @@ internal fun NewImportedPaymentRow(
           }
         }
       }
+    }
+  }
+}
+
+@Composable
+internal fun AiCashbackBadge(count: Int) {
+  val s = MaterialTheme.colorScheme
+  Surface(
+    color = s.tertiaryContainer,
+    contentColor = s.onTertiaryContainer,
+    shape = MaterialTheme.shapes.small,
+  ) {
+    Row(
+      Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Icon(painterResource(Res.drawable.ic_star_filled), contentDescription = null, Modifier.size(14.dp))
+      Text(
+        stringResource(Res.string.import_ai_cashback_badge, count.toString()),
+        style = MaterialTheme.typography.labelMedium,
+      )
     }
   }
 }

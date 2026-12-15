@@ -10,6 +10,7 @@ data class SavedStatementPassword(
   val id: String,
   val label: String,
   val addedAtEpochMs: Long,
+  val cardId: String? = null,
 )
 
 /**
@@ -19,14 +20,23 @@ data class SavedStatementPassword(
 interface StatementPasswordStore {
   val entries: StateFlow<List<SavedStatementPassword>>
 
-  /** Returns all saved candidate passwords for local PDF unlocking. Never log the result. */
-  fun candidatePasswords(): List<String>
+  /**
+   * Returns all saved candidate passwords for local PDF unlocking. When [preferredCardId] is set,
+   * any password saved for that card is ordered first. Never log the result.
+   */
+  fun candidatePasswords(preferredCardId: String? = null): List<String>
 
-  /** Encrypts and persists [password] under a user-friendly [label] (e.g. "HDFC", "SBI", "General"). */
-  fun save(label: String, password: String)
+  /**
+   * Encrypts and persists [password] under a user-friendly [label] (e.g. "HDFC", "SBI", "General"),
+   * optionally bound to a specific [cardId].
+   */
+  fun save(label: String, password: String, cardId: String? = null)
 
   /** Removes a saved password entry by [id]. */
   fun remove(id: String)
+
+  /** Removes any saved password bound to [cardId]. */
+  fun removeForCard(cardId: String)
 
   /** Clears all saved statement passwords. */
   fun clear()

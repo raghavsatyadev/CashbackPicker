@@ -17,13 +17,18 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -61,6 +66,7 @@ import io.github.raghavsatyadev.cashbackpicker.smart.FeeValue
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.entryContentFade
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.entryFadeColor
@@ -71,6 +77,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewWalletFixtures
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun CardDetailScreen(
@@ -80,6 +87,11 @@ fun CardDetailScreen(
 ) {
   val bridge = LocalPlatformBridge.current
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val importViewModel: HistoryViewModel = koinViewModel()
+  val snackbar = remember { SnackbarHostState() }
+  var showImport by rememberSaveable { mutableStateOf(false) }
+  var showPasswordDialog by rememberSaveable { mutableStateOf(false) }
+  val activeCardId = state.owned?.cardId ?: state.card?.id ?: fallbackCardId
   CardDetailContent(
     state = state,
     onBack = onBack,
@@ -87,7 +99,25 @@ fun CardDetailScreen(
     onReport = { bridge.openUrl(viewModel.reportUrl(it)) },
     onEvent = viewModel::onEvent,
     fallbackCardId = fallbackCardId,
+    snackbar = snackbar,
+    onImportStatements = activeCardId?.let { { showImport = true } },
+    onManagePdfPassword = activeCardId?.let { { showPasswordDialog = true } },
   )
+  if (activeCardId != null) {
+    CardStatementOverlayHost(
+      cardId = activeCardId,
+      cardDisplayName = state.owned?.nickname ?: state.card?.name ?: activeCardId,
+      hasSavedPassword = state.hasStatementPassword,
+      showImport = showImport,
+      showPasswordDialog = showPasswordDialog && state.card != null,
+      importViewModel = importViewModel,
+      snackbar = snackbar,
+      onSavePassword = viewModel::saveStatementPassword,
+      onClearPassword = viewModel::clearStatementPassword,
+      onDismissImport = { showImport = false },
+      onDismissPassword = { showPasswordDialog = false },
+    )
+  }
 }
 
 /**
@@ -104,6 +134,9 @@ fun CardDetailContent(
   onEvent: (WalletEvent) -> Unit,
   fallbackCardId: String? = null,
   a2uiDetail: A2uiCardDetailTemplate? = null,
+  snackbar: SnackbarHostState = remember { SnackbarHostState() },
+  onImportStatements: (() -> Unit)? = null,
+  onManagePdfPassword: (() -> Unit)? = null,
 ) {
   val base = state.card
   val sharedId = base?.id ?: fallbackCardId
@@ -126,6 +159,7 @@ fun CardDetailContent(
   Box(containerMod) {
     Scaffold(
       containerColor = detailSheetColor(),
+      snackbarHost = { SnackbarHost(snackbar) },
       topBar = {
         TopAppBar(
           title = {
@@ -200,6 +234,9 @@ fun CardDetailContent(
                 variants = state.variants,
                 variantKind = state.variantKind,
                 onEvent = onEvent,
+                hasStatementPassword = state.hasStatementPassword,
+                onImportStatements = onImportStatements,
+                onManagePdfPassword = onManagePdfPassword,
               )
             }
           }

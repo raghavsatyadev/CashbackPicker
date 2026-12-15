@@ -362,4 +362,15 @@
   <string name="settings_stmt_pw_delete_cd">Delete %1$s password</string>
   <string name="settings_stmt_pw_gmail_locked">%1$s encrypted Gmail PDF(s) couldn\'t be unlocked during sync. Add the bank\'s statement password below and re-sync Gmail.</string>
   <string name="settings_stmt_pw_gmail_locked_senders">%1$s encrypted Gmail PDF(s) from %2$s couldn\'t be unlocked. Add the password below and re-sync Gmail.</string>
+  <string name="detail_import_statements">Import statements</string>
+  <string name="detail_pdf_password">PDF password</string>
+  <string name="detail_pdf_password_saved">Saved</string>
+  <string name="detail_pdf_pw_dialog_title">PDF password</string>
+  <string name="detail_pdf_pw_saved_body">Saved in your encrypted device vault for %1$s. Enter a new password to update it, or clear it.</string>
+  <string name="detail_pdf_pw_empty_body">Save the statement PDF password for %1$s in your encrypted device vault so monthly PDFs unlock automatically.</string>
+  <string name="detail_pdf_pw_clear">Clear</string>
+  <string name="detail_pdf_pw_update">Update</string>
+  <string name="detail_pdf_pw_saved_toast">PDF password saved</string>
+  <string name="detail_pdf_pw_cleared_toast">PDF password cleared</string>
+  <string name="import_ai_cashback_badge">On-device AI · Cashback extracted for %1$s</string>
 </resources>

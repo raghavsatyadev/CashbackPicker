@@ -25,6 +25,7 @@ private const val MAX_STATEMENT_BYTES = 15 * 1024 * 1024
 @Composable
 actual fun rememberStatementPicker(
   imageOcr: ImageOcr?,
+  preferredCardId: String?,
   onProgress: (StatementReadProgress) -> Unit,
   onReading: (Boolean) -> Unit,
   onResult: (StatementReadResult) -> Unit,
@@ -37,6 +38,7 @@ actual fun rememberStatementPicker(
   val activeOcr = imageOcr ?: defaultOcr
 
   val currentOcr by rememberUpdatedState(activeOcr)
+  val currentPreferredCardId by rememberUpdatedState(preferredCardId)
   val currentProgress by rememberUpdatedState(onProgress)
   val currentReading by rememberUpdatedState(onReading)
   val currentResult by rememberUpdatedState(onResult)
@@ -60,7 +62,7 @@ actual fun rememberStatementPicker(
             context = context,
             uris = uris,
             imageOcr = currentOcr,
-            passwords = passwordStore.candidatePasswords(),
+            passwords = passwordStore.candidatePasswords(currentPreferredCardId),
             onProgress = currentProgress,
           )
         if (outcome.lockedUris.isNotEmpty()) {
@@ -93,7 +95,8 @@ actual fun rememberStatementPicker(
     currentReading(true)
     scope.launch {
       try {
-        val candidates = listOf(trimmedPw) + passwordStore.candidatePasswords()
+        val preferredId = currentPreferredCardId
+        val candidates = (listOf(trimmedPw) + passwordStore.candidatePasswords(preferredId)).distinct()
         val outcome =
           StatementReader.readUrisWithLockTracking(
             context = context,
@@ -104,7 +107,7 @@ actual fun rememberStatementPicker(
           )
         val newlyUnlocked = outcome.items.isNotEmpty()
         if (newlyUnlocked && saveToVault) {
-          passwordStore.save(label, trimmedPw)
+          passwordStore.save(label = label, password = trimmedPw, cardId = preferredId)
         }
         val mergedItems = accumulatedItems + outcome.items
         val mergedFailures = accumulatedFailures + outcome.otherFailures
