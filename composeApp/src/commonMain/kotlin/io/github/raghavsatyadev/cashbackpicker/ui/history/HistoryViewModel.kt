@@ -13,10 +13,13 @@ import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
+import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
 import io.github.raghavsatyadev.cashbackpicker.track.Estimate
 import io.github.raghavsatyadev.cashbackpicker.track.ImportedTxn
 import io.github.raghavsatyadev.cashbackpicker.track.NewImportedTxn
 import io.github.raghavsatyadev.cashbackpicker.track.ReconcileMatch
+import io.github.raghavsatyadev.cashbackpicker.track.StatementCashbackAiRefiner
+import io.github.raghavsatyadev.cashbackpicker.track.StatementReadItem
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReadProgress
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReadResult
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReconciler
@@ -32,6 +35,7 @@ import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toImmutableSet
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -109,7 +113,9 @@ class HistoryViewModel(
   private val catalog = MutableStateFlow<Catalog?>(null)
   private val query = MutableStateFlow(HistoryQuery())
   private val _importState = MutableStateFlow(StatementImportUiState())
+  private var lastRawItems: List<StatementReadItem> = emptyList()
   private var lastParsedTxns: List<ImportedTxn> = emptyList()
+  private var aiRefineJob: Job? = null
 
   val importState: StateFlow<StatementImportUiState> =
     combine(_importState, walletStore.wallet, catalog) { imp, wallet, cat ->
@@ -138,11 +144,30 @@ class HistoryViewModel(
   }
 
   suspend fun applySelectedImport(): ImportApplyResult {
+    aiRefineJob?.cancel()
+    aiRefineJob = null
     val current = importState.value
     val selectedMatches = current.matches.filter { it.payment.id in current.selectedMatchIds }
     val selectedNew = current.newPayments.filter { it.id in current.selectedNewIds }
-    val updated = if (selectedMatches.isNotEmpty()) applyMatches(selectedMatches) else 0
-    val added = if (selectedNew.isNotEmpty()) addNewPayments(selectedNew, current.selectedCardId) else 0
+    var updated = if (selectedMatches.isNotEmpty()) applyMatches(selectedMatches) else 0
+    var added = 0
+    if (selectedNew.isNotEmpty()) {
+      // Final authoritative DB check prevents concurrent SMS/Notification/Gmail inserts from
+      // creating duplicates while the import sheet was open; matching rows enrich instead.
+      val freshExisting = paymentLog.getAllFromDb()
+      val finalReconcile =
+        StatementReconciler.reconcileBatch(
+          freshExisting,
+          selectedNew.map { it.txn },
+          current.selectedCardId,
+          relatedCardIds(current.selectedCardId),
+        )
+      if (finalReconcile.matches.isNotEmpty()) updated += applyMatches(finalReconcile.matches)
+      val survivingKeys = finalReconcile.unmatched.mapTo(HashSet()) { it.dedupeKey }
+      val toInsert = selectedNew.filter { it.dedupeKey in survivingKeys }
+      if (toInsert.isNotEmpty()) added = addNewPayments(toInsert, current.selectedCardId)
+    }
+    lastRawItems = emptyList()
     lastParsedTxns = emptyList()
     _importState.value = StatementImportUiState()
     return ImportApplyResult(updated = updated, added = added)
@@ -191,6 +216,9 @@ class HistoryViewModel(
       HistoryEvent.ClearImportNew ->
         _importState.update { s -> s.copy(selectedNewIds = persistentSetOf()) }
       HistoryEvent.ResetImport -> {
+        aiRefineJob?.cancel()
+        aiRefineJob = null
+        lastRawItems = emptyList()
         lastParsedTxns = emptyList()
         _importState.value = StatementImportUiState()
       }
@@ -254,11 +282,10 @@ class HistoryViewModel(
         }
       }
       is StatementReadResult.Batch -> {
-        val batches = result.items.map { StatementReconciler.parse(it.content) }
-        lastParsedTxns = StatementReconciler.deduplicateBatches(batches)
+        lastRawItems = result.items
         val fileNames = result.items.mapNotNull { it.displayName }.toImmutableList()
         val cardId = _importState.value.selectedCardId
-        applyReconcileSnapshot(
+        reparseAndReconcile(
           selectedCardId = cardId,
           fileNames = fileNames,
           partialFailures = result.failures.size,
@@ -273,20 +300,62 @@ class HistoryViewModel(
       _importState.update { it.copy(selectedCardId = cardId) }
       return
     }
-    applyReconcileSnapshot(
+    reparseAndReconcile(
       selectedCardId = cardId,
       fileNames = current.fileNames,
       partialFailures = current.partialFailureCount,
     )
   }
 
-  private fun applyReconcileSnapshot(
+  private fun reparseAndReconcile(
     selectedCardId: String?,
     fileNames: ImmutableList<String>,
     partialFailures: Int,
   ) {
+    aiRefineJob?.cancel()
+    val pointValue = effectivePointValue(selectedCardId)
+    val batches = lastRawItems.map { StatementReconciler.parse(it.content, pointValueRupees = pointValue) }
+    lastParsedTxns = StatementReconciler.deduplicateBatches(batches)
+    applyReconcileSnapshot(
+      selectedCardId = selectedCardId,
+      fileNames = fileNames,
+      partialFailures = partialFailures,
+      aiCashbackCount = 0,
+    )
+    val rawTexts = lastRawItems.map { it.content }
+    val snapshotTxns = lastParsedTxns
+    if (snapshotTxns.any { it.cashback == null }) {
+      aiRefineJob =
+        viewModelScope.launch {
+          val refined = StatementCashbackAiRefiner.refine(rawTexts, snapshotTxns, pointValue)
+          if (refined.enrichedCount > 0 && _importState.value.parsedLoaded) {
+            lastParsedTxns = refined.txns
+            applyReconcileSnapshot(
+              selectedCardId = selectedCardId,
+              fileNames = fileNames,
+              partialFailures = partialFailures,
+              aiCashbackCount = refined.enrichedCount,
+            )
+          }
+        }
+    }
+  }
+
+  private fun applyReconcileSnapshot(
+    selectedCardId: String?,
+    fileNames: ImmutableList<String>,
+    partialFailures: Int,
+    aiCashbackCount: Int = _importState.value.aiCashbackCount,
+  ) {
     val existing = paymentLog.payments.value
-    val reconciled = StatementReconciler.reconcileBatch(existing, lastParsedTxns, selectedCardId)
+    val related = relatedCardIds(selectedCardId)
+    val reconciled =
+      StatementReconciler.reconcileBatch(
+        existing = existing,
+        imported = lastParsedTxns,
+        selectedCardId = selectedCardId,
+        relatedCardIds = related,
+      )
     val newItems = buildNewPayments(reconciled.unmatched, selectedCardId, existing)
     _importState.update {
       it.copy(
@@ -304,8 +373,28 @@ class HistoryViewModel(
         selectedMatchIds = reconciled.matches.map { m -> m.payment.id }.toImmutableSet(),
         newPayments = newItems.toImmutableList(),
         selectedNewIds = newItems.map { n -> n.id }.toImmutableSet(),
+        aiCashbackCount = aiCashbackCount,
         failure = null,
       )
+    }
+  }
+
+  private fun effectivePointValue(cardId: String?): Double? {
+    if (cardId == null) return null
+    val card = catalog.value?.card(cardId) ?: return null
+    val owned = walletStore.wallet.value.cards.firstOrNull { it.cardId == cardId }
+    return PointValues.effective(card, owned)
+  }
+
+  private fun relatedCardIds(cardId: String?): Set<String> {
+    if (cardId == null) return emptySet()
+    return buildSet {
+      walletStore.wallet.value.cards.forEach { owned ->
+        if (owned.cardId == cardId || cardId in owned.formerIds) {
+          add(owned.cardId)
+          addAll(owned.formerIds)
+        }
+      }
     }
   }
 

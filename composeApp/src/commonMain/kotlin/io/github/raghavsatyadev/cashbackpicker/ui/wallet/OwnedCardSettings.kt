@@ -55,6 +55,9 @@ internal fun OwnedCardSettings(
   variants: List<CardProduct>,
   variantKind: VariantKind,
   onEvent: (WalletEvent) -> Unit,
+  hasStatementPassword: Boolean = false,
+  onImportStatements: (() -> Unit)? = null,
+  onManagePdfPassword: (() -> Unit)? = null,
 ) {
   val s = MaterialTheme.colorScheme
   Surface(shape = MaterialTheme.shapes.extraLarge, color = s.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
@@ -116,6 +119,17 @@ internal fun OwnedCardSettings(
       }
       if (card.upiRules.isEmpty()) {
         RateField(Res.string.wallet_own_rate, owned.userRatePercent) { onEvent(WalletEvent.CardRate(card.id, it)) }
+      }
+      if (
+        (card.kind == CardKind.CREDIT || card.kind == CardKind.DEBIT) &&
+          onImportStatements != null &&
+          onManagePdfPassword != null
+      ) {
+        CardStatementActionsRow(
+          hasSavedPassword = hasStatementPassword,
+          onImportStatements = onImportStatements,
+          onManagePdfPassword = onManagePdfPassword,
+        )
       }
       TextButton(
         onClick = { onEvent(WalletEvent.ToggleCard(owned.cardId)) },

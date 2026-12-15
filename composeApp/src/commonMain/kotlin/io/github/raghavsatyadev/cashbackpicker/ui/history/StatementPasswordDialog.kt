@@ -62,6 +62,7 @@ fun StatementPasswordDialog(
   unlockedCount: Int,
   wrongPasswordAttempt: Boolean,
   busy: Boolean,
+  defaultLabel: String = "",
   onUnlock: (password: String, label: String, saveToVault: Boolean) -> Unit,
   onSkipLocked: () -> Unit,
   onDismiss: () -> Unit,
@@ -69,7 +70,7 @@ fun StatementPasswordDialog(
   var password by rememberSaveable { mutableStateOf("") }
   var passwordVisible by rememberSaveable { mutableStateOf(false) }
   var saveToVault by rememberSaveable { mutableStateOf(true) }
-  var label by rememberSaveable { mutableStateOf("") }
+  var label by rememberSaveable(defaultLabel) { mutableStateOf(defaultLabel) }
   val haptics = rememberAppHaptics()
 
   val submit = {

@@ -47,7 +47,7 @@ class GmailPdfAttachmentProcessor(
   suspend fun process(messageId: String, mail: MailItem): Int {
     if (mail.attachments.isEmpty()) return 0
     val savedPasswords = passwordStore.candidatePasswords()
-    var touched = 0
+    val parsedBatches = mutableListOf<List<ImportedTxn>>()
     for (att in mail.attachments) {
       if (att.sizeBytes > MAX_PDF_BYTES) continue
       val bytes =
@@ -76,12 +76,14 @@ class GmailPdfAttachmentProcessor(
         is PdfExtractResult.Text -> {
           val txns = StatementTextParser.parse(extracted.text)
           if (txns.isNotEmpty()) {
-            touched += reconcileAndPersist(txns)
+            parsedBatches.add(txns)
           }
         }
       }
     }
-    return touched
+    if (parsedBatches.isEmpty()) return 0
+    val deduped = StatementReconciler.deduplicateBatches(parsedBatches)
+    return if (deduped.isEmpty()) 0 else reconcileAndPersist(deduped)
   }
 
   private suspend fun reconcileAndPersist(txns: List<ImportedTxn>): Int {

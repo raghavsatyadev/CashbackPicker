@@ -91,6 +91,7 @@ fun HistoryScreen(
   var showImport by rememberSaveable { mutableStateOf(false) }
   val picker =
     rememberStatementPicker(
+      preferredCardId = importState.selectedCardId,
       onProgress = { viewModel.onEvent(HistoryEvent.ImportProgress(it)) },
       onReading = { viewModel.onEvent(HistoryEvent.ImportReading(it)) },
       onResult = { viewModel.onEvent(HistoryEvent.ImportResult(it)) },

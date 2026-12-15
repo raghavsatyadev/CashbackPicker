@@ -36,21 +36,36 @@ internal class AndroidStatementPasswordStore(context: Context) : StatementPasswo
   private val _entries = MutableStateFlow(records.toPublicEntries())
   override val entries: StateFlow<List<SavedStatementPassword>> = _entries.asStateFlow()
 
-  override fun candidatePasswords(): List<String> =
+  override fun candidatePasswords(preferredCardId: String?): List<String> =
     synchronized(lock) {
-      records.map { it.password }.distinct()
+      val ordered =
+        if (preferredCardId != null) {
+          val preferred = records.filter { it.cardId == preferredCardId }
+          val others = records.filterNot { it.cardId == preferredCardId }
+          preferred + others
+        } else {
+          records
+        }
+      ordered.map { it.password }.distinct()
     }
 
-  override fun save(label: String, password: String) {
+  override fun save(label: String, password: String, cardId: String?) {
     val cleanPassword = password.trim()
     if (cleanPassword.isEmpty()) return
     val cleanLabel = label.trim().ifEmpty { DEFAULT_LABEL }.take(MAX_LABEL_LEN)
     val nowMs = System.currentTimeMillis()
     synchronized(lock) {
       val updated =
-        records
-          .filterNot { it.password == cleanPassword || it.label.equals(cleanLabel, ignoreCase = true) }
-          .toMutableList()
+        if (cardId != null) {
+          records.filterNot { it.cardId == cardId }.toMutableList()
+        } else {
+          records
+            .filterNot {
+              it.cardId == null &&
+                (it.password == cleanPassword || it.label.equals(cleanLabel, ignoreCase = true))
+            }
+            .toMutableList()
+        }
       updated.add(
         0,
         VaultRecord(
@@ -58,6 +73,7 @@ internal class AndroidStatementPasswordStore(context: Context) : StatementPasswo
           label = cleanLabel,
           password = cleanPassword,
           addedAtEpochMs = nowMs,
+          cardId = cardId,
         ),
       )
       writeRecordsLocked(updated)
@@ -69,6 +85,16 @@ internal class AndroidStatementPasswordStore(context: Context) : StatementPasswo
   override fun remove(id: String) {
     synchronized(lock) {
       val updated = records.filterNot { it.id == id }
+      if (updated.size == records.size) return
+      writeRecordsLocked(updated)
+      records = updated
+      _entries.value = updated.toPublicEntries()
+    }
+  }
+
+  override fun removeForCard(cardId: String) {
+    synchronized(lock) {
+      val updated = records.filterNot { it.cardId == cardId }
       if (updated.size == records.size) return
       writeRecordsLocked(updated)
       records = updated
@@ -140,7 +166,14 @@ internal class AndroidStatementPasswordStore(context: Context) : StatementPasswo
   }
 
   private fun List<VaultRecord>.toPublicEntries(): List<SavedStatementPassword> =
-    map { SavedStatementPassword(id = it.id, label = it.label, addedAtEpochMs = it.addedAtEpochMs) }
+    map {
+      SavedStatementPassword(
+        id = it.id,
+        label = it.label,
+        addedAtEpochMs = it.addedAtEpochMs,
+        cardId = it.cardId,
+      )
+    }
 
   @Serializable
   private data class VaultRecord(
@@ -148,6 +181,7 @@ internal class AndroidStatementPasswordStore(context: Context) : StatementPasswo
     val label: String,
     val password: String,
     val addedAtEpochMs: Long,
+    val cardId: String? = null,
   )
 
   private companion object {

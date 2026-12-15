@@ -37,7 +37,8 @@ data class ReconcileResult(
 object StatementReconciler {
   private const val AMOUNT_TOLERANCE = 0.01
 
-  fun parse(rawText: String): List<ImportedTxn> = StatementTextParser.parse(rawText)
+  fun parse(rawText: String, pointValueRupees: Double? = null): List<ImportedTxn> =
+    StatementTextParser.parse(rawText, pointValueRupees = pointValueRupees)
 
   /**
    * Deduplicates overlapping screenshots/files within one import batch.
@@ -95,22 +96,36 @@ object StatementReconciler {
     existing: List<LoggedPayment>,
     imported: List<ImportedTxn>,
     selectedCardId: String?,
+    relatedCardIds: Set<String> = emptySet(),
   ): ReconcileResult {
     if (imported.isEmpty()) return ReconcileResult(emptyList(), emptyList())
 
     val keyed = assignDedupeKeys(imported, selectedCardId)
-    val existingKeys = existing.mapNotNullTo(HashSet()) { it.dedupeKey }
+    val existingByDedupeKey = existing.mapNotNull { p -> p.dedupeKey?.let { it to p } }.toMap()
+    val allowedCardIds =
+      if (selectedCardId != null) relatedCardIds + selectedCardId else relatedCardIds
     val eligible =
-      if (selectedCardId == null) existing
-      else existing.filter { it.cardId == null || it.cardId == selectedCardId }
+      if (allowedCardIds.isEmpty()) existing
+      else existing.filter { it.cardId == null || it.cardId in allowedCardIds }
 
     val usedPaymentIds = HashSet<String>()
     val matchedIndices = HashSet<Int>()
     val matches = mutableListOf<ReconcileMatch>()
 
-    val indexed = imported.withIndex().toList()
-    val dated = indexed.filter { it.value.dateEpochMs != null }
-    val dateless = indexed.filter { it.value.dateEpochMs == null }
+    // Pass 0: exact dedupeKey match first (e.g. re-uploading the same PDF/CSV).
+    // Pairs the row with its exact existing DB record so it enriches cashback/payee if improved
+    // and never steals a slot from another same-day same-amount transaction.
+    for ((idx, item) in keyed.withIndex()) {
+      val exact = existingByDedupeKey[item.dedupeKey] ?: continue
+      if (exact.id in usedPaymentIds) continue
+      usedPaymentIds.add(exact.id)
+      matchedIndices.add(idx)
+      buildMatch(exact, item.txn, selectedCardId)?.let(matches::add)
+    }
+
+    val remaining = imported.withIndex().filter { it.index !in matchedIndices }
+    val dated = remaining.filter { it.value.dateEpochMs != null }
+    val dateless = remaining.filter { it.value.dateEpochMs == null }
 
     for ((idx, txn) in dated) {
       val txnDay = StatementTextParser.istDay(txn.dateEpochMs!!)
@@ -123,7 +138,7 @@ object StatementReconciler {
       val best =
         candidates.minWithOrNull(
           compareBy<LoggedPayment> { abs(StatementTextParser.istDay(it.atEpochMs) - txnDay) }
-            .thenByDescending { improvementScore(it, txn, selectedCardId) }
+            .thenByDescending { improvementScore(it, txn, selectedCardId, allowedCardIds) }
             .thenByDescending { it.atEpochMs }
         ) ?: continue
       usedPaymentIds.add(best.id)
@@ -138,7 +153,7 @@ object StatementReconciler {
         }
       val best =
         candidates.maxWithOrNull(
-          compareBy<LoggedPayment> { improvementScore(it, txn, selectedCardId) }
+          compareBy<LoggedPayment> { improvementScore(it, txn, selectedCardId, allowedCardIds) }
             .thenBy { it.atEpochMs }
         ) ?: continue
       usedPaymentIds.add(best.id)
@@ -146,6 +161,7 @@ object StatementReconciler {
       buildMatch(best, txn, selectedCardId)?.let(matches::add)
     }
 
+    val existingKeys = existingByDedupeKey.keys
     val unmatched =
       keyed.filterIndexed { idx, item ->
         idx !in matchedIndices && item.dedupeKey !in existingKeys
@@ -197,9 +213,11 @@ object StatementReconciler {
     payment: LoggedPayment,
     imported: ImportedTxn,
     selectedCardId: String?,
+    allowedCardIds: Set<String> = emptySet(),
   ): Int {
     var score = 0
-    if (selectedCardId != null && payment.cardId == selectedCardId) score += 2
+    if (selectedCardId != null && payment.cardId == selectedCardId) score += 3
+    else if (payment.cardId != null && payment.cardId in allowedCardIds) score += 2
     val merchant = imported.merchant?.trim()
     val current = payment.payeeName?.trim()
     if (!merchant.isNullOrBlank()) {
@@ -230,18 +248,28 @@ object StatementReconciler {
     if (da != null && db != null && da != db) return false
     val ma = normMerchant(a)
     val mb = normMerchant(b)
-    if (ma != null && mb != null && ma != mb) return false
-    val sharedMerchant = ma != null && ma == mb
+    if (ma != null && mb != null && !merchantsOverlap(ma, mb)) return false
+    val sharedMerchant = ma != null && mb != null && merchantsOverlap(ma, mb)
     val sharedDay = da != null && da == db
     val bothBare = da == null && db == null && ma == null && mb == null
     return sharedMerchant || sharedDay || bothBare
+  }
+
+  private fun merchantsOverlap(a: String, b: String): Boolean {
+    if (a == b) return true
+    if (a.length >= 4 && b.length >= 4 && (a.contains(b) || b.contains(a))) return true
+    val firstA = a.substringBefore(' ')
+    val firstB = b.substringBefore(' ')
+    return firstA.length >= 4 && firstA == firstB
   }
 
   private fun overlapScore(a: ImportedTxn, b: ImportedTxn): Int {
     var score = 0
     val ma = normMerchant(a)
     val mb = normMerchant(b)
-    if (ma != null && ma == mb) score += 4
+    if (ma != null && mb != null) {
+      if (ma == mb) score += 5 else if (merchantsOverlap(ma, mb)) score += 3
+    }
     val da = dayKey(a)
     val db = dayKey(b)
     if (da != null && da == db) score += 4

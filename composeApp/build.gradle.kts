@@ -58,6 +58,7 @@ kotlin {
       implementation(appkit.play.services.code.scanner)
       implementation(libs.play.services.mlkit.text.recognition)
       implementation(libs.mlkit.barcode.scanning)
+      implementation(libs.mlkit.genai.prompt)
       implementation(libs.pdfbox.android)
       implementation(appkit.androidx.work.runtime)
       implementation(appkit.bundles.glance)

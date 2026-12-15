@@ -72,6 +72,7 @@ class StatementPicker(
 @Composable
 expect fun rememberStatementPicker(
   imageOcr: ImageOcr? = null,
+  preferredCardId: String? = null,
   onProgress: (StatementReadProgress) -> Unit = {},
   onReading: (Boolean) -> Unit = {},
   onResult: (StatementReadResult) -> Unit,
