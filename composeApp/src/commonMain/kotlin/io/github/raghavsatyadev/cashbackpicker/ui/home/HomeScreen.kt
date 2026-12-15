@@ -213,6 +213,7 @@ fun HomeContent(
           ExpressiveThemeToggleButton(
             mode = themeMode,
             onModeChange = onThemeMode,
+            modifier = Modifier.padding(end = 12.dp),
             toLightLabel = stringResource(Res.string.theme_switch_to_light),
             toDarkLabel = stringResource(Res.string.theme_switch_to_dark),
           )
