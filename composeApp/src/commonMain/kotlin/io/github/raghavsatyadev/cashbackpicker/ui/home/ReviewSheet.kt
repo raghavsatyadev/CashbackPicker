@@ -77,6 +77,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_fastag
 import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_not_payment
 import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_other_bank
+import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_other_card
 import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_promo_spam
 import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_refund
 import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_upi_bank
@@ -408,6 +409,7 @@ internal fun DismissTag.label(): StringResource =
     DismissTag.NON_CARD_FASTAG -> Res.string.track_tag_fastag
     DismissTag.NON_CARD_WALLET -> Res.string.track_tag_wallet
     DismissTag.NON_CARD_ATM_CASH -> Res.string.track_tag_atm_cash
+    DismissTag.NON_CARD_OTHER_CARD -> Res.string.track_tag_other_card
     DismissTag.NON_CARD_OTHER -> Res.string.track_tag_other_bank
     DismissTag.FALSE_PROMO_SPAM -> Res.string.track_tag_promo_spam
     DismissTag.FALSE_APP_REWARDS -> Res.string.track_tag_app_rewards

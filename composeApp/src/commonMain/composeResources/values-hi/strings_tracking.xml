@@ -23,6 +23,7 @@
   <string name="track_tag_fastag">FASTag / टोल</string>
   <string name="track_tag_wallet">वॉलेट / प्रीपेड</string>
   <string name="track_tag_atm_cash">ATM / नकद</string>
+  <string name="track_tag_other_card">मेरा कार्ड नहीं</string>
   <string name="track_tag_other_bank">अन्य बैंक खाता</string>
   <string name="track_tag_promo_spam">OTP / प्रोमो / स्पैम</string>
   <string name="track_tag_app_rewards">ऐप कैशबैक / कॉइन्स</string>

@@ -259,6 +259,7 @@ class Tracker(
    */
   suspend fun autoApproveKnown(): Int =
     mutex.withLock {
+      feedbackStore.repairHpPayCoinFeedback(Clock.System.now().toEpochMilliseconds())
       // First, so a learned last four can't log a queued bank-account alert as a card spend.
       pruneStale()
       approveLearned()

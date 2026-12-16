@@ -164,7 +164,7 @@ object Tracking {
       val kind = t.suggestedCardId?.let { catalog.card(it) }?.kind
       return kind == CardKind.DEBIT || kind == CardKind.BANK_ACCOUNT
     }
-    if (TxnParser.isBankAccountOrDebitCard(text)) return true
+    if (TxnParser.isBankAccountOrDebitCard(text) || TxnParser.isNonTransaction(text)) return true
     val p = TxnParser.parse(RawAlert(t.source, t.sender.orEmpty(), text, t.atEpochMs), templates) ?: return false
     return p.kind != TxnKind.DEBIT || p.instrument == Instrument.BANK_ACCOUNT || p.instrument == Instrument.DEBIT_CARD
   }
