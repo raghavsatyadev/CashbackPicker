@@ -15,6 +15,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.createCatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.data.db.CashbackDatabase
 import io.github.raghavsatyadev.cashbackpicker.data.db.createCashbackDatabase
 import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderLog
+import io.github.raghavsatyadev.cashbackpicker.track.AlertFeedbackStore
 import io.github.raghavsatyadev.cashbackpicker.track.GmailPdfAttachmentProcessor
 import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
 import io.github.raghavsatyadev.cashbackpicker.track.MailClient
@@ -55,8 +56,9 @@ val appModule = module {
   single<CatalogSyncTrigger> { createCatalogSyncTrigger() }
   single { SettingsStore(get()) }
   single { PendingStore(get()) }
+  single { AlertFeedbackStore(get()) }
   single { ReminderLog(get()) }
-  single { Tracker(get(), get(), get(), get(), get(), get()) }
+  single { Tracker(get(), get(), get(), get(), get(), get(), get()) }
   single<StatementPasswordStore> { createStatementPasswordStore() }
   single<MailClient> { createMailClient(get(), get()) }
   single { GmailPdfAttachmentProcessor(get(), get(), get(), get()) }
