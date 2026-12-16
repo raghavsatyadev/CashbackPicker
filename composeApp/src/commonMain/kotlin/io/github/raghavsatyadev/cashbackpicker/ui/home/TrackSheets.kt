@@ -49,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -187,9 +188,9 @@ fun CardPicker(cards: ImmutableList<CardChoice>, picked: String?, title: StringR
       Modifier.bleedHorizontally(SheetMargin).horizontalScroll(rememberScrollState()),
       horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      Spacer(Modifier.width(SheetMargin))
+      Spacer(Modifier.width(SheetMargin - 12.dp))
       cards.forEach { c -> CardPickItem(c, selected = c.id == picked) { onPick(c.id) } }
-      Spacer(Modifier.width(SheetMargin))
+      Spacer(Modifier.width(SheetMargin - 12.dp))
     }
   }
 }
@@ -217,11 +218,11 @@ private fun CardPickerPreview() {
   }
 }
 
-/** One card in [CardPicker]: the card, its name, and a primary ring when picked. */
+/** One card in [CardPicker]: the card (ringed when picked) with its name centered cleanly below. */
 @Composable
 private fun CardPickItem(card: CardChoice, selected: Boolean, onPick: () -> Unit) {
   val haptics = rememberAppHaptics()
-  val shape = MaterialTheme.shapes.medium
+  val ringShape = RoundedCornerShape(CardArtSize.M.corner + 4.dp)
   val spec =
     if (LocalAnimationsEnabled.current) MaterialTheme.motionScheme.defaultSpatialSpec<Float>() else snap<Float>()
   val scale by animateFloatAsState(if (selected) 1f else 0.94f, spec, label = "card-pick-scale")
@@ -229,33 +230,41 @@ private fun CardPickItem(card: CardChoice, selected: Boolean, onPick: () -> Unit
   Column(
     Modifier
       .graphicsLayer { scaleX = scale; scaleY = scale }
-      .clip(shape)
-      .border(2.dp, ring, shape)
-      .padding(4.dp)
+      .clip(MaterialTheme.shapes.medium)
       .selectable(selected, role = Role.RadioButton) {
         haptics.tick()
         onPick()
-      },
+      }
+      .padding(vertical = 2.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    CardArt(
-      card.name,
-      card.issuer,
-      card.network,
-      card.artColor,
-      artAccentColor = card.artAccentColor,
-      artMotif = card.artMotif,
-      portrait = card.portrait,
-      size = CardArtSize.M,
-      last4 = card.last4,
-      cardId = card.id,
-    )
+    Box(
+      Modifier
+        .border(2.dp, ring, ringShape)
+        .padding(4.dp),
+    ) {
+      CardArt(
+        card.name,
+        card.issuer,
+        card.network,
+        card.artColor,
+        artAccentColor = card.artAccentColor,
+        artMotif = card.artMotif,
+        portrait = card.portrait,
+        size = CardArtSize.M,
+        last4 = card.last4,
+        cardId = card.id,
+      )
+    }
     Text(
       card.name,
       style = MaterialTheme.typography.labelMedium,
+      fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+      color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
-      modifier = Modifier.width(CardArtSize.M.width).padding(top = 6.dp),
+      modifier = Modifier.width(CardArtSize.M.width + 8.dp).padding(top = 6.dp, start = 4.dp, end = 4.dp),
     )
   }
 }
