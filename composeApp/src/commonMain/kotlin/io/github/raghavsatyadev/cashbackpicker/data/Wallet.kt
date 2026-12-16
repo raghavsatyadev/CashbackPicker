@@ -33,6 +33,8 @@ data class OwnedCard(
   val nickname: String? = null,
   /** Last four digits printed on the card, only to match bank alerts. Never the full number. */
   val last4: String? = null,
+  /** Additional last four digits for multi-variant cards (e.g. ICICI Sapphiro Mastercard + Amex). */
+  val extraLast4s: List<String> = emptyList(),
   /**
    * Bank code ([io.github.raghavsatyadev.cashbackpicker.track.SenderRule.bank]) of the alert that
    * taught [last4]. Bank + last four is the key: two banks can print the same four digits.
@@ -42,7 +44,32 @@ data class OwnedCard(
   val formerIds: List<String> = emptyList(),
   /** Networks the user holds on a card that offers a choice; empty means the catalogue default. */
   val selectedNetworks: List<String> = emptyList(),
-)
+) {
+  /** Every last-four digit set known for this card (primary [last4] plus any [extraLast4s]). */
+  val allLast4s: List<String>
+    get() = buildList {
+      last4?.takeIf { it.isNotBlank() }?.let(::add)
+      for (digits in extraLast4s) {
+        if (digits.isNotBlank() && digits !in this) add(digits)
+      }
+    }
+
+  /** Compact display of all known last-four digits, e.g. `"8001"` or `"8001 / 8002"`. */
+  val displayLast4: String?
+    get() = allLast4s.takeIf { it.isNotEmpty() }?.joinToString(" / ")
+
+  fun hasLast4(digits: String): Boolean = digits == last4 || digits in extraLast4s
+
+  /** Returns a copy with [digits] removed, promoting the next known last-four if primary was removed. */
+  fun withoutLast4(digits: String): OwnedCard {
+    val remaining = allLast4s.filterNot { it == digits }
+    return copy(
+      last4 = remaining.firstOrNull(),
+      extraLast4s = remaining.drop(1),
+      alertBank = if (remaining.isEmpty()) null else alertBank,
+    )
+  }
+}
 
 @Serializable
 data class OwnedApp(

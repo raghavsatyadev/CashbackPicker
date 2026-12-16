@@ -979,6 +979,7 @@
       "artColor": "#23252C",
       "artAccentColor": "#A8362E",
       "artMotif": "SPLIT",
+      "portrait": true,
       "network": "RuPay + Mastercard",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": null,

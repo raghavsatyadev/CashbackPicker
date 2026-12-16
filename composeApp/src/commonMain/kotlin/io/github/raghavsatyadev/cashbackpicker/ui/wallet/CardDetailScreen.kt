@@ -217,7 +217,7 @@ fun CardDetailContent(
             owned = owned != null,
             topInset = padding.calculateTopPadding(),
             band = heroColor,
-            last4 = owned?.last4,
+            last4 = owned?.displayLast4,
             network = owned?.let { card.displayNetwork(it) } ?: card.network,
           )
         }

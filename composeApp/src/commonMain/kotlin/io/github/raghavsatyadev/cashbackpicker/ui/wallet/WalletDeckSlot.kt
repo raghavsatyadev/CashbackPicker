@@ -197,7 +197,7 @@ internal fun DeckSlot(
   val rankAnim = remember { Animatable(rank.toFloat()) }
   LaunchedEffect(rank) { rankAnim.animateTo(rank.toFloat(), spec) }
   val localDensity = LocalDensity.current
-  val isPortraitSlot = card.portrait && CardImages.forId(card.id) == null
+  val isPortraitSlot = CardImages.effectivePortrait(card.id, card.portrait)
   val widthDp = with(localDensity) { geometry.cardWidth.toDp() }
   val slotCardWidthDp =
     with(localDensity) { (if (isPortraitSlot) geometry.portraitWidth else geometry.cardWidth).toDp() }

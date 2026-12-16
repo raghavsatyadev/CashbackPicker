@@ -102,7 +102,7 @@ fun WalletUiState.deckCards(kind: CardKind? = null): ImmutableList<WalletDeckCar
         portrait = card.portrait,
         kind = card.kind,
         custom = card.custom,
-        last4 = o.last4,
+        last4 = o.displayLast4,
       )
     }
     .toImmutableList()
@@ -165,8 +165,8 @@ fun WalletCardDeck(
     val density = LocalDensity.current
     val viewportDp = if (constraints.hasBoundedHeight) maxHeight else FallbackViewport
     val dockTotal = DockBarHeight + bottomInset
-    val anyPortrait = remember(cards) { cards.any { it.portrait && CardImages.forId(it.id) == null } }
-    val heroPortrait = hero.portrait && CardImages.forId(hero.id) == null
+    val anyPortrait = remember(cards) { cards.any { CardImages.effectivePortrait(it.id, it.portrait) } }
+    val heroPortrait = CardImages.effectivePortrait(hero.id, hero.portrait)
     val geometry =
       remember(maxWidth, viewportDp, count, dockTotal, anyPortrait, heroPortrait, density) {
         with(density) {

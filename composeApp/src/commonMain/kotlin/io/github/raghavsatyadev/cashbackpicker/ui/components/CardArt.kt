@@ -117,7 +117,8 @@ fun CardArt(
   val useBundledImage = image != null && validatedFace?.overrideBundledArt != true
   val usePortrait =
     when {
-      useBundledImage || kind == CardKind.BANK_ACCOUNT -> false
+      kind == CardKind.BANK_ACCOUNT -> false
+      useBundledImage -> CardImages.isPortrait(cardId)
       validatedFace != null && validatedFace.orientation == A2uiOrientation.PORTRAIT -> true
       validatedFace != null && validatedFace.orientation == A2uiOrientation.LANDSCAPE -> false
       else -> portrait
@@ -131,9 +132,10 @@ fun CardArt(
       image = image,
       name = name,
       modifier = sizedModifier,
-      corner = size.corner,
+      corner = targetCorner,
       sheen = sheen,
       last4 = last4.takeIf { size == CardArtSize.L },
+      portrait = usePortrait,
       bordered = bordered,
       shadowElevation = shadowElevation,
       decorative = decorative,
@@ -384,6 +386,7 @@ private fun DrawnCardFace(
           ),
         fontWeight = FontWeight.SemiBold,
         maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         modifier = Modifier.align(Alignment.BottomStart).padding(14.dp),
       )
     }

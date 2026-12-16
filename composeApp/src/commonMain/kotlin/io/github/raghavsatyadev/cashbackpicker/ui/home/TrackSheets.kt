@@ -69,6 +69,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.track_source_notificati
 import io.github.raghavsatyadev.cashbackpicker.resources.track_source_sms
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
@@ -187,6 +188,7 @@ fun CardPicker(cards: ImmutableList<CardChoice>, picked: String?, title: StringR
     Row(
       Modifier.bleedHorizontally(SheetMargin).horizontalScroll(rememberScrollState()),
       horizontalArrangement = Arrangement.spacedBy(12.dp),
+      verticalAlignment = Alignment.Bottom,
     ) {
       Spacer(Modifier.width(SheetMargin - 12.dp))
       cards.forEach { c -> CardPickItem(c, selected = c.id == picked) { onPick(c.id) } }
@@ -212,7 +214,10 @@ private fun CardPickerDarkPreview() {
 private fun CardPickerPreview() {
   val cards =
     PreviewFixtures.cards.map { CardChoice(it.id, it.name, it.issuer, it.network, it.artColor, last4 = "4821") } +
-      (1..2).map { CardChoice("sample-$it", "Sample card $it", "Sample Bank", "RuPay", null, "900$it") }
+      listOf(
+        CardChoice("jupiter_edge_plus_csb", "Jupiter Edge+", "CSB Bank", "RuPay", "#23252C", last4 = "2175", portrait = true),
+        CardChoice("sample-1", "Sample card 1", "Sample Bank", "RuPay", null, "9001"),
+      )
   Column(Modifier.padding(horizontal = 24.dp).padding(vertical = 16.dp)) {
     CardPicker(cards.toImmutableList(), picked = cards[1].id, title = Res.string.track_review_card) {}
   }
@@ -222,7 +227,9 @@ private fun CardPickerPreview() {
 @Composable
 private fun CardPickItem(card: CardChoice, selected: Boolean, onPick: () -> Unit) {
   val haptics = rememberAppHaptics()
-  val ringShape = RoundedCornerShape(CardArtSize.M.corner + 4.dp)
+  val isPortrait = CardImages.effectivePortrait(card.id, card.portrait)
+  val ringShape = RoundedCornerShape(CardArtSize.M.effectiveCorner(isPortrait) + 4.dp)
+  val labelWidth = maxOf(CardArtSize.M.effectiveWidth(isPortrait) + 8.dp, 112.dp)
   val spec =
     if (LocalAnimationsEnabled.current) MaterialTheme.motionScheme.defaultSpatialSpec<Float>() else snap<Float>()
   val scale by animateFloatAsState(if (selected) 1f else 0.94f, spec, label = "card-pick-scale")
@@ -264,7 +271,7 @@ private fun CardPickItem(card: CardChoice, selected: Boolean, onPick: () -> Unit
       textAlign = TextAlign.Center,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
-      modifier = Modifier.width(CardArtSize.M.width + 8.dp).padding(top = 6.dp, start = 4.dp, end = 4.dp),
+      modifier = Modifier.width(labelWidth).padding(top = 6.dp, start = 4.dp, end = 4.dp),
     )
   }
 }

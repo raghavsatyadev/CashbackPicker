@@ -185,7 +185,7 @@ internal fun HomeBestCardHero(
           portrait = card.portrait,
           kind = card.kind,
           size = CardArtSize.M,
-          last4 = topPick.owned.last4,
+          last4 = topPick.owned.displayLast4,
           cardId = card.id,
           a2uiFace = topPick.face,
           decorative = true,

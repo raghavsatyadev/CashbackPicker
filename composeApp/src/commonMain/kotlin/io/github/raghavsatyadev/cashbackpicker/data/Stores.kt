@@ -170,17 +170,37 @@ class WalletStore(settings: Settings) {
   }
 
   /**
-   * The card's last four digits and the alert's bank, learnt from a confirmed alert. Another card
-   * holding the same four digits loses them unless it was learnt from a different bank.
+   * The card's last four digits and the alert's bank, learnt from a confirmed alert. Multi-variant
+   * cards ([maxCount] > 1, such as ICICI Sapphiro Mastercard + Amex) keep up to [maxCount] distinct
+   * last-four sets. Another card holding the same four digits loses them unless it was learnt from
+   * a different bank.
    */
-  fun setLast4(cardId: String, last4: String?, bank: String? = null) = slot.update { w ->
+  fun setLast4(cardId: String, last4: String?, bank: String? = null, maxCount: Int = 1) = slot.update { w ->
+    val cap = maxCount.coerceAtLeast(1)
     w.copy(
       cards =
         w.cards.map {
           when {
-            it.cardId == cardId -> it.copy(last4 = last4, alertBank = bank ?: it.alertBank.takeIf { _ -> it.last4 == last4 })
-            last4 != null && it.last4 == last4 && (bank == null || it.alertBank == null || it.alertBank == bank) ->
-              it.copy(last4 = null, alertBank = null)
+            it.cardId == cardId -> {
+              if (last4 == null) {
+                it.copy(last4 = null, extraLast4s = emptyList(), alertBank = null)
+              } else {
+                val updated =
+                  when {
+                    it.hasLast4(last4) -> it.allLast4s
+                    cap > 1 -> (it.allLast4s + last4).takeLast(cap)
+                    else -> listOf(last4)
+                  }
+                val keepBank = bank ?: it.alertBank.takeIf { _ -> it.hasLast4(last4) || updated.size > 1 }
+                it.copy(
+                  last4 = updated.firstOrNull(),
+                  extraLast4s = updated.drop(1),
+                  alertBank = keepBank,
+                )
+              }
+            }
+            last4 != null && it.hasLast4(last4) && (bank == null || it.alertBank == null || it.alertBank == bank) ->
+              it.withoutLast4(last4)
             else -> it
           }
         }
