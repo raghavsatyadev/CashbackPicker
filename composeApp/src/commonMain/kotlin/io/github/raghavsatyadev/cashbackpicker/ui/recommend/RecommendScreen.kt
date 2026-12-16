@@ -65,12 +65,14 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.OptionCard
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.NoMatch
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.OptionQuery
+import io.github.raghavsatyadev.cashbackpicker.ui.home.CardChoice
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.surfaces.PasteCheck
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
@@ -144,6 +146,7 @@ fun RecommendContent(
   snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
   var showWhy by rememberSaveable { mutableStateOf(false) }
+  var showCardSwipe by rememberSaveable { mutableStateOf(false) }
   Box(Modifier.fillMaxSize()) {
     Scaffold(
       snackbarHost = { SnackbarHost(snackbar) },
@@ -258,6 +261,14 @@ fun RecommendContent(
                 )
               }
             }
+            if (state.walletCards.isNotEmpty()) {
+              item(key = "card-swipe-quick-log") {
+                CardSwipeQuickAction(
+                  onClick = { showCardSwipe = true },
+                  modifier = Modifier.animateItem(),
+                )
+              }
+            }
             val others = rec.options.drop(1)
             if (others.isNotEmpty()) {
               item(key = "others-header") {
@@ -299,6 +310,22 @@ fun RecommendContent(
       }
     }
     if (showWhy) WhyNotSheet(state.whyNot, onDismiss = { showWhy = false })
+    val qr = state.qr
+    if (showCardSwipe && qr != null && state.walletCards.isNotEmpty()) {
+      CardSwipeLogSheet(
+        payeeLabel = qr.payeeName ?: qr.payeeVpa,
+        category = state.recommendation?.category,
+        cards = state.walletCards,
+        defaultCardId = state.defaultSwipeCardId,
+        initialAmountText = state.amountText,
+        amountFixed = state.amountFixed,
+        onLog = { cardId, amt ->
+          showCardSwipe = false
+          onEvent(RecommendEvent.LogCardSwipe(cardId, amt))
+        },
+        onClose = { showCardSwipe = false },
+      )
+    }
     state.celebration?.let {
       CelebrationOverlay(it.earned, it.via, onDismiss = { onEvent(RecommendEvent.DismissCelebration) })
     }
@@ -340,6 +367,11 @@ fun sampleRecommendState() =
     qr = PreviewFixtures.sampleQr,
     amountText = "1250",
     recommendation = PreviewFixtures.sampleRecommendation,
+    walletCards =
+      PreviewFixtures.cards
+        .map { CardChoice(it.id, it.name, it.issuer, it.network, it.artColor, last4 = "4821") }
+        .toImmutableList(),
+    defaultSwipeCardId = PreviewFixtures.cards.firstOrNull()?.id,
   )
 
 @Composable

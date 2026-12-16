@@ -67,6 +67,13 @@ enum class IngestResult {
   NOT_A_PAYMENT,
 }
 
+/** Rich outcome from [Tracker.ingestDetailed] so alert notifiers know what was added. */
+data class IngestOutcome(
+  val result: IngestResult,
+  val pending: PendingTxn? = null,
+  val logged: LoggedPayment? = null,
+)
+
 /**
  * Takes alerts from SMS, notifications and mail, parses them on the device, records parsed-only
  * evidence in Room, and performs deferred cross-source reconciliation. Nothing touches the network.
@@ -85,23 +92,28 @@ class Tracker(
   private val mutex = Mutex()
 
   /** [force] skips the source switch; the debug and scan paths use it after their own checks. */
-  suspend fun ingest(alert: RawAlert, force: Boolean = false): IngestResult =
+  suspend fun ingest(alert: RawAlert, force: Boolean = false): IngestResult = ingestDetailed(alert, force).result
+
+  /** Like [ingest], returning the newly queued [PendingTxn] or auto-logged [LoggedPayment]. */
+  suspend fun ingestDetailed(alert: RawAlert, force: Boolean = false): IngestOutcome =
     mutex.withLock {
-      if (!force && !settings.settings.value.tracking.allows(alert.source)) return@withLock IngestResult.SOURCE_OFF
+      if (!force && !settings.settings.value.tracking.allows(alert.source)) {
+        return@withLock IngestOutcome(IngestResult.SOURCE_OFF)
+      }
       val catalog = catalogs.catalog()
       val activeTemplates = catalog.alertTemplates ?: templates
-      val parsed = TxnParser.parse(alert, activeTemplates) ?: return@withLock IngestResult.NOT_A_PAYMENT
+      val parsed = TxnParser.parse(alert, activeTemplates) ?: return@withLock IngestOutcome(IngestResult.NOT_A_PAYMENT)
       val amountPaise = amountToPaise(parsed.amount)
       val sourceItemId = AlertReconciler.stableSourceItemId(alert, parsed)
       val existingEvidence = evidenceDao.findBySourceItem(alert.source.name, sourceItemId)
-      if (existingEvidence?.matchedPaymentId != null) return@withLock IngestResult.DUPLICATE
+      if (existingEvidence?.matchedPaymentId != null) return@withLock IngestOutcome(IngestResult.DUPLICATE)
 
       val nowMs = Clock.System.now().toEpochMilliseconds()
       val evidenceId = existingEvidence?.id ?: newId(nowMs)
 
       if (parsed.kind != TxnKind.DEBIT || parsed.instrument == Instrument.BANK_ACCOUNT || parsed.instrument == Instrument.DEBIT_CARD) {
         evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
-        return@withLock IngestResult.IGNORED
+        return@withLock IngestOutcome(IngestResult.IGNORED)
       }
 
       val wallet = walletStore.wallet.value
@@ -113,7 +125,7 @@ class Tracker(
             feedbackStore.isSuppressed(AlertFeedbackLearner.signatureOf(alert, parsed)))
       ) {
         evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
-        return@withLock IngestResult.IGNORED
+        return@withLock IngestOutcome(IngestResult.IGNORED)
       }
       val trusted =
         alert.senderVerified && (alert.source != PaymentSource.EMAIL || activeTemplates.mailRuleFor(alert.sender) != null)
@@ -159,7 +171,7 @@ class Tracker(
           }
         if (enriched != matchedPayment) paymentLog.updateSuspend(enriched)
         evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, enriched.id, nowMs))
-        return@withLock IngestResult.DUPLICATE
+        return@withLock IngestOutcome(IngestResult.DUPLICATE)
       }
 
       val matchingPending = findMatchingPending(parsed, candidates, pendingStore.pending.value)
@@ -171,11 +183,11 @@ class Tracker(
           pendingStore.remove(enrichedPending.id)
           evidenceDao.linkPayment(enrichedPending.id, payment.id)
           evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, payment.id, nowMs))
-          return@withLock IngestResult.LOGGED
+          return@withLock IngestOutcome(IngestResult.LOGGED, logged = payment)
         }
         if (enrichedPending != matchingPending) pendingStore.update(enrichedPending.id) { enrichedPending }
         evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
-        return@withLock IngestResult.DUPLICATE
+        return@withLock IngestOutcome(IngestResult.DUPLICATE)
       }
 
       val decided = Tracking.decide(parsed, wallet, catalog, nearPayments, pendingStore.pending.value, activeTemplates)
@@ -193,23 +205,28 @@ class Tracker(
           paymentLog.addAllSuspend(listOf(estimated))
           evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, estimated.id, nowMs))
           unlinkedMatches.forEach { evidenceDao.linkPayment(it.id, estimated.id) }
-          IngestResult.LOGGED
+          IngestOutcome(IngestResult.LOGGED, logged = estimated)
         }
         is Decision.Review -> {
           val pendingId = existingEvidence?.id ?: newId(parsed.atEpochMs)
           evidenceDao.upsert(AlertReconciler.toEvidenceEntity(pendingId, sourceItemId, parsed, null, nowMs))
-          if (pendingStore.pending.value.none { it.id == pendingId }) {
-            pendingStore.add(Tracking.toPending(parsed, decision.suggestedCardId, pendingId, alert.sender, alert.text))
-          }
-          IngestResult.REVIEW
+          val pendingItem = Tracking.toPending(parsed, decision.suggestedCardId, pendingId, alert.sender, alert.text)
+          val added =
+            if (pendingStore.pending.value.none { it.id == pendingId }) {
+              pendingStore.add(pendingItem)
+              pendingItem
+            } else {
+              null
+            }
+          IngestOutcome(IngestResult.REVIEW, pending = added)
         }
         Decision.Duplicate -> {
           evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
-          IngestResult.DUPLICATE
+          IngestOutcome(IngestResult.DUPLICATE)
         }
         Decision.Ignore -> {
           evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
-          IngestResult.IGNORED
+          IngestOutcome(IngestResult.IGNORED)
         }
       }
     }

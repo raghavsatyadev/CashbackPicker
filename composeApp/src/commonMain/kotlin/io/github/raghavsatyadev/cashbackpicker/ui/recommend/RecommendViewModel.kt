@@ -7,18 +7,26 @@ import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
+import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.merchant.Confidence
+import io.github.raghavsatyadev.cashbackpicker.merchant.GuessReason
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeClassifier
+import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
 import io.github.raghavsatyadev.cashbackpicker.rules.AppMatcher
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
+import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.EngineInput
+import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.rules.WhyNot
 import io.github.raghavsatyadev.cashbackpicker.rules.WhyNotItem
 import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.OptionQuery
+import io.github.raghavsatyadev.cashbackpicker.ui.home.CardChoice
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.cashbackpicker.rules.Recommendation
@@ -35,6 +43,9 @@ import io.github.raghavsatyadev.cashbackpicker.upi.UpiQrParser
 import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -85,6 +96,10 @@ data class RecommendUiState(
   val lastTime: LastTime? = null,
   val ask: CategoryAsk? = null,
   val channel: SpendChannel = SpendChannel.IN_STORE,
+  /** Owned cards available for one-tap "Paid by card swipe" logging from this QR screen. */
+  val walletCards: ImmutableList<CardChoice> = persistentListOf(),
+  /** Pre-selected card for the swipe sheet (best POS card if any, else top recommended card). */
+  val defaultSwipeCardId: String? = null,
 ) {
   val amountFixed: Boolean
     get() = qr?.amount != null
@@ -121,6 +136,9 @@ sealed interface RecommendEvent {
   data object DismissAsk : RecommendEvent
 
   data class SetChannel(val channel: SpendChannel) : RecommendEvent
+
+  /** User scanned a QR but chose to swipe any owned card at POS: log directly with QR details. */
+  data class LogCardSwipe(val cardId: String, val amount: Double) : RecommendEvent
 }
 
 sealed interface RecommendEffect {
@@ -145,6 +163,7 @@ class RecommendViewModel(
   private val amount = MutableStateFlow<Double?>(null)
   private val askDismissed = MutableStateFlow(false)
   private val channel = MutableStateFlow(SpendChannel.IN_STORE)
+  private var liveCatalog: Catalog? = null
 
   init {
     when (val parsed = UpiQrParser.parse(raw)) {
@@ -177,6 +196,7 @@ class RecommendViewModel(
         ) { (wallet, payments, amt), apps, dismissed, ch ->
           // Custom cards follow the live wallet, so adding or editing one shows up here at once.
           val catalog = catalog.copy(cards = catalog.cards.filterNot { it.custom }).withCustom(wallet.customCards)
+          liveCatalog = catalog
           val override = wallet.payeeOverrides[qr.payeeVpa.lowercase()]
           val now = Clock.System.now().toEpochMilliseconds()
           val pick = CategoryMemory.effective(qr.mcc, qr.payeeVpa, wallet, qr.payeeName, catalog.merchants)
@@ -202,11 +222,51 @@ class RecommendViewModel(
                 val guess = CategoryMemory.guess(qr.payeeVpa, qr.payeeName, payments, catalog.merchants)
                 CategoryAsk(p.id, guess, CategoryMemory.choices(guess))
               }
-          Derived(rec, WhyNot.explain(input, rec), pick.fromUser, ask)
+          val posRank =
+            rec.options
+              .filter { it.mode.isCard && it.appName == null && it.cardId != null }
+              .mapNotNull { it.cardId }
+              .distinct()
+          val anyRank = rec.options.mapNotNull { it.cardId }.distinct()
+          val orderedIds = (posRank + anyRank).distinct()
+          val swipeCards =
+            wallet.cards
+              .mapNotNull { owned ->
+                val card = catalog.card(owned.cardId) ?: return@mapNotNull null
+                if (card.kind == CardKind.BANK_ACCOUNT) return@mapNotNull null
+                CardChoice(
+                  id = card.id,
+                  name = owned.nickname ?: card.name,
+                  issuer = card.issuer,
+                  network = card.displayNetwork(owned),
+                  artColor = card.artColor,
+                  last4 = owned.last4,
+                  artAccentColor = card.artAccentColor,
+                  artMotif = card.artMotif,
+                  portrait = card.portrait,
+                )
+              }
+              .sortedBy { choice ->
+                val idx = orderedIds.indexOf(choice.id)
+                if (idx >= 0) idx else Int.MAX_VALUE
+              }
+              .toImmutableList()
+          val defaultSwipe =
+            posRank.firstOrNull { id -> swipeCards.any { it.id == id } }
+              ?: anyRank.firstOrNull { id -> swipeCards.any { it.id == id } }
+              ?: swipeCards.firstOrNull()?.id
+          Derived(rec, WhyNot.explain(input, rec), pick.fromUser, ask, swipeCards, defaultSwipe)
         }
         .collect { d ->
           _state.update {
-            it.copy(recommendation = d.rec, whyNot = d.why, categoryFromUser = d.fromUser, ask = d.ask)
+            it.copy(
+              recommendation = d.rec,
+              whyNot = d.why,
+              categoryFromUser = d.fromUser,
+              ask = d.ask,
+              walletCards = d.swipeCards,
+              defaultSwipeCardId = d.defaultSwipe,
+            )
           }
         }
     }
@@ -239,6 +299,7 @@ class RecommendViewModel(
         channel.value = event.channel
         _state.update { it.copy(channel = event.channel) }
       }
+      is RecommendEvent.LogCardSwipe -> logCardSwipe(event.cardId, event.amount)
     }
   }
 
@@ -322,6 +383,73 @@ class RecommendViewModel(
     val via = option.cardName ?: option.appName ?: ""
     _state.update { it.copy(pending = null, celebration = Celebration(earned, via)) }
   }
+
+  /** Logs a physical POS card swipe directly from the scanned QR without re-entering payee details. */
+  @OptIn(ExperimentalTime::class)
+  private fun logCardSwipe(cardId: String, swipeAmount: Double) {
+    val s = _state.value
+    val qr = s.qr ?: return
+    if (swipeAmount <= 0.0) return
+    val wallet = walletStore.wallet.value
+    val catalog = liveCatalog ?: return
+    val owned = wallet.cards.firstOrNull { it.cardId == cardId }
+    val card = catalog.card(cardId)
+    val now = Clock.System.now().toEpochMilliseconds()
+    val payments = paymentLog.payments.value
+    val pick = CategoryMemory.effective(qr.mcc, qr.payeeVpa, wallet, qr.payeeName, catalog.merchants)
+    val posOption =
+      if (owned != null) {
+        RewardEngine.recommend(
+            EngineInput(
+              guess = PayeeGuess(PayeeKind.SHOP, Confidence.SURE, GuessReason.USER_SAID),
+              category = s.recommendation?.category ?: pick.category,
+              amount = swipeAmount,
+              wallet = Wallet(cards = listOf(owned)),
+              catalog = catalog,
+              installed = emptyMap(),
+              earnedInWindow = Cycles.earnedByCap(wallet, catalog, payments, now),
+              yearSpend = Milestones.yearSpend(wallet.cards, payments, now),
+              mcc = qr.mcc,
+              channel = SpendChannel.IN_STORE,
+              merchantId = pick.merchantId,
+            )
+          )
+          .options
+          .firstOrNull { it.cardId == cardId && it.mode.isCard && it.appName == null }
+      } else {
+        null
+      }
+    val earned = posOption?.rewardRupees ?: 0.0
+    val best = s.recommendation?.options?.firstOrNull()
+    val bestReward = if (s.amount == swipeAmount) best?.rewardRupees else null
+    val cardName = owned?.nickname ?: card?.name ?: ""
+    paymentLog.add(
+      LoggedPayment(
+        id = "$now-${Random.nextInt(1_000_000)}",
+        atEpochMs = now,
+        month = IndiaTime.monthKey(now),
+        payeeVpa = qr.payeeVpa,
+        payeeName = qr.payeeName,
+        amount = swipeAmount,
+        earned = earned,
+        funding = Funding.RUPAY_CREDIT,
+        cardId = cardId,
+        appId = null,
+        mode = PayMode.CARD_POS,
+        capKey = posOption?.capKey,
+        txnId = null,
+        category = s.recommendation?.category ?: pick.category,
+        mcc = qr.mcc,
+        bestOptionReward = bestReward,
+        tookBest = best?.cardId == cardId && best.mode == PayMode.CARD_POS,
+      )
+    )
+    if (!s.amountFixed) {
+      _state.update { it.copy(amountText = Handoff.formatAmount(swipeAmount)) }
+      amount.value = swipeAmount
+    }
+    _state.update { it.copy(pending = null, celebration = Celebration(earned, cardName)) }
+  }
 }
 
 private class Derived(
@@ -329,4 +457,6 @@ private class Derived(
   val why: List<WhyNotItem>,
   val fromUser: Boolean,
   val ask: CategoryAsk?,
+  val swipeCards: ImmutableList<CardChoice>,
+  val defaultSwipe: String?,
 )

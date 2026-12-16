@@ -114,11 +114,14 @@ class MainActivity : ComponentActivity() {
     val card = intent?.getStringExtra(ReminderNotifier.EXTRA_CARD)
     when {
       card != null -> opens.trySend(BridgeEvent.OpenCard(card))
+      intent?.getBooleanExtra(ReminderNotifier.EXTRA_REVIEW, false) == true ->
+        opens.trySend(BridgeEvent.OpenReview)
       intent?.getBooleanExtra(ReminderNotifier.EXTRA_WALLET, false) == true ->
         opens.trySend(BridgeEvent.OpenWallet)
     }
     // A recreated activity keeps its intent; don't open the card again.
     intent?.removeExtra(ReminderNotifier.EXTRA_CARD)
+    intent?.removeExtra(ReminderNotifier.EXTRA_REVIEW)
     intent?.removeExtra(ReminderNotifier.EXTRA_WALLET)
   }
 

@@ -32,7 +32,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
   override suspend fun doWork(): Result {
     val prefs = settings.settings.value.reminders
-    if (!prefs.anyOn) return Result.success()
+    if (!prefs.scheduledOn) return Result.success()
     // Nothing is marked sent while notifications are blocked, so they arrive once allowed.
     if (!ReminderNotifier.canPost(applicationContext)) return Result.success()
     val now = System.currentTimeMillis()

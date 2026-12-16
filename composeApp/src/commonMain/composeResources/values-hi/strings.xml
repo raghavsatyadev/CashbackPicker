@@ -38,6 +38,11 @@
   <string name="recommend_skipped">%1$s में %2$s शामिल नहीं है, इसलिए यहाँ कुछ नहीं मिलता।</string>
   <string name="recommend_other_options">दूसरे तरीके</string>
   <string name="recommend_pay_any">बिना इनाम के भुगतान करें</string>
+  <string name="recommend_swipe_action">कार्ड स्वाइप से भुगतान किया</string>
+  <string name="recommend_swipe_title">कार्ड स्वाइप जोड़ें</string>
+  <string name="recommend_swipe_body">दुकान और श्रेणी QR से पहले ही भरी हैं। आपने जो कार्ड स्वाइप किया उसे चुनें और तुरंत दर्ज करें।</string>
+  <string name="recommend_swipe_pick_card">स्वाइप किया गया कार्ड</string>
+  <string name="recommend_swipe_save">कार्ड में जोड़ें</string>
 
   <!-- Option card -->
   <string name="option_best">सबसे अच्छा</string>

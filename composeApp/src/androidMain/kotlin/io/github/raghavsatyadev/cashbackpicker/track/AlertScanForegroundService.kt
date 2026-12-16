@@ -112,11 +112,21 @@ class AlertScanForegroundService : Service() {
                 onProgress = onProgress,
               )
             ScanSource.GMAIL ->
-              GmailChunkScanner(mailConfig, mailClient, tracker, settingsStore, checkpointDao, evidenceDao, pdfProcessor).run(
-                fullScan = fullScan,
-                pauseRequested = pauseFlag,
-                onProgress = onProgress,
-              )
+              GmailChunkScanner(
+                  mailConfig,
+                  mailClient,
+                  tracker,
+                  settingsStore,
+                  checkpointDao,
+                  evidenceDao,
+                  pdfProcessor,
+                  applicationContext,
+                )
+                .run(
+                  fullScan = fullScan,
+                  pauseRequested = pauseFlag,
+                  onProgress = onProgress,
+                )
           }
         } finally {
           latestProgress.remove(source)

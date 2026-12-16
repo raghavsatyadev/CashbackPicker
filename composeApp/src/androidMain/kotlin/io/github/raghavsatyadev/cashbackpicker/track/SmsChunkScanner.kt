@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.Telephony
+import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpoint
@@ -12,6 +13,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanStatus
 import io.github.raghavsatyadev.cashbackpicker.data.db.toDomain
 import io.github.raghavsatyadev.cashbackpicker.data.db.toEntity
+import io.github.raghavsatyadev.cashbackpicker.reminders.TransactionAlertNotifier
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -73,6 +75,9 @@ internal class SmsChunkScanner(
     checkpointDao.upsert(checkpoint.toEntity())
     onProgress(checkpoint)
 
+    val freshPending = mutableListOf<PendingTxn>()
+    val freshLogged = mutableListOf<LoggedPayment>()
+
     try {
       val templates = AlertIngest.templates()
       while (true) {
@@ -115,8 +120,8 @@ internal class SmsChunkScanner(
               rowsInChunk++
 
               if (AlertIngest.wantsSender(context, sender, templates)) {
-                val res =
-                  tracker.ingest(
+                val outcome =
+                  tracker.ingestDetailed(
                     RawAlert(
                       source = PaymentSource.SMS,
                       sender = sender,
@@ -126,7 +131,11 @@ internal class SmsChunkScanner(
                     ),
                     force = true,
                   )
-                if (res == IngestResult.LOGGED || res == IngestResult.REVIEW) chunkMatched++
+                if (outcome.result == IngestResult.LOGGED || outcome.result == IngestResult.REVIEW) chunkMatched++
+                if (!fullScan && TransactionAlertNotifier.isFresh(dateMs)) {
+                  outcome.pending?.let(freshPending::add)
+                  outcome.logged?.let(freshLogged::add)
+                }
               }
             }
           }
@@ -161,6 +170,9 @@ internal class SmsChunkScanner(
 
         if (nextStatus == ScanStatus.COMPLETED) {
           settingsStore.setTracking { it.copy(smsBackfilledAt = ts) }
+          if (!fullScan && (freshPending.isNotEmpty() || freshLogged.isNotEmpty())) {
+            runCatching { TransactionAlertNotifier.onCatchupBatch(context, PaymentSource.SMS, freshPending, freshLogged) }
+          }
           return
         }
         if (nextStatus == ScanStatus.PAUSED) return

@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.track
 
+import android.content.Context
+import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidenceDao
@@ -9,6 +11,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanStatus
 import io.github.raghavsatyadev.cashbackpicker.data.db.toDomain
 import io.github.raghavsatyadev.cashbackpicker.data.db.toEntity
+import io.github.raghavsatyadev.cashbackpicker.reminders.TransactionAlertNotifier
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -24,6 +27,7 @@ internal class GmailChunkScanner(
   private val checkpointDao: ScanCheckpointDao,
   private val evidenceDao: AlertEvidenceDao,
   private val pdfProcessor: GmailPdfAttachmentProcessor? = null,
+  private val context: Context? = null,
 ) {
   suspend fun run(
     fullScan: Boolean,
@@ -77,6 +81,9 @@ internal class GmailChunkScanner(
     checkpointDao.upsert(checkpoint.toEntity())
     onProgress(checkpoint)
 
+    val freshPending = mutableListOf<PendingTxn>()
+    val freshLogged = mutableListOf<LoggedPayment>()
+
     try {
       while (true) {
         if (pauseRequested.get()) {
@@ -118,8 +125,12 @@ internal class GmailChunkScanner(
                   senderVerified = MailAuth.verifies(mail.authResults, mail.from),
                   sourceItemId = sourceItemId,
                 )
-              val res = tracker.ingest(alert, force = true)
-              if (res == IngestResult.LOGGED || res == IngestResult.REVIEW) chunkMatched++
+              val outcome = tracker.ingestDetailed(alert, force = true)
+              if (outcome.result == IngestResult.LOGGED || outcome.result == IngestResult.REVIEW) chunkMatched++
+              if (!fullScan && TransactionAlertNotifier.isFresh(mail.atEpochMs)) {
+                outcome.pending?.let(freshPending::add)
+                outcome.logged?.let(freshLogged::add)
+              }
               if (mail.attachments.isNotEmpty() && pdfProcessor != null) {
                 chunkMatched += pdfProcessor.process(msgId, mail)
               }
@@ -171,6 +182,10 @@ internal class GmailChunkScanner(
 
         if (done) {
           settingsStore.setTracking { it.copy(gmailSyncedAt = newestEpochMs ?: ts) }
+          val appCtx = context
+          if (!fullScan && appCtx != null && (freshPending.isNotEmpty() || freshLogged.isNotEmpty())) {
+            runCatching { TransactionAlertNotifier.onCatchupBatch(appCtx, PaymentSource.EMAIL, freshPending, freshLogged) }
+          }
           return
         }
       }

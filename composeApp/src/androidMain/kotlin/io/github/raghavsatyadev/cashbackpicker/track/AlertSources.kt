@@ -10,6 +10,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
+import io.github.raghavsatyadev.cashbackpicker.reminders.TransactionAlertNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -56,7 +57,10 @@ class AlertListenerService : NotificationListenerService() {
     val alert = RawAlert(PaymentSource.NOTIFICATION, sbn.packageName, text, sbn.postTime)
     val context = applicationContext
     AlertIngest.scope.launch {
-      if (AlertIngest.wantsPackage(context, sbn.packageName)) AlertIngest.tracker().ingest(alert)
+      if (AlertIngest.wantsPackage(context, sbn.packageName)) {
+        val outcome = AlertIngest.tracker().ingestDetailed(alert)
+        runCatching { TransactionAlertNotifier.onRealTimeIngest(context, outcome) }
+      }
     }
   }
 }
@@ -78,7 +82,13 @@ class SmsReceiver : BroadcastReceiver() {
     AlertIngest.scope.launch {
       try {
         val templates = AlertIngest.templates()
-        alerts.filter { AlertIngest.wantsSender(context, it.sender, templates) }.forEach { AlertIngest.tracker().ingest(it) }
+        val appContext = context.applicationContext
+        alerts
+          .filter { AlertIngest.wantsSender(context, it.sender, templates) }
+          .forEach {
+            val outcome = AlertIngest.tracker().ingestDetailed(it)
+            runCatching { TransactionAlertNotifier.onRealTimeIngest(appContext, outcome) }
+          }
       } finally {
         pending.finish()
       }
