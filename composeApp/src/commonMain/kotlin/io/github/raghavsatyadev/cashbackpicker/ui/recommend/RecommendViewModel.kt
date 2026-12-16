@@ -240,7 +240,7 @@ class RecommendViewModel(
                   issuer = card.issuer,
                   network = card.displayNetwork(owned),
                   artColor = card.artColor,
-                  last4 = owned.last4,
+                  last4 = owned.displayLast4,
                   artAccentColor = card.artAccentColor,
                   artMotif = card.artMotif,
                   portrait = card.portrait,

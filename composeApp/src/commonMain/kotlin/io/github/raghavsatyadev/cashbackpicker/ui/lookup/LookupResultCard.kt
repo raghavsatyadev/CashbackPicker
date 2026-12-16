@@ -83,7 +83,7 @@ internal fun LookupResultCard(result: LookupCardResult, onClick: () -> Unit, mod
           portrait = card.portrait,
           kind = card.kind,
           size = CardArtSize.S,
-          last4 = result.owned.last4,
+          last4 = result.owned.displayLast4,
           cardId = card.id,
           a2uiFace = result.face,
           decorative = true,

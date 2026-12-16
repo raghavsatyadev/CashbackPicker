@@ -241,7 +241,8 @@ class Tracker(
       logPending(t, cardId)
       feedbackStore.unlearnMatching(AlertFeedbackLearner.signatureOf(t))
       t.last4?.let { last4 ->
-        walletStore.setLast4(cardId, last4, t.bank)
+        val maxLast4s = catalogs.catalog().card(cardId)?.maxNetworks?.coerceAtLeast(1) ?: 1
+        walletStore.setLast4(cardId, last4, t.bank, maxCount = maxLast4s)
         val key = Tracking.nonCardKey(t.bank, last4)
         if (key in settings.settings.value.tracking.nonCardLast4s) {
           settings.setTracking { it.copy(nonCardLast4s = it.nonCardLast4s - key) }

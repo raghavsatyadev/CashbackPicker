@@ -16,8 +16,15 @@ import kotlinx.collections.immutable.toImmutableList
 fun CardPickerScreenshot() {
   ComponentHost {
     val cards =
-      PreviewFixtures.cards.map { CardChoice(it.id, it.name, it.issuer, it.network, it.artColor, last4 = "4821") } +
-        (1..2).map { CardChoice("sample-$it", "Sample card $it", "Sample Bank", "RuPay", null, "900$it") }
+      listOf(
+        PreviewFixtures.cards.first().let {
+          CardChoice(it.id, it.name, it.issuer, it.network, it.artColor, last4 = "4821")
+        },
+        CardChoice("jupiter_edge_plus_csb", "Jupiter Edge+", "CSB Bank", "RuPay", "#23252C", last4 = "8001 / 8002", portrait = true),
+      ) +
+        PreviewFixtures.cards.drop(1).map {
+          CardChoice(it.id, it.name, it.issuer, it.network, it.artColor, last4 = "4821")
+        }
     CardPicker(cards.toImmutableList(), picked = cards[1].id, title = Res.string.track_review_card) {}
   }
 }

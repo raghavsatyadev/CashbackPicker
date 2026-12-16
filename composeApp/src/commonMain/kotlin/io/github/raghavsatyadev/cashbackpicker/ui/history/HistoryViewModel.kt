@@ -493,7 +493,7 @@ class HistoryViewModel(
     return wallet.cards.mapNotNull { owned ->
       val product = cat.card(owned.cardId) ?: return@mapNotNull null
       if (product.kind != CardKind.CREDIT && product.kind != CardKind.DEBIT) return@mapNotNull null
-      val suffix = owned.last4?.let { " ••$it" }.orEmpty()
+      val suffix = owned.displayLast4?.let { " ••$it" }.orEmpty()
       ImportCardOption(id = product.id, label = "${product.name}$suffix", kind = product.kind)
     }
   }

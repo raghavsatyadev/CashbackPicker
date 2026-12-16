@@ -16,6 +16,7 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.MccCategories
 import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantSuggestion
 import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
 import io.github.raghavsatyadev.cashbackpicker.rules.AppMatcher
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.rules.CatalogDiff
 import io.github.raghavsatyadev.cashbackpicker.track.DismissTag
@@ -159,19 +160,19 @@ class HomeViewModel(
           cards =
             wallet.cards
               .mapNotNull { owned ->
-                catalog.card(owned.cardId)?.let {
-                  CardChoice(
-                    it.id,
-                    it.name,
-                    it.issuer,
-                    it.displayNetwork(owned),
-                    it.artColor,
-                    owned.last4,
-                    it.artAccentColor,
-                    it.artMotif,
-                    it.portrait,
-                  )
-                }
+                val card = catalog.card(owned.cardId) ?: return@mapNotNull null
+                if (card.kind == CardKind.BANK_ACCOUNT) return@mapNotNull null
+                CardChoice(
+                  card.id,
+                  card.name,
+                  card.issuer,
+                  card.displayNetwork(owned),
+                  card.artColor,
+                  owned.displayLast4,
+                  card.artAccentColor,
+                  card.artMotif,
+                  card.portrait,
+                )
               }
               .toImmutableList(),
           catalogDiff = diff,

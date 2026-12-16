@@ -88,7 +88,7 @@ internal fun OwnedCardRow(
           kind = card.kind,
           size = CardArtSize.S,
           sheen = true,
-          last4 = owned.last4,
+          last4 = owned.displayLast4,
           cardId = card.id,
           modifier = Modifier.sharedCardArt(card.id, corner = CardArtSize.S.effectiveCorner(card.portrait && card.kind != CardKind.BANK_ACCOUNT)),
         )
@@ -105,7 +105,7 @@ internal fun OwnedCardRow(
           listOfNotNull(
               card.issuer,
               kindBadge,
-              owned.last4?.let { "•••• $it" },
+              owned.displayLast4?.let { "•••• $it" },
               if (owned.lifetimeFree && card.kind != CardKind.BANK_ACCOUNT)
                 stringResource(Res.string.wallet_lifetime_free)
               else null,

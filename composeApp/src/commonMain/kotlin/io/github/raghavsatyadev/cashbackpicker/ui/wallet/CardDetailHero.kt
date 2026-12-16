@@ -108,9 +108,8 @@ internal fun CardDetailHeroArt(
         .background(sheet, RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner))
     )
     val isPortrait =
-      card.portrait &&
-        card.kind != CardKind.BANK_ACCOUNT &&
-        io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages.forId(card.id) == null
+      card.kind != CardKind.BANK_ACCOUNT &&
+        io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages.effectivePortrait(card.id, card.portrait)
     CardArt(
       card.name,
       card.issuer,
@@ -167,7 +166,7 @@ internal fun CardDetailSheetHeader(
     Text(
       listOfNotNull(
           formLabel,
-          owned?.last4?.let { "•••• $it" },
+          owned?.displayLast4?.let { "•••• $it" },
           if (card.kind == CardKind.BANK_ACCOUNT && card.feeWithGst == null) null
           else
             card.feeWithGst?.let {

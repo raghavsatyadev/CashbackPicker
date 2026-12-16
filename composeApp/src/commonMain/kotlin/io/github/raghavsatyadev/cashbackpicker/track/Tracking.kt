@@ -90,7 +90,11 @@ object Tracking {
     val candidates =
       learned?.cardId?.let { listOf(it) }
         ?: wallet.cards
-          .filter { owned -> p.last4 == null || owned.last4 == null }
+          .filter { owned ->
+            val card = catalog.card(owned.cardId) ?: return@filter false
+            if (card.kind == CardKind.BANK_ACCOUNT || card.kind == CardKind.DEBIT) return@filter false
+            p.last4 == null || owned.allLast4s.size < card.maxNetworks.coerceAtLeast(1)
+          }
           .filter { owned ->
             val rule = p.bank?.let { b -> templates.senders.firstOrNull { it.bank == b } } ?: return@filter p.bank == null
             val issuer = catalog.card(owned.cardId)?.issuer?.uppercase() ?: return@filter false
@@ -108,7 +112,7 @@ object Tracking {
    */
   fun learnedCard(last4: String?, bank: String?, wallet: Wallet): OwnedCard? {
     if (last4 == null) return null
-    val same = wallet.cards.filter { it.last4 == last4 }
+    val same = wallet.cards.filter { it.hasLast4(last4) }
     if (same.isEmpty()) return null
     val sameBank = if (bank != null) same.filter { it.alertBank == bank } else emptyList()
     if (sameBank.size > 1) return null
