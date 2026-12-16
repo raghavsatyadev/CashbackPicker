@@ -21,6 +21,12 @@ Tracks monthly reward caps, spend milestones, and annual fee waivers locally on 
   <img src="docs/screenshots/card-detail.png" width="23%" alt="RuPay credit card cap progress and milestone tracker">
 </p>
 
+## In action
+
+<p align="center">
+  <img src="docs/media/demo.gif" alt="CashbackPicker home screen with animated UPI QR scanner hero and monthly cashback summary" width="260" />
+</p>
+
 ---
 
 ## What It Does
