@@ -79,6 +79,7 @@ class Tracker(
   private val pendingStore: PendingStore,
   private val catalogs: CatalogRepository,
   private val evidenceDao: AlertEvidenceDao,
+  private val feedbackStore: AlertFeedbackStore,
   private val templates: AlertTemplates = AlertTemplates.Default,
 ) {
   private val mutex = Mutex()
@@ -107,8 +108,9 @@ class Tracker(
       val (learned, candidates) = Tracking.candidateCards(parsed, wallet, catalog, activeTemplates)
       if (
         learned == null &&
-          parsed.last4 != null &&
-          Tracking.nonCardKey(parsed.bank, parsed.last4) in settings.settings.value.tracking.nonCardLast4s
+          ((parsed.last4 != null &&
+            Tracking.nonCardKey(parsed.bank, parsed.last4) in settings.settings.value.tracking.nonCardLast4s) ||
+            feedbackStore.isSuppressed(AlertFeedbackLearner.signatureOf(alert, parsed)))
       ) {
         evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
         return@withLock IngestResult.IGNORED
@@ -220,6 +222,7 @@ class Tracker(
     mutex.withLock {
       val t = pendingStore.pending.value.firstOrNull { it.id == id } ?: return@withLock 0
       logPending(t, cardId)
+      feedbackStore.unlearnMatching(AlertFeedbackLearner.signatureOf(t))
       t.last4?.let { last4 ->
         walletStore.setLast4(cardId, last4, t.bank)
         val key = Tracking.nonCardKey(t.bank, last4)
@@ -249,7 +252,10 @@ class Tracker(
   private suspend fun pruneStale(): Int {
     val catalog = catalogs.catalog()
     val activeTemplates = catalog.alertTemplates ?: templates
-    return pendingStore.removeWhere { Tracking.isStalePending(it, catalog, activeTemplates) }
+    return pendingStore.removeWhere {
+      Tracking.isStalePending(it, catalog, activeTemplates) ||
+        feedbackStore.isSuppressed(AlertFeedbackLearner.signatureOf(it))
+    }
   }
 
   private suspend fun approveLearned(): Int {
@@ -344,14 +350,27 @@ class Tracker(
       suggestedCardId = existing.suggestedCardId ?: suggested,
     )
 
-  fun dismiss(id: String, reason: DismissReason = DismissReason.FALSE_DETECTION) {
+  /**
+   * Records user feedback for [id] under [tag], trains a local suppression rule immediately, and
+   * removes both [id] and any matching alerts already waiting in the queue. Returns total removed.
+   */
+  fun dismiss(id: String, tag: DismissTag): Int {
     val target = pendingStore.pending.value.firstOrNull { it.id == id }
     pendingStore.remove(id)
-    if (reason == DismissReason.NOT_A_CARD && target?.last4 != null) {
+    if (target == null) return 0
+    val nowMs = Clock.System.now().toEpochMilliseconds()
+    val trained = feedbackStore.recordAndTrain(target, tag, nowMs)
+    if (tag.reason == DismissReason.NOT_A_CARD && target.last4 != null) {
       val key = Tracking.nonCardKey(target.bank, target.last4)
       settings.setTracking { it.copy(nonCardLast4s = it.nonCardLast4s + key) }
-      pendingStore.removeWhere { it.last4 == target.last4 && it.bank == target.bank }
     }
+    val extra =
+      if (trained != null) {
+        pendingStore.removeWhere { AlertFeedbackLearner.matches(trained, AlertFeedbackLearner.signatureOf(it)) }
+      } else {
+        0
+      }
+    return 1 + extra
   }
 
   /** Drops every queued alert from [source] (used when its source is switched off). */

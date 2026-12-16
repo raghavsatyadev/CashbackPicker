@@ -2,19 +2,11 @@
 
 package io.github.raghavsatyadev.cashbackpicker.ui.home
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
@@ -43,15 +35,12 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,7 +49,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -73,27 +61,13 @@ import io.github.raghavsatyadev.cashbackpicker.resources.track_paid_elsewhere
 import io.github.raghavsatyadev.cashbackpicker.resources.track_pending_body
 import io.github.raghavsatyadev.cashbackpicker.resources.track_pending_review
 import io.github.raghavsatyadev.cashbackpicker.resources.track_pending_title
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_alert
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_alert_from
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_card
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_confirm
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_ending
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_false_detection
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_learn
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_no_text
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_not_card
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_position
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_title
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_unknown_card
 import io.github.raghavsatyadev.cashbackpicker.resources.track_source_email
 import io.github.raghavsatyadev.cashbackpicker.resources.track_source_manual
 import io.github.raghavsatyadev.cashbackpicker.resources.track_source_notification
 import io.github.raghavsatyadev.cashbackpicker.resources.track_source_sms
-import io.github.raghavsatyadev.cashbackpicker.track.DismissReason
-import io.github.raghavsatyadev.cashbackpicker.track.PendingTxn
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
-import io.github.raghavsatyadev.cashbackpicker.ui.components.RupeeText
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
@@ -138,139 +112,6 @@ internal fun TrackRow(pendingCount: Int, onReview: () -> Unit, onManual: () -> U
       modifier = Modifier.fillMaxWidth(),
     ) {
       Text(stringResource(Res.string.track_paid_elsewhere))
-    }
-  }
-}
-
-/** Steps through pending alerts one by one: pick the card, then log or dismiss. */
-@Composable
-internal fun ReviewSheet(
-  pending: ImmutableList<PendingTxn>,
-  cards: ImmutableList<CardChoice>,
-  onConfirm: (pendingId: String, cardId: String) -> Unit,
-  onDismissTxn: (pendingId: String, reason: DismissReason) -> Unit,
-  onClose: () -> Unit,
-) {
-  val first = pending.firstOrNull()
-  if (first == null) {
-    LaunchedEffect(Unit) { onClose() }
-    return
-  }
-  val haptics = rememberAppHaptics()
-  val now = remember { Clock.System.now().toEpochMilliseconds() }
-  val total = pending.size
-  val slide = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
-  val enter = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-  val exit = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-  ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-    AnimatedContent(
-      targetState = first,
-      contentKey = { it.id },
-      transitionSpec = {
-        (slideInHorizontally(slide) { it / 3 } + fadeIn(enter)) togetherWith fadeOut(exit) using SizeTransform(clip = false)
-      },
-      label = "review",
-    ) { txn ->
-      var picked by remember(txn.id) { mutableStateOf(txn.suggestedCardId ?: cards.singleOrNull()?.id) }
-      Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 16.dp).navigationBarsPadding(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        Text(stringResource(Res.string.track_review_title), style = MaterialTheme.typography.headlineSmall)
-        if (total > 1) {
-          Text(
-            stringResource(Res.string.track_review_position, "1", total.toString()),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        RupeeText(txn.amount, style = MaterialTheme.typography.displaySmall)
-        Text(alertWhen(txn.atEpochMs, now), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(
-          listOfNotNull(txn.merchant ?: txn.vpa, stringResource(txn.source.label())).joinToString(" · "),
-          style = MaterialTheme.typography.bodyLarge,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        AlertTextBox(txn)
-        Text(
-          txn.last4?.let { stringResource(Res.string.track_review_ending, it) } ?: stringResource(Res.string.track_review_unknown_card),
-          style = MaterialTheme.typography.bodyMedium,
-        )
-        CardPicker(cards, picked, Res.string.track_review_card) { picked = it }
-        if (txn.last4 != null) {
-          Text(
-            stringResource(Res.string.track_review_learn),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Button(
-            onClick = {
-              haptics.confirm()
-              picked?.let { onConfirm(txn.id, it) }
-            },
-            enabled = picked != null,
-            shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight),
-          ) {
-            Text(stringResource(Res.string.track_review_confirm))
-          }
-          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
-              onClick = {
-                haptics.reject()
-                onDismissTxn(txn.id, DismissReason.NOT_A_CARD)
-              },
-              shapes = ButtonDefaults.shapes(),
-              contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-              modifier = Modifier.weight(1f),
-            ) {
-              Text(stringResource(Res.string.track_review_not_card), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            OutlinedButton(
-              onClick = {
-                haptics.reject()
-                onDismissTxn(txn.id, DismissReason.FALSE_DETECTION)
-              },
-              shapes = ButtonDefaults.shapes(),
-              colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-              border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
-              contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-              modifier = Modifier.weight(1f),
-            ) {
-              Text(
-                stringResource(Res.string.track_review_false_detection),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-/** The alert as it arrived, so the user can tell what it was. */
-@Composable
-private fun AlertTextBox(txn: PendingTxn) {
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    shape = MaterialTheme.shapes.medium,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-      Text(
-        txn.sender?.let { stringResource(Res.string.track_review_alert_from, it) } ?: stringResource(Res.string.track_review_alert),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      Text(
-        txn.text ?: stringResource(Res.string.track_review_no_text),
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (txn.text == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-      )
     }
   }
 }

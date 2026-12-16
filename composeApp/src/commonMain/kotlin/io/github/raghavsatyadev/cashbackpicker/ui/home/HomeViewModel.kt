@@ -18,7 +18,7 @@ import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
 import io.github.raghavsatyadev.cashbackpicker.rules.AppMatcher
 import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.rules.CatalogDiff
-import io.github.raghavsatyadev.cashbackpicker.track.DismissReason
+import io.github.raghavsatyadev.cashbackpicker.track.DismissTag
 import io.github.raghavsatyadev.cashbackpicker.track.PendingStore
 import io.github.raghavsatyadev.cashbackpicker.track.PendingTxn
 import io.github.raghavsatyadev.cashbackpicker.track.Tracker
@@ -71,12 +71,16 @@ data class HomeUiState(
   val topPick: LookupCardResult? = null,
   /** Count of additional owned cards that also earn rewards for [selectedCategory]. */
   val runnerUpCount: Int = 0,
+  /** Count of similar alerts auto-cleared by the latest feedback tag (0 = hide notice). */
+  val lastTrainedCleared: Int = 0,
 )
 
 sealed interface HomeEvent {
   data class Confirm(val pendingId: String, val cardId: String) : HomeEvent
 
-  data class Dismiss(val pendingId: String, val reason: DismissReason = DismissReason.FALSE_DETECTION) : HomeEvent
+  data class Dismiss(val pendingId: String, val tag: DismissTag) : HomeEvent
+
+  data object ClearReviewNotice : HomeEvent
 
   /** A card payment made outside the app, entered by hand. */
   data class AddManual(val cardId: String, val amount: Double, val note: String?) : HomeEvent
@@ -101,10 +105,19 @@ class HomeViewModel(
 ) : ViewModel() {
   private val selectedCategory = MutableStateFlow<Category?>(null)
   private val installedApps = MutableStateFlow<List<InstalledApp>>(emptyList())
+  private val lastTrainedCleared = MutableStateFlow(0)
 
-  private val heroInputs = combine(selectedCategory, installedApps, catalogs.pendingDiff) { cat, apps, diff ->
-    Triple(cat, apps, diff)
-  }
+  private data class HeroInputs(
+    val category: Category?,
+    val installed: List<InstalledApp>,
+    val diff: CatalogDiff?,
+    val trainedCleared: Int,
+  )
+
+  private val heroInputs =
+    combine(selectedCategory, installedApps, catalogs.pendingDiff, lastTrainedCleared) { cat, apps, diff, cleared ->
+      HeroInputs(cat, apps, diff, cleared)
+    }
 
   @OptIn(ExperimentalTime::class)
   val state: StateFlow<HomeUiState> =
@@ -113,7 +126,7 @@ class HomeViewModel(
         wallet,
         pending,
         catalog,
-        (category, installed, diff) ->
+        (category, installed, diff, trainedCleared) ->
         val nowMs = Clock.System.now().toEpochMilliseconds()
         val month = IndiaTime.monthKey(nowMs)
         val thisMonth = payments.filter { it.month == month }
@@ -165,6 +178,7 @@ class HomeViewModel(
           selectedCategory = activeCategory,
           topPick = ranking?.results?.firstOrNull(),
           runnerUpCount = ((ranking?.results?.size ?: 0) - 1).coerceAtLeast(0),
+          lastTrainedCleared = trainedCleared,
         )
       }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
@@ -177,8 +191,15 @@ class HomeViewModel(
   @OptIn(ExperimentalTime::class)
   fun onEvent(event: HomeEvent) {
     when (event) {
-      is HomeEvent.Confirm -> viewModelScope.launch { tracker.confirm(event.pendingId, event.cardId) }
-      is HomeEvent.Dismiss -> tracker.dismiss(event.pendingId, event.reason)
+      is HomeEvent.Confirm -> {
+        lastTrainedCleared.value = 0
+        viewModelScope.launch { tracker.confirm(event.pendingId, event.cardId) }
+      }
+      is HomeEvent.Dismiss -> {
+        val removed = tracker.dismiss(event.pendingId, event.tag)
+        lastTrainedCleared.value = if (event.tag.trainsSuppression && removed > 1) removed else 0
+      }
+      HomeEvent.ClearReviewNotice -> lastTrainedCleared.value = 0
       HomeEvent.DismissDiff -> catalogs.dismissDiff()
       is HomeEvent.SelectCategory -> selectedCategory.value = event.category
       is HomeEvent.InstalledApps -> installedApps.value = event.apps

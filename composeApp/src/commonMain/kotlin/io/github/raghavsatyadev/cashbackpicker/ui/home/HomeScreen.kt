@@ -157,11 +157,15 @@ fun HomeScreen(
   }
   if (reviewing) {
     ReviewSheet(
-      state.pending,
-      state.cards,
+      pending = state.pending,
+      cards = state.cards,
+      lastTrainedCleared = state.lastTrainedCleared,
       onConfirm = { id, card -> viewModel.onEvent(HomeEvent.Confirm(id, card)) },
-      onDismissTxn = { id, reason -> viewModel.onEvent(HomeEvent.Dismiss(id, reason)) },
-      onClose = { reviewing = false },
+      onDismissTxn = { id, tag -> viewModel.onEvent(HomeEvent.Dismiss(id, tag)) },
+      onClose = {
+        viewModel.onEvent(HomeEvent.ClearReviewNotice)
+        reviewing = false
+      },
     )
   }
   if (addingManual) {

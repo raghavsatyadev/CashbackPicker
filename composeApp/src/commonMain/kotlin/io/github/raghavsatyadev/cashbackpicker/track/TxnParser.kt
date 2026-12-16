@@ -40,7 +40,7 @@ object TxnParser {
   private val balanceBefore = Regex("""(avl|avbl|available|bal|balance|limit)\W{0,4}\w{0,8}\W{0,4}$""", RegexOption.IGNORE_CASE)
   private val notTxn =
     Regex(
-      """\b(otp|one[ -]time password|total (amt |amount )?due|min(imum)?\.? (amt |amount )?due|statement|requested|request(ed)? money|will be debited|is due|scheduled|reminder|cashback)\b""",
+      """\b(otp|one[ -]time password|total (amt |amount )?due|min(imum)?\.? (amt |amount )?due|statement|requested|request(ed)? money|will be debited|is due|scheduled|reminder|cashback|happy\s*coins?|hp\s*coins?|neucoins?|supercoins?|scapia\s*coins?|cred\s*coins?|jupiter\s*jewels?|xtrarewards?|bluchips?|mycash|supercash|(?:zillion|payback|cashback|reward|loyalty)\s+points?)\b""",
       RegexOption.IGNORE_CASE,
     )
   private val refundRx = Regex("""\b(refund(ed)?|reversal|reversed)\b""", RegexOption.IGNORE_CASE)
