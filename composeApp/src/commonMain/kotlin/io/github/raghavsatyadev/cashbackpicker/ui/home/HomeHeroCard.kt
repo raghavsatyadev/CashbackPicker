@@ -90,7 +90,7 @@ internal fun HomeCategoryChips(
           haptics.tick()
           onSelect(category)
         },
-        label = { Text(stringResource(category.label())) },
+        label = { Text(stringResource(category.label()).replaceFirstChar { it.uppercase() }) },
       )
     }
   }

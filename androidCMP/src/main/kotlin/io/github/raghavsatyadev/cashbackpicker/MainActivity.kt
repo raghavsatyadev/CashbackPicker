@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker
 
+import android.app.UiModeManager
 import android.content.ContentResolver
 import android.content.Intent
 import android.graphics.Color
@@ -91,6 +92,12 @@ class MainActivity : ComponentActivity() {
             // Status and navigation bar icons follow the saved light/dark choice.
             val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
             enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+            // The next launch's splash and window background follow the app's theme, not the
+            // system's (below API 31 they still follow the system).
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+              getSystemService(UiModeManager::class.java)
+                .setApplicationNightMode(if (dark) UiModeManager.MODE_NIGHT_YES else UiModeManager.MODE_NIGHT_NO)
+            }
           }
           // Debug builds only: renders nothing in release.
           LocalNetworkPrompt(Modifier.align(Alignment.BottomCenter))
