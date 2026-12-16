@@ -49,6 +49,12 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 
 /**
  * Always-available Full Export / Import section ("Your data"), showing wallet, payment count, and
@@ -157,6 +163,8 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
 @Composable
 fun RestoreConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
   AlertDialog(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+      properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.backup_restore_confirm)) },
     text = { Text(stringResource(Res.string.backup_restore_confirm_body)) },
@@ -180,6 +188,8 @@ private fun RestoreConfirmDialogDarkPreview() {
 @Composable
 fun BackupResultDialog(message: String, onDismiss: () -> Unit) {
   AlertDialog(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+      properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.backup_done)) },
     text = { Text(message) },
