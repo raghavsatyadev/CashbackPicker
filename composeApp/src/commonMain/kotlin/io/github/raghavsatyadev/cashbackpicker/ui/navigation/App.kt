@@ -68,6 +68,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.settings.MerchantDonateSetting
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.PayeeMemorySettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.ReminderSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsScreen
+import io.github.raghavsatyadev.cashbackpicker.ui.settings.StatementPasswordsScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.SurfaceSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.TrackingSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.UpdateSettings
@@ -410,7 +411,13 @@ fun App(
                                       MerchantDonateSettings { donate ->
                                         SurfaceSettings { surfaces ->
                                           ReminderSettings { reminders ->
-                                            TrackingSettings { tracking ->
+                                            TrackingSettings(
+                                              onOpenStatementPasswords = {
+                                                if (backStack.lastOrNull() != StatementPasswordsRoute) {
+                                                  backStack.add(StatementPasswordsRoute)
+                                                }
+                                              },
+                                            ) { tracking ->
                                               SettingsScreen(
                                                 koinViewModel(),
                                                 onBack = { backStack.remove(SettingsRoute) },
@@ -435,6 +442,11 @@ fun App(
                                   }
                                 }
                               }
+                            }
+                            entry<StatementPasswordsRoute> {
+                              StatementPasswordsScreen(
+                                onBack = { backStack.remove(StatementPasswordsRoute) },
+                              )
                             }
                             entry<OnboardingRoute> {
                               OnboardingScreen(

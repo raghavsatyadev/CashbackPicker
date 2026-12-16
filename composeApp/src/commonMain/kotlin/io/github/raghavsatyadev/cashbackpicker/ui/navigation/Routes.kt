@@ -27,6 +27,9 @@ import kotlinx.serialization.modules.subclass
 
 @Serializable data object SettingsRoute : NavKey
 
+/** Dedicated per-bank PDF statement password manager. */
+@Serializable data object StatementPasswordsRoute : NavKey
+
 @Serializable data object OnboardingRoute : NavKey
 
 /** Search a shop or brand and rank the wallet for it. */
@@ -44,6 +47,7 @@ val navConfig = SavedStateConfiguration {
       subclass(InsightsRoute::class)
       subclass(WhatIfRoute::class)
       subclass(SettingsRoute::class)
+      subclass(StatementPasswordsRoute::class)
       subclass(OnboardingRoute::class)
       subclass(LookupRoute::class)
     }
