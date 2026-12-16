@@ -57,4 +57,4 @@
       value: "Appearance|Diagnostics|Dark"
     - action: press_back
   visual_expectations:
-    - "Settings screen lists Appearance, Re-run Setup Guide, and Diagnostics & Logs"
+    - "Settings screen lists Appearance, Re-run Setup Guide, Notifications & reminders (Important notifications / Important tips / Casual nudges), and Diagnostics & Logs"

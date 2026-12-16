@@ -6,6 +6,7 @@ import io.github.raghavsatyadev.cashbackpicker.devserver.DevServerHost
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncWorker
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsTransfer
 import io.github.raghavsatyadev.cashbackpicker.di.appModule
+import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderNotifier
 import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderWorker
 import io.github.raghavsatyadev.cashbackpicker.track.AlertScanWorker
 import io.github.raghavsatyadev.cashbackpicker.widget.WidgetRefresher
@@ -14,7 +15,9 @@ import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsConfig
 import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.appkit.settings.AgentSettingsDrop
 import io.github.raghavsatyadev.appkit.updater.AppUpdates
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
@@ -53,5 +56,8 @@ class CashbackApp : Application() {
     ReminderWorker.schedule(this)
     AlertScanWorker.schedule(this)
     WidgetRefresher.start(this)
+    MainScope().launch(Dispatchers.Default) {
+      runCatching { ReminderNotifier.ensureChannels(this@CashbackApp) }
+    }
   }
 }

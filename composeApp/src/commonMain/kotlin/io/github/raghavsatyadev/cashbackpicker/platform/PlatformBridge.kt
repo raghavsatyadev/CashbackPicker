@@ -32,6 +32,9 @@ sealed interface BridgeEvent {
   /** A reminder notification without a card (the monthly nudge) was tapped. */
   data object OpenWallet : BridgeEvent
 
+  /** A detected-transaction notification was tapped: open the Home review sheet. */
+  data object OpenReview : BridgeEvent
+
   /** A shortcut, the Quick Settings tile or the widget asked to scan, paste or pick a photo. */
   data class Entry(val action: io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction) : BridgeEvent
 }

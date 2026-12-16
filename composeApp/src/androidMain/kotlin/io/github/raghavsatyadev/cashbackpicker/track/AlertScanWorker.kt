@@ -89,7 +89,16 @@ class AlertScanWorker(context: Context, params: WorkerParameters) : CoroutineWor
           ScanSource.SMS ->
             SmsChunkScanner(applicationContext, tracker, settingsStore, checkpointDao).run(fullScan, pauseFlag) {}
           ScanSource.GMAIL ->
-            GmailChunkScanner(mailConfig, mailClient, tracker, settingsStore, checkpointDao, evidenceDao, pdfProcessor)
+            GmailChunkScanner(
+                mailConfig,
+                mailClient,
+                tracker,
+                settingsStore,
+                checkpointDao,
+                evidenceDao,
+                pdfProcessor,
+                applicationContext,
+              )
               .run(fullScan, pauseFlag) {}
         }
       }

@@ -5,17 +5,31 @@ import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
 
-/** Opt-in reminders (Phase 4). Each is off until the user turns it on. */
+/**
+ * Opt-in notifications & reminders. Grouped into:
+ * - Important notifications: bill due, milestones, fee waivers, caps, and detected SMS/email payments.
+ * - Important tips: missed-cashback & "use CashbackPicker next time" nudges on external payments.
+ * - Casual nudges: monthly "update spent so far" check-in.
+ * Each is off until the user turns it on and can be disabled per-item or per-category in Settings.
+ */
 @Serializable
 data class ReminderPrefs(
   val billDue: Boolean = false,
   val nearMilestone: Boolean = false,
   val feeWaiverAtRisk: Boolean = false,
   val capUsedUp: Boolean = false,
-  /** Monthly nudge to update "spent elsewhere" on each card. */
+  /** Alert when a fresh SMS/email/app notification detects a payment that needs a tap to add. */
+  val txnDetected: Boolean = false,
+  /** Rate-limited important tip when an external payment could have earned more via CashbackPicker. */
+  val missedCashbackTip: Boolean = false,
+  /** Casual monthly nudge to update "spent elsewhere" on each card. */
   val spentNudge: Boolean = false,
 ) {
-  val anyOn: Boolean get() = billDue || nearMilestone || feeWaiverAtRisk || capUsedUp || spentNudge
+  val importantOn: Boolean get() = billDue || nearMilestone || feeWaiverAtRisk || capUsedUp || txnDetected
+  val importantTipsOn: Boolean get() = missedCashbackTip
+  val casualTipsOn: Boolean get() = spentNudge
+  val scheduledOn: Boolean get() = billDue || nearMilestone || feeWaiverAtRisk || capUsedUp || spentNudge
+  val anyOn: Boolean get() = importantOn || importantTipsOn || casualTipsOn
 }
 
 /** Which outside-spend sources the user turned on (Phase 8). All parse on the device only. */

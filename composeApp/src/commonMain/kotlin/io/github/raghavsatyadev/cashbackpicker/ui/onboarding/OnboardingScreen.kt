@@ -152,7 +152,7 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
       },
       onEnableBillAlerts = {
         withNotifications {
-          viewModel.onEvent(OnboardingEvent.SetReminders { it.copy(billDue = true, spentNudge = true) })
+          viewModel.onEvent(OnboardingEvent.SetReminders { it.copy(billDue = true) })
         }
       },
       onConnectGmail = {
@@ -164,6 +164,9 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
             if (ok) {
               scanCoordinator.scheduleAutoScan()
               scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = false)
+              withNotifications {
+                viewModel.onEvent(OnboardingEvent.SetReminders { it.copy(txnDetected = true) })
+              }
             }
           }
         }
@@ -179,6 +182,9 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
             viewModel.onEvent(OnboardingEvent.SetTracking { it.copy(sms = true) })
             scanCoordinator.scheduleAutoScan()
             scanCoordinator.startOrResume(ScanSource.SMS, fullScan = false)
+            withNotifications {
+              viewModel.onEvent(OnboardingEvent.SetReminders { it.copy(txnDetected = true) })
+            }
           }
         }
       },

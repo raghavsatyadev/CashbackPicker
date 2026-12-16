@@ -63,17 +63,9 @@ import io.github.raghavsatyadev.cashbackpicker.ui.insights.InsightsScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.OnboardingScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.Setup
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendScreen
-import io.github.raghavsatyadev.cashbackpicker.ui.settings.BackupSettings
-import io.github.raghavsatyadev.cashbackpicker.ui.settings.MerchantDonateSettings
-import io.github.raghavsatyadev.cashbackpicker.ui.settings.PayeeMemorySettings
-import io.github.raghavsatyadev.cashbackpicker.ui.settings.ReminderSettings
-import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsScreen
+import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsTabHost
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.StatementPasswordsScreen
-import io.github.raghavsatyadev.cashbackpicker.ui.settings.SurfaceSettings
-import io.github.raghavsatyadev.cashbackpicker.ui.settings.TrackingSettings
-import io.github.raghavsatyadev.cashbackpicker.ui.settings.UpdateSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.rememberUpdateStrings
-import io.github.raghavsatyadev.cashbackpicker.ui.settings.diagnosticsSettings
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.CashbackTheme
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
@@ -181,6 +173,7 @@ fun App(
         }
         // A shortcut, tile or widget tap waits here until Home is on screen to run it.
         var entry by remember { mutableStateOf<EntryAction?>(null) }
+        var openReview by remember { mutableStateOf(false) }
         LaunchedEffect(bridge) {
           bridge.events.collect {
             when (it) {
@@ -195,6 +188,10 @@ fun App(
               is BridgeEvent.OpenCard -> {
                 backStack.removeAll { r -> r is CardDetailRoute }
                 backStack.add(CardDetailRoute(it.cardId))
+              }
+              BridgeEvent.OpenReview -> {
+                backStack.removeAll { r -> r != HomeRoute && r != OnboardingRoute }
+                openReview = true
               }
               BridgeEvent.OpenWallet -> openWallet()
               else -> Unit
@@ -307,6 +304,8 @@ fun App(
                                 onSettings = { selectTab(RailTab.SETTINGS) },
                                 entry = entry,
                                 onEntryHandled = { entry = null },
+                                openReview = openReview,
+                                onReviewOpened = { openReview = false },
                               )
                             }
                             entry<LookupRoute> { key ->
@@ -405,42 +404,16 @@ fun App(
                             }
                             entry<SettingsRoute>(metadata = tabRoot) {
                               RailRoot(SettingsRoute) {
-                                UpdateSettings { updates ->
-                                  BackupSettings { backup ->
-                                    PayeeMemorySettings { payees ->
-                                      MerchantDonateSettings { donate ->
-                                        SurfaceSettings { surfaces ->
-                                          ReminderSettings { reminders ->
-                                            TrackingSettings(
-                                              onOpenStatementPasswords = {
-                                                if (backStack.lastOrNull() != StatementPasswordsRoute) {
-                                                  backStack.add(StatementPasswordsRoute)
-                                                }
-                                              },
-                                            ) { tracking ->
-                                              SettingsScreen(
-                                                koinViewModel(),
-                                                onBack = { backStack.remove(SettingsRoute) },
-                                                onEditWallet = ::openManage,
-                                                onRedoSetup = ::openOnboarding,
-                                                extra = {
-                                                  tracking()
-                                                  reminders()
-                                                  surfaces()
-                                                  payees()
-                                                  donate()
-                                                  backup()
-                                                  updates()
-                                                  diagnosticsSettings()
-                                                },
-                                              )
-                                            }
-                                          }
-                                        }
-                                      }
+                                SettingsTabHost(
+                                  onBack = { backStack.remove(SettingsRoute) },
+                                  onEditWallet = ::openManage,
+                                  onRedoSetup = ::openOnboarding,
+                                  onOpenStatementPasswords = {
+                                    if (backStack.lastOrNull() != StatementPasswordsRoute) {
+                                      backStack.add(StatementPasswordsRoute)
                                     }
-                                  }
-                                }
+                                  },
+                                )
                               }
                             }
                             entry<StatementPasswordsRoute> {

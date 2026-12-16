@@ -74,6 +74,8 @@ fun HomeScreen(
   onSettings: () -> Unit = {},
   entry: EntryAction? = null,
   onEntryHandled: () -> Unit = {},
+  openReview: Boolean = false,
+  onReviewOpened: () -> Unit = {},
 ) {
   val bridge = LocalPlatformBridge.current
   var scannerDown by remember { mutableStateOf(false) }
@@ -81,6 +83,12 @@ fun HomeScreen(
   var reviewing by remember { mutableStateOf(false) }
   var addingManual by remember { mutableStateOf(false) }
   var seeingDiff by remember { mutableStateOf(false) }
+  LaunchedEffect(openReview) {
+    if (openReview) {
+      reviewing = true
+      onReviewOpened()
+    }
+  }
   val settingsStore = koinInject<SettingsStore>()
   val state by viewModel.state.collectAsStateWithLifecycle()
   val settings by settingsStore.settings.collectAsStateWithLifecycle()
