@@ -105,6 +105,14 @@ class Tracker(
 
       val wallet = walletStore.wallet.value
       val (learned, candidates) = Tracking.candidateCards(parsed, wallet, catalog, activeTemplates)
+      if (
+        learned == null &&
+          parsed.last4 != null &&
+          Tracking.nonCardKey(parsed.bank, parsed.last4) in settings.settings.value.tracking.nonCardLast4s
+      ) {
+        evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
+        return@withLock IngestResult.IGNORED
+      }
       val trusted =
         alert.senderVerified && (alert.source != PaymentSource.EMAIL || activeTemplates.mailRuleFor(alert.sender) != null)
       val autoCardId =
@@ -212,7 +220,13 @@ class Tracker(
     mutex.withLock {
       val t = pendingStore.pending.value.firstOrNull { it.id == id } ?: return@withLock 0
       logPending(t, cardId)
-      t.last4?.let { walletStore.setLast4(cardId, it, t.bank) }
+      t.last4?.let { last4 ->
+        walletStore.setLast4(cardId, last4, t.bank)
+        val key = Tracking.nonCardKey(t.bank, last4)
+        if (key in settings.settings.value.tracking.nonCardLast4s) {
+          settings.setTracking { it.copy(nonCardLast4s = it.nonCardLast4s - key) }
+        }
+      }
       pendingStore.remove(id)
       pruneStale()
       1 + approveLearned()
@@ -330,7 +344,15 @@ class Tracker(
       suggestedCardId = existing.suggestedCardId ?: suggested,
     )
 
-  fun dismiss(id: String) = pendingStore.remove(id)
+  fun dismiss(id: String, reason: DismissReason = DismissReason.FALSE_DETECTION) {
+    val target = pendingStore.pending.value.firstOrNull { it.id == id }
+    pendingStore.remove(id)
+    if (reason == DismissReason.NOT_A_CARD && target?.last4 != null) {
+      val key = Tracking.nonCardKey(target.bank, target.last4)
+      settings.setTracking { it.copy(nonCardLast4s = it.nonCardLast4s + key) }
+      pendingStore.removeWhere { it.last4 == target.last4 && it.bank == target.bank }
+    }
+  }
 
   /** Drops every queued alert from [source] (used when its source is switched off). */
   suspend fun forgetPending(source: PaymentSource) = mutex.withLock { pendingStore.removeFrom(source) }

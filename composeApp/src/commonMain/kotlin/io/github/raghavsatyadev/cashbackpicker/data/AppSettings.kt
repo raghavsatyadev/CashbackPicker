@@ -28,6 +28,8 @@ data class TrackingPrefs(
   val smsBackfilledAt: Long? = null,
   /** Epoch ms of the last Gmail sync. */
   val gmailSyncedAt: Long? = null,
+  /** Bank + last-four keys (e.g. "HDFC:1234") the user marked as bank/non-card alerts. */
+  val nonCardLast4s: Set<String> = emptySet(),
 )
 
 @Serializable

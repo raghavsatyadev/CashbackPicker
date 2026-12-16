@@ -160,7 +160,7 @@ fun HomeScreen(
       state.pending,
       state.cards,
       onConfirm = { id, card -> viewModel.onEvent(HomeEvent.Confirm(id, card)) },
-      onDismissTxn = { viewModel.onEvent(HomeEvent.Dismiss(it)) },
+      onDismissTxn = { id, reason -> viewModel.onEvent(HomeEvent.Dismiss(id, reason)) },
       onClose = { reviewing = false },
     )
   }

@@ -18,6 +18,7 @@ import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
 import io.github.raghavsatyadev.cashbackpicker.rules.AppMatcher
 import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.rules.CatalogDiff
+import io.github.raghavsatyadev.cashbackpicker.track.DismissReason
 import io.github.raghavsatyadev.cashbackpicker.track.PendingStore
 import io.github.raghavsatyadev.cashbackpicker.track.PendingTxn
 import io.github.raghavsatyadev.cashbackpicker.track.Tracker
@@ -75,7 +76,7 @@ data class HomeUiState(
 sealed interface HomeEvent {
   data class Confirm(val pendingId: String, val cardId: String) : HomeEvent
 
-  data class Dismiss(val pendingId: String) : HomeEvent
+  data class Dismiss(val pendingId: String, val reason: DismissReason = DismissReason.FALSE_DETECTION) : HomeEvent
 
   /** A card payment made outside the app, entered by hand. */
   data class AddManual(val cardId: String, val amount: Double, val note: String?) : HomeEvent
@@ -177,7 +178,7 @@ class HomeViewModel(
   fun onEvent(event: HomeEvent) {
     when (event) {
       is HomeEvent.Confirm -> viewModelScope.launch { tracker.confirm(event.pendingId, event.cardId) }
-      is HomeEvent.Dismiss -> tracker.dismiss(event.pendingId)
+      is HomeEvent.Dismiss -> tracker.dismiss(event.pendingId, event.reason)
       HomeEvent.DismissDiff -> catalogs.dismissDiff()
       is HomeEvent.SelectCategory -> selectedCategory.value = event.category
       is HomeEvent.InstalledApps -> installedApps.value = event.apps
