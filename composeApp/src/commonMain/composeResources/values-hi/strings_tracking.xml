@@ -6,12 +6,13 @@
   </plurals>
   <string name="track_pending_body">आपके बैंक अलर्ट में दिखा। बताइए कौन-सा कार्ड था, फिर यह सीमाओं और माइलस्टोन में गिना जाएगा।</string>
   <string name="track_pending_review">जाँचें</string>
-  <string name="track_review_title">क्या यह आपका है?</string>
+  <string name="track_review_title">इस अलर्ट की जाँच करें</string>
   <string name="track_review_card">कौन-सा कार्ड?</string>
   <string name="track_review_ending">कार्ड के आख़िरी अंक %1$s</string>
   <string name="track_review_unknown_card">अलर्ट में कार्ड का नाम नहीं</string>
   <string name="track_review_confirm">इस कार्ड पर दर्ज करें</string>
-  <string name="track_review_dismiss">मेरा नहीं</string>
+  <string name="track_review_not_card">बैंक / कार्ड नहीं</string>
+  <string name="track_review_false_detection">गलत पहचान</string>
   <string name="track_review_learn">हम आख़िरी चार अंक याद रखेंगे और अगले भुगतान खुद दर्ज करेंगे।</string>
   <string name="track_review_today">आज, %1$s</string>
   <string name="track_review_yesterday">कल, %1$s</string>

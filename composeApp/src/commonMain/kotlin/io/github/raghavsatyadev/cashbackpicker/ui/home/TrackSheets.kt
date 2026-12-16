@@ -11,8 +11,10 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
@@ -41,10 +43,10 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -75,10 +77,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.track_review_alert
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_alert_from
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_card
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_confirm
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_dismiss
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_ending
+import io.github.raghavsatyadev.cashbackpicker.resources.track_review_false_detection
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_learn
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_no_text
+import io.github.raghavsatyadev.cashbackpicker.resources.track_review_not_card
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_position
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_title
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_unknown_card
@@ -86,6 +89,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.track_source_email
 import io.github.raghavsatyadev.cashbackpicker.resources.track_source_manual
 import io.github.raghavsatyadev.cashbackpicker.resources.track_source_notification
 import io.github.raghavsatyadev.cashbackpicker.resources.track_source_sms
+import io.github.raghavsatyadev.cashbackpicker.track.DismissReason
 import io.github.raghavsatyadev.cashbackpicker.track.PendingTxn
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
@@ -144,7 +148,7 @@ internal fun ReviewSheet(
   pending: ImmutableList<PendingTxn>,
   cards: ImmutableList<CardChoice>,
   onConfirm: (pendingId: String, cardId: String) -> Unit,
-  onDismissTxn: (pendingId: String) -> Unit,
+  onDismissTxn: (pendingId: String, reason: DismissReason) -> Unit,
   onClose: () -> Unit,
 ) {
   val first = pending.firstOrNull()
@@ -200,16 +204,7 @@ internal fun ReviewSheet(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-          TextButton(
-            onClick = {
-              haptics.reject()
-              onDismissTxn(txn.id)
-            },
-            shapes = ButtonDefaults.shapes(),
-          ) {
-            Text(stringResource(Res.string.track_review_dismiss))
-          }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Button(
             onClick = {
               haptics.confirm()
@@ -217,9 +212,39 @@ internal fun ReviewSheet(
             },
             enabled = picked != null,
             shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.weight(1f).height(ButtonDefaults.MediumContainerHeight),
+            modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight),
           ) {
             Text(stringResource(Res.string.track_review_confirm))
+          }
+          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+              onClick = {
+                haptics.reject()
+                onDismissTxn(txn.id, DismissReason.NOT_A_CARD)
+              },
+              shapes = ButtonDefaults.shapes(),
+              contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+              modifier = Modifier.weight(1f),
+            ) {
+              Text(stringResource(Res.string.track_review_not_card), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            OutlinedButton(
+              onClick = {
+                haptics.reject()
+                onDismissTxn(txn.id, DismissReason.FALSE_DETECTION)
+              },
+              shapes = ButtonDefaults.shapes(),
+              colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+              contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+              modifier = Modifier.weight(1f),
+            ) {
+              Text(
+                stringResource(Res.string.track_review_false_detection),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
           }
         }
       }

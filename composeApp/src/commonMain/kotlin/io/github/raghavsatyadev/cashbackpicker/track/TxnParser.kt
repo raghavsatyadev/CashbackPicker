@@ -58,6 +58,7 @@ object TxnParser {
       """\b(?:from|in|via)\s+(?:your\s+)?(?:savings\s+|current\s+|salary\s+|bank\s+)?(?:a/c|acct|account|ac)\b|\b(?:savings|current|salary)\s+(?:a/c|acct|account)\b""",
       RegexOption.IGNORE_CASE,
     )
+  private val nonCardInstrumentRx = Regex("""\b(?:fastag|netc)\b""", RegexOption.IGNORE_CASE)
   private val maskedLast4 = Regex("""(?:[xX*•]{2,}|ending(?: with| in)?)\s?(\d{4})\b""")
   private val vpaRx = Regex("""\b([a-zA-Z0-9._-]{2,}@[a-zA-Z][a-zA-Z0-9]{1,})\b""")
   private val merchantRx =
@@ -134,7 +135,8 @@ object TxnParser {
     return when {
       "debit card" in lower -> Instrument.DEBIT_CARD
       "credit card" in lower || Regex("""\bcard\b""").containsMatchIn(lower) -> Instrument.CREDIT_CARD
-      accountLast4.containsMatchIn(text) || bankAccountRx.containsMatchIn(text) -> Instrument.BANK_ACCOUNT
+      accountLast4.containsMatchIn(text) || bankAccountRx.containsMatchIn(text) || nonCardInstrumentRx.containsMatchIn(text) ->
+        Instrument.BANK_ACCOUNT
       else -> Instrument.UNKNOWN
     }
   }

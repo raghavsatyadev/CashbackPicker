@@ -11,7 +11,15 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import kotlin.math.abs
 import kotlinx.serialization.Serializable
 
-/** An alert we think is the user's but aren't sure about: "Is this yours?". */
+/** Why the user dismissed a pending alert instead of logging it on a card. */
+enum class DismissReason {
+  /** User's own spend, but from a bank account, UPI, debit card, or FASTag — not a credit card. */
+  NOT_A_CARD,
+  /** Not a real card spend (promo, spam, failed transaction, or wrong parse). */
+  FALSE_DETECTION,
+}
+
+/** An alert we think might be a card spend and need the user to confirm. */
 @Serializable
 data class PendingTxn(
   val id: String,
@@ -118,6 +126,8 @@ object Tracking {
 
   fun dedupeKey(p: ParsedTxn): String =
     "${(p.amount * 100).toLong()}|${p.last4 ?: "-"}|${p.atEpochMs / WINDOW_MS}"
+
+  fun nonCardKey(bank: String?, last4: String): String = "${bank.orEmpty().uppercase()}:$last4"
 
   fun toPayment(p: ParsedTxn, cardId: String, id: String): LoggedPayment =
     LoggedPayment(

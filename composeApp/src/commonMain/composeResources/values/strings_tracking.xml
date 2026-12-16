@@ -6,12 +6,13 @@
   </plurals>
   <string name="track_pending_body">Seen in your bank alerts. Tell us which card it was and it counts towards caps and milestones.</string>
   <string name="track_pending_review">Check</string>
-  <string name="track_review_title">Is this yours?</string>
+  <string name="track_review_title">Check this alert</string>
   <string name="track_review_card">Which card?</string>
   <string name="track_review_ending">Card ending %1$s</string>
   <string name="track_review_unknown_card">Card not named in the alert</string>
   <string name="track_review_confirm">Log on this card</string>
-  <string name="track_review_dismiss">Not mine</string>
+  <string name="track_review_not_card">Bank / not a card</string>
+  <string name="track_review_false_detection">False detection</string>
   <string name="track_review_learn">We'll remember the last four digits and log the next ones on their own.</string>
   <string name="track_review_today">Today, %1$s</string>
   <string name="track_review_yesterday">Yesterday, %1$s</string>
