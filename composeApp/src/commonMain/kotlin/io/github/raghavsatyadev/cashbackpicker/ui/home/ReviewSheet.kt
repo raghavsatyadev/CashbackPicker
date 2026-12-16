@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -136,7 +137,7 @@ internal fun ReviewSheet(
 }
 
 @Composable
-internal fun ReviewSheetBody(
+fun ReviewSheetBody(
   txn: PendingTxn,
   total: Int,
   nowEpochMs: Long,
@@ -150,56 +151,109 @@ internal fun ReviewSheetBody(
   var picked by remember(txn.id) { mutableStateOf(txn.suggestedCardId ?: cards.singleOrNull()?.id) }
   var dismissReason by remember(txn.id) { mutableStateOf(initialDismissReason) }
   Column(
-    Modifier.fillMaxWidth()
-      .verticalScroll(rememberScrollState())
-      .padding(horizontal = 24.dp)
-      .padding(bottom = 16.dp)
-      .navigationBarsPadding(),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+    Modifier.fillMaxWidth().navigationBarsPadding(),
   ) {
-    Text(stringResource(Res.string.track_review_title), style = MaterialTheme.typography.headlineSmall)
-    if (total > 1) {
-      Text(
-        stringResource(Res.string.track_review_position, "1", total.toString()),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
-    if (lastTrainedCleared > 1) {
-      Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        shape = MaterialTheme.shapes.small,
-      ) {
+    Column(
+      Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 8.dp),
+      verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+      Text(stringResource(Res.string.track_review_title), style = MaterialTheme.typography.headlineSmall)
+      if (total > 1) {
         Text(
-          stringResource(Res.string.track_review_learned_cleared, lastTrainedCleared.toString()),
-          style = MaterialTheme.typography.labelMedium,
-          color = MaterialTheme.colorScheme.onSecondaryContainer,
-          modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+          stringResource(Res.string.track_review_position, "1", total.toString()),
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     }
-    RupeeText(txn.amount, style = MaterialTheme.typography.displaySmall)
-    Text(alertWhen(txn.atEpochMs, nowEpochMs), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-    Text(
-      listOfNotNull(txn.merchant ?: txn.vpa, stringResource(txn.source.label())).joinToString(" · "),
-      style = MaterialTheme.typography.bodyLarge,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    AlertTextBox(txn)
-    Text(
-      txn.last4?.let { stringResource(Res.string.track_review_ending, it) }
-        ?: stringResource(Res.string.track_review_unknown_card),
-      style = MaterialTheme.typography.bodyMedium,
-    )
-    CardPicker(cards, picked, Res.string.track_review_card) { picked = it }
-    if (txn.last4 != null) {
-      Text(
-        stringResource(Res.string.track_review_learn),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+    Column(
+      Modifier.fillMaxWidth()
+        .weight(1f, fill = false)
+        .verticalScroll(rememberScrollState())
+        .padding(horizontal = 24.dp, vertical = 4.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      if (lastTrainedCleared > 1) {
+        Surface(
+          color = MaterialTheme.colorScheme.secondaryContainer,
+          shape = MaterialTheme.shapes.small,
+        ) {
+          Text(
+            stringResource(Res.string.track_review_learned_cleared, lastTrainedCleared.toString()),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+          )
+        }
+      }
+      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        RupeeText(txn.amount, style = MaterialTheme.typography.displaySmall)
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Text(
+            listOfNotNull(alertWhen(txn.atEpochMs, nowEpochMs), txn.merchant ?: txn.vpa).joinToString(" · "),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
+          )
+          Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            shape = MaterialTheme.shapes.small,
+          ) {
+            Text(
+              stringResource(txn.source.label()),
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+          }
+        }
+      }
+      AlertTextBox(txn)
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+          Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Text(
+            stringResource(Res.string.track_review_card),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f),
+          )
+          Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            shape = CircleShape,
+          ) {
+            Text(
+              txn.last4?.let { stringResource(Res.string.track_review_ending, it) }
+                ?: stringResource(Res.string.track_review_unknown_card),
+              style = MaterialTheme.typography.labelMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            )
+          }
+        }
+        CardPicker(cards, picked, title = null) { picked = it }
+        if (txn.last4 != null) {
+          Text(
+            stringResource(Res.string.track_review_learn),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
     }
-    AnimatedContent(targetState = dismissReason, label = "review-actions") { reason ->
+    AnimatedContent(
+      targetState = dismissReason,
+      label = "review-actions",
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 12.dp, bottom = 16.dp),
+    ) { reason ->
       if (reason == null) {
         ReviewPrimaryActions(
           canConfirm = picked != null,
