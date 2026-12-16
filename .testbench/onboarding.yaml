@@ -1,0 +1,219 @@
+# Adaptive first-run Setup Guide. Emulator only: every flow clears app data.
+# Steps: goal -> wallet -> goal-specific setup -> demo -> ready (ui/onboarding/OnboardingJourneyBuilder.kt).
+# grant_permission silences the debug-only "local network access" card on Android 17 emulators.
+
+- id: cbp_onboarding_checkout_full
+  project_id: cashbackpicker
+  name: "Onboarding — checkout branch, all five steps"
+  journey: onboarding
+  driver: androidworld
+  tier: smoke
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  timeout_sec: 240
+  steps:
+    - action: grant_permission
+      value: "android.permission.ACCESS_LOCAL_NETWORK"
+    - action: launch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "main goal"
+    - action: assert_ui_text
+      value: "Pick the best card at checkout fast"
+    - action: tap_text
+      target: "Continue"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Add the cards you carry"
+    - action: tap_text
+      target: "Continue"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Set up 1-tap checkout"
+    - action: tap_text
+      target: "Continue"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Merchant or QR"
+    - action: tap_text
+      target: "Continue"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "ready to save"
+    - action: tap_text
+      target: "Start picking"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Which card should I pay with right now?"
+    - action: relaunch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "Which card should I pay with right now?"
+    - action: assert_ui_not_text
+      value: "main goal"
+  visual_expectations: &five_steps
+    - "Each setup step shows a progress bar, a title and a bottom primary button with no clipped text"
+    - "The final button leads to Home and the guide does not come back after relaunch"
+    - "The wallet step shows either a card list, the signed catalogue download card, or a Retry sync button"
+  forbidden_visuals: &forbidden
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Untranslated resource keys or literal %1$s placeholders on screen"
+
+- id: cbp_onboarding_caps_branch_back
+  project_id: cashbackpicker
+  name: "Onboarding — cap tracking branch, in-app Back and Skip"
+  journey: onboarding
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  timeout_sec: 200
+  steps:
+    - action: grant_permission
+      value: "android.permission.ACCESS_LOCAL_NETWORK"
+    - action: launch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "main goal"
+    - action: swipe_up
+    - action: tap_text
+      target: "Track monthly cashback caps"
+    - action: tap_text
+      target: "Continue"
+    - action: wait
+      value: "1.5"
+    - action: tap_text
+      target: "Continue"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Protect every cashback rupee"
+    - action: assert_ui_text
+      value: "Monthly cap alerts"
+    - action: tap_text
+      target: "Back"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Add the cards you carry"
+    - action: tap_text
+      target: "Skip"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Which card should I pay with right now?"
+  visual_expectations:
+    - "Choosing cap tracking changes the third step to cap and milestone alerts"
+    - "Back returns to the wallet step and Skip lands on Home"
+  forbidden_visuals: *forbidden
+
+- id: cbp_onboarding_import_branch
+  project_id: cashbackpicker
+  name: "Onboarding — auto-import branch offers Gmail without forcing it"
+  journey: onboarding
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  timeout_sec: 200
+  steps:
+    - action: grant_permission
+      value: "android.permission.ACCESS_LOCAL_NETWORK"
+    - action: launch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "main goal"
+    - action: swipe_up
+    - action: tap_text
+      target: "Auto-import spends"
+    - action: tap_text
+      target: "Continue"
+    - action: wait
+      value: "1.5"
+    - action: tap_text
+      target: "Continue"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Sync spends privately"
+    - action: assert_ui_text
+      value: "Gmail bank alerts|Bank notification alerts"
+    - action: tap_text
+      target: "Skip"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Which card should I pay with right now?"
+  visual_expectations:
+    - "The third step lists optional Gmail, notification and SMS sources with their own buttons"
+    - "No sign-in or permission dialog opens on its own; Skip lands on Home"
+  forbidden_visuals:
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Google sign-in sheet or system permission dialog appearing without a tap"
+
+- id: cbp_onboarding_rerun_from_settings
+  project_id: cashbackpicker
+  name: "Onboarding — Re-run Setup Guide from Settings"
+  journey: onboarding
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  steps:
+    - action: grant_permission
+      value: "android.permission.ACCESS_LOCAL_NETWORK"
+    - action: launch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "main goal"
+    - action: tap_text
+      target: "Skip"
+    - action: wait
+      value: "1.5"
+    - action: tap_text
+      target: "Settings"
+    - action: wait
+      value: "1.5"
+    - action: tap_text
+      target: "Re-run Setup Guide"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "main goal"
+    - action: tap_text
+      target: "Skip"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Re-run Setup Guide"
+  visual_expectations:
+    - "The Setup Guide opens full screen from Settings without the bottom tab bar"
+    - "Skip returns to Settings"
+  forbidden_visuals: *forbidden

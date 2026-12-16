@@ -1,0 +1,160 @@
+# Primary value: which card to pay with. Works with or without the card catalogue, which debug builds
+# pull from a local worker (server/catalog-worker on :8787); a bare emulator shows empty states.
+# .maestro/main_journey.yaml is not reused: it still expects the old pre-adaptive onboarding strings.
+
+- id: cbp_core_home_hero
+  project_id: cashbackpicker
+  name: "Home — recommendation hero and ways to pay"
+  journey: core
+  driver: androidworld
+  tier: smoke
+  precondition: none
+  target_surface: android
+  privacy_blur: true
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  steps:
+    - action: grant_permission
+      value: "android.permission.ACCESS_LOCAL_NETWORK"
+    - action: relaunch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "main goal|Which card should I pay with right now?"
+    - action: tap_text_optional
+      target: "Skip"
+    - action: wait_for_ui_text
+      value: "Which card should I pay with right now?"
+    - action: assert_ui_text
+      value: "Search a shop or brand"
+    - action: assert_ui_text
+      value: "Scan QR"
+    - action: assert_ui_text
+      value: "From photo"
+    - action: assert_ui_text
+      value: "Paste link"
+    - action: assert_ui_text
+      value: "Set up wallet|Best pick|Best card for|Compare all"
+  visual_expectations:
+    - "Home shows the question hero, the shop search bar, Scan QR, From photo and Paste link"
+    - "Below them is either a Set up wallet card or category chips with a best card"
+    - "The floating bottom tab bar is visible and does not cover the main actions"
+  forbidden_visuals: &forbidden
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Overlapping or clipped buttons on Home"
+
+- id: cbp_core_merchant_lookup
+  project_id: cashbackpicker
+  name: "Lookup — search a shop and get card ranking or a clear empty state"
+  journey: core
+  driver: androidworld
+  tier: smoke
+  precondition: none
+  target_surface: android
+  privacy_blur: true
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  steps:
+    - action: grant_permission
+      value: "android.permission.ACCESS_LOCAL_NETWORK"
+    - action: relaunch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "main goal|Which card should I pay with right now?"
+    - action: tap_text_optional
+      target: "Skip"
+    - action: tap_text
+      target: "Search a shop or brand"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Or pick a kind of spend"
+    - action: type
+      value: "dineo"
+    - action: wait
+      value: "1.5"
+    - action: tap_text
+      target: "Swiggy Dineout"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Your cards for|Add a card first|Card rates are not here yet|No card earns here"
+    - action: tap_text
+      target: "Back"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Which card should I pay with right now?"
+  visual_expectations:
+    - "Typing a brand shows a matching suggestion chip"
+    - "Picking it shows amount and payment mode controls with ranked cards or an explained empty state"
+  forbidden_visuals: *forbidden
+
+- id: cbp_core_tabs_overview
+  project_id: cashbackpicker
+  name: "Tabs — Wallet, Payments, Insights and back to Home"
+  journey: core
+  driver: androidworld
+  tier: nightly
+  precondition: none
+  target_surface: android
+  privacy_blur: true
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  steps:
+    - action: grant_permission
+      value: "android.permission.ACCESS_LOCAL_NETWORK"
+    - action: relaunch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "main goal|Which card should I pay with right now?"
+    - action: tap_text_optional
+      target: "Skip"
+    - action: tap_text
+      target: "Wallet"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Credit (|Debit (|Your wallet is empty|Downloading signed card catalogue|Could not reach the catalogue server"
+    - action: tap_text
+      target: "Payments"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "No payments yet|Search payee, card or app"
+    - action: tap_text
+      target: "Insights"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Previous month|No payments yet|Nothing in this month|Earned"
+    - action: tap_text
+      target: "Home"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Which card should I pay with right now?"
+  visual_expectations:
+    - "The selected tab grows into a labelled pill and the content changes to match it"
+    - "Each tab shows data or a friendly empty state, never a blank page"
+  forbidden_visuals: *forbidden
+
+- id: cbp_release_smoke_maestro
+  project_id: cashbackpicker
+  name: "Release smoke — Prod build first screen (Maestro)"
+  journey: release_smoke
+  driver: maestro
+  tier: full_release
+  precondition: logged_in
+  target_surface: android
+  variant: prod
+  privacy_blur: true
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  maestro_flow: ".maestro/release_smoke.yaml"
+  visual_expectations:
+    - "The release build opens on its first screen and survives a scroll"
+  forbidden_visuals: *forbidden

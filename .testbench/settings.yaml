@@ -1,0 +1,165 @@
+# Theme flow is emulator only so the starting theme is known (fresh install defaults to Dark) and a
+# real phone's theme is never changed. Backup rows are only checked, never tapped (system file picker).
+
+- id: cbp_settings_theme_persistence
+  project_id: cashbackpicker
+  name: "Settings — Dark/Light toggle survives relaunch"
+  journey: settings
+  driver: androidworld
+  tier: smoke
+  precondition: fresh_install
+  target_surface: android
+  destructive: true
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  timeout_sec: 240
+  steps:
+    - action: grant_permission
+      value: "android.permission.ACCESS_LOCAL_NETWORK"
+    - action: launch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "main goal"
+    - action: tap_text
+      target: "Skip"
+    - action: wait_for_ui_text
+      value: "Switch to light theme"
+    - action: tap_text
+      target: "Switch to light theme"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Switch to dark theme"
+    - action: relaunch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "Switch to dark theme"
+    - action: tap_text
+      target: "Settings"
+    - action: wait
+      value: "1.5"
+    - action: tap_text
+      target: "Dark theme"
+    - action: wait
+      value: "1.5"
+    - action: relaunch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "Switch to light theme"
+  visual_expectations:
+    - "The app starts dark, turns light from the Home toggle and stays light after relaunch"
+    - "The Settings switch turns it dark again with a circular reveal, and dark survives relaunch"
+  forbidden_visuals: &forbidden
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Mixed light and dark surfaces left on screen after the theme animation ends"
+    - "A Follow system theme option"
+
+- id: cbp_settings_sections_diagnostics
+  project_id: cashbackpicker
+  name: "Settings — sections, backup rows and Diagnostics & Logs"
+  journey: settings
+  driver: androidworld
+  tier: nightly
+  precondition: none
+  target_surface: android
+  privacy_blur: true
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  timeout_sec: 240
+  steps:
+    - action: grant_permission
+      value: "android.permission.ACCESS_LOCAL_NETWORK"
+    - action: relaunch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "main goal|Which card should I pay with right now?"
+    - action: tap_text_optional
+      target: "Skip"
+    - action: tap_text
+      target: "Settings"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Appearance"
+    - action: assert_ui_text
+      value: "Re-run Setup Guide"
+    - action: swipe_up
+    - action: assert_ui_text
+      value: "Auto-tracking|Gmail|Important notifications"
+    - action: swipe_up
+    - action: swipe_up
+    - action: swipe_up
+    - action: swipe_up
+    - action: swipe_up
+    - action: swipe_up
+    - action: swipe_up
+    - action: assert_ui_text
+      value: "Report Bug|Local crash"
+    - action: swipe_down
+    - action: assert_ui_text
+      value: "Back up to a file|Restore from a file"
+  visual_expectations:
+    - "Settings lists Appearance, Your wallet, Auto-tracking, reminders, Your data and Diagnostics & Logs"
+    - "Backup and restore rows and the Report Bug / Feedback button are readable above the tab bar"
+  forbidden_visuals: *forbidden
+
+- id: cbp_settings_back_parity
+  project_id: cashbackpicker
+  name: "Navigation — in-app Back and system Back behave the same"
+  journey: settings
+  driver: androidworld
+  tier: nightly
+  precondition: none
+  target_surface: android
+  privacy_blur: true
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  steps:
+    - action: grant_permission
+      value: "android.permission.ACCESS_LOCAL_NETWORK"
+    - action: relaunch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "main goal|Which card should I pay with right now?"
+    - action: tap_text_optional
+      target: "Skip"
+    - action: tap_text
+      target: "Settings"
+    - action: wait
+      value: "1.5"
+    - action: tap_text
+      target: "Edit cards and UPI apps"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Manage wallet"
+    - action: tap_text
+      target: "Back"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Appearance"
+    - action: tap_text
+      target: "Edit cards and UPI apps"
+    - action: wait
+      value: "1.5"
+    - action: press_back
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Appearance"
+    - action: assert_ui_not_text
+      value: "Manage wallet"
+    - action: assert_foreground
+  visual_expectations:
+    - "Both the arrow and the system Back return to Settings with the same reverse transition"
+  forbidden_visuals: *forbidden

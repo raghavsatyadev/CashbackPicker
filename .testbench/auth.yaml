@@ -1,0 +1,84 @@
+# CashbackPicker has no sign-in gate. Google sign-in is only the optional Gmail auto-tracking row in
+# Settings, so these flows are read-only: never toggle the Gmail row and never sign out.
+
+- id: cbp_auth_home_logged_in
+  project_id: cashbackpicker
+  name: "Logged-in state — Home, insights and wallet with real data"
+  journey: auth
+  driver: androidworld
+  tier: smoke
+  precondition: logged_in
+  target_surface: android
+  privacy_blur: true
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  steps:
+    - action: relaunch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "main goal|Which card should I pay with right now?"
+    - action: tap_text_optional
+      target: "Skip"
+    - action: wait_for_ui_text
+      value: "Which card should I pay with right now?"
+    - action: tap_text
+      target: "Insights"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Previous month|No payments yet|Nothing in this month|Earned"
+    - action: tap_text
+      target: "Wallet"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Credit (|Debit (|Your wallet is empty|Downloading signed card catalogue|Could not reach the catalogue server"
+    - action: tap_text
+      target: "Home"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Which card should I pay with right now?"
+  visual_expectations:
+    - "Home opens directly, with no setup guide or sign-in screen for an already set up user"
+    - "Insights and Wallet render their content or a clear empty state"
+  forbidden_visuals:
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Sign-in prompt or setup guide shown to an already set up user"
+
+- id: cbp_auth_gmail_status
+  project_id: cashbackpicker
+  name: "Logged-in state — Gmail auto-tracking row (read only)"
+  journey: auth
+  driver: androidworld
+  tier: nightly
+  precondition: logged_in
+  target_surface: android
+  privacy_blur: true
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  steps:
+    - action: relaunch
+    - action: tap_text_optional
+      target: "Not now"
+      screenshot: false
+    - action: wait_for_ui_text
+      value: "main goal|Which card should I pay with right now?"
+    - action: tap_text_optional
+      target: "Skip"
+    - action: tap_text
+      target: "Settings"
+    - action: wait
+      value: "1.5"
+    - action: swipe_up
+    - action: assert_ui_text
+      value: "Gmail"
+  visual_expectations:
+    - "The Auto-tracking section lists Bank SMS, App notifications and Gmail with their current state"
+  forbidden_visuals:
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Gmail sign-in failed message"
