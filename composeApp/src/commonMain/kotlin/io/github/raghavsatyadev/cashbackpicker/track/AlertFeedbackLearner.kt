@@ -14,6 +14,7 @@ enum class DismissTag(val reason: DismissReason, val trainsSuppression: Boolean 
   NON_CARD_FASTAG(DismissReason.NOT_A_CARD),
   NON_CARD_WALLET(DismissReason.NOT_A_CARD),
   NON_CARD_ATM_CASH(DismissReason.NOT_A_CARD),
+  NON_CARD_OTHER_CARD(DismissReason.NOT_A_CARD),
   NON_CARD_OTHER(DismissReason.NOT_A_CARD),
   FALSE_PROMO_SPAM(DismissReason.FALSE_DETECTION),
   FALSE_APP_REWARDS(DismissReason.FALSE_DETECTION),
@@ -162,6 +163,82 @@ class AlertFeedbackStore(settings: Settings) {
     slot.update { cur ->
       val kept = cur.rules.filterNot { AlertFeedbackLearner.matches(it, sig) }
       if (kept.size == cur.rules.size) cur else cur.copy(rules = kept)
+    }
+  }
+
+  /**
+   * One-time idempotent repair: reclassifies previously dismissed HP Pay / Happy Coin feedback
+   * records (e.g. ones earlier tagged Duplicate) into [DismissTag.FALSE_APP_REWARDS] and ensures a
+   * suppression rule exists for each pattern.
+   */
+  fun repairHpPayCoinFeedback(nowMs: Long) {
+    slot.update { cur ->
+      var changed = false
+      val updatedRecords =
+        cur.records.map { r ->
+          if (
+            !r.hasCreditCardCue &&
+              r.tag != DismissTag.FALSE_APP_REWARDS &&
+              AlertFeedbackLearner.isHpPayCoin(r.senderCore, r.skeleton, r.tokens)
+          ) {
+            changed = true
+            r.copy(reason = DismissReason.FALSE_DETECTION, tag = DismissTag.FALSE_APP_REWARDS)
+          } else {
+            r
+          }
+        }
+      val updatedRules =
+        cur.rules
+          .map { rule ->
+            if (
+              !rule.hasCreditCardCue &&
+                rule.tag != DismissTag.FALSE_APP_REWARDS &&
+                AlertFeedbackLearner.isHpPayCoin(rule.senderCore, rule.skeleton, rule.tokens)
+            ) {
+              changed = true
+              rule.copy(reason = DismissReason.FALSE_DETECTION, tag = DismissTag.FALSE_APP_REWARDS, updatedAtMs = nowMs)
+            } else {
+              rule
+            }
+          }
+          .toMutableList()
+      for (r in updatedRecords) {
+        if (r.tag != DismissTag.FALSE_APP_REWARDS) continue
+        if (!AlertFeedbackLearner.isHpPayCoin(r.senderCore, r.skeleton, r.tokens)) continue
+        val sig =
+          AlertSignature(
+            source = r.source,
+            senderCore = r.senderCore,
+            bank = r.bank,
+            last4 = r.last4,
+            merchant = r.merchant,
+            skeleton = r.skeleton,
+            tokens = r.tokens,
+            hasCreditCardCue = r.hasCreditCardCue,
+          )
+        if (updatedRules.none { AlertFeedbackLearner.matches(it, sig) }) {
+          changed = true
+          updatedRules.add(
+            0,
+            AlertSuppressionRule(
+              id = "${nowMs}-REPAIR-${r.id}",
+              reason = DismissReason.FALSE_DETECTION,
+              tag = DismissTag.FALSE_APP_REWARDS,
+              source = r.source,
+              senderCore = r.senderCore,
+              bank = r.bank,
+              last4 = r.last4,
+              merchant = r.merchant,
+              skeleton = r.skeleton,
+              tokens = r.tokens,
+              hasCreditCardCue = r.hasCreditCardCue,
+              hits = 1,
+              updatedAtMs = nowMs,
+            ),
+          )
+        }
+      }
+      if (!changed) cur else cur.copy(records = updatedRecords, rules = updatedRules.take(MAX_RULES))
     }
   }
 
@@ -322,9 +399,22 @@ object AlertFeedbackLearner {
       val sameSender = rule.senderCore != null && rule.senderCore == sig.senderCore
       val minTokens = if (sameSender) MIN_SHARED_TOKENS_SAME_SENDER else MIN_SHARED_TOKENS
       if (sameOriginOrBank(rule, sig) && rule.tokens.size >= minTokens && sig.tokens.size >= minTokens) {
-        val shared = rule.tokens.intersect(sig.tokens).size
+        val sharedTokens = rule.tokens.intersect(sig.tokens)
+        val shared = sharedTokens.size
         val union = (rule.tokens.size + sig.tokens.size - shared).coerceAtLeast(1)
-        if (shared >= minTokens && shared.toDouble() / union >= JACCARD_THRESHOLD) {
+        val minSize = minOf(rule.tokens.size, sig.tokens.size).coerceAtLeast(1)
+        val jaccard = shared.toDouble() / union
+        val overlap = shared.toDouble() / minSize
+        val nonBankRewardsRule =
+          sameSender &&
+            rule.bank == null &&
+            sig.bank == null &&
+            (rule.tag == DismissTag.FALSE_APP_REWARDS || rule.tag == DismissTag.FALSE_PROMO_SPAM)
+        if (
+          (shared >= minTokens && jaccard >= JACCARD_THRESHOLD) ||
+            (sameSender && shared >= minTokens && (jaccard >= SAME_SENDER_JACCARD || overlap >= SAME_SENDER_OVERLAP)) ||
+            (nonBankRewardsRule && shared >= 1 && sharedTokens.any { it in REWARD_CUE_TOKENS })
+        ) {
           return true
         }
       }
@@ -342,6 +432,16 @@ object AlertFeedbackLearner {
     return false
   }
 
+  /** True when an alert signature comes from HP Pay / HPCL loyalty coin messages. */
+  fun isHpPayCoin(senderCore: String?, skeleton: String, tokens: Set<String>): Boolean {
+    val s = senderCore?.uppercase().orEmpty()
+    val isHpSender = "HPPAY" in s || "HPCL" in s || "HPPET" in s
+    val lower = skeleton.lowercase()
+    val hasCoin = "coin" in lower || "coins" in tokens || "coin" in tokens || "happy" in tokens
+    val mentionsHp = "hp pay" in lower || "hppay" in lower || "hpcl" in lower || "happy coin" in lower || "hp coin" in lower
+    return (isHpSender && hasCoin) || (mentionsHp && hasCoin)
+  }
+
   private fun sameOriginOrBank(rule: AlertSuppressionRule, sig: AlertSignature): Boolean {
     if (rule.senderCore != null && sig.senderCore != null && rule.senderCore == sig.senderCore) return true
     if (rule.bank != null && sig.bank != null && rule.bank == sig.bank) return true
@@ -351,4 +451,8 @@ object AlertFeedbackLearner {
   private const val MIN_SHARED_TOKENS = 3
   private const val MIN_SHARED_TOKENS_SAME_SENDER = 2
   private const val JACCARD_THRESHOLD = 0.72
+  private const val SAME_SENDER_JACCARD = 0.45
+  private const val SAME_SENDER_OVERLAP = 0.60
+  private val REWARD_CUE_TOKENS =
+    setOf("coin", "coins", "happy", "cashback", "reward", "rewards", "points", "jewels", "neucoins", "supercoins", "hppay")
 }

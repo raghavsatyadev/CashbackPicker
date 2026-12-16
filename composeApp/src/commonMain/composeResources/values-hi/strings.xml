@@ -285,6 +285,7 @@
   <string name="catalog_sync_retry">फिर से सिंक करें</string>
   <string name="history_edit_card">कार्ड</string>
   <string name="history_edit_card_none">कोई कार्ड नहीं</string>
+  <string name="history_edit_not_a_card">मेरे कार्ड से संबंधित नहीं (हटाएं)</string>
   <string name="settings_action_add">जोड़ें</string>
   <string name="settings_action_backup">बैकअप</string>
   <string name="settings_action_restore">रीस्टोर</string>

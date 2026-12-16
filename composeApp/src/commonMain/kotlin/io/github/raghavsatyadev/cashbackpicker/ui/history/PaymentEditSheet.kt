@@ -51,6 +51,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_card
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_card_none
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_earned
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_no_cashback
+import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_not_a_card
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_payee
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_save
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_title
@@ -77,6 +78,7 @@ internal fun PaymentEditSheet(
   onSave: (LoggedPayment) -> Unit,
   onDismiss: () -> Unit,
   cards: List<ImportCardOption> = emptyList(),
+  onDelete: (() -> Unit)? = null,
 ) {
   var payee by rememberSaveable(payment.id) { mutableStateOf(payment.payeeName.orEmpty()) }
   var earned by rememberSaveable(payment.id) { mutableStateOf(formatEditableRupees(payment.earned)) }
@@ -100,6 +102,7 @@ internal fun PaymentEditSheet(
         val cleanPayee = payee.trim().takeIf { it.isNotEmpty() }
         onSave(payment.copy(payeeName = cleanPayee, earned = parsedEarned, cardId = selectedCardId))
       },
+      onDelete = onDelete,
       onCancel = onDismiss,
     )
   }
@@ -121,6 +124,7 @@ internal fun PaymentEditSheetContent(
   cards: List<ImportCardOption> = emptyList(),
   selectedCardId: String? = payment.cardId,
   onCardChange: (String?) -> Unit = {},
+  onDelete: (() -> Unit)? = null,
 ) {
   val s = MaterialTheme.colorScheme
   val haptics = rememberAppHaptics()
@@ -234,6 +238,18 @@ internal fun PaymentEditSheetContent(
         modifier = Modifier.weight(1f).height(ButtonDefaults.MediumContainerHeight),
       ) {
         Text(stringResource(Res.string.history_edit_save))
+      }
+    }
+    if (onDelete != null) {
+      TextButton(
+        onClick = {
+          haptics.reject()
+          onDelete()
+        },
+        shapes = ButtonDefaults.shapes(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+      ) {
+        Text(stringResource(Res.string.history_edit_not_a_card), color = s.error)
       }
     }
   }

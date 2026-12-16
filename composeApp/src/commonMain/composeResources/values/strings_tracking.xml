@@ -23,6 +23,7 @@
   <string name="track_tag_fastag">FASTag / Toll</string>
   <string name="track_tag_wallet">Wallet / Prepaid</string>
   <string name="track_tag_atm_cash">ATM / Cash</string>
+  <string name="track_tag_other_card">Not my card</string>
   <string name="track_tag_other_bank">Other bank account</string>
   <string name="track_tag_promo_spam">OTP / Promo / Spam</string>
   <string name="track_tag_app_rewards">App cashback / Coins</string>

@@ -40,7 +40,7 @@ object TxnParser {
   private val balanceBefore = Regex("""(avl|avbl|available|bal|balance|limit)\W{0,4}\w{0,8}\W{0,4}$""", RegexOption.IGNORE_CASE)
   private val notTxn =
     Regex(
-      """\b(otp|one[ -]time password|total (amt |amount )?due|min(imum)?\.? (amt |amount )?due|statement|requested|request(ed)? money|will be debited|is due|scheduled|reminder|cashback|happy\s*coins?|hp\s*coins?|neucoins?|supercoins?|scapia\s*coins?|cred\s*coins?|jupiter\s*jewels?|xtrarewards?|bluchips?|mycash|supercash|(?:zillion|payback|cashback|reward|loyalty)\s+points?)\b""",
+      """\b(otp|one[ -]time password|total (amt |amount )?due|min(imum)?\.? (amt |amount )?due|statement|requested|request(ed)? money|will be debited|is due|scheduled|reminder|cashback|(?:happy|hp|hp\s*pay|loyalty|reward|bonus)\s*coins?|coins?\s+(?:credited|earned|added|redeemed|expired|balance|awarded)|(?:credited|earned|received|won|got)\s+(?:with\s+)?\d[\d,.]*\s+coins?|neucoins?|supercoins?|scapia\s*coins?|cred\s*coins?|jupiter\s*jewels?|xtrarewards?|bluchips?|mycash|supercash|(?:zillion|payback|cashback|reward|loyalty)\s+points?)\b""",
       RegexOption.IGNORE_CASE,
     )
   private val refundRx = Regex("""\b(refund(ed)?|reversal|reversed)\b""", RegexOption.IGNORE_CASE)
@@ -129,6 +129,9 @@ object TxnParser {
 
   fun isBankAccountOrDebitCard(text: String): Boolean =
     instrumentOf(text).let { it == Instrument.BANK_ACCOUNT || it == Instrument.DEBIT_CARD }
+
+  /** True when [text] is clearly a non-transaction alert (OTP, coins/rewards, reminder, etc.). */
+  fun isNonTransaction(text: String): Boolean = notTxn.containsMatchIn(text.replace('\n', ' '))
 
   private fun instrument(text: String): Instrument {
     val lower = text.lowercase()

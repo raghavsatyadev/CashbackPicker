@@ -281,6 +281,7 @@
   <string name="catalog_sync_retry">Retry sync</string>
   <string name="history_edit_card">Card</string>
   <string name="history_edit_card_none">Unassigned</string>
+  <string name="history_edit_not_a_card">Not related to my cards (remove)</string>
   <string name="settings_action_add">Add</string>
   <string name="settings_action_backup">Back up</string>
   <string name="settings_action_restore">Restore</string>

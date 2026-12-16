@@ -293,6 +293,10 @@ fun HistoryContent(
         onUpdate(updated)
         editing = null
       },
+      onDelete = {
+        onDelete(target)
+        editing = null
+      },
       onDismiss = { editing = null },
     )
   }
