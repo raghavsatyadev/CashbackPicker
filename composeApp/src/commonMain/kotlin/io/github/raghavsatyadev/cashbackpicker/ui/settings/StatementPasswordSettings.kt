@@ -96,6 +96,8 @@ import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 
 /** One bank row on the dedicated Statement Passwords screen. */
 data class BankPasswordRow(
@@ -351,6 +353,8 @@ private fun BankPasswordDialog(
   val canSave = bank.isNotBlank() && password.isNotBlank()
 
   AlertDialog(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+      properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
     title = {
       Text(

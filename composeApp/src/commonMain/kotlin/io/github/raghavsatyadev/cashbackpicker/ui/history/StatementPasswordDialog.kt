@@ -51,6 +51,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 
 /**
  * In-sheet M3 dialog for unlocking password-protected bank/card PDF statements on-device.
@@ -81,6 +83,8 @@ fun StatementPasswordDialog(
   }
 
   AlertDialog(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+      properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { if (!busy) onDismiss() },
     title = { Text(stringResource(Res.string.stmt_pw_dialog_title)) },
     text = {

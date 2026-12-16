@@ -72,6 +72,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 
 /**
  * Per-card manual statement controls: upload PDF/CSV statements pre-selected to this card, or
@@ -165,6 +167,8 @@ internal fun CardPdfPasswordDialog(
   }
 
   AlertDialog(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+      properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.detail_pdf_pw_dialog_title)) },
     text = {
