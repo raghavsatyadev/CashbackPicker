@@ -15,40 +15,43 @@ Tracks monthly reward caps, spend milestones, and annual fee waivers locally on 
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="23%" alt="CashbackPicker home screen with QR scan and monthly earnings">
+  <img src="docs/screenshots/home.png" width="23%" alt="CashbackPicker home screen with shop search, QR scan, and monthly summary">
+  <img src="docs/screenshots/onboarding.png" width="23%" alt="Adaptive onboarding goal picker">
   <img src="docs/screenshots/insights.png" width="23%" alt="Monthly cashback breakdown and spend streak">
   <img src="docs/screenshots/card-detail.png" width="23%" alt="RuPay credit card cap progress and milestone tracker">
-  <img src="docs/screenshots/history.png" width="23%" alt="Logged UPI payments and earned cashback history">
 </p>
 
 ---
 
 ## What It Does
 
-- **Instant UPI QR and link check:** Tap the Home scan hero or Scan QR button, pick a screenshot from your gallery, or paste/share a `upi://` link. CashbackPicker parses the payee VPA and merchant category code (MCC) and ranks every RuPay card and UPI app in your wallet by actual rupee return.
-- **Card wallet and detail view:** Browse bundled RuPay credit cards with card artwork and verified rate badges, switch card variants, or add your own custom cards. Tap any card to inspect its monthly statement caps, minimum transaction thresholds, excluded MCCs, spend milestones, and annual fee waivers.
-- **Direct UPI handoff:** Opens your chosen UPI app (Kiwi, super.money, Google Pay, PhonePe, Paytm, BHIM, CRED, Amazon Pay, Tata Neu, MobiKwik) with the scanned payment details pre-filled.
-- **Insights, card stack, and What-If simulator:** Review monthly earnings, category charts, best-pick streaks, a swipeable card stack, and a What-If replay against your real payment history. Export logged payments to CSV at any time.
-- **Quick launch surfaces and theme toggle:** Includes a Quick Settings tile, app-icon long-press shortcuts, an Android home screen widget, system Share Sheet targets for text and QR images, and a one-tap light/dark theme switcher on Home.
+- **Instant UPI QR and merchant ranking:** Scan any UPI QR code from the Home hero, pick a QR screenshot from your gallery, paste or share a `upi://` link, or search by shop/brand. CashbackPicker parses the payee VPA and merchant category code (MCC) and ranks every RuPay card and UPI app in your wallet by actual rupee return.
+- **Adaptive setup and card wallet:** Choose your main goal during onboarding (fast checkout picking, cap and milestone tracking, or statement/Gmail auto-import) to tailor the setup flow. Browse bundled RuPay credit cards with card artwork and verified rate badges, switch card variants, track exact card and membership start dates, or add custom cards.
+- **Direct UPI handoff and QR card-swipe quick log:** Opens your chosen UPI app (Kiwi, super.money, Google Pay, PhonePe, Paytm, BHIM, CRED, Amazon Pay, Tata Neu, MobiKwik) with payment details pre-filled, or logs a card swipe directly from a scanned QR.
+- **On-device spend tracking and statement import:** Optional local parsing for bank SMS alerts, payment notifications, and read-only Gmail bank alerts, with clickable dismiss reason tags that teach the on-device filter immediately. Import monthly PDF card statements (including per-bank PDF password unlocking and Gmail statement PDF fetching) with strict deduplication and hybrid cashback extraction.
+- **Categorized notifications:** Android notification channels grouped by importance (Important alerts, Rewards & milestones, Sync & reminders) so you can mute or tune each category in system settings.
+- **Insights, What-If simulator, and Hindi UI:** Review monthly earnings, category charts, best-pick streaks, and a What-If replay against your payment history. Export logged payments to CSV at any time. Available in English and Hindi.
+- **Quick launch surfaces and expressive theme:** Includes a Quick Settings tile, app-icon long-press shortcuts, an Android home screen widget, system Share Sheet targets for text and QR images, and a Light/Dark theme toggle with wallpaper dynamic colors and synced splash screen.
 
 ---
 
 ## Install
 
 1. Open **[Releases](../../releases)** on your Android phone (Android 8.0 or newer) and download the latest `.apk` (`arm64-v8a` fits almost all modern phones).
-2. Install the APK, open **CashbackPicker**, and pick the RuPay credit cards and UPI apps you already use. The app never asks for card numbers, CVVs, or UPI PINs; optional last-4 digits are only used to tell your own cards apart.
+2. Install the APK, open **CashbackPicker**, pick your goal in the setup guide, and select the RuPay credit cards and UPI apps you use. The app never asks for card numbers, CVVs, or UPI PINs; optional last-4 digits are only used to tell your own cards apart.
 3. Before paying at a shop, tap **Scan QR** (or pull down the Quick Settings tile) and tap the top recommendation to pay in that UPI app.
 
 ---
 
 ## Privacy & Permissions
 
-CashbackPicker has no user accounts, no analytics SDKs, and no cloud sync. Your wallet, payee memory, and payment history stay in local storage on your phone.
+CashbackPicker has no user accounts, no analytics SDKs, and no cloud sync. Your wallet, payee memory, statement passwords, and payment history stay in local storage on your phone.
 
 - **QR scanning (no camera permission needed):** Uses the Google Play services code scanner, which reads the QR in a system sheet and hands only the decoded `upi://` text to the app.
 - **Internet:** Downloads the weekly Ed25519-signed card reward catalogue (rates and caps only). Never sends your wallet or payment history over the network.
 - **Self-update (GitHub APK only):** Asks GitHub for the latest release at most once a day, and downloads and installs it only when you tap. Android then asks you to allow installs from this app. The Play Store build has neither the check nor the install permission.
-- **SMS, Notifications, and Gmail (optional, off by default):** If you turn on automatic spend tracking in Settings, bank alert messages or read-only Gmail bank alerts are parsed on-device to update your monthly cap totals. Nothing leaves the phone.
+- **SMS, Notifications, and Gmail (optional, off by default):** If you turn on automatic spend tracking in Settings, bank alert messages, app payment notifications, or read-only Gmail bank alerts and PDF statements are parsed on-device to update your monthly cap totals. Nothing leaves the phone.
+- **Local crash and diagnostic logs (optional, off by default):** If enabled in Settings, redacted crash traces are saved locally on the device and are only shared when you explicitly review and open a GitHub issue.
 
 <details>
 <summary>Build from source &amp; developer notes</summary>
