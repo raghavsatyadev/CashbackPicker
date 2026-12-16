@@ -362,6 +362,14 @@
   <string name="settings_stmt_pw_delete_cd">Delete %1$s password</string>
   <string name="settings_stmt_pw_gmail_locked">%1$s encrypted Gmail PDF(s) couldn\'t be unlocked during sync. Add the bank\'s statement password below and re-sync Gmail.</string>
   <string name="settings_stmt_pw_gmail_locked_senders">%1$s encrypted Gmail PDF(s) from %2$s couldn\'t be unlocked. Add the password below and re-sync Gmail.</string>
+  <string name="settings_stmt_pw_wallet_banks">Your wallet banks</string>
+  <string name="settings_stmt_pw_other_banks">Other banks</string>
+  <string name="settings_stmt_pw_not_set">Not set</string>
+  <string name="settings_stmt_pw_set">Add</string>
+  <string name="settings_stmt_pw_change">Change</string>
+  <string name="settings_stmt_pw_add_bank">Add another bank</string>
+  <string name="settings_stmt_pw_dialog_title">%1$s statement password</string>
+  <string name="settings_stmt_pw_custom_bank_label">Bank name</string>
   <string name="detail_import_statements">Import statements</string>
   <string name="detail_pdf_password">PDF password</string>
   <string name="detail_pdf_password_saved">Saved</string>

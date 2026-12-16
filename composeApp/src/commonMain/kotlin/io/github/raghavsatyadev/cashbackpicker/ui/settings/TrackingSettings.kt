@@ -100,7 +100,6 @@ import org.koin.compose.koinInject
 private enum class TrackSheet {
   LISTENER,
   RESTRICTED,
-  STATEMENT_PASSWORDS,
 }
 
 /**
@@ -108,7 +107,10 @@ private enum class TrackSheet {
  * Settings rows to show.
  */
 @Composable
-fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
+fun TrackingSettings(
+  onOpenStatementPasswords: () -> Unit,
+  content: @Composable (LazyListScope.() -> Unit) -> Unit,
+) {
   val access = LocalTrackingAccess.current
   val store = koinInject<SettingsStore>()
   val prefs by store.settings.collectAsStateWithLifecycle()
@@ -238,7 +240,7 @@ fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
       lockedPdfCount = lockedPdfs.lockedCount,
       onOpenStatementPasswords = {
         haptics.tick()
-        sheet = TrackSheet.STATEMENT_PASSWORDS
+        onOpenStatementPasswords()
       },
     )
   }
@@ -268,14 +270,6 @@ fun TrackingSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
         },
         secondary = Res.string.common_cancel,
         onSecondary = { sheet = null },
-        onDismiss = { sheet = null },
-      )
-    TrackSheet.STATEMENT_PASSWORDS ->
-      StatementPasswordsSheet(
-        entries = savedPasswords.toImmutableList(),
-        lockedSummary = lockedPdfs,
-        onAdd = { label, password -> passwordStore.save(label, password) },
-        onDelete = { id -> passwordStore.remove(id) },
         onDismiss = { sheet = null },
       )
     null -> Unit
