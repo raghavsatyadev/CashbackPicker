@@ -45,9 +45,14 @@ import io.github.raghavsatyadev.cashbackpicker.resources.home_pending_compact
 import io.github.raghavsatyadev.cashbackpicker.resources.home_review_action
 import io.github.raghavsatyadev.cashbackpicker.resources.home_see_all_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.home_this_month_compact
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_cycle
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_left
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_month
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_quarter
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_reached
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_year
 import io.github.raghavsatyadev.cashbackpicker.resources.option_best
+import io.github.raghavsatyadev.cashbackpicker.rules.CapPeriod
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.RateBadge
@@ -208,6 +213,15 @@ internal fun HomeBestCardHero(
       topPick.cap?.let { cap ->
         val progress =
           if (cap.limit > 0.0) ((cap.limit - cap.remaining) / cap.limit).toFloat().coerceIn(0f, 1f) else 1f
+        val window =
+          stringResource(
+            when (cap.window) {
+              CapPeriod.MONTH -> Res.string.lookup_cap_month
+              CapPeriod.STATEMENT_CYCLE -> Res.string.lookup_cap_cycle
+              CapPeriod.QUARTER -> Res.string.lookup_cap_quarter
+              CapPeriod.CARD_YEAR -> Res.string.lookup_cap_year
+            }
+          )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
           LinearProgressIndicator(
             progress = { progress },
@@ -218,7 +232,7 @@ internal fun HomeBestCardHero(
           Text(
             text =
               if (cap.reached) stringResource(Res.string.lookup_cap_reached)
-              else stringResource(Res.string.lookup_cap_left, formatRupees(cap.remaining), formatRupees(cap.limit)),
+              else stringResource(Res.string.lookup_cap_left, formatRupees(cap.remaining), formatRupees(cap.limit), window),
             style = MaterialTheme.typography.labelMedium,
             color = s.onPrimaryContainer.copy(alpha = 0.82f),
           )
