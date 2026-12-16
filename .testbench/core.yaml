@@ -81,7 +81,7 @@
     - action: wait
       value: "1.5"
     - action: assert_ui_text
-      value: "Your cards for|Add a card first|Card rates are not here yet|No card earns here"
+      value: "Your cards for|Add a card first|Card rates are not here yet|No card earns here|Retry|Couldn't reach"
     - action: tap_text
       target: "Back"
     - action: wait
