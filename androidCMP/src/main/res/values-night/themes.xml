@@ -9,7 +9,7 @@
   <!-- Dark launch theme: same coin animation on the app's dark background. -->
   <style name="Theme.CashbackPicker.Starting" parent="Theme.SplashScreen">
     <item name="windowSplashScreenBackground">#13141D</item>
-    <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_animated</item>
+    <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_nb3</item>
     <item name="windowSplashScreenAnimationDuration">880</item>
     <item name="postSplashScreenTheme">@style/Theme.CashbackPicker</item>
   </style>
