@@ -45,9 +45,9 @@
   <string name="onboard_checkout_eyebrow">Fast Checkout Setup</string>
   <string name="onboard_checkout_title">Set up 1-tap checkout</string>
   <string name="onboard_checkout_subtitle">Launch the scanner from anywhere at the counter. All items are optional.</string>
-  <string name="onboard_checkout_camera_title">Google QR scanner ready</string>
+  <string name="onboard_checkout_camera_title">Google QR scanner</string>
   <string name="onboard_checkout_camera_body">Runs inside Google Play services — CashbackPicker only receives the QR text.</string>
-  <string name="onboard_checkout_camera_action">Confirm</string>
+  <string name="onboard_checkout_camera_action">Got it</string>
   <string name="onboard_checkout_tile_title">Quick Settings scan tile</string>
   <string name="onboard_checkout_tile_body">Pull down the shade and tap once to scan at any shop counter.</string>
   <string name="onboard_checkout_tile_action">Add tile</string>

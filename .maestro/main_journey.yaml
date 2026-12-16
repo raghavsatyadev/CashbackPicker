@@ -6,15 +6,24 @@ appId: io.github.raghavsatyadev.cashbackpicker.debug
 # for the Maestro driver (dev.mobile.maestro); otherwise it fails with "Permission Denied Activity".
 - launchApp:
     clearState: true
+# First launch asks about local crash logs before the guide.
+- runFlow:
+    when:
+      visible: "Not now"
+    commands:
+      - tapOn: "Not now"
 - extendedWaitUntil:
-    visible: "Every way to pay, ranked"
+    visible: "What's your main goal.*"
     timeout: 15000
+# Goal -> wallet -> checkout setup -> demo -> summary; the default goal is already selected.
 - repeat:
+    times: 8
     while:
-      notVisible: "Start scanning"
+      notVisible: "Start picking"
     commands:
       - tapOn: "Continue"
-- tapOn: "Start scanning"
+      - waitForAnimationToEnd
+- tapOn: "Start picking"
 # Home: onboarding preselects installed UPI apps, so the wallet is not empty and Home has no
 # "Set up wallet" card. Go to Wallet from the bottom bar (point = % of the screen) and turn on the first RuPay card.
 - tapOn:
@@ -62,7 +71,7 @@ appId: io.github.raghavsatyadev.cashbackpicker.debug
 - takeScreenshot: tmp/maestro/journey_recommend
 - back
 # Insights: the month card on Home opens it (there is no "Open insights" button).
-- tapOn: "This month"
+- tapOn: "This month.*"
 - extendedWaitUntil:
     visible: "Insights"
     timeout: 10000

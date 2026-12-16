@@ -249,7 +249,7 @@ internal fun OnboardingLivePickDemo(state: OnboardingState, modifier: Modifier =
         FilterChip(
           selected = category == selectedCategory,
           onClick = { selectedCategory = category },
-          label = { Text(stringResource(category.label())) },
+          label = { Text(stringResource(category.label()).replaceFirstChar { it.uppercase() }) },
         )
       }
     }

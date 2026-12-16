@@ -18,4 +18,9 @@
   <string name="empty_wallet_body">अपने RuPay क्रेडिट कार्ड और UPI ऐप चुनें। कार्ड नंबर की ज़रूरत नहीं।</string>
   <string name="scanner_unavailable_title">स्कैनर तैयार नहीं है</string>
   <string name="scanner_unavailable_body">Google का कोड स्कैनर अभी डाउनलोड हो रहा है या इस फ़ोन पर नहीं है। इसके बजाय QR की तस्वीर चुनें या UPI लिंक पेस्ट करें।</string>
+  <string name="theme_dark_title">डार्क थीम</string>
+  <string name="theme_light">लाइट</string>
+  <string name="theme_dark">डार्क</string>
+  <string name="theme_switch_to_light">लाइट थीम पर जाएँ</string>
+  <string name="theme_switch_to_dark">डार्क थीम पर जाएँ</string>
 </resources>

@@ -49,6 +49,7 @@
       android:exported="true"
       android:theme="@style/Theme.CashbackPicker.Starting"
       android:launchMode="singleTop"
+      android:configChanges="uiMode"
       android:windowSoftInputMode="adjustResize">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />

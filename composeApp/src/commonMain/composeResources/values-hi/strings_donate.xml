@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="donate_header">ऐप को दुकानें पहचानना सिखाएँ</string>
+  <string name="donate_body">जिन दुकानों के नाम ऐप नहीं पहचान पाया, उन्हें भेजें ताकि यह सबके लिए कार्ड बेहतर क्रम में लगा सके।</string>
+  <string name="donate_title">दुकानों के नाम दान करें</string>
+  <string name="donate_row_body">नाम आप चुनते हैं और खुद जमा करते हैं</string>
+  <string name="donate_action">देखें</string>
+  <string name="donate_dialog_title">दुकानों के नाम दान करें</string>
+  <string name="donate_privacy">साझा होगा: दुकान का नाम, मर्चेंट कोड, श्रेणी। कभी साझा नहीं: रकम, तारीख, कार्ड, UPI ID, फ़ोन नंबर, संदेश का टेक्स्ट। GitHub पर यह issue सार्वजनिक होता है, और जब तक आप वहाँ जमा न करें, कुछ भी आपके फ़ोन से बाहर नहीं जाता।</string>
+  <string name="donate_select_all">सभी चुनें</string>
+  <string name="donate_selected">%2$s में से %1$s चुने गए</string>
+  <string name="donate_weak_hint">किसी व्यक्ति का नाम हो सकता है — दुकान हो तभी चुनें</string>
+  <string name="donate_correction">श्रेणी सुधार</string>
+  <string name="donate_mcc">MCC %1$s</string>
+  <string name="donate_fits">GitHub लिंक में आ जाएगा</string>
+  <string name="donate_too_long">लिंक के लिए बहुत लंबा — सूची कॉपी हो जाएगी; उसे issue में पेस्ट करें</string>
+  <string name="donate_open">GitHub issue खोलें</string>
+  <string name="donate_copy">सूची कॉपी करें</string>
+  <string name="donate_copied">कॉपी हो गई</string>
+  <string name="donate_cancel">रद्द करें</string>
+  <string name="donate_close">बंद करें</string>
+  <string name="donate_empty">अभी कोई नया दुकान नाम नहीं है। जो नाम ऐप पहले से जानता है, जिन लोगों को आपने पैसे दिए और जिनमें अंक हैं, वे शामिल नहीं होते।</string>
+</resources>

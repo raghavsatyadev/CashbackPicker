@@ -26,6 +26,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStage
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.lookup.LookupMode
@@ -54,6 +58,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.MilestoneKind
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.RewardRule
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncEmptyContent
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
@@ -61,6 +66,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Ranks the wallet for a shop or brand typed by name, before there is any QR to scan. */
@@ -72,11 +78,22 @@ fun LookupScreen(
   viewModel: LookupViewModel = koinViewModel(),
 ) {
   val bridge = LocalPlatformBridge.current
+  val syncTrigger = koinInject<CatalogSyncTrigger>()
+  val syncStatus by koinInject<CatalogSync>().status.collectAsStateWithLifecycle()
   val state by viewModel.state.collectAsStateWithLifecycle()
   LaunchedEffect(Unit) { viewModel.onEvent(LookupEvent.InstalledApps(bridge.installedUpiApps())) }
   val focus = remember { FocusRequester() }
   var focused by rememberSaveable { mutableStateOf(false) }
-  LookupContent(state, viewModel::onEvent, onBack, onCard, onWallet, focus)
+  LookupContent(
+    state,
+    viewModel::onEvent,
+    onBack,
+    onCard,
+    onWallet,
+    focus,
+    syncStatus,
+    syncTrigger::triggerSyncNow,
+  )
   // Once per visit: coming back from a card must not pop the keyboard again.
   LaunchedEffect(Unit) {
     if (!focused) {
@@ -94,6 +111,8 @@ fun LookupContent(
   onCard: (String) -> Unit = {},
   onWallet: () -> Unit = {},
   focus: FocusRequester = remember { FocusRequester() },
+  syncStatus: CatalogSyncStatus = CatalogSyncStatus(),
+  onRetrySync: () -> Unit = {},
 ) {
   Scaffold(
     topBar = {
@@ -145,7 +164,7 @@ fun LookupContent(
             BROWSE.forEach { category ->
               AssistChip(
                 onClick = { onEvent(LookupEvent.PickCategory(category)) },
-                label = { Text(stringResource(category.label())) },
+                label = { Text(stringResource(category.label()).replaceFirstChar { it.uppercase() }) },
               )
             }
           }
@@ -157,11 +176,16 @@ fun LookupContent(
       when {
         !state.ready ->
           item(key = "loading") {
-            EmptyState(
-              LottieFiles.THINKING,
-              stringResource(Res.string.lookup_loading_title),
-              stringResource(Res.string.lookup_loading_body),
-            )
+            // A failed download gets the same reason and Retry button as Wallet.
+            if (syncStatus.stage == CatalogSyncStage.FAILED) {
+              CatalogSyncEmptyContent(syncStatus, onRetrySync)
+            } else {
+              EmptyState(
+                LottieFiles.THINKING,
+                stringResource(Res.string.lookup_loading_title),
+                stringResource(Res.string.lookup_loading_body),
+              )
+            }
           }
         !state.hasCards ->
           item(key = "no-cards") {
