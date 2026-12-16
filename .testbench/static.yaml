@@ -1,0 +1,34 @@
+# Fast read-only source guards, no Gradle.
+
+- id: cbp_static_string_format_parity
+  project_id: cashbackpicker
+  name: "Static — translated strings keep the base format args"
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  command: "python .testbench/static_guard.py strings"
+  timeout_sec: 60
+
+- id: cbp_static_play_safe_manifest
+  project_id: cashbackpicker
+  name: "Static — Play build has no install/delete permission or self-update installer"
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  command: "python .testbench/static_guard.py play"
+  timeout_sec: 60
+
+- id: cbp_static_no_follow_system_theme
+  project_id: cashbackpicker
+  name: "Static — no Follow System theme regression"
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  component_tags: ["CatalogSync", "AlertScan", "Reminders"]
+  command: "python .testbench/static_guard.py theme"
+  timeout_sec: 60

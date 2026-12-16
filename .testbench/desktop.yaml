@@ -1,0 +1,4 @@
+# No desktop flows yet: the source has no desktop target (composeApp has only commonMain and
+# androidMain, settings.gradle.kts includes no desktop module). Add the desktop_cua launch check here
+# (journey: core, tier: nightly, target_surface: desktop, window title "CashbackPicker") when it lands.
+[]
