@@ -16,6 +16,7 @@ private val BRANDS: Map<String, Brand> =
   mapOf(
     "swiggy_instamart" to Brand("Instamart", "swiggy instamart"),
     "bigbasket" to Brand("BigBasket", "bb", "bbnow"),
+    "milkbasket" to Brand("Milkbasket", "milk basket"),
     "blinkit" to Brand("Blinkit"),
     "zepto" to Brand("Zepto"),
     "jiomart" to Brand("JioMart"),
