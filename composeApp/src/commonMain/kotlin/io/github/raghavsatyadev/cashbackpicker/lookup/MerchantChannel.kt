@@ -7,7 +7,7 @@ object MerchantChannel {
   private val ONLINE_BRANDS =
     setOf(
       "amazon", "amazon_fresh", "flipkart", "flipkart_minutes", "swiggy_instamart", "swiggy", "zomato",
-      "swiggy_genie", "blinkit", "zepto", "bigbasket", "jiomart", "myntra", "ajio", "nykaa", "meesho",
+      "swiggy_genie", "blinkit", "zepto", "bigbasket", "milkbasket", "jiomart", "myntra", "ajio", "nykaa", "meesho",
       "tata_cliq", "makemytrip", "goibibo", "cleartrip", "ixigo", "easemytrip", "yatra", "irctc",
       "indigo", "air_india", "redbus", "uber", "ola", "rapido", "oyo", "bookmyshow", "district",
       "netflix", "hotstar", "spotify", "sony_liv", "cult_fit", "jio", "airtel", "vi", "bsnl", "act",

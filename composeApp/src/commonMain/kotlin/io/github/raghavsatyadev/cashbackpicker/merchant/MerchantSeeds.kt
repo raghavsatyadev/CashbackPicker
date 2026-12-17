@@ -12,6 +12,7 @@ object MerchantSeeds {
       seed("blinkit", Category.GROCERY, "blinkit", "grofers")
       seed("zepto", Category.GROCERY, "zepto", "zeptonow", "kiranakart")
       seed("bigbasket", Category.GROCERY, "bigbasket", "big basket", "bbnow", "bb now")
+      seed("milkbasket", Category.GROCERY, "milkbasket", "milk basket", "aaidea solutions")
       seed("amazon_fresh", Category.GROCERY, "amazon fresh")
       seed("flipkart_minutes", Category.GROCERY, "flipkart minutes", "flipkart grocery")
       seed("jiomart", Category.GROCERY, "jiomart", "jio mart")
