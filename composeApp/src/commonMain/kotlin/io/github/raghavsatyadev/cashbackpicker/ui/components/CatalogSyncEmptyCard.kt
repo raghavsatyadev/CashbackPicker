@@ -3,7 +3,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -75,7 +75,7 @@ fun CatalogSyncEmptyContent(
     Surface(
       shape = MaterialTheme.shapes.extraLarge,
       color = s.surfaceContainerLow,
-      modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp),
+      modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
     ) {
       Column(
         Modifier.padding(24.dp),
@@ -99,9 +99,10 @@ fun CatalogSyncEmptyContent(
             progress = { progress },
             modifier = Modifier.fillMaxWidth(),
           )
-          Row(
+          FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             SyncStagePill(stringResource(Res.string.catalog_sync_stage_fetch), active = stepIndex >= 0)
             SyncStagePill(stringResource(Res.string.catalog_sync_stage_verify), active = stepIndex >= 1)

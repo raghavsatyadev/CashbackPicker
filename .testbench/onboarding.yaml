@@ -1,10 +1,10 @@
 # First-run Setup Guide. Emulator only: every flow clears app data.
-# Steps: tour -> wallet -> checkout, alerts and spend setup -> demo -> ready (ui/onboarding/OnboardingJourneyBuilder.kt).
+# Steps: features -> wallet -> notifications (Android 13+) -> tracking -> ready (ui/onboarding/OnboardingJourneyBuilder.kt).
 # grant_permission silences the debug-only "local network access" card on Android 17 emulators.
 
 - id: cbp_onboarding_full_walk
   project_id: cashbackpicker
-  name: "Onboarding — full walk, all seven steps"
+  name: "Onboarding — full walk across all steps"
   journey: onboarding
   driver: androidworld
   tier: smoke
@@ -21,45 +21,37 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "Save on every UPI payment"
+      value: "Pick the best card every time"
     - action: assert_ui_text
-      value: "Know how much cap is left"
+      value: "Cap and milestone tracking"
     - action: tap_text
       target: "Continue"
     - action: wait
       value: "1.5"
     - action: assert_ui_text
-      value: "Add the cards you carry"
+      value: "Add your cards"
     - action: tap_text
       target: "Continue"
     - action: wait
       value: "1.5"
     - action: assert_ui_text
-      value: "Set up 1-tap checkout"
+      value: "Alerts for caps and bills"
+    - action: tap_text
+      target: "Not now"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Track spending automatically"
+    - action: assert_ui_text
+      value: "Parsing stays on your phone"
     - action: tap_text
       target: "Continue"
     - action: wait
       value: "1.5"
     - action: assert_ui_text
-      value: "Protect every cashback rupee"
-    - action: tap_text
-      target: "Continue"
-    - action: wait
-      value: "1.5"
+      value: "You are ready to pick"
     - action: assert_ui_text
-      value: "Sync spends privately"
-    - action: tap_text
-      target: "Continue"
-    - action: wait
-      value: "1.5"
-    - action: assert_ui_text
-      value: "Merchant or QR"
-    - action: tap_text
-      target: "Continue"
-    - action: wait
-      value: "1.5"
-    - action: assert_ui_text
-      value: "ready to save"
+      value: "Quick tile and widget"
     - action: tap_text
       target: "Start picking"
     - action: wait
@@ -73,7 +65,7 @@
     - action: wait_for_ui_text
       value: "Which card should I pay with right now?"
     - action: assert_ui_not_text
-      value: "Save on every UPI payment"
+      value: "Pick the best card every time"
   visual_expectations: &all_steps
     - "Each setup step shows a progress bar, a title and a bottom primary button with no clipped text"
     - "The final button leads to Home and the guide does not come back after relaunch"
@@ -86,7 +78,7 @@
 
 - id: cbp_onboarding_alerts_back
   project_id: cashbackpicker
-  name: "Onboarding — alerts step, in-app Back and Skip"
+  name: "Onboarding — alerts permission step, in-app Back and Skip"
   journey: onboarding
   driver: androidworld
   tier: nightly
@@ -103,29 +95,27 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "Save on every UPI payment"
-    - action: tap_text
-      target: "Continue"
-    - action: wait
-      value: "1.5"
-    - action: tap_text
-      target: "Continue"
-    - action: wait
-      value: "1.5"
+      value: "Pick the best card every time"
     - action: tap_text
       target: "Continue"
     - action: wait
       value: "1.5"
     - action: assert_ui_text
-      value: "Protect every cashback rupee"
+      value: "Add your cards"
+    - action: tap_text
+      target: "Continue"
+    - action: wait
+      value: "1.5"
     - action: assert_ui_text
-      value: "Monthly cap alerts"
+      value: "Alerts for caps and bills"
+    - action: assert_ui_text
+      value: "Monthly cap warnings"
     - action: tap_text
       target: "Back"
     - action: wait
       value: "1.5"
     - action: assert_ui_text
-      value: "Set up 1-tap checkout"
+      value: "Add your cards"
     - action: tap_text
       target: "Skip"
     - action: wait
@@ -133,13 +123,13 @@
     - action: assert_ui_text
       value: "Which card should I pay with right now?"
   visual_expectations:
-    - "The fourth step offers cap, milestone and bill alerts"
-    - "Back returns to the checkout step and Skip lands on Home"
+    - "The third step asks for notification access with cap, milestone and bill reasons"
+    - "Back returns to the card picker step and Skip lands on Home"
   forbidden_visuals: *forbidden
 
 - id: cbp_onboarding_spend_sources
   project_id: cashbackpicker
-  name: "Onboarding — spend step offers Gmail without forcing it"
+  name: "Onboarding — spend step offers sources without forcing them"
   journey: onboarding
   driver: androidworld
   tier: nightly
@@ -156,15 +146,7 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "Save on every UPI payment"
-    - action: tap_text
-      target: "Continue"
-    - action: wait
-      value: "1.5"
-    - action: tap_text
-      target: "Continue"
-    - action: wait
-      value: "1.5"
+      value: "Pick the best card every time"
     - action: tap_text
       target: "Continue"
     - action: wait
@@ -174,9 +156,17 @@
     - action: wait
       value: "1.5"
     - action: assert_ui_text
-      value: "Sync spends privately"
+      value: "Alerts for caps and bills"
+    - action: tap_text
+      target: "Not now"
+    - action: wait
+      value: "1.5"
     - action: assert_ui_text
-      value: "Gmail bank alerts|Bank notification alerts"
+      value: "Track spending automatically"
+    - action: assert_ui_text
+      value: "Bank SMS"
+    - action: assert_ui_text
+      value: "Gmail bank alerts|Payment notifications"
     - action: tap_text
       target: "Skip"
     - action: wait
@@ -184,7 +174,7 @@
     - action: assert_ui_text
       value: "Which card should I pay with right now?"
   visual_expectations:
-    - "The fifth step lists optional Gmail, notification and SMS sources with their own buttons"
+    - "The fourth step lists optional SMS, notification and Gmail sources with their own buttons"
     - "No sign-in or permission dialog opens on its own; Skip lands on Home"
   forbidden_visuals:
     - "Blank white or black screen after launch"
@@ -210,7 +200,7 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "Save on every UPI payment"
+      value: "Pick the best card every time"
     - action: tap_text
       target: "Skip"
     - action: wait
@@ -224,7 +214,7 @@
     - action: wait
       value: "1.5"
     - action: assert_ui_text
-      value: "Save on every UPI payment"
+      value: "Pick the best card every time"
     - action: tap_text
       target: "Skip"
     - action: wait

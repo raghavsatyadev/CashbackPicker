@@ -89,29 +89,6 @@ def onboard_scan():
     return comp("onboard_scan", op, layers)
 
 
-def onboard_redirect():
-    op = 150
-    layers = []
-    # Dots travel from our app (left) to the UPI app (right); money never passes through us.
-    for i in range(3):
-        start = i * 18
-        layers.append(
-            lay(
-                "reward",
-                [g([ellipse(16), fl()])],
-                op,
-                p=anim([(start, [C - 70, C, 0]), (start + 70, [C + 70, C, 0])], LINEAR),
-                o=anim([(start, 0), (start + 8, 100), (start + 60, 100), (start + 70, 0)], LINEAR),
-            )
-        )
-    arrow = g([path([[-12, -14], [4, 0], [-12, 14]]), st(8)])
-    layers.append(lay("outline", [arrow], op, p=pos(C + 22, C - 60)))
-    ours = g([rect(96, 96, 30), fl()])
-    theirs = g([rect(96, 96, 48), fl()])
-    layers.append(lay("primary", [ours], op, p=pos(C - 110, C), s=anim([(0, [100, 100, 100]), (20, [92, 92, 100]), (40, [100, 100, 100])], OVERSHOOT)))
-    layers.append(lay("surface", [theirs], op, p=pos(C + 110, C), s=anim([(70, [100, 100, 100]), (85, [110, 110, 100]), (110, [100, 100, 100])], OVERSHOOT)))
-    return comp("onboard_redirect", op, layers)
-
 
 def thinking():
     op = 60
@@ -251,7 +228,6 @@ def streak():
 SCENES = {
     "onboard_wallet": onboard_wallet,
     "onboard_scan": onboard_scan,
-    "onboard_redirect": onboard_redirect,
     "thinking": thinking,
     "milestone_unlocked": milestone_unlocked,
     "cap_reached": cap_reached,

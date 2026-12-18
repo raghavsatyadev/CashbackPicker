@@ -13,7 +13,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.home.sampleHomeState
 import io.github.raghavsatyadev.cashbackpicker.ui.insights.InsightsContent
 import io.github.raghavsatyadev.cashbackpicker.ui.insights.sampleInsightsState
 import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.OnboardingContent
-import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.Setup
+import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.OnboardingStepIds
 import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.sampleOnboardingState
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.ParseProblem
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendContent
@@ -179,7 +179,7 @@ fun OnboardingCardsScreenshot() {
       onEvent = {},
       onSource = {},
       onDone = {},
-      initialPage = Setup.Page.CARDS.ordinal,
+      initialStepId = OnboardingStepIds.WALLET,
     )
   }
 }
