@@ -12,6 +12,7 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.MccCategories
 import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantClassifier
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
+import io.github.raghavsatyadev.cashbackpicker.merchant.SpendPurpose
 import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
@@ -90,7 +91,7 @@ object WhatIf {
       payments.filter { it.atEpochMs in from..nowMs && it.amount > 0.0 }.map { it to verdict(it, wallet, catalog) }
     val eligible =
       verdicts
-        .mapNotNull { (p, v) -> (v as? Verdict.Shop)?.let { Replay(p, it.category, it.merchantId) } }
+        .mapNotNull { (p, v) -> (v as? Verdict.Shop)?.let { Replay(p, it.category, it.merchantId, it.mcc, it.spendPurpose) } }
         .sortedBy { it.p.atEpochMs }
     val skipped =
       WhatIfSkips(
@@ -113,13 +114,24 @@ object WhatIf {
     )
   }
 
-  private data class Replay(val p: LoggedPayment, val category: Category?, val merchantId: String?)
+  private data class Replay(
+    val p: LoggedPayment,
+    val category: Category?,
+    val merchantId: String?,
+    val mcc: String? = null,
+    val spendPurpose: SpendPurpose? = null,
+  )
 
   private enum class SkipReason { NO_MERCHANT_CODE, MARKED_PERSON }
 
   /** Either a shop payment (category may be unknown) or a skip with its reason. */
   private sealed interface Verdict {
-    class Shop(val category: Category?, val merchantId: String?) : Verdict
+    class Shop(
+      val category: Category?,
+      val merchantId: String?,
+      val mcc: String? = null,
+      val spendPurpose: SpendPurpose? = null,
+    ) : Verdict
 
     data class Skip(val reason: SkipReason) : Verdict
   }
@@ -137,10 +149,19 @@ object WhatIf {
     // Read even with an MCC: partner-only rules match on the brand, not the category.
     val brand = MerchantClassifier.classify(p.payeeName, p.payeeVpa, catalog.merchants)?.takeIf { it.isBrand }
     if (mcc == null && kind != PayeeKind.SHOP && brand == null) return Verdict.Skip(SkipReason.NO_MERCHANT_CODE)
-    // The MCC is the bank's own category, so it wins over the user's picks, which win over the brand.
+    // The real QR MCC always wins over user picks and brand defaults.
+    MccCategories.of(mcc)?.let { qrCat ->
+      val purpose = if (MccCategories.isWalletLoad(mcc)) SpendPurpose.WALLET_LOAD else null
+      return Verdict.Shop(qrCat, brand?.entryId, mcc, purpose)
+    }
+    val entry = MerchantClassifier.entryById(brand?.entryId, catalog.merchants)
+    val ctxId = p.spendContextId ?: if (k.isEmpty()) null else wallet.contextOverrides[k]
+    val ctx = entry?.contextById(ctxId) ?: entry?.defaultContext()
     val category =
-      MccCategories.of(mcc) ?: p.category ?: (if (k.isEmpty()) null else wallet.categoryOverrides[k]) ?: brand?.category
-    return Verdict.Shop(category, brand?.entryId)
+      ctx?.category ?: p.category ?: (if (k.isEmpty()) null else wallet.categoryOverrides[k]) ?: brand?.category
+    val effectiveMcc = ctx?.mcc ?: brand?.mcc
+    val purpose = ctx?.purpose ?: if (brand != null) SpendPurpose.DIRECT else null
+    return Verdict.Shop(category, brand?.entryId, effectiveMcc, purpose)
   }
 
   private fun replay(
@@ -158,13 +179,13 @@ object WhatIf {
     var earned = 0.0
     var earning = 0
     var approx = false
-    for ((p, category, merchantId) in eligible) {
+    for ((p, category, merchantId, effectiveMcc, spendPurpose) in eligible) {
       val rec =
         RewardEngine.recommend(
           EngineInput(
             guess = PayeeGuess(PayeeKind.SHOP, Confidence.SURE, GuessReason.USER_SAID),
             category = category,
-            mcc = p.mcc,
+            mcc = effectiveMcc,
             amount = p.amount,
             wallet = alone,
             catalog = catalog,
@@ -173,6 +194,7 @@ object WhatIf {
             yearSpend = Milestones.yearSpend(listOf(owned), simulated, p.atEpochMs),
             channel = if (p.mode == PayMode.CARD_ONLINE) SpendChannel.ONLINE else null,
             merchantId = merchantId,
+            spendPurpose = spendPurpose,
           )
         )
       val best = rec.options.firstOrNull { it.cardId == card.id }

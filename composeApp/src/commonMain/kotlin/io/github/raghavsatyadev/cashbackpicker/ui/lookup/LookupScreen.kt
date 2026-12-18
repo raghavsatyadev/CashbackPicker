@@ -67,6 +67,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import io.github.raghavsatyadev.cashbackpicker.ui.components.SpendContextRow
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Ranks the wallet for a shop or brand typed by name, before there is any QR to scan. */
@@ -170,6 +171,15 @@ fun LookupContent(
           }
         }
         return@LazyColumn
+      }
+      if (state.availableContexts.size > 1) {
+        item(key = "spend-context") {
+          SpendContextRow(
+            contexts = state.availableContexts,
+            selectedId = state.selectedContextId,
+            onSelect = { onEvent(LookupEvent.PickContext(it)) },
+          )
+        }
       }
       item(key = "amount") { LookupAmount(state.amountText) { onEvent(LookupEvent.Amount(it)) } }
       item(key = "mode") { LookupModeToggle(state.mode) { onEvent(LookupEvent.Mode(it)) } }

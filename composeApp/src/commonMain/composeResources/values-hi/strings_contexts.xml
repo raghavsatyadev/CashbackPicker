@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="spend_context_prompt">खर्च किस प्रकार का है?</string>
+  <string name="spend_context_wallet_note">पार्टनर ब्रांड दरें वॉलेट रीलोड पर लागू नहीं होतीं जब तक कार्ड उन्हें शामिल न करे।</string>
+  <string name="spend_context_direct">सीधी खरीद</string>
+  <string name="spend_context_wallet_load">वॉलेट रीलोड</string>
+  <string name="spend_context_gift_voucher">गिफ्ट वाउचर</string>
+  <string name="spend_context_grocery">किराना</string>
+  <string name="spend_context_utilities">बिल और यूटिलिटी</string>
+  <string name="spend_context_recharge">रिचार्ज</string>
+  <string name="spend_context_travel">यात्रा</string>
+  <string name="spend_context_flights">फ्लाइट</string>
+  <string name="spend_context_hotels">होटल</string>
+  <string name="spend_context_train">ट्रेन टिकट</string>
+  <string name="spend_context_bus">बस टिकट</string>
+  <string name="spend_context_rentals">रेंटल</string>
+  <string name="spend_context_rent">किराया</string>
+  <string name="spend_context_education">शिक्षा</string>
+  <string name="spend_context_dining">डाइनिंग</string>
+  <string name="spend_context_electronics">इलेक्ट्रॉनिक्स</string>
+  <string name="spend_context_government">सरकारी</string>
+  <string name="spend_context_entertainment">ऐप्स और मीडिया</string>
+  <string name="spend_context_aws">AWS / क्लाउड</string>
+  <string name="spend_context_insurance">बीमा</string>
+  <string name="spend_context_emi_store">ईएमआई स्टोर</string>
+  <string name="spend_context_financial">वित्तीय</string>
+</resources>

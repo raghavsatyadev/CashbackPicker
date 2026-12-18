@@ -44,6 +44,7 @@ data class PaymentEntity(
   val bestOptionReward: Double?,
   val tookBest: Boolean?,
   val dedupeKey: String?,
+  val spendContextId: String? = null,
 )
 
 fun PaymentEntity.toDomain(): LoggedPayment =
@@ -67,6 +68,7 @@ fun PaymentEntity.toDomain(): LoggedPayment =
     bestOptionReward = bestOptionReward,
     tookBest = tookBest,
     dedupeKey = dedupeKey,
+    spendContextId = spendContextId,
   )
 
 fun LoggedPayment.toEntity(): PaymentEntity =
@@ -91,6 +93,7 @@ fun LoggedPayment.toEntity(): PaymentEntity =
     bestOptionReward = bestOptionReward,
     tookBest = tookBest,
     dedupeKey = dedupeKey,
+    spendContextId = spendContextId,
   )
 
 /**

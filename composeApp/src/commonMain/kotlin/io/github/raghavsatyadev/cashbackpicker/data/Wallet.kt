@@ -88,6 +88,8 @@ data class Wallet(
   val payeeOverrides: Map<String, PayeeKind> = emptyMap(),
   /** Category the user picked for a payee whose QR has no MCC, keyed by lower-case VPA. */
   val categoryOverrides: Map<String, Category> = emptyMap(),
+  /** Spend context id the user picked for a multi-MCC payee whose QR has no MCC, keyed by lower-case VPA. */
+  val contextOverrides: Map<String, String> = emptyMap(),
   /** Cards the user built because the catalogue doesn't list them; ids start with `custom_`. */
   val customCards: List<CardProduct> = emptyList(),
 ) {
@@ -140,4 +142,6 @@ data class LoggedPayment(
   val tookBest: Boolean? = null,
   /** Key that ties the same payment seen by SMS, notification and email together. */
   val dedupeKey: String? = null,
+  /** Spend context id chosen for a multi-MCC brand when QR had no MCC (e.g. `wallet_load`). */
+  val spendContextId: String? = null,
 )

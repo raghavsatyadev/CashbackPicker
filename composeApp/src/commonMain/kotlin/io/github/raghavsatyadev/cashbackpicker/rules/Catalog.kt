@@ -3,7 +3,9 @@ package io.github.raghavsatyadev.cashbackpicker.rules
 import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiCatalogBundle
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.merchant.MccCategories
 import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantEntry
+import io.github.raghavsatyadev.cashbackpicker.merchant.SpendPurpose
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.track.AlertTemplates
 import kotlinx.serialization.Serializable
@@ -114,14 +116,31 @@ data class RewardRule(
 ) {
   /**
    * Whether this rule covers a shop paid to [mcc] in [category]. A [merchantIds] rule matches on the
-   * payee's brand alone; otherwise a known MCC decides when [mccs] is set.
+   * payee's brand, except wallet reloads (which are skipped unless the rule explicitly covers
+   * [Category.FINANCIAL] or that MCC) and non-direct contexts outside [categories].
    */
-  fun appliesTo(mcc: String?, category: Category?, merchantId: String? = null): Boolean =
-    when {
-      merchantIds.isNotEmpty() -> merchantId != null && merchantId in merchantIds
+  fun appliesTo(
+    mcc: String?,
+    category: Category?,
+    merchantId: String? = null,
+    spendPurpose: SpendPurpose? = null,
+  ): Boolean {
+    val isWalletLoad = spendPurpose == SpendPurpose.WALLET_LOAD || MccCategories.isWalletLoad(mcc)
+    return when {
+      merchantIds.isNotEmpty() -> {
+        if (merchantId == null || merchantId !in merchantIds) return false
+        when {
+          isWalletLoad -> Category.FINANCIAL in categories || (mcc != null && mcc in mccs)
+          mccs.isNotEmpty() && mcc != null -> mcc in mccs
+          category != null && categories.isNotEmpty() && spendPurpose != null && spendPurpose != SpendPurpose.DIRECT ->
+            category in categories
+          else -> true
+        }
+      }
       mccs.isNotEmpty() && mcc != null -> mcc in mccs
       else -> categories.isEmpty() || category in categories
     }
+  }
 
   /** Whether a card running on [activeNetworks] earns this rule. */
   fun appliesToNetworks(activeNetworks: List<String>): Boolean =

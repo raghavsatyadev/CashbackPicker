@@ -42,6 +42,7 @@ object MccCategories {
       4411,
       4511,
       4722,
+      4784,
       7011,
       7512 -> Category.TRAVEL
       5541,
@@ -67,9 +68,11 @@ object MccCategories {
       in 6010..6051,
       6211,
       6540,
+      6541,
       4829 -> Category.FINANCIAL
       7995,
       in 7800..7802 -> Category.GAMBLING
+      5122,
       5912,
       5975,
       5976,
@@ -80,8 +83,12 @@ object MccCategories {
       5722 -> Category.ELECTRONICS
       5094,
       5944 -> Category.JEWELLERY
+      5815,
+      5816,
       in 7829..7841,
       in 7911..7999 -> Category.ENTERTAINMENT
+      5817,
+      5818,
       in 5300..5399,
       in 5600..5699,
       in 5200..5299,
@@ -95,4 +102,7 @@ object MccCategories {
       else -> Category.OTHER
     }
   }
+
+  /** Wallet reload / POI funding MCCs (`6540`, `6541`). */
+  fun isWalletLoad(mcc: String?): Boolean = mcc == "6540" || mcc == "6541"
 }
