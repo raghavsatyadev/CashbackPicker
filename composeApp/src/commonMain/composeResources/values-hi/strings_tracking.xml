@@ -13,6 +13,9 @@
   <string name="track_review_confirm">इस कार्ड पर दर्ज करें</string>
   <string name="track_review_not_card">बैंक / कार्ड नहीं</string>
   <string name="track_review_false_detection">गलत पहचान</string>
+  <string name="track_review_dismiss_single">मेरा खर्च नहीं / हटाएं</string>
+  <string name="track_review_why_dismiss">इस अलर्ट को क्यों हटाएं?</string>
+  <string name="track_review_search_reasons">कारण खोजें</string>
   <string name="track_review_why_not_card">यह अलर्ट किसका था?</string>
   <string name="track_review_why_false">यह गलत पहचान क्यों थी?</string>
   <string name="track_review_tag_hint">एक टैग चुनें — ऐप यह पैटर्न सीखकर कतार से ऐसे अलर्ट हटा देगा।</string>
@@ -32,6 +35,7 @@
   <string name="track_tag_failed">विफल / अस्वीकृत</string>
   <string name="track_tag_refund">रिफ़ंड / रिवर्सल</string>
   <string name="track_tag_duplicate">डुप्लीकेट</string>
+  <string name="track_tag_closed_card">बंद कार्ड</string>
   <string name="track_tag_not_payment">भुगतान नहीं</string>
   <string name="track_review_learn">हम आख़िरी चार अंक याद रखेंगे और अगले भुगतान खुद दर्ज करेंगे।</string>
   <string name="track_review_today">आज, %1$s</string>

@@ -13,6 +13,9 @@
   <string name="track_review_confirm">Log on this card</string>
   <string name="track_review_not_card">Bank / not a card</string>
   <string name="track_review_false_detection">False detection</string>
+  <string name="track_review_dismiss_single">Not my card / ignore</string>
+  <string name="track_review_why_dismiss">Why ignore this alert?</string>
+  <string name="track_review_search_reasons">Search reasons</string>
   <string name="track_review_why_not_card">What was this alert from?</string>
   <string name="track_review_why_false">Why was this a false detection?</string>
   <string name="track_review_tag_hint">Tap a tag — we'll learn this pattern and clear matching alerts from your queue.</string>
@@ -32,6 +35,7 @@
   <string name="track_tag_failed">Failed / Declined</string>
   <string name="track_tag_refund">Refund / Reversal</string>
   <string name="track_tag_duplicate">Duplicate</string>
+  <string name="track_tag_closed_card">Closed card</string>
   <string name="track_tag_not_payment">Not a payment</string>
   <string name="track_review_learn">We'll remember the last four digits and log the next ones on their own.</string>
   <string name="track_review_today">Today, %1$s</string>

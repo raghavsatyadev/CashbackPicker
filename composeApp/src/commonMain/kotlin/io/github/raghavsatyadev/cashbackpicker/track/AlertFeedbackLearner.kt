@@ -23,6 +23,7 @@ enum class DismissTag(val reason: DismissReason, val trainsSuppression: Boolean 
   FALSE_FAILED_DECLINED(DismissReason.FALSE_DETECTION),
   FALSE_REFUND_REVERSAL(DismissReason.FALSE_DETECTION),
   FALSE_DUPLICATE(DismissReason.FALSE_DETECTION, trainsSuppression = false),
+  FALSE_CLOSED_CARD(DismissReason.FALSE_DETECTION),
   FALSE_NOT_PAYMENT(DismissReason.FALSE_DETECTION),
   ;
 
