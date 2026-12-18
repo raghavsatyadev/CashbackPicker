@@ -1,6 +1,6 @@
 {
-  "version": 23,
-  "updatedOn": "2026-12-14",
+  "version": 24,
+  "updatedOn": "2026-12-18",
   "cards": [
     {
       "id": "kiwi_yes_rupay",
@@ -13865,7 +13865,30 @@
         "blinkit",
         "grofers",
         "blink commerce"
-      ]
+      ],
+      "mcc": "5411",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "GROCERY",
+          "mcc": "5411",
+          "default": true
+        },
+        {
+          "id": "wallet_load",
+          "purpose": "WALLET_LOAD",
+          "category": "FINANCIAL",
+          "mcc": "6540"
+        },
+        {
+          "id": "electronics",
+          "purpose": "ELECTRONICS",
+          "category": "ELECTRONICS",
+          "mcc": "5732"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "zepto",
@@ -13874,7 +13897,9 @@
         "zepto",
         "zeptonow",
         "kiranakart"
-      ]
+      ],
+      "mcc": "5411",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "bigbasket",
@@ -13885,7 +13910,9 @@
         "bbnow",
         "bb now",
         "supermarket grocery supplies"
-      ]
+      ],
+      "mcc": "5411",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "milkbasket",
@@ -13894,7 +13921,9 @@
         "milkbasket",
         "milk basket",
         "aaidea solutions"
-      ]
+      ],
+      "mcc": "5411",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "amazon_fresh",
@@ -13917,7 +13946,9 @@
       "names": [
         "jiomart",
         "jio mart"
-      ]
+      ],
+      "mcc": "5499",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "dmart",
@@ -13926,15 +13957,35 @@
         "dmart",
         "d mart",
         "avenue supermarts"
-      ]
+      ],
+      "mcc": "5411",
+      "contexts": [
+        {
+          "id": "grocery",
+          "purpose": "GROCERY",
+          "category": "GROCERY",
+          "mcc": "5411",
+          "default": true
+        },
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "SHOPPING",
+          "mcc": "5311"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "reliance_grocery",
       "category": "GROCERY",
       "names": [
         "reliance fresh",
-        "reliance smart"
-      ]
+        "reliance smart",
+        "reliance smart superstore"
+      ],
+      "mcc": "5411",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "more_retail",
@@ -13988,7 +14039,9 @@
       "names": [
         "eazydiner",
         "eazy diner"
-      ]
+      ],
+      "mcc": "5812",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "swiggy",
@@ -13996,14 +14049,54 @@
       "names": [
         "swiggy",
         "bundl technologies"
-      ]
+      ],
+      "mcc": "5812",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "DINING",
+          "mcc": "5812",
+          "default": true
+        },
+        {
+          "id": "grocery",
+          "purpose": "GROCERY",
+          "category": "GROCERY",
+          "mcc": "5814"
+        },
+        {
+          "id": "wallet_load",
+          "purpose": "WALLET_LOAD",
+          "category": "FINANCIAL",
+          "mcc": "6540"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "zomato",
       "category": "DINING",
       "names": [
         "zomato"
-      ]
+      ],
+      "mcc": "5812",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "DINING",
+          "mcc": "5812",
+          "default": true
+        },
+        {
+          "id": "grocery",
+          "purpose": "GROCERY",
+          "category": "GROCERY",
+          "mcc": "5411"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "dominos",
@@ -14011,16 +14104,37 @@
       "names": [
         "dominos",
         "dominos pizza",
-        "jubilant foodworks"
-      ]
+        "jubilant foodworks",
+        "domino s"
+      ],
+      "mcc": "5499",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "DINING",
+          "mcc": "5814",
+          "default": true
+        },
+        {
+          "id": "dining",
+          "purpose": "DINING",
+          "category": "DINING",
+          "mcc": "5499"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "mcdonalds",
       "category": "DINING",
       "names": [
         "mcdonalds",
-        "mc donalds"
-      ]
+        "mc donalds",
+        "mcdonald s"
+      ],
+      "mcc": "5814",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "kfc",
@@ -14034,7 +14148,9 @@
       "category": "DINING",
       "names": [
         "burger king"
-      ]
+      ],
+      "mcc": "5814",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "pizza_hut",
@@ -14049,7 +14165,9 @@
       "category": "DINING",
       "names": [
         "starbucks"
-      ]
+      ],
+      "mcc": "5812",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "haldirams",
@@ -14078,7 +14196,60 @@
       "category": "SHOPPING",
       "names": [
         "amazon"
-      ]
+      ],
+      "mcc": "5399",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "SHOPPING",
+          "mcc": "5399",
+          "default": true
+        },
+        {
+          "id": "gift_voucher",
+          "purpose": "GIFT_VOUCHER",
+          "category": "SHOPPING",
+          "mcc": "5947"
+        },
+        {
+          "id": "wallet_load",
+          "purpose": "WALLET_LOAD",
+          "category": "FINANCIAL",
+          "mcc": "6540"
+        },
+        {
+          "id": "grocery",
+          "purpose": "GROCERY",
+          "category": "GROCERY",
+          "mcc": "5411"
+        },
+        {
+          "id": "utilities",
+          "purpose": "UTILITIES",
+          "category": "UTILITIES",
+          "mcc": "4900"
+        },
+        {
+          "id": "aws",
+          "purpose": "DIRECT",
+          "category": "SERVICES",
+          "mcc": "7399"
+        },
+        {
+          "id": "insurance",
+          "purpose": "DIRECT",
+          "category": "INSURANCE",
+          "mcc": "6300"
+        },
+        {
+          "id": "train",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "4112"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "flipkart",
@@ -14086,7 +14257,42 @@
       "names": [
         "flipkart",
         "flipkart internet"
-      ]
+      ],
+      "mcc": "5399",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "SHOPPING",
+          "mcc": "5399",
+          "default": true
+        },
+        {
+          "id": "grocery",
+          "purpose": "GROCERY",
+          "category": "GROCERY",
+          "mcc": "5411"
+        },
+        {
+          "id": "utilities",
+          "purpose": "UTILITIES",
+          "category": "UTILITIES",
+          "mcc": "4900"
+        },
+        {
+          "id": "flights",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "4722"
+        },
+        {
+          "id": "financial",
+          "purpose": "WALLET_LOAD",
+          "category": "FINANCIAL",
+          "mcc": "6012"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "myntra",
@@ -14094,14 +14300,18 @@
       "names": [
         "myntra",
         "myntra designs"
-      ]
+      ],
+      "mcc": "5699",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "ajio",
       "category": "SHOPPING",
       "names": [
         "ajio"
-      ]
+      ],
+      "mcc": "5651",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "nykaa",
@@ -14109,14 +14319,18 @@
       "names": [
         "nykaa",
         "fsn e commerce"
-      ]
+      ],
+      "mcc": "5977",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "meesho",
       "category": "SHOPPING",
       "names": [
         "meesho"
-      ]
+      ],
+      "mcc": "5310",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "tata_cliq",
@@ -14125,35 +14339,45 @@
         "tata cliq",
         "tatacliq",
         "tata unistore"
-      ]
+      ],
+      "mcc": "5399",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "ikea",
       "category": "SHOPPING",
       "names": [
         "ikea"
-      ]
+      ],
+      "mcc": "5712",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "decathlon",
       "category": "SHOPPING",
       "names": [
         "decathlon"
-      ]
+      ],
+      "mcc": "5655",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "croma",
       "category": "ELECTRONICS",
       "names": [
         "croma"
-      ]
+      ],
+      "mcc": "5732",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "reliance_digital",
       "category": "ELECTRONICS",
       "names": [
         "reliance digital"
-      ]
+      ],
+      "mcc": "5732",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "vijay_sales",
@@ -14167,7 +14391,30 @@
       "category": "TRAVEL",
       "names": [
         "irctc"
-      ]
+      ],
+      "mcc": "4112",
+      "contexts": [
+        {
+          "id": "train",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "4112",
+          "default": true
+        },
+        {
+          "id": "flights",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "4511"
+        },
+        {
+          "id": "travel",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "4722"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "makemytrip",
@@ -14175,28 +14422,72 @@
       "names": [
         "makemytrip",
         "make my trip"
-      ]
+      ],
+      "mcc": "4722",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "goibibo",
       "category": "TRAVEL",
       "names": [
         "goibibo"
-      ]
+      ],
+      "mcc": "4722",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "cleartrip",
       "category": "TRAVEL",
       "names": [
         "cleartrip"
-      ]
+      ],
+      "mcc": "4722",
+      "contexts": [
+        {
+          "id": "flights",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "4722",
+          "default": true
+        },
+        {
+          "id": "hotels",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "7011"
+        },
+        {
+          "id": "bus",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "4131"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "ixigo",
       "category": "TRAVEL",
       "names": [
         "ixigo"
-      ]
+      ],
+      "mcc": "4722",
+      "contexts": [
+        {
+          "id": "flights",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "4722",
+          "default": true
+        },
+        {
+          "id": "hotels",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "7011"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "indigo",
@@ -14205,7 +14496,9 @@
         "indigo",
         "goindigo",
         "interglobe aviation"
-      ]
+      ],
+      "mcc": "4511",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "air_india",
@@ -14213,7 +14506,9 @@
       "names": [
         "air india",
         "airindia"
-      ]
+      ],
+      "mcc": "3020",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "uber",
@@ -14222,7 +14517,24 @@
         "uber",
         "uber rides",
         "uberrides"
-      ]
+      ],
+      "mcc": "4121",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "TRAVEL",
+          "mcc": "4121",
+          "default": true
+        },
+        {
+          "id": "rentals",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "7512"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "ola",
@@ -14232,21 +14544,42 @@
         "ola cabs",
         "olacabs",
         "ani technologies"
-      ]
+      ],
+      "mcc": "4121",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "TRAVEL",
+          "mcc": "4121",
+          "default": true
+        },
+        {
+          "id": "wallet_load",
+          "purpose": "WALLET_LOAD",
+          "category": "FINANCIAL",
+          "mcc": "6540"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "rapido",
       "category": "TRAVEL",
       "names": [
         "rapido"
-      ]
+      ],
+      "mcc": "4121",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "redbus",
       "category": "TRAVEL",
       "names": [
         "redbus"
-      ]
+      ],
+      "mcc": "4131",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "indian_oil",
@@ -14255,7 +14588,9 @@
         "indian oil",
         "indianoil",
         "iocl"
-      ]
+      ],
+      "mcc": "5541",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "bharat_petroleum",
@@ -14270,8 +14605,11 @@
       "category": "FUEL",
       "names": [
         "hindustan petroleum",
-        "hpcl"
-      ]
+        "hpcl",
+        "hp pay"
+      ],
+      "mcc": "5541",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "jio_bp",
@@ -14301,14 +14639,60 @@
       "names": [
         "jio",
         "reliance jio"
-      ]
+      ],
+      "mcc": "4814",
+      "contexts": [
+        {
+          "id": "recharge",
+          "purpose": "RECHARGE",
+          "category": "TELECOM",
+          "mcc": "4814",
+          "default": true
+        },
+        {
+          "id": "utilities",
+          "purpose": "UTILITIES",
+          "category": "UTILITIES",
+          "mcc": "4900"
+        },
+        {
+          "id": "wallet_load",
+          "purpose": "WALLET_LOAD",
+          "category": "FINANCIAL",
+          "mcc": "6540"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "airtel",
       "category": "TELECOM",
       "names": [
         "airtel"
-      ]
+      ],
+      "mcc": "4814",
+      "contexts": [
+        {
+          "id": "recharge",
+          "purpose": "RECHARGE",
+          "category": "TELECOM",
+          "mcc": "4814",
+          "default": true
+        },
+        {
+          "id": "utilities",
+          "purpose": "UTILITIES",
+          "category": "UTILITIES",
+          "mcc": "4900"
+        },
+        {
+          "id": "entertainment",
+          "purpose": "ENTERTAINMENT",
+          "category": "SHOPPING",
+          "mcc": "5733"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "vi",
@@ -14318,15 +14702,50 @@
         "vodafone idea",
         "vi recharge",
         "vi prepaid",
-        "vi postpaid"
-      ]
+        "vi postpaid",
+        "vi vodafone idea"
+      ],
+      "mcc": "4900",
+      "contexts": [
+        {
+          "id": "recharge",
+          "purpose": "RECHARGE",
+          "category": "TELECOM",
+          "mcc": "4814",
+          "default": true
+        },
+        {
+          "id": "utilities",
+          "purpose": "UTILITIES",
+          "category": "UTILITIES",
+          "mcc": "4900"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "bsnl",
       "category": "TELECOM",
       "names": [
         "bsnl"
-      ]
+      ],
+      "mcc": "4900",
+      "contexts": [
+        {
+          "id": "recharge",
+          "purpose": "RECHARGE",
+          "category": "TELECOM",
+          "mcc": "4814",
+          "default": true
+        },
+        {
+          "id": "utilities",
+          "purpose": "UTILITIES",
+          "category": "UTILITIES",
+          "mcc": "4900"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "act",
@@ -14416,15 +14835,20 @@
       "names": [
         "apollo pharmacy",
         "apollo hospitals",
-        "apollo 247"
-      ]
+        "apollo 247",
+        "apollo"
+      ],
+      "mcc": "8099",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "pharmeasy",
       "category": "HEALTH",
       "names": [
         "pharmeasy"
-      ]
+      ],
+      "mcc": "5411",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "tata_1mg",
@@ -14439,7 +14863,9 @@
       "category": "HEALTH",
       "names": [
         "netmeds"
-      ]
+      ],
+      "mcc": "5411",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "medplus",
@@ -14455,7 +14881,9 @@
         "bookmyshow",
         "book my show",
         "bigtree entertainment"
-      ]
+      ],
+      "mcc": "7832",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "pvr_inox",
@@ -14463,15 +14891,20 @@
       "names": [
         "pvr",
         "inox",
-        "pvr inox"
-      ]
+        "pvr inox",
+        "pvr cinemas"
+      ],
+      "mcc": "7832",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "netflix",
       "category": "ENTERTAINMENT",
       "names": [
         "netflix"
-      ]
+      ],
+      "mcc": "4899",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "hotstar",
@@ -14487,7 +14920,9 @@
       "category": "ENTERTAINMENT",
       "names": [
         "spotify"
-      ]
+      ],
+      "mcc": "5815",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "tanishq",
@@ -14496,7 +14931,9 @@
         "tanishq",
         "tanishq jewellery",
         "titan tanishq"
-      ]
+      ],
+      "mcc": "5944",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "kalyan",
@@ -14504,15 +14941,20 @@
       "names": [
         "kalyan jewellers",
         "kalyan jewellery"
-      ]
+      ],
+      "mcc": "5944",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "malabar",
       "category": "JEWELLERY",
       "names": [
         "malabar gold",
-        "malabar gold and diamonds"
-      ]
+        "malabar gold and diamonds",
+        "malabar gold diamonds"
+      ],
+      "mcc": "5944",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "lic",
@@ -14520,7 +14962,9 @@
       "names": [
         "lic",
         "life insurance corporation"
-      ]
+      ],
+      "mcc": "6300",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "policybazaar",
@@ -14556,7 +15000,9 @@
       "names": [
         "urban company",
         "urbancompany"
-      ]
+      ],
+      "mcc": "7349",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "cult_fit",
@@ -14582,7 +15028,9 @@
         "oyo rooms",
         "oyo hotels",
         "oravel stays"
-      ]
+      ],
+      "mcc": "7011",
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "easemytrip",
@@ -14596,8 +15044,26 @@
       "id": "yatra",
       "category": "TRAVEL",
       "names": [
-        "yatra online"
-      ]
+        "yatra online",
+        "yatra"
+      ],
+      "mcc": "4722",
+      "contexts": [
+        {
+          "id": "flights",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "4722",
+          "default": true
+        },
+        {
+          "id": "train",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "4112"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "district",
@@ -14605,7 +15071,24 @@
       "names": [
         "district by zomato",
         "district movies"
-      ]
+      ],
+      "mcc": "5812",
+      "contexts": [
+        {
+          "id": "entertainment",
+          "purpose": "ENTERTAINMENT",
+          "category": "ENTERTAINMENT",
+          "mcc": "7832",
+          "default": true
+        },
+        {
+          "id": "dining",
+          "purpose": "DINING",
+          "category": "DINING",
+          "mcc": "5812"
+        }
+      ],
+      "checkedOn": "2026-12-18"
     },
     {
       "id": "samsung",
@@ -14621,7 +15104,900 @@
       "names": [
         "marks spencer",
         "marks and spencer"
-      ]
+      ],
+      "mcc": "5699",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "abhibus",
+      "category": "TRAVEL",
+      "names": [
+        "abhibus"
+      ],
+      "mcc": "4131",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "acko",
+      "category": "INSURANCE",
+      "names": [
+        "acko"
+      ],
+      "mcc": "6300",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "agoda",
+      "category": "TRAVEL",
+      "names": [
+        "agoda"
+      ],
+      "mcc": "7011",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "airasia",
+      "category": "TRAVEL",
+      "names": [
+        "airasia"
+      ],
+      "mcc": "4511",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "airbnb",
+      "category": "TRAVEL",
+      "names": [
+        "airbnb"
+      ],
+      "mcc": "7011",
+      "contexts": [
+        {
+          "id": "hotels",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "7011",
+          "default": true
+        },
+        {
+          "id": "travel",
+          "purpose": "TRAVEL",
+          "category": "TRAVEL",
+          "mcc": "4722"
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "aliexpress",
+      "category": "SHOPPING",
+      "names": [
+        "aliexpress"
+      ],
+      "mcc": "5964",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "amul",
+      "category": "GROCERY",
+      "names": [
+        "amul"
+      ],
+      "mcc": "5451",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "apple",
+      "category": "ELECTRONICS",
+      "names": [
+        "apple"
+      ],
+      "mcc": "5732",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "ELECTRONICS",
+          "mcc": "5732",
+          "default": true
+        },
+        {
+          "id": "entertainment",
+          "purpose": "ENTERTAINMENT",
+          "category": "SHOPPING",
+          "mcc": "5735"
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "bajaj_finserv",
+      "category": "FINANCIAL",
+      "names": [
+        "bajaj finserv"
+      ],
+      "mcc": "6012",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "FINANCIAL",
+          "mcc": "6012",
+          "default": true
+        },
+        {
+          "id": "utilities",
+          "purpose": "UTILITIES",
+          "category": "UTILITIES",
+          "mcc": "4900"
+        },
+        {
+          "id": "emi_store",
+          "purpose": "DIRECT",
+          "category": "SHOPPING",
+          "mcc": "5311"
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "bata",
+      "category": "SHOPPING",
+      "names": [
+        "bata"
+      ],
+      "mcc": "5661",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "blusmart",
+      "category": "TRAVEL",
+      "names": [
+        "blusmart"
+      ],
+      "mcc": "4121",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "booking_com",
+      "category": "TRAVEL",
+      "names": [
+        "booking com"
+      ],
+      "mcc": "7011",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "caratlane",
+      "category": "JEWELLERY",
+      "names": [
+        "caratlane"
+      ],
+      "mcc": "5944",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "cinepolis",
+      "category": "ENTERTAINMENT",
+      "names": [
+        "cinepolis"
+      ],
+      "mcc": "7832",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "costa_coffee",
+      "category": "DINING",
+      "names": [
+        "costa coffee"
+      ],
+      "mcc": "5812",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "coursera",
+      "category": "EDUCATION",
+      "names": [
+        "coursera"
+      ],
+      "mcc": "8299",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "cred",
+      "category": "SHOPPING",
+      "names": [
+        "cred"
+      ],
+      "mcc": "5399",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "SHOPPING",
+          "mcc": "5399",
+          "default": true
+        },
+        {
+          "id": "dining",
+          "purpose": "DINING",
+          "category": "DINING",
+          "mcc": "5812"
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "cred_rent",
+      "category": "RENT",
+      "names": [
+        "cred rent"
+      ],
+      "mcc": "6513",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "discord",
+      "category": "ELECTRONICS",
+      "names": [
+        "discord"
+      ],
+      "mcc": "5734",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "dropbox",
+      "category": "ELECTRONICS",
+      "names": [
+        "dropbox"
+      ],
+      "mcc": "5734",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "eatsure",
+      "category": "DINING",
+      "names": [
+        "eatsure"
+      ],
+      "mcc": "5499",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "DINING",
+          "mcc": "5499",
+          "default": true
+        },
+        {
+          "id": "dining",
+          "purpose": "DINING",
+          "category": "DINING",
+          "mcc": "5811"
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "ethos_watches",
+      "category": "JEWELLERY",
+      "names": [
+        "ethos watches"
+      ],
+      "mcc": "5944",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "facebook_ads",
+      "category": "SERVICES",
+      "names": [
+        "facebook ads"
+      ],
+      "mcc": "7311",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "firstcry",
+      "category": "SHOPPING",
+      "names": [
+        "firstcry"
+      ],
+      "mcc": "5641",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "freecharge",
+      "category": "TELECOM",
+      "names": [
+        "freecharge"
+      ],
+      "mcc": "4814",
+      "contexts": [
+        {
+          "id": "recharge",
+          "purpose": "RECHARGE",
+          "category": "TELECOM",
+          "mcc": "4814",
+          "default": true
+        },
+        {
+          "id": "utilities",
+          "purpose": "UTILITIES",
+          "category": "UTILITIES",
+          "mcc": "4900"
+        },
+        {
+          "id": "rent",
+          "purpose": "RENT",
+          "category": "RENT",
+          "mcc": "6513"
+        },
+        {
+          "id": "education",
+          "purpose": "EDUCATION",
+          "category": "EDUCATION",
+          "mcc": "8211"
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "getyourguide",
+      "category": "TRAVEL",
+      "names": [
+        "getyourguide"
+      ],
+      "mcc": "4722",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "google_ads",
+      "category": "SERVICES",
+      "names": [
+        "google ads"
+      ],
+      "mcc": "7399",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "google_drive",
+      "category": "SHOPPING",
+      "names": [
+        "google drive"
+      ],
+      "mcc": "5968",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "google_pay",
+      "category": "FINANCIAL",
+      "names": [
+        "google pay"
+      ],
+      "mcc": "6540",
+      "contexts": [
+        {
+          "id": "entertainment",
+          "purpose": "ENTERTAINMENT",
+          "category": "ENTERTAINMENT",
+          "mcc": "5816",
+          "default": true
+        },
+        {
+          "id": "wallet_load",
+          "purpose": "WALLET_LOAD",
+          "category": "FINANCIAL",
+          "mcc": "6540"
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "google_play",
+      "category": "ENTERTAINMENT",
+      "names": [
+        "google play"
+      ],
+      "mcc": "5816",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "gosats",
+      "category": "FINANCIAL",
+      "names": [
+        "gosats"
+      ],
+      "mcc": "6540",
+      "contexts": [
+        {
+          "id": "wallet_load",
+          "purpose": "WALLET_LOAD",
+          "category": "FINANCIAL",
+          "mcc": "6540",
+          "default": true
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "gyftr",
+      "category": "SHOPPING",
+      "names": [
+        "gyftr"
+      ],
+      "mcc": "5947",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "h_m",
+      "category": "SHOPPING",
+      "names": [
+        "h m"
+      ],
+      "mcc": "5699",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "headout",
+      "category": "TRAVEL",
+      "names": [
+        "headout"
+      ],
+      "mcc": "4722",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "intermiles",
+      "category": "TRAVEL",
+      "names": [
+        "intermiles"
+      ],
+      "mcc": "4511",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "jio_finance",
+      "category": "FINANCIAL",
+      "names": [
+        "jio finance"
+      ],
+      "mcc": "6540",
+      "contexts": [
+        {
+          "id": "wallet_load",
+          "purpose": "WALLET_LOAD",
+          "category": "FINANCIAL",
+          "mcc": "6540",
+          "default": true
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "klook",
+      "category": "TRAVEL",
+      "names": [
+        "klook"
+      ],
+      "mcc": "4722",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "kushal_s_fashion_jewellery",
+      "category": "JEWELLERY",
+      "names": [
+        "kushal s fashion jewellery"
+      ],
+      "mcc": "5094",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "lenskart",
+      "category": "HEALTH",
+      "names": [
+        "lenskart"
+      ],
+      "mcc": "8043",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "linkedin",
+      "category": "SERVICES",
+      "names": [
+        "linkedin"
+      ],
+      "mcc": "7399",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "magicpin",
+      "category": "SHOPPING",
+      "names": [
+        "magicpin"
+      ],
+      "mcc": "5947",
+      "contexts": [
+        {
+          "id": "gift_voucher",
+          "purpose": "GIFT_VOUCHER",
+          "category": "SHOPPING",
+          "mcc": "5947",
+          "default": true
+        },
+        {
+          "id": "dining",
+          "purpose": "DINING",
+          "category": "DINING",
+          "mcc": "5499"
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "magzter",
+      "category": "SHOPPING",
+      "names": [
+        "magzter"
+      ],
+      "mcc": "5399",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "microsoft_365",
+      "category": "ENTERTAINMENT",
+      "names": [
+        "microsoft 365"
+      ],
+      "mcc": "5816",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "mobikwik",
+      "category": "UTILITIES",
+      "names": [
+        "mobikwik"
+      ],
+      "mcc": "6540",
+      "contexts": [
+        {
+          "id": "utilities",
+          "purpose": "UTILITIES",
+          "category": "UTILITIES",
+          "mcc": "4900",
+          "default": true
+        },
+        {
+          "id": "wallet_load",
+          "purpose": "WALLET_LOAD",
+          "category": "FINANCIAL",
+          "mcc": "6540"
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "mojo_pizza",
+      "category": "DINING",
+      "names": [
+        "mojo pizza"
+      ],
+      "mcc": "5499",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "mrmed",
+      "category": "HEALTH",
+      "names": [
+        "mrmed"
+      ],
+      "mcc": "5122",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "nnnow",
+      "category": "SHOPPING",
+      "names": [
+        "nnnow"
+      ],
+      "mcc": "5691",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "nobroker",
+      "category": "RENT",
+      "names": [
+        "nobroker"
+      ],
+      "mcc": "6513",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "otipy",
+      "category": "GROCERY",
+      "names": [
+        "otipy"
+      ],
+      "mcc": "5499",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "park",
+      "category": "TRAVEL",
+      "names": [
+        "park"
+      ],
+      "mcc": "4784",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "passport_seva",
+      "category": "GOVERNMENT",
+      "names": [
+        "passport seva"
+      ],
+      "mcc": "9399",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "paytm",
+      "category": "SHOPPING",
+      "names": [
+        "paytm"
+      ],
+      "mcc": "6540",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "SHOPPING",
+          "mcc": "5699",
+          "default": true
+        },
+        {
+          "id": "wallet_load",
+          "purpose": "WALLET_LOAD",
+          "category": "FINANCIAL",
+          "mcc": "6540"
+        },
+        {
+          "id": "gift_voucher",
+          "purpose": "GIFT_VOUCHER",
+          "category": "SHOPPING",
+          "mcc": "5947"
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "phonepe",
+      "category": "TELECOM",
+      "names": [
+        "phonepe"
+      ],
+      "mcc": "6540",
+      "contexts": [
+        {
+          "id": "recharge",
+          "purpose": "RECHARGE",
+          "category": "TELECOM",
+          "mcc": "4814",
+          "default": true
+        },
+        {
+          "id": "wallet_load",
+          "purpose": "WALLET_LOAD",
+          "category": "FINANCIAL",
+          "mcc": "6540"
+        },
+        {
+          "id": "government",
+          "purpose": "GOVERNMENT",
+          "category": "GOVERNMENT",
+          "mcc": "9399"
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "pine_perks",
+      "category": "SHOPPING",
+      "names": [
+        "pine perks"
+      ],
+      "mcc": "5947",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "puma",
+      "category": "SHOPPING",
+      "names": [
+        "puma"
+      ],
+      "mcc": "5699",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "savaari",
+      "category": "TRAVEL",
+      "names": [
+        "savaari"
+      ],
+      "mcc": "4121",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "sbi_unipay",
+      "category": "UTILITIES",
+      "names": [
+        "sbi unipay"
+      ],
+      "mcc": "4900",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "slice",
+      "category": "FINANCIAL",
+      "names": [
+        "slice"
+      ],
+      "mcc": "6540",
+      "contexts": [
+        {
+          "id": "wallet_load",
+          "purpose": "WALLET_LOAD",
+          "category": "FINANCIAL",
+          "mcc": "6540",
+          "default": true
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "spicejet",
+      "category": "TRAVEL",
+      "names": [
+        "spicejet"
+      ],
+      "mcc": "4511",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "steam",
+      "category": "ENTERTAINMENT",
+      "names": [
+        "steam"
+      ],
+      "mcc": "5816",
+      "contexts": [
+        {
+          "id": "entertainment",
+          "purpose": "ENTERTAINMENT",
+          "category": "ENTERTAINMENT",
+          "mcc": "5816",
+          "default": true
+        },
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "SHOPPING",
+          "mcc": "5965"
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "tata_starquik",
+      "category": "GROCERY",
+      "names": [
+        "tata starquik"
+      ],
+      "mcc": "5411",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "tira",
+      "category": "SHOPPING",
+      "names": [
+        "tira"
+      ],
+      "mcc": "5977",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "treebo",
+      "category": "TRAVEL",
+      "names": [
+        "treebo"
+      ],
+      "mcc": "7011",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "udemy",
+      "category": "EDUCATION",
+      "names": [
+        "udemy"
+      ],
+      "mcc": "8299",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "uidai_aadhaar",
+      "category": "GOVERNMENT",
+      "names": [
+        "uidai aadhaar"
+      ],
+      "mcc": "9399",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "uniqlo",
+      "category": "SHOPPING",
+      "names": [
+        "uniqlo"
+      ],
+      "mcc": "5651",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "vistara",
+      "category": "TRAVEL",
+      "names": [
+        "vistara"
+      ],
+      "mcc": "4511",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "zara",
+      "category": "SHOPPING",
+      "names": [
+        "zara"
+      ],
+      "mcc": "5699",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "zingoy",
+      "category": "SHOPPING",
+      "names": [
+        "zingoy"
+      ],
+      "mcc": "5310",
+      "contexts": [
+        {
+          "id": "direct",
+          "purpose": "DIRECT",
+          "category": "SHOPPING",
+          "mcc": "5310",
+          "default": true
+        },
+        {
+          "id": "gift_voucher",
+          "purpose": "GIFT_VOUCHER",
+          "category": "SHOPPING",
+          "mcc": "5947"
+        }
+      ],
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "zoomcar",
+      "category": "TRAVEL",
+      "names": [
+        "zoomcar"
+      ],
+      "mcc": "7512",
+      "checkedOn": "2026-12-18"
+    },
+    {
+      "id": "zudio",
+      "category": "SHOPPING",
+      "names": [
+        "zudio"
+      ],
+      "mcc": "5311",
+      "checkedOn": "2026-12-18"
     }
   ]
 }

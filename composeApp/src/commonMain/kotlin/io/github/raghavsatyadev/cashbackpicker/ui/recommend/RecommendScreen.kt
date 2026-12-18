@@ -78,6 +78,7 @@ import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvisor
 import io.github.raghavsatyadev.cashbackpicker.rules.SpendChannel
+import io.github.raghavsatyadev.cashbackpicker.ui.components.SpendContextRow
 import io.github.raghavsatyadev.cashbackpicker.upi.PaymentResult
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -209,6 +210,16 @@ fun RecommendContent(
                 categoryFromUser = state.categoryFromUser,
                 onKind = { onEvent(RecommendEvent.SetKind(it)) },
               )
+            }
+            if (rec.guess.kind == PayeeKind.SHOP && state.availableContexts.size > 1) {
+              item(key = "spend-context") {
+                SpendContextRow(
+                  contexts = state.availableContexts,
+                  selectedId = state.selectedContextId,
+                  onSelect = { onEvent(RecommendEvent.PickContext(it)) },
+                  modifier = Modifier.animateItem(),
+                )
+              }
             }
             if (rec.guess.kind == PayeeKind.SHOP) {
               item(key = "channel") {

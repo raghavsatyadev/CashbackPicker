@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.lookup
 
+import io.github.raghavsatyadev.cashbackpicker.merchant.SpendPurpose
+
 /** A nudge to buy a brand voucher first, where a card pays more that way than on the direct spend. */
 object VoucherHints {
   /** Brands widely sold as GyFTR or Amazon Pay gift vouchers. */
@@ -28,8 +30,24 @@ object VoucherHints {
       "amex_platinum_reserve" to VoucherHint("Amex Reward Multiplier", "3X points on brand vouchers."),
     )
 
-  fun forSpend(cardId: String, merchantId: String?, mode: LookupMode, directRatePercent: Double): VoucherHint? {
+  private val NON_VOUCHER_PURPOSES =
+    setOf(
+      SpendPurpose.WALLET_LOAD,
+      SpendPurpose.GIFT_VOUCHER,
+      SpendPurpose.RENT,
+      SpendPurpose.GOVERNMENT,
+      SpendPurpose.UTILITIES,
+    )
+
+  fun forSpend(
+    cardId: String,
+    merchantId: String?,
+    mode: LookupMode,
+    directRatePercent: Double,
+    spendPurpose: SpendPurpose? = null,
+  ): VoucherHint? {
     if (merchantId == null || merchantId !in VOUCHER_BRANDS) return null
+    if (spendPurpose in NON_VOUCHER_PURPOSES) return null
     SMARTBUY[cardId]?.let { return it.takeIf { directRatePercent < SMARTBUY_BEATS_BELOW } }
     AMEX[cardId]?.let { return it.takeIf { directRatePercent < AMEX_BEATS_BELOW } }
     // SBI Cashback pays 5% online but 1% at a counter; a gift card moves the spend online.

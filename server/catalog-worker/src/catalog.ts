@@ -150,7 +150,12 @@ const CATEGORIES = [
   "TRAVEL", "FUEL", "GROCERY", "DINING", "UTILITIES", "TELECOM", "INSURANCE", "GOVERNMENT", "EDUCATION", "RENT",
   "FINANCIAL", "GAMBLING", "HEALTH", "SHOPPING", "ELECTRONICS", "JEWELLERY", "ENTERTAINMENT", "SERVICES", "OTHER",
 ];
-const MERCHANT_KEYS = ["id", "category", "names", "vpas", "mcc", "priority"];
+const SPEND_PURPOSES = [
+  "DIRECT", "WALLET_LOAD", "GIFT_VOUCHER", "GROCERY", "UTILITIES", "RECHARGE", "TRAVEL",
+  "RENT", "EDUCATION", "DINING", "ELECTRONICS", "GOVERNMENT", "ENTERTAINMENT",
+];
+const MERCHANT_KEYS = ["id", "category", "names", "vpas", "mcc", "priority", "contexts", "source", "checkedOn"];
+const CONTEXT_KEYS = ["id", "purpose", "category", "mcc", "default"];
 
 /** Checks `merchants` (optional): MerchantEntry objects with no unknown keys. */
 export function checkMerchants(m: unknown): void {
@@ -169,6 +174,27 @@ export function checkMerchants(m: unknown): void {
     }
     if (e.mcc !== undefined && !isMcc(e.mcc)) throw new Error("merchant mcc " + e.id);
     if (e.priority !== undefined && !Number.isInteger(e.priority)) throw new Error("merchant priority " + e.id);
+    if (e.source !== undefined && typeof e.source !== "string") throw new Error("merchant source " + e.id);
+    if (e.checkedOn !== undefined && !(typeof e.checkedOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.checkedOn))) {
+      throw new Error("merchant checkedOn " + e.id);
+    }
+    if (e.contexts !== undefined) {
+      if (!Array.isArray(e.contexts)) throw new Error("merchant contexts " + e.id);
+      const seen = new Set<string>();
+      for (const ctx of e.contexts as unknown[]) {
+        if (typeof ctx !== "object" || ctx === null || Array.isArray(ctx)) throw new Error("merchant context " + e.id);
+        const c = ctx as Record<string, unknown>;
+        for (const k of Object.keys(c)) {
+          if (!CONTEXT_KEYS.includes(k)) throw new Error("merchant context unknown key " + k);
+        }
+        if (typeof c.id !== "string" || c.id.trim() === "" || seen.has(c.id)) throw new Error("merchant context id " + e.id);
+        seen.add(c.id);
+        if (!SPEND_PURPOSES.includes(c.purpose as string)) throw new Error("merchant context purpose " + e.id);
+        if (!CATEGORIES.includes(c.category as string)) throw new Error("merchant context category " + e.id);
+        if (c.mcc !== undefined && !isMcc(c.mcc)) throw new Error("merchant context mcc " + e.id);
+        if (c.default !== undefined && typeof c.default !== "boolean") throw new Error("merchant context default " + e.id);
+      }
+    }
   }
 }
 

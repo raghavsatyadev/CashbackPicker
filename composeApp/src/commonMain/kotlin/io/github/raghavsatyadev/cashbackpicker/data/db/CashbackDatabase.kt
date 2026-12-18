@@ -17,7 +17,7 @@ import org.koin.core.scope.Scope
     A2uiTemplateEntity::class,
     CatalogDiffEntity::class,
   ],
-  version = 6,
+  version = 7,
 )
 @ConstructedBy(CashbackDatabaseConstructor::class)
 abstract class CashbackDatabase : RoomDatabase() {

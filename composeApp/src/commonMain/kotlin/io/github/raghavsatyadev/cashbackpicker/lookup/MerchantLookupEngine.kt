@@ -12,6 +12,7 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantClassifier
 import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantSuggestion
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
+import io.github.raghavsatyadev.cashbackpicker.merchant.SpendPurpose
 import io.github.raghavsatyadev.cashbackpicker.merchant.search
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
@@ -41,9 +42,14 @@ object MerchantLookupEngine {
     payments: List<LoggedPayment>,
     installed: Map<String, String>,
     nowMs: Long,
+    spendContextId: String? = null,
   ): LookupRanking {
     val merchant = resolvedMerchant ?: MerchantClassifier.search(query, catalog.merchants).firstOrNull()
-    val spendCategory = category ?: merchant?.category
+    val entry = MerchantClassifier.entryById(merchant?.entryId, catalog.merchants)
+    val context = entry?.contextById(spendContextId) ?: entry?.defaultContext()
+    val spendCategory = context?.category ?: category ?: merchant?.category
+    val spendMcc = context?.mcc ?: entry?.mcc
+    val spendPurpose = context?.purpose ?: if (entry != null) SpendPurpose.DIRECT else null
     val input =
       EngineInput(
         guess = PayeeGuess(PayeeKind.SHOP, Confidence.SURE, GuessReason.USER_SAID),
@@ -54,8 +60,10 @@ object MerchantLookupEngine {
         installed = installed,
         earnedInWindow = Cycles.earnedByCap(wallet, catalog, payments, nowMs),
         yearSpend = Milestones.yearSpend(wallet.cards, payments, nowMs),
+        mcc = spendMcc,
         channel = mode.channel,
         merchantId = merchant?.entryId,
+        spendPurpose = spendPurpose,
       )
     val options =
       RewardEngine.recommend(input).options.filter { it.cardId != null && mode.allows(it.mode) }.groupBy { it.cardId }
@@ -103,7 +111,7 @@ object MerchantLookupEngine {
             rule.appliesToNetworks(networks) &&
             (rule.viaApps.isEmpty() || option.appId in rule.viaApps) &&
             rule.matchesMode(option.mode, card.virtualOnly) &&
-            rule.appliesTo(null, input.category, input.merchantId) &&
+            rule.appliesTo(input.mcc, input.category, input.merchantId, input.spendPurpose) &&
             (rule.minAmount == null || amount == null || amount >= rule.minAmount)
         if (!applies) return@mapNotNull null
         val capLeft =
@@ -158,7 +166,7 @@ object MerchantLookupEngine {
       redemption = PointRedemptions.breakdown(raw, owned, best.reward),
       milestone = milestone(best.option, card, owned, input),
       perks = CardPerks.matching(card.id, input.merchantId, card.effectiveNetworks(owned)).toImmutableList(),
-      voucher = VoucherHints.forSpend(card.id, input.merchantId, mode, best.rate),
+      voucher = VoucherHints.forSpend(card.id, input.merchantId, mode, best.rate, input.spendPurpose),
       face =
         input.catalog.a2ui?.cardFaces?.let {
           A2uiValidator.validateFace(it[card.id] ?: it[CatalogRepository.DEFAULT_TEMPLATE_KEY])

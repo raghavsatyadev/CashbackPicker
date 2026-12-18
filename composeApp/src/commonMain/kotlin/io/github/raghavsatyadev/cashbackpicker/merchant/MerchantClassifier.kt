@@ -93,5 +93,12 @@ object MerchantClassifier {
     return category?.let { MerchantMatch(it, Confidence.GUESS) }
   }
 
-  private fun MerchantEntry.match(confidence: Confidence) = MerchantMatch(category, confidence, id, mcc)
+  /** Returns the merged [MerchantEntry] for [id] (catalogue overrides built-in seed), or null. */
+  fun entryById(id: String?, merchants: List<MerchantEntry> = emptyList()): MerchantEntry? {
+    if (id.isNullOrBlank()) return null
+    return merchants.firstOrNull { it.id == id } ?: MerchantSeeds.BUILTIN.firstOrNull { it.id == id }
+  }
+
+  private fun MerchantEntry.match(confidence: Confidence) =
+    MerchantMatch(effectiveCategory(), confidence, id, effectiveMcc())
 }

@@ -5,6 +5,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
+import io.github.raghavsatyadev.cashbackpicker.merchant.SpendPurpose
 import kotlinx.collections.immutable.toImmutableList
 import kotlin.math.floor
 
@@ -27,6 +28,8 @@ data class EngineInput(
   val channel: SpendChannel? = SpendChannel.IN_STORE,
   /** The payee's brand id, from SURE or LIKELY classifier hits only. Unlocks partner-only rules. */
   val merchantId: String? = null,
+  /** Spend purpose for multi-MCC brands (e.g. DIRECT vs WALLET_LOAD). */
+  val spendPurpose: SpendPurpose? = null,
 )
 
 /**
@@ -136,7 +139,7 @@ object RewardEngine {
         .filter { (_, r) -> r.appliesToNetworks(activeNetworks) }
         .filter { (_, r) -> appId?.let { r.viaApps.isEmpty() || it in r.viaApps } ?: r.viaApps.isEmpty() }
         .filter { (_, r) -> r.matchesMode(mode, card.virtualOnly) }
-        .filter { (_, r) -> r.appliesTo(input.mcc, input.category, input.merchantId) }
+        .filter { (_, r) -> r.appliesTo(input.mcc, input.category, input.merchantId, input.spendPurpose) }
     // Prefer the best rule whose minimum the amount meets (IDFC: 3X above ₹2,000, else 1X); only
     // when none is met does the best rule apply and show BELOW_MINIMUM.
     val match =

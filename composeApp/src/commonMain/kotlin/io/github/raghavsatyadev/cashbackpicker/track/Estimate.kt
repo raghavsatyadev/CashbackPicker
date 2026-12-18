@@ -5,9 +5,11 @@ import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.Confidence
 import io.github.raghavsatyadev.cashbackpicker.merchant.GuessReason
+import io.github.raghavsatyadev.cashbackpicker.merchant.MccCategories
 import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantClassifier
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
+import io.github.raghavsatyadev.cashbackpicker.merchant.SpendPurpose
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
 import io.github.raghavsatyadev.cashbackpicker.rules.EngineInput
@@ -17,18 +19,25 @@ import io.github.raghavsatyadev.cashbackpicker.smart.CategoryMemory
 
 /**
  * What a payment seen outside the app probably earned, so it counts against caps like an in-app
- * payment. The app and category are unknown, so this ignores app-only boosts and takes the card's
- * lowest shop reward: caps and
- * totals never run ahead of what the bank pays.
+ * payment. When the payee's category/brand/context is known (e.g. from SMS merchant name, VPA
+ * memory, or QR MCC), evaluates matching rules across channels so capped category spend is tracked;
+ * when unknown, falls back conservatively to the card's lowest shop reward.
  */
 object Estimate {
+  private data class ResolvedSpend(
+    val category: Category?,
+    val mcc: String?,
+    val merchantId: String?,
+    val spendPurpose: SpendPurpose?,
+  )
+
   fun onCard(p: LoggedPayment, wallet: Wallet, catalog: Catalog, payments: List<LoggedPayment>): LoggedPayment {
     val cardId = p.cardId ?: return p
     val owned = wallet.cards.filter { it.cardId == cardId }
     if (owned.isEmpty()) return p
     val card = catalog.card(cardId) ?: return p
-    // A recognised payee can only take a reward away (an excluded category), never unlock a bonus rate.
-    if (p.category == null && p.mcc == null && card.excludesShop(likelyCategory(p, wallet, catalog), null)) {
+    val resolved = resolveSpend(p, wallet, catalog)
+    if (card.excludesShop(resolved.category, resolved.mcc)) {
       return p.copy(earned = 0.0, capKey = null)
     }
     // The app is unknown, so app-only boosts don't count when the card has a plain rate.
@@ -42,26 +51,54 @@ object Estimate {
       RewardEngine.recommend(
         EngineInput(
           guess = PayeeGuess(PayeeKind.SHOP, Confidence.SURE, GuessReason.USER_SAID),
-          category = null,
-          mcc = p.mcc,
-          // No merchantId on purpose: a recognised payee can only take a reward away, never unlock a bonus rate.
+          category = resolved.category,
+          mcc = resolved.mcc,
+          merchantId = resolved.merchantId,
+          spendPurpose = resolved.spendPurpose,
           amount = p.amount,
           wallet = Wallet(cards = owned),
           catalog = plainCatalog,
           installed = emptyMap(),
           earnedInWindow = earnedByCap,
           yearSpend = Milestones.yearSpend(owned, payments, p.atEpochMs),
+          channel = null,
         )
       )
-    val lowest = rec.options.filter { it.cardId == cardId && it.rewardRupees != null }.minByOrNull { it.rewardRupees!! }
-    return lowest?.let { p.copy(earned = it.rewardRupees!!, capKey = it.capKey) } ?: p
+    val cardOptions = rec.options.filter { it.cardId == cardId && it.rewardRupees != null }
+    val chosen =
+      if (resolved.category != null || resolved.mcc != null) {
+        // Known category/brand/MCC: pick the matching rule (preferring capped category rules over base fallback).
+        cardOptions.maxByOrNull { it.rewardRupees!! }
+      } else {
+        // Unknown payee: stay conservative so caps don't over-count.
+        cardOptions.minByOrNull { it.rewardRupees!! }
+      }
+    return chosen?.let { p.copy(earned = it.rewardRupees!!, capKey = it.capKey) } ?: p
   }
 
-  /** The user's pick for the VPA, else a brand match. */
-  private fun likelyCategory(p: LoggedPayment, wallet: Wallet, catalog: Catalog): Category? {
+  /** Real QR MCC wins; else logged/remembered spend context, user category, or brand default context. */
+  private fun resolveSpend(p: LoggedPayment, wallet: Wallet, catalog: Catalog): ResolvedSpend {
+    val brand = MerchantClassifier.classify(p.payeeName, p.payeeVpa, catalog.merchants)?.takeIf { it.isBrand }
+    val realMcc = p.mcc?.takeIf { it.isNotBlank() }
+    MccCategories.of(realMcc)?.let { qrCat ->
+      return ResolvedSpend(
+        category = qrCat,
+        mcc = realMcc,
+        merchantId = brand?.entryId,
+        spendPurpose = if (MccCategories.isWalletLoad(realMcc)) SpendPurpose.WALLET_LOAD else null,
+      )
+    }
     val k = CategoryMemory.key(p.payeeVpa)
-    val user = if (k.isEmpty()) null else wallet.categoryOverrides[k]
-    return user
-      ?: MerchantClassifier.classify(p.payeeName, p.payeeVpa, catalog.merchants)?.takeIf { it.isBrand }?.category
+    val entry = MerchantClassifier.entryById(brand?.entryId, catalog.merchants)
+    val ctxId = p.spendContextId ?: if (k.isEmpty()) null else wallet.contextOverrides[k]
+    val ctx = entry?.contextById(ctxId) ?: entry?.defaultContext()
+    val category =
+      ctx?.category ?: p.category ?: (if (k.isEmpty()) null else wallet.categoryOverrides[k]) ?: brand?.category
+    return ResolvedSpend(
+      category = category,
+      mcc = ctx?.mcc ?: brand?.mcc,
+      merchantId = brand?.entryId,
+      spendPurpose = ctx?.purpose ?: if (brand != null) SpendPurpose.DIRECT else null,
+    )
   }
 }

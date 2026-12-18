@@ -54,7 +54,10 @@ internal object StatementTextParser {
   private val balanceBeforeRx =
     Regex("""\b(?:avl|avbl|available|bal|balance|limit|opening|closing|total\s+due|min(?:imum)?\s+due)\W{0,6}$""", RegexOption.IGNORE_CASE)
   private val skipLineRx =
-    Regex("""^\s*(?:opening\s+balance|closing\s+balance|total\s+amount\s+due|minimum\s+amount\s+due|statement\s+period|page\s+\d+|credit\s+limit|available\s+credit)""", RegexOption.IGNORE_CASE)
+    Regex(
+      """^\s*(?:opening\s+balance|closing\s+balance|statement\s+period|page\s+\d+|credit\s+limit|available\s+credit)|\b(?:payment\s+due\s+date|due\s+date|total\s+(?:amount\s+)?due|min(?:imum)?\.?\s+(?:amount\s+)?due|amount\s+due|auto[- ]?debit|autopay)\b""",
+      RegexOption.IGNORE_CASE,
+    )
   private val billPaymentRx =
     Regex("""\b(?:bill\s+payment|payment\s+received|neft\s+payment|bbps\s+payment|autopay\s+thank\s+you)\b""", RegexOption.IGNORE_CASE)
   private val noisePrefixRx =
@@ -111,6 +114,12 @@ internal object StatementTextParser {
 
       val (cashback, cbRanges) = extractCashback(line, pointValueRupees)
       val dateMatch = extractDate(line, nowMs)
+      if (dateMatch != null && dateMatch.epochMs > nowMs + DAY_MS) {
+        pendingMerchant = null
+        pendingDate = null
+        i++
+        continue
+      }
       val amtMatch = extractTransactionAmount(line, cbRanges, hasDate = dateMatch != null || pendingDate != null)
 
       if (amtMatch == null) {
@@ -229,7 +238,9 @@ internal object StatementTextParser {
     if (rawAmt.endsWith("cr", ignoreCase = true)) return null
     val amount = parseNumber(rawAmt.replace(Regex("""[₹+\s]|rs\.?|inr|dr|cr""", RegexOption.IGNORE_CASE), "")) ?: return null
     if (amount <= 0.0) return null
-    val dateMs = cols.date.takeIf { it >= 0 }?.let { cells.getOrNull(it) }?.let { extractDate(it, nowMs)?.epochMs }
+    val rawDateMs = cols.date.takeIf { it >= 0 }?.let { cells.getOrNull(it) }?.let { extractDate(it, nowMs)?.epochMs }
+    if (rawDateMs != null && rawDateMs > nowMs + DAY_MS) return null
+    val dateMs = rawDateMs
     val merchant =
       cols.merchant
         .takeIf { it >= 0 }

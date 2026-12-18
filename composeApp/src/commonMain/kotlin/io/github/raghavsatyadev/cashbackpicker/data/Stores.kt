@@ -235,6 +235,13 @@ class WalletStore(settings: Settings) {
     if (key.isEmpty()) return@update w
     w.copy(categoryOverrides = if (category == null) w.categoryOverrides - key else w.categoryOverrides + (key to category))
   }
+
+  /** Remembers (or with null forgets) the spend context id of a multi-MCC payee; blank VPAs are ignored. */
+  fun setContextOverride(vpa: String, contextId: String?) = slot.update { w ->
+    val key = vpa.trim().lowercase()
+    if (key.isEmpty()) return@update w
+    w.copy(contextOverrides = if (contextId == null) w.contextOverrides - key else w.contextOverrides + (key to contextId))
+  }
 }
 
 object IndiaTime {

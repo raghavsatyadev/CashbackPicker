@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="spend_context_prompt">Where are you spending?</string>
+  <string name="spend_context_wallet_note">Partner brand rates do not apply to wallet reloads unless a card covers them.</string>
+  <string name="spend_context_direct">Direct spend</string>
+  <string name="spend_context_wallet_load">Wallet reload</string>
+  <string name="spend_context_gift_voucher">Gift voucher</string>
+  <string name="spend_context_grocery">Grocery</string>
+  <string name="spend_context_utilities">Utilities &amp; bills</string>
+  <string name="spend_context_recharge">Recharge</string>
+  <string name="spend_context_travel">Travel</string>
+  <string name="spend_context_flights">Flights</string>
+  <string name="spend_context_hotels">Hotels</string>
+  <string name="spend_context_train">Train tickets</string>
+  <string name="spend_context_bus">Bus tickets</string>
+  <string name="spend_context_rentals">Rentals</string>
+  <string name="spend_context_rent">Rent</string>
+  <string name="spend_context_education">Education</string>
+  <string name="spend_context_dining">Dining</string>
+  <string name="spend_context_electronics">Electronics</string>
+  <string name="spend_context_government">Government</string>
+  <string name="spend_context_entertainment">Apps &amp; media</string>
+  <string name="spend_context_aws">AWS / Cloud</string>
+  <string name="spend_context_insurance">Insurance</string>
+  <string name="spend_context_emi_store">EMI store</string>
+  <string name="spend_context_financial">Financial</string>
+</resources>

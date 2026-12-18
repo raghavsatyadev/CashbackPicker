@@ -14,6 +14,7 @@ import io.github.raghavsatyadev.cashbackpicker.lookup.MerchantChannel
 import io.github.raghavsatyadev.cashbackpicker.lookup.MerchantLookupEngine
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantClassifier
+import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantContext
 import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantSuggestion
 import io.github.raghavsatyadev.cashbackpicker.merchant.search
 import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
@@ -43,6 +44,8 @@ data class LookupUiState(
   val hasCards: Boolean = true,
   /** False until the catalogue is loaded. */
   val ready: Boolean = true,
+  val availableContexts: ImmutableList<MerchantContext> = persistentListOf(),
+  val selectedContextId: String? = null,
 ) {
   val amount: Double?
     get() = amountText.toDoubleOrNull()?.takeIf { it > 0 }
@@ -59,6 +62,8 @@ sealed interface LookupEvent {
 
   data class Mode(val mode: LookupMode) : LookupEvent
 
+  data class PickContext(val contextId: String) : LookupEvent
+
   data class InstalledApps(val apps: List<InstalledApp>) : LookupEvent
 }
 
@@ -73,6 +78,7 @@ class LookupViewModel(
   private var installed: List<InstalledApp> = emptyList()
   private var picked: MerchantSuggestion? = null
   private var modeOverride: LookupMode? = null
+  private var contextOverride: String? = null
 
   private val _state = MutableStateFlow(derive(LookupUiState()))
   val state: StateFlow<LookupUiState> = _state.asStateFlow()
@@ -96,21 +102,28 @@ class LookupViewModel(
         is LookupEvent.Query -> {
           picked = null
           modeOverride = null
+          contextOverride = null
           current.copy(query = event.text)
         }
         is LookupEvent.Pick -> {
           picked = event.merchant
           modeOverride = null
+          contextOverride = null
           current.copy(query = event.merchant.label)
         }
         is LookupEvent.PickCategory -> {
           picked = MerchantSuggestion(null, "", event.category)
           modeOverride = null
+          contextOverride = null
           current.copy(query = "")
         }
         is LookupEvent.Amount -> current.copy(amountText = event.text.filter { it.isDigit() || it == '.' }.take(9))
         is LookupEvent.Mode -> {
           modeOverride = event.mode
+          current
+        }
+        is LookupEvent.PickContext -> {
+          contextOverride = event.contextId
           current
         }
         is LookupEvent.InstalledApps -> {
@@ -126,7 +139,10 @@ class LookupViewModel(
     val catalog = catalog
     val suggestions = MerchantClassifier.search(state.query, catalog?.merchants.orEmpty())
     val merchant = picked ?: suggestions.firstOrNull()
-    val mode = modeOverride ?: merchant?.let { MerchantChannel.defaultFor(it.entryId, it.category) } ?: state.mode
+    val entry = MerchantClassifier.entryById(merchant?.entryId, catalog?.merchants.orEmpty())
+    val contexts = entry?.contexts.orEmpty()
+    val activeCtx = entry?.contextById(contextOverride) ?: entry?.defaultContext()
+    val mode = modeOverride ?: merchant?.let { MerchantChannel.defaultFor(it.entryId, activeCtx?.category ?: it.category) } ?: state.mode
     val ranking =
       if (catalog == null || merchant == null) {
         LookupRanking()
@@ -134,7 +150,7 @@ class LookupViewModel(
         MerchantLookupEngine.rank(
           query = state.query,
           resolvedMerchant = merchant,
-          category = merchant.category,
+          category = activeCtx?.category ?: merchant.category,
           amount = state.amount,
           mode = mode,
           wallet = wallet,
@@ -142,6 +158,7 @@ class LookupViewModel(
           payments = payments,
           installed = AppMatcher.resolve(catalog, installed),
           nowMs = Clock.System.now().toEpochMilliseconds(),
+          spendContextId = activeCtx?.id,
         )
       }
     return state.copy(
@@ -151,6 +168,8 @@ class LookupViewModel(
       ranking = ranking,
       hasCards = wallet.cards.isNotEmpty(),
       ready = catalog != null,
+      availableContexts = contexts.toImmutableList(),
+      selectedContextId = activeCtx?.id,
     )
   }
 }

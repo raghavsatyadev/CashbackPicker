@@ -1,0 +1,116 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.recommend
+
+import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
+import io.github.raghavsatyadev.cashbackpicker.data.Wallet
+import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantContext
+import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeClassifier
+import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
+import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
+import io.github.raghavsatyadev.cashbackpicker.rules.AppMatcher
+import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
+import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
+import io.github.raghavsatyadev.cashbackpicker.rules.EngineInput
+import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
+import io.github.raghavsatyadev.cashbackpicker.rules.Recommendation
+import io.github.raghavsatyadev.cashbackpicker.rules.RewardEngine
+import io.github.raghavsatyadev.cashbackpicker.rules.SpendChannel
+import io.github.raghavsatyadev.cashbackpicker.rules.WhyNot
+import io.github.raghavsatyadev.cashbackpicker.rules.WhyNotItem
+import io.github.raghavsatyadev.cashbackpicker.smart.CategoryMemory
+import io.github.raghavsatyadev.cashbackpicker.ui.home.CardChoice
+import io.github.raghavsatyadev.cashbackpicker.upi.UpiQr
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
+
+internal class RecommendDerived(
+  val rec: Recommendation,
+  val why: List<WhyNotItem>,
+  val fromUser: Boolean,
+  val ask: CategoryAsk?,
+  val swipeCards: ImmutableList<CardChoice>,
+  val defaultSwipe: String?,
+  val availableContexts: ImmutableList<MerchantContext>,
+  val selectedContextId: String?,
+)
+
+internal fun computeRecommendDerived(
+  qr: UpiQr,
+  wallet: Wallet,
+  payments: List<LoggedPayment>,
+  amount: Double?,
+  apps: List<InstalledApp>,
+  dismissed: Boolean,
+  channel: SpendChannel,
+  catalog: Catalog,
+  nowMs: Long,
+): RecommendDerived {
+  val override = wallet.payeeOverrides[qr.payeeVpa.lowercase()]
+  val pick = CategoryMemory.effective(qr.mcc, qr.payeeVpa, wallet, qr.payeeName, catalog.merchants)
+  val input =
+    EngineInput(
+      guess = PayeeClassifier.classify(qr, override),
+      category = pick.category,
+      amount = amount,
+      wallet = wallet,
+      catalog = catalog,
+      installed = AppMatcher.resolve(catalog, apps),
+      earnedInWindow = Cycles.earnedByCap(wallet, catalog, payments, nowMs),
+      yearSpend = Milestones.yearSpend(wallet.cards, payments, nowMs),
+      mcc = pick.mcc,
+      channel = channel,
+      merchantId = pick.merchantId,
+      spendPurpose = pick.spendPurpose,
+    )
+  val rec = RewardEngine.recommend(input)
+  val ask =
+    if (dismissed || input.guess.kind != PayeeKind.SHOP) null
+    else
+      CategoryMemory.paymentToAsk(qr.payeeVpa, qr.mcc, wallet, payments)?.let { p ->
+        val guess = CategoryMemory.guess(qr.payeeVpa, qr.payeeName, payments, catalog.merchants)
+        CategoryAsk(p.id, guess, CategoryMemory.choices(guess))
+      }
+  val posRank =
+    rec.options
+      .filter { it.mode.isCard && it.appName == null && it.cardId != null }
+      .mapNotNull { it.cardId }
+      .distinct()
+  val anyRank = rec.options.mapNotNull { it.cardId }.distinct()
+  val orderedIds = (posRank + anyRank).distinct()
+  val swipeCards =
+    wallet.cards
+      .mapNotNull { owned ->
+        val card = catalog.card(owned.cardId) ?: return@mapNotNull null
+        if (card.kind == CardKind.BANK_ACCOUNT) return@mapNotNull null
+        CardChoice(
+          id = card.id,
+          name = owned.nickname ?: card.name,
+          issuer = card.issuer,
+          network = card.displayNetwork(owned),
+          artColor = card.artColor,
+          last4 = owned.displayLast4,
+          artAccentColor = card.artAccentColor,
+          artMotif = card.artMotif,
+          portrait = card.portrait,
+        )
+      }
+      .sortedBy { choice ->
+        val idx = orderedIds.indexOf(choice.id)
+        if (idx >= 0) idx else Int.MAX_VALUE
+      }
+      .toImmutableList()
+  val defaultSwipe =
+    posRank.firstOrNull { id -> swipeCards.any { it.id == id } }
+      ?: anyRank.firstOrNull { id -> swipeCards.any { it.id == id } }
+      ?: swipeCards.firstOrNull()?.id
+  return RecommendDerived(
+    rec = rec,
+    why = WhyNot.explain(input, rec),
+    fromUser = pick.fromUser,
+    ask = ask,
+    swipeCards = swipeCards,
+    defaultSwipe = defaultSwipe,
+    availableContexts = pick.availableContexts.toImmutableList(),
+    selectedContextId = pick.spendContextId,
+  )
+}
