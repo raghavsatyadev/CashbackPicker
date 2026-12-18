@@ -22,7 +22,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.raghavsatyadev.appkit.onboarding.OnboardingAnswers
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowLabels
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowScaffold
 import io.github.raghavsatyadev.appkit.onboarding.rememberOnboardingFlowState
@@ -230,19 +229,11 @@ fun OnboardingContent(
       done = stringResource(Res.string.onboard_ready_cta),
     )
 
-  val initialGoal = state.settings.onboardingGoal ?: OnboardingGoalIds.CHECKOUT_FAST
-  val initialAnswers = remember(initialGoal) { OnboardingAnswers().withOption(OnboardingGoalIds.GOAL_STEP, initialGoal) }
-
   val flowState =
     rememberOnboardingFlowState(
-      initialAnswers = initialAnswers,
-      onComplete = { finalAnswers ->
-        onEvent(OnboardingEvent.SaveGoal(finalAnswers.selectedOption(OnboardingGoalIds.GOAL_STEP)))
-        onDone()
-      },
-    ) { answers ->
+      onComplete = { onDone() },
+    ) {
       resolveOnboardingSteps(
-        answers = answers,
         copy = copy,
         state = state,
         onEvent = onEvent,
@@ -257,17 +248,14 @@ fun OnboardingContent(
 
   LaunchedEffect(initialPage) {
     if (initialPage == Setup.Page.CARDS.ordinal) {
-      flowState.jumpTo(OnboardingGoalIds.WALLET_STEP)
+      flowState.jumpTo(OnboardingStepIds.WALLET)
     }
   }
 
   OnboardingFlowScaffold(
     state = flowState,
     labels = labels,
-    onSkip = {
-      onEvent(OnboardingEvent.SaveGoal(flowState.answers.selectedOption(OnboardingGoalIds.GOAL_STEP)))
-      onDone()
-    },
+    onSkip = onDone,
     topBarTrailing = {
       ExpressiveThemeToggleButton(
         mode = state.settings.themeMode,

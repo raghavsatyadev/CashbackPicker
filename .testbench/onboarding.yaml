@@ -1,10 +1,10 @@
-# Adaptive first-run Setup Guide. Emulator only: every flow clears app data.
-# Steps: goal -> wallet -> goal-specific setup -> demo -> ready (ui/onboarding/OnboardingJourneyBuilder.kt).
+# First-run Setup Guide. Emulator only: every flow clears app data.
+# Steps: tour -> wallet -> checkout, alerts and spend setup -> demo -> ready (ui/onboarding/OnboardingJourneyBuilder.kt).
 # grant_permission silences the debug-only "local network access" card on Android 17 emulators.
 
-- id: cbp_onboarding_checkout_full
+- id: cbp_onboarding_full_walk
   project_id: cashbackpicker
-  name: "Onboarding — checkout branch, all five steps"
+  name: "Onboarding — full walk, all seven steps"
   journey: onboarding
   driver: androidworld
   tier: smoke
@@ -21,9 +21,9 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "main goal"
+      value: "Save on every UPI payment"
     - action: assert_ui_text
-      value: "Pick the best card at checkout fast"
+      value: "Know how much cap is left"
     - action: tap_text
       target: "Continue"
     - action: wait
@@ -36,6 +36,18 @@
       value: "1.5"
     - action: assert_ui_text
       value: "Set up 1-tap checkout"
+    - action: tap_text
+      target: "Continue"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Protect every cashback rupee"
+    - action: tap_text
+      target: "Continue"
+    - action: wait
+      value: "1.5"
+    - action: assert_ui_text
+      value: "Sync spends privately"
     - action: tap_text
       target: "Continue"
     - action: wait
@@ -61,8 +73,8 @@
     - action: wait_for_ui_text
       value: "Which card should I pay with right now?"
     - action: assert_ui_not_text
-      value: "main goal"
-  visual_expectations: &five_steps
+      value: "Save on every UPI payment"
+  visual_expectations: &all_steps
     - "Each setup step shows a progress bar, a title and a bottom primary button with no clipped text"
     - "The final button leads to Home and the guide does not come back after relaunch"
     - "The wallet step shows either a card list, the signed catalogue download card, or a Retry sync button"
@@ -72,9 +84,9 @@
     - "Unhandled error banner or stacktrace visible on screen"
     - "Untranslated resource keys or literal %1$s placeholders on screen"
 
-- id: cbp_onboarding_caps_branch_back
+- id: cbp_onboarding_alerts_back
   project_id: cashbackpicker
-  name: "Onboarding — cap tracking branch, in-app Back and Skip"
+  name: "Onboarding — alerts step, in-app Back and Skip"
   journey: onboarding
   driver: androidworld
   tier: nightly
@@ -91,10 +103,11 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "main goal"
-    - action: swipe_up
+      value: "Save on every UPI payment"
     - action: tap_text
-      target: "Track monthly cashback caps"
+      target: "Continue"
+    - action: wait
+      value: "1.5"
     - action: tap_text
       target: "Continue"
     - action: wait
@@ -112,7 +125,7 @@
     - action: wait
       value: "1.5"
     - action: assert_ui_text
-      value: "Add the cards you carry"
+      value: "Set up 1-tap checkout"
     - action: tap_text
       target: "Skip"
     - action: wait
@@ -120,13 +133,13 @@
     - action: assert_ui_text
       value: "Which card should I pay with right now?"
   visual_expectations:
-    - "Choosing cap tracking changes the third step to cap and milestone alerts"
-    - "Back returns to the wallet step and Skip lands on Home"
+    - "The fourth step offers cap, milestone and bill alerts"
+    - "Back returns to the checkout step and Skip lands on Home"
   forbidden_visuals: *forbidden
 
-- id: cbp_onboarding_import_branch
+- id: cbp_onboarding_spend_sources
   project_id: cashbackpicker
-  name: "Onboarding — auto-import branch offers Gmail without forcing it"
+  name: "Onboarding — spend step offers Gmail without forcing it"
   journey: onboarding
   driver: androidworld
   tier: nightly
@@ -143,10 +156,15 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "main goal"
-    - action: swipe_up
+      value: "Save on every UPI payment"
     - action: tap_text
-      target: "Auto-import spends"
+      target: "Continue"
+    - action: wait
+      value: "1.5"
+    - action: tap_text
+      target: "Continue"
+    - action: wait
+      value: "1.5"
     - action: tap_text
       target: "Continue"
     - action: wait
@@ -166,7 +184,7 @@
     - action: assert_ui_text
       value: "Which card should I pay with right now?"
   visual_expectations:
-    - "The third step lists optional Gmail, notification and SMS sources with their own buttons"
+    - "The fifth step lists optional Gmail, notification and SMS sources with their own buttons"
     - "No sign-in or permission dialog opens on its own; Skip lands on Home"
   forbidden_visuals:
     - "Blank white or black screen after launch"
@@ -192,7 +210,7 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "main goal"
+      value: "Save on every UPI payment"
     - action: tap_text
       target: "Skip"
     - action: wait
@@ -206,7 +224,7 @@
     - action: wait
       value: "1.5"
     - action: assert_ui_text
-      value: "main goal"
+      value: "Save on every UPI payment"
     - action: tap_text
       target: "Skip"
     - action: wait

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -214,7 +213,7 @@ fun StatementImportSheetContent(
         },
         enabled = !busy,
         shapes = ButtonDefaults.shapes(),
-        modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight),
+        modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
       ) {
         Icon(painterResource(Res.drawable.ic_upload), contentDescription = null, Modifier.size(18.dp))
         Spacer(Modifier.size(8.dp))
@@ -359,7 +358,7 @@ fun StatementImportSheetContent(
           },
           enabled = totalSelected > 0 && !busy,
           shapes = ButtonDefaults.shapes(),
-          modifier = Modifier.weight(1f).height(ButtonDefaults.MediumContainerHeight),
+          modifier = Modifier.weight(1f).heightIn(min = ButtonDefaults.MediumContainerHeight),
         ) {
           Text(stringResource(Res.string.import_apply, totalSelected.toString()))
         }

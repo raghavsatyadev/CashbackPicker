@@ -4,9 +4,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -115,7 +115,7 @@ internal fun ScanActions(onScan: () -> Unit, onPickImage: () -> Unit, onPaste: (
       Button(
         onClick = onScan,
         shapes = ButtonDefaults.shapes(),
-        modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight),
+        modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
         contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
       ) {
         Icon(
@@ -135,6 +135,7 @@ internal fun ScanActions(onScan: () -> Unit, onPickImage: () -> Unit, onPaste: (
           border = controlBorder(),
           shapes = ButtonDefaults.shapes(),
           modifier = Modifier.weight(1f).heightIn(min = ScanPillHeight),
+          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         ) {
           Icon(
             painterResource(Res.drawable.rounded_image_24),
@@ -148,6 +149,7 @@ internal fun ScanActions(onScan: () -> Unit, onPickImage: () -> Unit, onPaste: (
           border = controlBorder(),
           shapes = ButtonDefaults.shapes(),
           modifier = Modifier.weight(1f).heightIn(min = ScanPillHeight),
+          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         ) {
           Icon(
             painterResource(Res.drawable.ic_link_filled),

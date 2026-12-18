@@ -196,14 +196,14 @@ internal fun HomeBestCardHero(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = s.onPrimaryContainer,
-            maxLines = 2,
+            maxLines = 3,
             overflow = TextOverflow.Ellipsis,
           )
           Text(
             text = listOfNotNull(option.cardNetwork, option.appName).joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium,
             color = s.onPrimaryContainer.copy(alpha = 0.78f),
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
           )
         }
@@ -294,8 +294,6 @@ internal fun HomeCompactStrip(
           style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
           fontWeight = FontWeight.SemiBold,
           color = s.onSurface,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
         )
       }
     }
