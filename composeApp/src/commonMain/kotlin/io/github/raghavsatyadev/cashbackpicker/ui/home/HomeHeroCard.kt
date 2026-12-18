@@ -2,6 +2,18 @@
 
 package io.github.raghavsatyadev.cashbackpicker.ui.home
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -28,11 +40,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 import io.github.raghavsatyadev.cashbackpicker.lookup.LookupCardResult
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
@@ -135,13 +154,50 @@ internal fun HomeBestCardHero(
 
   val card = topPick.card
   val option = topPick.option
-  Surface(
-    onClick = { onCard(card.id) },
-    shape = RoundedCornerShape(28.dp),
-    color = s.primaryContainer,
-    border = BorderStroke(1.5.dp, s.tertiary.copy(alpha = 0.55f)),
+  val motionOn = animationsEnabled()
+  val shimmerPhase =
+    if (motionOn) {
+      rememberInfiniteTransition(label = "winnerCardGlow")
+        .animateFloat(
+          initialValue = 0f,
+          targetValue = 1f,
+          animationSpec = infiniteRepeatable(tween(3400, easing = LinearEasing), RepeatMode.Reverse),
+          label = "winnerShimmer",
+        )
+        .value
+    } else 0.5f
+
+  AnimatedContent(
+    targetState = category to card.id,
+    transitionSpec = {
+      (fadeIn(tween(240)) + scaleIn(initialScale = 0.96f, animationSpec = tween(240))) togetherWith
+        (fadeOut(tween(160)) + scaleOut(targetScale = 0.98f, animationSpec = tween(160)))
+    },
+    label = "winningCardReveal",
     modifier = modifier.fillMaxWidth(),
-  ) {
+  ) { _ ->
+    Surface(
+      onClick = { onCard(card.id) },
+      shape = RoundedCornerShape(28.dp),
+      color = s.primaryContainer,
+      border = BorderStroke(1.5.dp, s.tertiary.copy(alpha = 0.45f)),
+      modifier =
+        Modifier.fillMaxWidth().drawWithContent {
+          drawContent()
+          val x = size.width * shimmerPhase
+          val radius = CornerRadius(28.dp.toPx(), 28.dp.toPx())
+          drawRoundRect(
+            brush =
+              Brush.linearGradient(
+                colors = listOf(Color.Transparent, s.tertiary.copy(alpha = 0.55f), Color.Transparent),
+                start = Offset(x - size.width * 0.4f, 0f),
+                end = Offset(x + size.width * 0.4f, size.height),
+              ),
+            cornerRadius = radius,
+            style = Stroke(width = 2.dp.toPx()),
+          )
+        },
+    ) {
     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
       Row(
         modifier = Modifier.fillMaxWidth(),
@@ -260,6 +316,7 @@ internal fun HomeBestCardHero(
         }
       }
     }
+  }
   }
 }
 
