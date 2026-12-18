@@ -4,6 +4,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 
 /** Phone access reminders need. Reminders are worked out and posted on the device only. */
 interface ReminderAccess {
+  /** True when the platform needs a runtime permission prompt for notifications (Android 13+). */
+  fun notificationsPermissionNeeded(): Boolean = false
+
   /** True when the app may post notifications (always true below Android 13 unless blocked). */
   fun notificationsAllowed(): Boolean
 

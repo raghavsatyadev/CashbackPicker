@@ -4,7 +4,10 @@ import kotlin.math.abs
 
 /** Card-art colours, kept pure (ARGB longs) so they can be host-tested. */
 object ArtColors {
-  /** Hues (degrees) we never derive: the teal band, which the brand avoids. */
+  /**
+   * Hues (degrees) we never derive for issuer-fallback card art: the teal-green band, so a
+   * generated card never blends into the Card Green (`#005D31`, ~152°) app chrome.
+   */
   private val TEAL = 150f..200f
 
   /** `#RRGGBB` → opaque ARGB, or null when malformed. */

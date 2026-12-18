@@ -35,12 +35,10 @@ import kotlinx.coroutines.launch
 
 /** Ids of the setup guide's steps. */
 object OnboardingStepIds {
-  const val TOUR = "tour"
+  const val FEATURES = "features"
   const val WALLET = "wallet_cards"
-  const val SETUP_CHECKOUT = "setup_checkout"
-  const val SETUP_CAPS = "setup_caps"
-  const val SETUP_IMPORT = "setup_import"
-  const val DEMO = "demo"
+  const val NOTIFICATIONS = "notifications"
+  const val TRACKING = "tracking"
   const val READY = "ready"
 }
 
@@ -67,8 +65,6 @@ sealed interface OnboardingEvent {
   data class Issuer(val issuer: String?) : OnboardingEvent
 
   data class Wallet(val event: WalletEvent) : OnboardingEvent
-
-  data object ConfirmScanExplain : OnboardingEvent
 
   data class SetReminders(val transform: (ReminderPrefs) -> ReminderPrefs) : OnboardingEvent
 
@@ -128,7 +124,6 @@ class OnboardingViewModel(
       is OnboardingEvent.Search -> search.value = event.text
       is OnboardingEvent.Issuer -> issuer.value = event.issuer
       is OnboardingEvent.Wallet -> store.apply(event.event)
-      OnboardingEvent.ConfirmScanExplain -> settingsStore.update { it.copy(scanExplained = true) }
       is OnboardingEvent.SetReminders -> settingsStore.setReminders(event.transform)
       is OnboardingEvent.SetTracking -> settingsStore.setTracking(event.transform)
       is OnboardingEvent.SetThemeMode -> settingsStore.update { it.copy(themeMode = event.mode) }

@@ -163,7 +163,7 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
 @Composable
 fun RestoreConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
   AlertDialog(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
       properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.backup_restore_confirm)) },
@@ -188,7 +188,7 @@ private fun RestoreConfirmDialogDarkPreview() {
 @Composable
 fun BackupResultDialog(message: String, onDismiss: () -> Unit) {
   AlertDialog(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
       properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.backup_done)) },

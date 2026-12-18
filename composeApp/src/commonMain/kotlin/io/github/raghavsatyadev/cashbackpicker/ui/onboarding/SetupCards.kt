@@ -20,8 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_all_banks
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_apps_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_apps_title
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_cards_body
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_cards_search
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_cards_title
@@ -30,7 +28,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ToggleChip
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.AddCardTile
-import io.github.raghavsatyadev.cashbackpicker.ui.wallet.AppRow
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CustomCardDraft
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CustomCardSheet
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CardRow
@@ -107,32 +104,6 @@ internal fun SetupCards(state: OnboardingState, onEvent: (OnboardingEvent) -> Un
       onEvent = onWallet,
       onDismiss = { editing = null },
     )
-  }
-}
-
-/** Setup step: UPI apps, installed ones preselected and marked. */
-@Composable
-internal fun SetupApps(state: OnboardingState, onEvent: (OnboardingEvent) -> Unit, onSource: (String) -> Unit) {
-  LazyColumn(
-    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-    verticalArrangement = Arrangement.spacedBy(10.dp),
-    modifier = Modifier.fillMaxSize(),
-  ) {
-    item(key = "head") { StepHeader(stringResource(Res.string.onboard_apps_title), stringResource(Res.string.onboard_apps_body)) }
-    items(state.apps, key = { "app-${it.id}" }) { app ->
-      val owned = state.wallet.apps.firstOrNull { it.appId == app.id }
-      Box(Modifier.animateItem()) {
-        AppRow(
-          app = app,
-          owned = owned != null,
-          installed = app.id in state.installedIds,
-          bankRate = owned?.bankRatePercent,
-          peopleToo = owned?.peopleToo ?: false,
-          onEvent = { onEvent(OnboardingEvent.Wallet(it)) },
-          onSource = onSource,
-        )
-      }
-    }
   }
 }
 

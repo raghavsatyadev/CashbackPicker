@@ -58,7 +58,6 @@ object LottieFiles {
   const val SCAN_HERO = "files/lottie/scan_hero.json"
   const val ONBOARD_WALLET = "files/lottie/onboard_wallet.json"
   const val ONBOARD_SCAN = "files/lottie/onboard_scan.json"
-  const val ONBOARD_REDIRECT = "files/lottie/onboard_redirect.json"
   const val THINKING = "files/lottie/thinking.json"
   const val MILESTONE_UNLOCKED = "files/lottie/milestone_unlocked.json"
   const val CAP_REACHED = "files/lottie/cap_reached.json"

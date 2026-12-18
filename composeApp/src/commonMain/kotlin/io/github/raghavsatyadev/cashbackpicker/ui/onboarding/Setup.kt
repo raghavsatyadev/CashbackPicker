@@ -7,14 +7,8 @@ import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.LEGACY_OTHER_CARD
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.matches
 
-/** Pure rules for first-run setup; host-tested in SetupTest. */
+/** Pure rules for first-run setup. */
 object Setup {
-  /** Pager pages: three intro scenes, then cards, apps, and a last "you're set" page. */
-  enum class Page { RANKED, SCAN, REDIRECT, CARDS, APPS, RESTRICTED, DONE }
-
-  /** Setup pages in order; [Page.RESTRICTED] only when Android probably blocks auto-tracking. */
-  fun pages(showRestricted: Boolean): List<Page> = Page.entries.filter { showRestricted || it != Page.RESTRICTED }
-
   /**
    * Installed catalogue apps to add on first sight. Only when the user owns no apps yet, so a
    * deliberate removal in Wallet is never undone.

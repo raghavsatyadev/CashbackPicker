@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,7 +33,6 @@ import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalReminderAccess
-import io.github.raghavsatyadev.cashbackpicker.platform.LocalSurfaceAccess
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalTrackingAccess
 import io.github.raghavsatyadev.cashbackpicker.platform.TrackingStatus
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -55,39 +55,35 @@ import org.koin.compose.koinInject
 /** Live platform capability snapshot for in-flow onboarding setup actions. */
 @Immutable
 data class OnboardingSetupEnv(
-  val canRequestTile: Boolean = false,
-  val tileAdded: Boolean = false,
-  val canPinWidget: Boolean = false,
-  val widgetPinned: Boolean = false,
+  val notificationsNeeded: Boolean = false,
   val notificationsAllowed: Boolean = false,
+  val notificationsDenied: Boolean = false,
   val gmailAvailable: Boolean = false,
   val gmailConnecting: Boolean = false,
+  val gmailFailed: Boolean = false,
+  val smsDenied: Boolean = false,
   val trackingStatus: TrackingStatus = TrackingStatus(),
 )
 
 /** Callbacks wired to platform bridges for in-flow onboarding setup steps. */
 data class OnboardingSetupActions(
-  val onRequestTile: () -> Unit = {},
-  val onPinWidget: () -> Unit = {},
-  val onEnableCapAlerts: () -> Unit = {},
-  val onEnableMilestoneAlerts: () -> Unit = {},
-  val onEnableBillAlerts: () -> Unit = {},
+  val onRequestNotifications: () -> Unit = {},
+  val onOpenNotificationSettings: () -> Unit = {},
   val onConnectGmail: () -> Unit = {},
   val onOpenListenerSettings: () -> Unit = {},
   val onRequestSms: () -> Unit = {},
-  val onOpenAppInfo: () -> Unit = {},
+  val onOpenRestrictedHelp: () -> Unit = {},
 )
 
 /**
- * Adaptive branching first-run setup powered by AppKit [OnboardingFlowScaffold].
- * Skippable at every step; skipping or finishing marks onboarding done and saves the chosen goal.
+ * First-run setup flow powered by AppKit [OnboardingFlowScaffold].
+ * Skippable at every step; skipping or finishing marks onboarding done.
  */
 @Composable
 fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
   val bridge = LocalPlatformBridge.current
   val trackingAccess = LocalTrackingAccess.current
   val reminderAccess = LocalReminderAccess.current
-  val surfaceAccess = LocalSurfaceAccess.current
   val catalogSync = koinInject<CatalogSync>()
   val syncTrigger = koinInject<CatalogSyncTrigger>()
   val gmailSync = koinInject<GmailSync>()
@@ -97,73 +93,66 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
   val scope = rememberCoroutineScope()
 
   var trackingStatus by remember { mutableStateOf(trackingAccess.status()) }
+  var showRestricted by remember { mutableStateOf(trackingAccess.restrictedLikely()) }
   var notificationsAllowed by remember { mutableStateOf(reminderAccess.notificationsAllowed()) }
-  var tileAdded by remember { mutableStateOf(false) }
-  var widgetPinned by remember { mutableStateOf(false) }
+  var notificationsDenied by rememberSaveable { mutableStateOf(false) }
   var gmailConnecting by remember { mutableStateOf(false) }
-  val showRestricted = remember(trackingAccess) { trackingAccess.restrictedLikely() }
+  var gmailFailed by rememberSaveable { mutableStateOf(false) }
+  var smsDenied by rememberSaveable { mutableStateOf(false) }
+  var restrictedSheetOpen by rememberSaveable { mutableStateOf(false) }
 
   LifecycleResumeEffect(trackingAccess, reminderAccess) {
     trackingStatus = trackingAccess.status()
-    notificationsAllowed = reminderAccess.notificationsAllowed()
+    showRestricted = trackingAccess.restrictedLikely()
+    val allowed = reminderAccess.notificationsAllowed()
+    notificationsAllowed = allowed
+    if (allowed) notificationsDenied = false
+    if (trackingStatus.smsGranted) smsDenied = false
     onPauseOrDispose {}
   }
 
   LaunchedEffect(Unit) { viewModel.onEvent(OnboardingEvent.InstalledApps(bridge.installedUpiApps())) }
 
-  fun withNotifications(enable: () -> Unit) {
-    if (notificationsAllowed) {
-      enable()
-    } else {
-      reminderAccess.requestNotifications { granted ->
-        notificationsAllowed = granted
-        if (granted) enable()
-      }
-    }
-  }
-
   val setupEnv =
     OnboardingSetupEnv(
-      canRequestTile = surfaceAccess.canRequestTile(),
-      tileAdded = tileAdded,
-      canPinWidget = surfaceAccess.canPinWidget(),
-      widgetPinned = widgetPinned,
+      notificationsNeeded = reminderAccess.notificationsPermissionNeeded(),
       notificationsAllowed = notificationsAllowed,
+      notificationsDenied = notificationsDenied,
       gmailAvailable = gmailSync.available,
       gmailConnecting = gmailConnecting,
+      gmailFailed = gmailFailed,
+      smsDenied = smsDenied,
       trackingStatus = trackingStatus,
     )
 
   val setupActions =
     OnboardingSetupActions(
-      onRequestTile = { surfaceAccess.requestAddTile { tileAdded = it } },
-      onPinWidget = {
-        surfaceAccess.pinWidget()
-        widgetPinned = true
-      },
-      onEnableCapAlerts = {
-        withNotifications { viewModel.onEvent(OnboardingEvent.SetReminders { it.copy(capUsedUp = true) }) }
-      },
-      onEnableMilestoneAlerts = {
-        withNotifications {
-          viewModel.onEvent(OnboardingEvent.SetReminders { it.copy(nearMilestone = true, feeWaiverAtRisk = true) })
+      onRequestNotifications = {
+        reminderAccess.requestNotifications { granted ->
+          notificationsAllowed = granted
+          notificationsDenied = !granted
+          if (granted) {
+            viewModel.onEvent(
+              OnboardingEvent.SetReminders {
+                it.copy(capUsedUp = true, nearMilestone = true, feeWaiverAtRisk = true, billDue = true)
+              }
+            )
+          }
         }
       },
-      onEnableBillAlerts = {
-        withNotifications {
-          viewModel.onEvent(OnboardingEvent.SetReminders { it.copy(billDue = true) })
-        }
-      },
+      onOpenNotificationSettings = reminderAccess::openNotificationSettings,
       onConnectGmail = {
         if (!gmailConnecting) {
           gmailConnecting = true
+          gmailFailed = false
           scope.launch {
             val ok = gmailSync.connect()
             gmailConnecting = false
+            gmailFailed = !ok
             if (ok) {
               scanCoordinator.scheduleAutoScan()
               scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = false)
-              withNotifications {
+              if (notificationsAllowed) {
                 viewModel.onEvent(OnboardingEvent.SetReminders { it.copy(txnDetected = true) })
               }
             }
@@ -177,17 +166,21 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
       onRequestSms = {
         trackingAccess.requestSms { granted ->
           trackingStatus = trackingAccess.status()
+          showRestricted = trackingAccess.restrictedLikely()
+          smsDenied = !granted
           if (granted) {
             viewModel.onEvent(OnboardingEvent.SetTracking { it.copy(sms = true) })
             scanCoordinator.scheduleAutoScan()
             scanCoordinator.startOrResume(ScanSource.SMS, fullScan = false)
-            withNotifications {
+            if (notificationsAllowed) {
               viewModel.onEvent(OnboardingEvent.SetReminders { it.copy(txnDetected = true) })
             }
+          } else if (showRestricted) {
+            restrictedSheetOpen = true
           }
         }
       },
-      onOpenAppInfo = trackingAccess::openAppInfo,
+      onOpenRestrictedHelp = { restrictedSheetOpen = true },
     )
 
   OnboardingContent(
@@ -203,6 +196,9 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
     onRetrySync = syncTrigger::triggerSyncNow,
     setupEnv = setupEnv,
     setupActions = setupActions,
+    onOpenAppInfo = trackingAccess::openAppInfo,
+    restrictedSheetOpen = restrictedSheetOpen,
+    onDismissRestrictedSheet = { restrictedSheetOpen = false },
   )
 }
 
@@ -213,14 +209,17 @@ fun OnboardingContent(
   onSource: (String) -> Unit,
   onDone: () -> Unit,
   showRestricted: Boolean = false,
-  initialPage: Int = 0,
+  initialStepId: String? = null,
   syncStatus: CatalogSyncStatus = CatalogSyncStatus(),
   onRetrySync: () -> Unit = {},
   setupEnv: OnboardingSetupEnv = OnboardingSetupEnv(),
   setupActions: OnboardingSetupActions = OnboardingSetupActions(),
+  onOpenAppInfo: () -> Unit = {},
+  restrictedSheetOpen: Boolean = false,
+  onDismissRestrictedSheet: () -> Unit = {},
 ) {
-  var showFullCardSheet by remember { mutableStateOf(false) }
-  val copy = rememberOnboardingCopy(state)
+  var showFullCardSheet by rememberSaveable { mutableStateOf(false) }
+  val copy = rememberOnboardingCopy(state, setupEnv)
   val labels =
     OnboardingFlowLabels(
       back = stringResource(Res.string.onboard_back),
@@ -246,9 +245,9 @@ fun OnboardingContent(
       )
     }
 
-  LaunchedEffect(initialPage) {
-    if (initialPage == Setup.Page.CARDS.ordinal) {
-      flowState.jumpTo(OnboardingStepIds.WALLET)
+  LaunchedEffect(initialStepId) {
+    if (initialStepId != null) {
+      flowState.jumpTo(initialStepId)
     }
   }
 
@@ -275,6 +274,21 @@ fun OnboardingContent(
       Box(Modifier.fillMaxSize().padding(bottom = 16.dp)) {
         SetupCards(state = state, onEvent = onEvent, onSource = onSource)
       }
+    }
+  }
+
+  if (restrictedSheetOpen) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+      onDismissRequest = onDismissRestrictedSheet,
+      sheetState = sheetState,
+    ) {
+      RestrictedPageContent(
+        allowed = !showRestricted,
+        onOpenAppInfo = onOpenAppInfo,
+        onCheck = setupActions.onOpenListenerSettings,
+        modifier = Modifier.padding(bottom = 16.dp),
+      )
     }
   }
 }
@@ -304,7 +318,53 @@ private fun OnboardingCardsStepPreview() {
       onEvent = {},
       onSource = {},
       onDone = {},
-      initialPage = Setup.Page.CARDS.ordinal,
+      initialStepId = OnboardingStepIds.WALLET,
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun OnboardingNotificationsStepDarkPreview() {
+  PreviewHost(dark = true) {
+    OnboardingContent(
+      state = sampleOnboardingState(),
+      onEvent = {},
+      onSource = {},
+      onDone = {},
+      initialStepId = OnboardingStepIds.NOTIFICATIONS,
+      setupEnv = OnboardingSetupEnv(notificationsNeeded = true),
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun OnboardingTrackingStepLightPreview() {
+  PreviewHost(dark = false) {
+    OnboardingContent(
+      state = sampleOnboardingState(),
+      onEvent = {},
+      onSource = {},
+      onDone = {},
+      showRestricted = true,
+      initialStepId = OnboardingStepIds.TRACKING,
+      setupEnv = OnboardingSetupEnv(gmailAvailable = true),
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun OnboardingReadyStepDarkPreview() {
+  PreviewHost(dark = true) {
+    OnboardingContent(
+      state = sampleOnboardingState(),
+      onEvent = {},
+      onSource = {},
+      onDone = {},
+      initialStepId = OnboardingStepIds.READY,
+      setupEnv = OnboardingSetupEnv(notificationsAllowed = true),
     )
   }
 }

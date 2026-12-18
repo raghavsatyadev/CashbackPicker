@@ -18,17 +18,11 @@ import com.materialkolor.material3.rememberDynamicColorScheme
 import io.github.raghavsatyadev.appkit.theme.ui.expressiveTypography
 import io.github.raghavsatyadev.appkit.theme.ui.withContrastFloor
 
-/**
- * "Charcoal Dust": a near-black seed (hue 280). The Expressive style keeps its indigo-periwinkle
- * hue, distinct from every UPI app's brand colour.
- */
-private val Seed = Color(0xFF1B1B1F)
+/** Card green, from the CashbackPicker logo. */
+private val Seed = Color(0xFF005D31)
 
-/**
- * Explicit warm slate-violet secondary seed so `PaletteStyle.Expressive` never auto-rotates 120°
- * into muddy swamp-olive (`#262F13`) next to indigo-periwinkle.
- */
-private val SecondarySeed = Color(0xFF5E5B7D)
+/** A quiet sage, so secondary controls never compete with the card green. */
+private val SecondarySeed = Color(0xFF4F644F)
 
 /** Marigold, kept for rewards so earned money always reads the same. */
 private val RewardGold = Color(0xFFE0A100)
@@ -50,7 +44,7 @@ fun brandColorScheme(dark: Boolean, amoled: Boolean = false): ColorScheme =
       isAmoled = amoled,
       secondary = SecondarySeed,
       tertiary = RewardGold,
-      style = PaletteStyle.Expressive,
+      style = PaletteStyle.TonalSpot,
       specVersion = ColorSpec.SpecVersion.SPEC_2025,
     )
     .harmonizeSurfaces(dark = dark, amoled = amoled)
@@ -73,7 +67,7 @@ fun CashbackTheme(
       isAmoled = amoled,
       secondary = SecondarySeed,
       tertiary = RewardGold,
-      style = PaletteStyle.Expressive,
+      style = PaletteStyle.TonalSpot,
       specVersion = ColorSpec.SpecVersion.SPEC_2025,
     )
   val brand = rawBrand.harmonizeSurfaces(dark = dark, amoled = amoled)
@@ -101,63 +95,73 @@ fun CashbackTheme(
 }
 
 /**
- * Tames MaterialKolor `PaletteStyle.Expressive` pitfalls:
- * - Clamps light canvas to calm warm ivory (`#FAF9F6`) with soft charcoal ink (`#1A1B22`).
- * - Steps dark dusk surfaces smoothly (`#13141D`, lowest `#0E0F17` instead of `#000000` pits unless
- *   [amoled] is enabled) and softens dark foreground ink to `#E6E5EE` / `#B8B6C8` to eliminate pure
- *   `#FFFFFF` small-text halation while keeping >6:1–14:1 contrast across every container step.
- * - Guarantees non-olive slate-violet secondary containers and high-contrast marigold reward ink.
+ * Pins the brand roles to the logo's card green and coin gold, with tinted surfaces that step evenly.
+ * Pure black is used only when [amoled] is on.
  */
 private fun ColorScheme.harmonizeSurfaces(dark: Boolean, amoled: Boolean): ColorScheme =
   if (dark) {
     copy(
-      secondary = Color(0xFFCAC4E8),
-      onSecondary = Color(0xFF312E4B),
-      secondaryContainer = Color(0xFF3B3857),
-      onSecondaryContainer = Color(0xFFE6E1FF),
-      tertiary = Color(0xFFFFCA4B),
-      onTertiary = Color(0xFF3F2A00),
-      tertiaryContainer = Color(0xFF4F3800),
-      onTertiaryContainer = Color(0xFFFFE094),
-      background = if (amoled) Color(0xFF000000) else Color(0xFF13141D),
-      onBackground = Color(0xFFE6E5EE),
-      surface = if (amoled) Color(0xFF000000) else Color(0xFF13141D),
-      onSurface = Color(0xFFE6E5EE),
-      onSurfaceVariant = Color(0xFFB8B6C8),
-      outline = Color(0xFF8B899C),
-      outlineVariant = Color(0xFF3E4155),
-      surfaceDim = if (amoled) Color(0xFF000000) else Color(0xFF13141D),
-      surfaceContainerLowest = if (amoled) Color(0xFF000000) else Color(0xFF0E0F17),
-      surfaceContainerLow = Color(0xFF191B26),
-      surfaceContainer = Color(0xFF1E202D),
-      surfaceContainerHigh = Color(0xFF252837),
-      surfaceContainerHighest = Color(0xFF2C3042),
-      surfaceBright = Color(0xFF373B50),
+      primary = Color(0xFF79DA98),
+      onPrimary = Color(0xFF002F16),
+      primaryContainer = Color(0xFF004D28),
+      onPrimaryContainer = Color(0xFFB4F4C3),
+      inversePrimary = Color(0xFF005D31),
+      surfaceTint = Color(0xFF79DA98),
+      surfaceVariant = Color(0xFF303C34),
+      secondary = Color(0xFFB6CDB3),
+      onSecondary = Color(0xFF192C1B),
+      secondaryContainer = Color(0xFF334734),
+      onSecondaryContainer = Color(0xFFD4ECD1),
+      tertiary = Color(0xFFFFBB1A),
+      onTertiary = Color(0xFF362500),
+      tertiaryContainer = Color(0xFF583D00),
+      onTertiaryContainer = Color(0xFFFFE1B1),
+      background = if (amoled) Color(0xFF000000) else Color(0xFF0F1611),
+      onBackground = Color(0xFFE3E6E1),
+      surface = if (amoled) Color(0xFF000000) else Color(0xFF0F1611),
+      onSurface = Color(0xFFE3E6E1),
+      onSurfaceVariant = Color(0xFFBBC3BB),
+      outline = Color(0xFF858E86),
+      outlineVariant = Color(0xFF3C473F),
+      surfaceDim = if (amoled) Color(0xFF000000) else Color(0xFF0C140F),
+      surfaceContainerLowest = if (amoled) Color(0xFF000000) else Color(0xFF0A0F0C),
+      surfaceContainerLow = Color(0xFF151C17),
+      surfaceContainer = Color(0xFF19221B),
+      surfaceContainerHigh = Color(0xFF202A23),
+      surfaceContainerHighest = Color(0xFF29332B),
+      surfaceBright = Color(0xFF313C34),
     )
   } else {
     copy(
-      secondary = Color(0xFF5E5B7D),
+      primary = Color(0xFF005D31),
+      onPrimary = Color(0xFFFFFFFF),
+      primaryContainer = Color(0xFFB1F1C1),
+      onPrimaryContainer = Color(0xFF002A13),
+      inversePrimary = Color(0xFF79DA98),
+      surfaceTint = Color(0xFF005D31),
+      surfaceVariant = Color(0xFFE9E6D4),
+      secondary = Color(0xFF4F644F),
       onSecondary = Color(0xFFFFFFFF),
-      secondaryContainer = Color(0xFFE5E1F8),
-      onSecondaryContainer = Color(0xFF211E3A),
-      tertiary = Color(0xFF825B00),
+      secondaryContainer = Color(0xFFD1E9CE),
+      onSecondaryContainer = Color(0xFF152817),
+      tertiary = Color(0xFF7C5800),
       onTertiary = Color(0xFFFFFFFF),
-      tertiaryContainer = Color(0xFFFFE094),
-      onTertiaryContainer = Color(0xFF2A1B00),
-      background = Color(0xFFFAF9F6),
-      onBackground = Color(0xFF1A1B22),
-      surface = Color(0xFFFAF9F6),
-      onSurface = Color(0xFF1A1B22),
-      onSurfaceVariant = Color(0xFF4A4B57),
-      outline = Color(0xFF767683),
-      outlineVariant = Color(0xFFD2D0C8),
-      surfaceBright = Color(0xFFFAF9F6),
+      tertiaryContainer = Color(0xFFFFDEA7),
+      onTertiaryContainer = Color(0xFF312100),
+      background = Color(0xFFFDF9F0),
+      onBackground = Color(0xFF1E1E16),
+      surface = Color(0xFFFDF9F0),
+      onSurface = Color(0xFF1E1E16),
+      onSurfaceVariant = Color(0xFF48473A),
+      outline = Color(0xFF797869),
+      outlineVariant = Color(0xFFCAC7B6),
+      surfaceBright = Color(0xFFFDF9F0),
       surfaceContainerLowest = Color(0xFFFFFFFF),
-      surfaceContainerLow = Color(0xFFF4F2ED),
-      surfaceContainer = Color(0xFFEEECE6),
-      surfaceContainerHigh = Color(0xFFE8E6DF),
-      surfaceContainerHighest = Color(0xFFE2DFD8),
-      surfaceDim = Color(0xFFDAD7CF),
+      surfaceContainerLow = Color(0xFFF7F3EA),
+      surfaceContainer = Color(0xFFF1EEE3),
+      surfaceContainerHigh = Color(0xFFECE8DC),
+      surfaceContainerHighest = Color(0xFFE6E2D6),
+      surfaceDim = Color(0xFFDDDACE),
     )
   }
 

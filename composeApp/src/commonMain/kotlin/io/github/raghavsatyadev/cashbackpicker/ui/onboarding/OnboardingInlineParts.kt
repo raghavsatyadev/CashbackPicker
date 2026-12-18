@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -21,11 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -34,23 +29,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
-import io.github.raghavsatyadev.cashbackpicker.lookup.LookupMode
-import io.github.raghavsatyadev.cashbackpicker.lookup.MerchantLookupEngine
-import io.github.raghavsatyadev.cashbackpicker.merchant.Category
-import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantSuggestion
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_all_banks
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_cards_search
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_empty_hint
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_try_title
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_wallet_apps_heading
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_wallet_browse_all
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_wallet_count
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_wallet_empty_search
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_wallet_open_all
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncEmptyContent
-import io.github.raghavsatyadev.cashbackpicker.ui.components.RateBadge
-import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ChipRow
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ToggleChip
@@ -59,7 +48,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.wallet.WalletEvent
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Bounded, non-LazyColumn interactive card & UPI app picker embedded directly inside onboarding
+ * Bounded, non-LazyColumn interactive card and UPI app picker embedded directly inside onboarding
  * so users never land on an empty wallet (and never hit nested scroll constraints).
  */
 @Composable
@@ -79,7 +68,6 @@ internal fun OnboardingInlineWalletPicker(
   val colors = MaterialTheme.colorScheme
 
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    // Live selection counter pill
     Surface(
       shape = RoundedCornerShape(14.dp),
       color = colors.primaryContainer,
@@ -119,68 +107,79 @@ internal fun OnboardingInlineWalletPicker(
     }
 
     val previewCards = remember(state.cards) { state.cards.take(5) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      previewCards.forEach { card ->
-        val owned = state.wallet.ownsCard(card.id)
-        Surface(
-          onClick = {
-            if (owned) haptics.reject() else haptics.confirm()
-            onEvent(OnboardingEvent.Wallet(WalletEvent.ToggleCard(card.id)))
-          },
-          shape = RoundedCornerShape(16.dp),
-          color = if (owned) colors.secondaryContainer else colors.surfaceContainerLow,
-          border =
-            if (owned) BorderStroke(1.5.dp, colors.primary)
-            else BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.5f)),
-          modifier = Modifier.fillMaxWidth(),
-        ) {
-          Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+    if (previewCards.isEmpty()) {
+      Text(
+        text = stringResource(Res.string.onboard_wallet_empty_search),
+        style = MaterialTheme.typography.bodyMedium,
+        color = colors.onSurfaceVariant,
+      )
+    } else {
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        previewCards.forEach { card ->
+          val owned = state.wallet.ownsCard(card.id)
+          Surface(
+            onClick = {
+              if (owned) haptics.reject() else haptics.confirm()
+              onEvent(OnboardingEvent.Wallet(WalletEvent.ToggleCard(card.id)))
+            },
+            shape = RoundedCornerShape(16.dp),
+            color = if (owned) colors.secondaryContainer else colors.surfaceContainerLow,
+            border =
+              if (owned) BorderStroke(1.5.dp, colors.primary)
+              else BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.5f)),
+            modifier = Modifier.fillMaxWidth(),
           ) {
-            CardArt(
-              name = card.name,
-              issuer = card.issuer,
-              network = card.network,
-              artColor = card.artColor,
-              artAccentColor = card.artAccentColor,
-              artMotif = card.artMotif,
-              portrait = card.portrait,
-              kind = card.kind,
-              size = CardArtSize.S,
-              cardId = card.id,
-              decorative = true,
-            )
-            Column(Modifier.weight(1f)) {
-              Text(
-                text = card.name,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Row(
+              modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+              CardArt(
+                name = card.name,
+                issuer = card.issuer,
+                network = card.network,
+                artColor = card.artColor,
+                artAccentColor = card.artAccentColor,
+                artMotif = card.artMotif,
+                portrait = card.portrait,
+                kind = card.kind,
+                size = CardArtSize.S,
+                cardId = card.id,
+                decorative = true,
               )
-              Text(
-                text = listOfNotNull(card.issuer, card.network).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
+              Column(Modifier.weight(1f)) {
+                Text(
+                  text = card.name,
+                  style = MaterialTheme.typography.titleSmall,
+                  fontWeight = FontWeight.SemiBold,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                  text = listOfNotNull(card.issuer, card.network).joinToString(" · "),
+                  style = MaterialTheme.typography.bodySmall,
+                  color = colors.onSurfaceVariant,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              }
+              Checkbox(checked = owned, onCheckedChange = null)
             }
-            Checkbox(checked = owned, onCheckedChange = null)
           }
         }
       }
     }
 
-    if (state.cards.size > previewCards.size) {
+    if (state.cards.size > previewCards.size || previewCards.isEmpty()) {
       FilledTonalButton(
         onClick = onOpenFullPicker,
         shapes = ButtonDefaults.shapes(),
         modifier = Modifier.fillMaxWidth(),
       ) {
-        Text(stringResource(Res.string.onboard_wallet_browse_all, state.cards.size.toString()))
+        Text(
+          if (previewCards.isEmpty()) stringResource(Res.string.onboard_wallet_open_all)
+          else stringResource(Res.string.onboard_wallet_browse_all, state.cards.size.toString())
+        )
       }
     }
 
@@ -207,106 +206,6 @@ internal fun OnboardingInlineWalletPicker(
   }
 }
 
-private val DEMO_CATEGORIES = listOf(Category.DINING, Category.GROCERY, Category.SHOPPING, Category.FUEL)
-
-/**
- * Interactive mini-demo inside onboarding: tap a category chip and immediately see the #1 best
- * card from the user's newly configured wallet.
- */
-@Composable
-internal fun OnboardingLivePickDemo(state: OnboardingState, modifier: Modifier = Modifier) {
-  val colors = MaterialTheme.colorScheme
-  var selectedCategory by rememberSaveable { mutableStateOf(Category.DINING) }
-  val topResult =
-    remember(state.catalog, state.wallet, selectedCategory) {
-      val catalog = state.catalog ?: return@remember null
-      if (state.wallet.cards.isEmpty()) return@remember null
-      MerchantLookupEngine.rank(
-          query = "",
-          resolvedMerchant = MerchantSuggestion(null, "", selectedCategory),
-          category = selectedCategory,
-          amount = 1_000.0,
-          mode = LookupMode.UPI_QR,
-          wallet = state.wallet,
-          catalog = catalog,
-          payments = emptyList(),
-          installed = emptyMap(),
-          nowMs = 1_796_303_400_000L,
-        )
-        .results
-        .firstOrNull()
-    }
-
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    Text(
-      text = stringResource(Res.string.onboard_demo_try_title),
-      style = MaterialTheme.typography.labelLarge,
-      fontWeight = FontWeight.SemiBold,
-      color = colors.onSurface,
-    )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      DEMO_CATEGORIES.forEach { category ->
-        FilterChip(
-          selected = category == selectedCategory,
-          onClick = { selectedCategory = category },
-          label = { Text(stringResource(category.label()).replaceFirstChar { it.uppercase() }) },
-        )
-      }
-    }
-    if (topResult != null) {
-      val card = topResult.card
-      Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = colors.primaryContainer,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(12.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          CardArt(
-            name = card.name,
-            issuer = card.issuer,
-            network = topResult.option.cardNetwork ?: card.network,
-            artColor = card.artColor,
-            artAccentColor = card.artAccentColor,
-            artMotif = card.artMotif,
-            portrait = card.portrait,
-            kind = card.kind,
-            size = CardArtSize.S,
-            cardId = card.id,
-            decorative = true,
-          )
-          Column(Modifier.weight(1f)) {
-            Text(
-              text = topResult.owned.nickname ?: card.name,
-              style = MaterialTheme.typography.titleSmall,
-              fontWeight = FontWeight.Bold,
-              color = colors.onPrimaryContainer,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-              text = listOfNotNull(topResult.option.cardNetwork, topResult.option.appName).joinToString(" · "),
-              style = MaterialTheme.typography.bodySmall,
-              color = colors.onPrimaryContainer.copy(alpha = 0.8f),
-              maxLines = 1,
-            )
-          }
-          RateBadge(topResult.ratePercent)
-        }
-      }
-    } else {
-      Text(
-        text = stringResource(Res.string.onboard_demo_empty_hint),
-        style = MaterialTheme.typography.bodySmall,
-        color = colors.onSurfaceVariant,
-      )
-    }
-  }
-}
-
 @Preview(name = "Inline wallet picker light", showBackground = true)
 @Composable
 private fun OnboardingInlineWalletPickerLightPreview() {
@@ -320,10 +219,15 @@ private fun OnboardingInlineWalletPickerLightPreview() {
   }
 }
 
-@Preview(name = "Live pick demo dark", showBackground = true)
+@Preview(name = "Inline wallet picker dark", showBackground = true)
 @Composable
-private fun OnboardingLivePickDemoDarkPreview() {
+private fun OnboardingInlineWalletPickerDarkPreview() {
   PreviewHost(dark = true) {
-    OnboardingLivePickDemo(state = sampleOnboardingState(), modifier = Modifier.padding(16.dp))
+    OnboardingInlineWalletPicker(
+      state = sampleOnboardingState(),
+      onEvent = {},
+      onOpenFullPicker = {},
+      modifier = Modifier.padding(16.dp),
+    )
   }
 }

@@ -2,45 +2,19 @@ package io.github.raghavsatyadev.cashbackpicker.ui.onboarding
 
 import androidx.compose.runtime.Composable
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_caps_alert_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_caps_alert_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_caps_bill_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_caps_bill_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_caps_enable
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_caps_eyebrow
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_caps_milestone_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_caps_milestone_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_caps_subtitle
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_caps_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_checkout_camera_action
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_checkout_camera_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_checkout_camera_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_checkout_eyebrow
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_checkout_subtitle
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_checkout_tile_action
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_checkout_tile_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_checkout_tile_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_checkout_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_checkout_widget_action
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_checkout_widget_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_checkout_widget_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_bullet_1
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_bullet_2
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_bullet_3
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_eyebrow
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_subtitle
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_video_subtitle
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_video_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_tour_caps_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_tour_checkout_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_tour_eyebrow
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_tour_import_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_tour_subtitle
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_tour_title
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_feat_caps_desc
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_feat_caps_title
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_feat_rank_desc
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_feat_rank_title
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_feat_redirect_desc
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_feat_redirect_title
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_features_eyebrow
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_features_subtitle
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_features_title
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_eyebrow
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_gmail_action
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_gmail_body
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_gmail_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_gmail_title
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_notif_action
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_notif_body
@@ -50,15 +24,40 @@ import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_restrict
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_restricted_title
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_sms_action
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_sms_body
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_sms_denied
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_sms_title
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_subtitle
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_title
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_action
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_allowed
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_denied
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_eyebrow
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_not_now
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_reason_bill_desc
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_reason_bill_title
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_reason_cap_desc
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_reason_cap_title
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_reason_milestone_desc
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_reason_milestone_title
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_settings
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_subtitle
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_title
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_cta
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_eyebrow
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_subtitle
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_included
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_included_value
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_alerts
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_alerts_allowed
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_alerts_off
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_alerts_on
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_shortcuts
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_shortcuts_value
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_source_gmail
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_source_notifs
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_source_sms
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_tracking
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_tracking_connected
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_tracking_off
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_wallet_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_wallet_count
@@ -69,128 +68,137 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Resolved localized strings for the CashbackPicker setup guide. */
 internal data class OnboardingCopy(
-  val tourEyebrow: String,
-  val tourTitle: String,
-  val tourSubtitle: String,
-  val tourCheckout: String,
-  val tourCaps: String,
-  val tourImport: String,
+  val featuresEyebrow: String,
+  val featuresTitle: String,
+  val featuresSubtitle: String,
+  val featRankTitle: String,
+  val featRankDesc: String,
+  val featCapsTitle: String,
+  val featCapsDesc: String,
+  val featRedirectTitle: String,
+  val featRedirectDesc: String,
   val walletEyebrow: String,
   val walletTitle: String,
   val walletSubtitle: String,
-  val checkoutSetupEyebrow: String,
-  val checkoutSetupTitle: String,
-  val checkoutSetupSubtitle: String,
-  val cameraTitle: String,
-  val cameraBody: String,
-  val cameraAction: String,
-  val tileTitle: String,
-  val tileBody: String,
-  val tileAction: String,
-  val widgetTitle: String,
-  val widgetBody: String,
-  val widgetAction: String,
-  val capsSetupEyebrow: String,
-  val capsSetupTitle: String,
-  val capsSetupSubtitle: String,
-  val capAlertTitle: String,
-  val capAlertBody: String,
-  val milestoneTitle: String,
-  val milestoneBody: String,
-  val billTitle: String,
-  val billBody: String,
-  val capsEnableLabel: String,
+  val notifEyebrow: String,
+  val notifTitle: String,
+  val notifSubtitle: String,
+  val notifAction: String,
+  val notifAllowed: String,
+  val notifNotNow: String,
+  val notifDenied: String,
+  val notifSettings: String,
+  val notifReasonCapTitle: String,
+  val notifReasonCapDesc: String,
+  val notifReasonMilestoneTitle: String,
+  val notifReasonMilestoneDesc: String,
+  val notifReasonBillTitle: String,
+  val notifReasonBillDesc: String,
   val importSetupEyebrow: String,
   val importSetupTitle: String,
   val importSetupSubtitle: String,
-  val gmailTitle: String,
-  val gmailBody: String,
-  val gmailAction: String,
-  val notifTitle: String,
-  val notifBody: String,
-  val notifAction: String,
   val smsTitle: String,
   val smsBody: String,
   val smsAction: String,
+  val smsDenied: String,
+  val notifAccessTitle: String,
+  val notifAccessBody: String,
+  val notifAccessAction: String,
+  val gmailTitle: String,
+  val gmailBody: String,
+  val gmailAction: String,
+  val gmailFailed: String,
   val restrictedTitle: String,
   val restrictedBody: String,
   val restrictedAction: String,
-  val demoEyebrow: String,
-  val demoTitle: String,
-  val demoSubtitle: String,
-  val demoVideoTitle: String,
-  val demoVideoSubtitle: String,
-  val demoBullets: List<String>,
   val readyEyebrow: String,
   val readyTitle: String,
   val readySubtitle: String,
   val readyCta: String,
   val summaryWalletLabel: String,
   val summaryWalletValue: String,
-  val summaryIncludedLabel: String,
-  val summaryIncludedValue: String,
+  val summaryAlertsLabel: String,
+  val summaryAlertsValue: String,
+  val summaryTrackingLabel: String,
+  val summaryTrackingValue: String,
+  val summaryShortcutsLabel: String,
+  val summaryShortcutsValue: String,
 )
 
 @Composable
-internal fun rememberOnboardingCopy(state: OnboardingState): OnboardingCopy =
-  OnboardingCopy(
-    tourEyebrow = stringResource(Res.string.onboard_tour_eyebrow),
-    tourTitle = stringResource(Res.string.onboard_tour_title),
-    tourSubtitle = stringResource(Res.string.onboard_tour_subtitle),
-    tourCheckout = stringResource(Res.string.onboard_tour_checkout_body),
-    tourCaps = stringResource(Res.string.onboard_tour_caps_body),
-    tourImport = stringResource(Res.string.onboard_tour_import_body),
+internal fun rememberOnboardingCopy(
+  state: OnboardingState,
+  setupEnv: OnboardingSetupEnv,
+): OnboardingCopy {
+  val reminders = state.settings.reminders
+  val anyAlertOn =
+    reminders.capUsedUp || reminders.nearMilestone || reminders.feeWaiverAtRisk || reminders.billDue
+  val alertsValue =
+    when {
+      setupEnv.notificationsAllowed && anyAlertOn -> stringResource(Res.string.onboard_summary_alerts_on)
+      setupEnv.notificationsAllowed -> stringResource(Res.string.onboard_summary_alerts_allowed)
+      else -> stringResource(Res.string.onboard_summary_alerts_off)
+    }
+
+  val smsName = stringResource(Res.string.onboard_summary_source_sms)
+  val notifsName = stringResource(Res.string.onboard_summary_source_notifs)
+  val gmailName = stringResource(Res.string.onboard_summary_source_gmail)
+  val connectedSources = buildList {
+    if (state.settings.tracking.sms && setupEnv.trackingStatus.smsGranted) add(smsName)
+    if (setupEnv.trackingStatus.listenerOn) add(notifsName)
+    if (state.settings.tracking.gmail) add(gmailName)
+  }
+  val trackingValue =
+    if (connectedSources.isEmpty()) {
+      stringResource(Res.string.onboard_summary_tracking_off)
+    } else {
+      stringResource(Res.string.onboard_summary_tracking_connected, connectedSources.joinToString(", "))
+    }
+
+  return OnboardingCopy(
+    featuresEyebrow = stringResource(Res.string.onboard_features_eyebrow),
+    featuresTitle = stringResource(Res.string.onboard_features_title),
+    featuresSubtitle = stringResource(Res.string.onboard_features_subtitle),
+    featRankTitle = stringResource(Res.string.onboard_feat_rank_title),
+    featRankDesc = stringResource(Res.string.onboard_feat_rank_desc),
+    featCapsTitle = stringResource(Res.string.onboard_feat_caps_title),
+    featCapsDesc = stringResource(Res.string.onboard_feat_caps_desc),
+    featRedirectTitle = stringResource(Res.string.onboard_feat_redirect_title),
+    featRedirectDesc = stringResource(Res.string.onboard_feat_redirect_desc),
     walletEyebrow = stringResource(Res.string.onboard_wallet_eyebrow),
     walletTitle = stringResource(Res.string.onboard_wallet_title),
     walletSubtitle = stringResource(Res.string.onboard_wallet_subtitle),
-    checkoutSetupEyebrow = stringResource(Res.string.onboard_checkout_eyebrow),
-    checkoutSetupTitle = stringResource(Res.string.onboard_checkout_title),
-    checkoutSetupSubtitle = stringResource(Res.string.onboard_checkout_subtitle),
-    cameraTitle = stringResource(Res.string.onboard_checkout_camera_title),
-    cameraBody = stringResource(Res.string.onboard_checkout_camera_body),
-    cameraAction = stringResource(Res.string.onboard_checkout_camera_action),
-    tileTitle = stringResource(Res.string.onboard_checkout_tile_title),
-    tileBody = stringResource(Res.string.onboard_checkout_tile_body),
-    tileAction = stringResource(Res.string.onboard_checkout_tile_action),
-    widgetTitle = stringResource(Res.string.onboard_checkout_widget_title),
-    widgetBody = stringResource(Res.string.onboard_checkout_widget_body),
-    widgetAction = stringResource(Res.string.onboard_checkout_widget_action),
-    capsSetupEyebrow = stringResource(Res.string.onboard_caps_eyebrow),
-    capsSetupTitle = stringResource(Res.string.onboard_caps_title),
-    capsSetupSubtitle = stringResource(Res.string.onboard_caps_subtitle),
-    capAlertTitle = stringResource(Res.string.onboard_caps_alert_title),
-    capAlertBody = stringResource(Res.string.onboard_caps_alert_body),
-    milestoneTitle = stringResource(Res.string.onboard_caps_milestone_title),
-    milestoneBody = stringResource(Res.string.onboard_caps_milestone_body),
-    billTitle = stringResource(Res.string.onboard_caps_bill_title),
-    billBody = stringResource(Res.string.onboard_caps_bill_body),
-    capsEnableLabel = stringResource(Res.string.onboard_caps_enable),
+    notifEyebrow = stringResource(Res.string.onboard_notif_eyebrow),
+    notifTitle = stringResource(Res.string.onboard_notif_title),
+    notifSubtitle = stringResource(Res.string.onboard_notif_subtitle),
+    notifAction = stringResource(Res.string.onboard_notif_action),
+    notifAllowed = stringResource(Res.string.onboard_notif_allowed),
+    notifNotNow = stringResource(Res.string.onboard_notif_not_now),
+    notifDenied = stringResource(Res.string.onboard_notif_denied),
+    notifSettings = stringResource(Res.string.onboard_notif_settings),
+    notifReasonCapTitle = stringResource(Res.string.onboard_notif_reason_cap_title),
+    notifReasonCapDesc = stringResource(Res.string.onboard_notif_reason_cap_desc),
+    notifReasonMilestoneTitle = stringResource(Res.string.onboard_notif_reason_milestone_title),
+    notifReasonMilestoneDesc = stringResource(Res.string.onboard_notif_reason_milestone_desc),
+    notifReasonBillTitle = stringResource(Res.string.onboard_notif_reason_bill_title),
+    notifReasonBillDesc = stringResource(Res.string.onboard_notif_reason_bill_desc),
     importSetupEyebrow = stringResource(Res.string.onboard_import_eyebrow),
     importSetupTitle = stringResource(Res.string.onboard_import_title),
     importSetupSubtitle = stringResource(Res.string.onboard_import_subtitle),
-    gmailTitle = stringResource(Res.string.onboard_import_gmail_title),
-    gmailBody = stringResource(Res.string.onboard_import_gmail_body),
-    gmailAction = stringResource(Res.string.onboard_import_gmail_action),
-    notifTitle = stringResource(Res.string.onboard_import_notif_title),
-    notifBody = stringResource(Res.string.onboard_import_notif_body),
-    notifAction = stringResource(Res.string.onboard_import_notif_action),
     smsTitle = stringResource(Res.string.onboard_import_sms_title),
     smsBody = stringResource(Res.string.onboard_import_sms_body),
     smsAction = stringResource(Res.string.onboard_import_sms_action),
+    smsDenied = stringResource(Res.string.onboard_import_sms_denied),
+    notifAccessTitle = stringResource(Res.string.onboard_import_notif_title),
+    notifAccessBody = stringResource(Res.string.onboard_import_notif_body),
+    notifAccessAction = stringResource(Res.string.onboard_import_notif_action),
+    gmailTitle = stringResource(Res.string.onboard_import_gmail_title),
+    gmailBody = stringResource(Res.string.onboard_import_gmail_body),
+    gmailAction = stringResource(Res.string.onboard_import_gmail_action),
+    gmailFailed = stringResource(Res.string.onboard_import_gmail_failed),
     restrictedTitle = stringResource(Res.string.onboard_import_restricted_title),
     restrictedBody = stringResource(Res.string.onboard_import_restricted_body),
     restrictedAction = stringResource(Res.string.onboard_import_restricted_action),
-    demoEyebrow = stringResource(Res.string.onboard_demo_eyebrow),
-    demoTitle = stringResource(Res.string.onboard_demo_title),
-    demoSubtitle = stringResource(Res.string.onboard_demo_subtitle),
-    demoVideoTitle = stringResource(Res.string.onboard_demo_video_title),
-    demoVideoSubtitle = stringResource(Res.string.onboard_demo_video_subtitle),
-    demoBullets =
-      listOf(
-        stringResource(Res.string.onboard_demo_bullet_1),
-        stringResource(Res.string.onboard_demo_bullet_2),
-        stringResource(Res.string.onboard_demo_bullet_3),
-      ),
     readyEyebrow = stringResource(Res.string.onboard_ready_eyebrow),
     readyTitle = stringResource(Res.string.onboard_ready_title),
     readySubtitle = stringResource(Res.string.onboard_ready_subtitle),
@@ -206,6 +214,11 @@ internal fun rememberOnboardingCopy(state: OnboardingState): OnboardingCopy =
           state.wallet.apps.size.toString(),
         )
       },
-    summaryIncludedLabel = stringResource(Res.string.onboard_summary_included),
-    summaryIncludedValue = stringResource(Res.string.onboard_summary_included_value),
+    summaryAlertsLabel = stringResource(Res.string.onboard_summary_alerts),
+    summaryAlertsValue = alertsValue,
+    summaryTrackingLabel = stringResource(Res.string.onboard_summary_tracking),
+    summaryTrackingValue = trackingValue,
+    summaryShortcutsLabel = stringResource(Res.string.onboard_summary_shortcuts),
+    summaryShortcutsValue = stringResource(Res.string.onboard_summary_shortcuts_value),
   )
+}

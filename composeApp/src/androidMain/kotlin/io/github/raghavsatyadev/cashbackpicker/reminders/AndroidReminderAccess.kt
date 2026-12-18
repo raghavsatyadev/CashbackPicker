@@ -25,6 +25,8 @@ internal class AndroidReminderAccess(private val context: Context) : ReminderAcc
   lateinit var launcher: ManagedActivityResultLauncher<String, Boolean>
   private var callback: ((Boolean) -> Unit)? = null
 
+  override fun notificationsPermissionNeeded() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
   override fun notificationsAllowed() = ReminderNotifier.canPost(context)
 
   override fun requestNotifications(onResult: (Boolean) -> Unit) {
