@@ -24,16 +24,12 @@
   <string name="scan_explain_ok">Open scanner</string>
 
   <!-- Adaptive onboarding -->
-  <string name="onboard_goal_eyebrow">Personalize CashbackPicker</string>
-  <string name="onboard_goal_title">What's your main goal?</string>
-  <string name="onboard_goal_subtitle">We'll tailor setup and highlight the tools you'll use first.</string>
-  <string name="onboard_goal_checkout_title">Pick the best card at checkout fast</string>
-  <string name="onboard_goal_checkout_body">Scan any UPI QR or search a shop to see your #1 card in a second.</string>
-  <string name="onboard_goal_checkout_badge">Popular</string>
-  <string name="onboard_goal_caps_title">Track monthly cashback caps &amp; milestones</string>
-  <string name="onboard_goal_caps_body">Know how much cap is left and get alerted before rewards drop.</string>
-  <string name="onboard_goal_import_title">Auto-import spends from statements &amp; Gmail</string>
-  <string name="onboard_goal_import_body">Keep caps accurate automatically on-device with Gmail, SMS, or bank alerts.</string>
+  <string name="onboard_tour_eyebrow">Welcome to CashbackPicker</string>
+  <string name="onboard_tour_title">Save on every UPI payment</string>
+  <string name="onboard_tour_subtitle">Everything below is included. Next, add your cards.</string>
+  <string name="onboard_tour_checkout_body">Scan any UPI QR or search a shop to see your #1 card in a second.</string>
+  <string name="onboard_tour_caps_body">Know how much cap is left and get alerted before rewards drop.</string>
+  <string name="onboard_tour_import_body">Keep caps accurate automatically on-device with Gmail, SMS, or bank alerts.</string>
 
   <string name="onboard_wallet_eyebrow">Step 2 · Your Wallet</string>
   <string name="onboard_wallet_title">Add the cards you carry</string>
@@ -97,12 +93,9 @@
   <string name="onboard_ready_title">You're ready to save</string>
   <string name="onboard_ready_subtitle">Your Home screen is tuned to pick the best card the moment you pay.</string>
   <string name="onboard_ready_cta">Start picking</string>
-  <string name="onboard_summary_goal">Focus</string>
   <string name="onboard_summary_wallet">Wallet</string>
   <string name="onboard_summary_wallet_empty">Add cards anytime in Wallet</string>
-  <string name="onboard_summary_feature">Active setup</string>
-  <string name="onboard_summary_checkout_active">1-tap QR scan &amp; shop lookup</string>
-  <string name="onboard_summary_caps_active">Cap &amp; milestone alerts ready</string>
-  <string name="onboard_summary_import_active">On-device spend tracking</string>
+  <string name="onboard_summary_included">Included</string>
+  <string name="onboard_summary_included_value">Card picks, cap tracking and spend import</string>
   <string name="onboard_back">Back</string>
 </resources>

@@ -4,6 +4,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -97,7 +98,7 @@ internal fun OwnedCardRow(
         Text(
           owned.nickname ?: title,
           style = MaterialTheme.typography.titleMedium,
-          maxLines = 1,
+          maxLines = 2,
           overflow = TextOverflow.Ellipsis,
         )
         val kindBadge = cardKindOrFormLabel(card)
@@ -113,12 +114,13 @@ internal fun OwnedCardRow(
             .joinToString(" · "),
           style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
           color = s.onSurfaceVariant,
-          maxLines = 1,
+          maxLines = 2,
           overflow = TextOverflow.Ellipsis,
         )
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
+        FlowRow(
+          itemVerticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
           if (headline != null) {
             RatePill(headline, Modifier.sharedCardBadge(card.id))
@@ -130,8 +132,6 @@ internal fun OwnedCardRow(
               stringResource(Res.string.wallet_spent_year, formatRupees(spent, paise = false)),
             style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
             color = s.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
           )
         }
       }

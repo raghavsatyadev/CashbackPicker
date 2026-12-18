@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -235,7 +234,7 @@ internal fun PaymentEditSheetContent(
         },
         enabled = parsedEarned != null,
         shapes = ButtonDefaults.shapes(),
-        modifier = Modifier.weight(1f).height(ButtonDefaults.MediumContainerHeight),
+        modifier = Modifier.weight(1f).heightIn(min = ButtonDefaults.MediumContainerHeight),
       ) {
         Text(stringResource(Res.string.history_edit_save))
       }

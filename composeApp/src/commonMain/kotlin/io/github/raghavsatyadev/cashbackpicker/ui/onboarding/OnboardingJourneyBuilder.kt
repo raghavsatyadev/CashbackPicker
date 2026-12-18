@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.onboarding.OnboardingAnswers
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingIcons
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingMedia
-import io.github.raghavsatyadev.appkit.onboarding.OnboardingOption
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSetupItem
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSetupStatus
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingStep
@@ -19,9 +17,8 @@ import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 
-/** Resolves the adaptive branching sequence of [OnboardingStep]s from the user's chosen goal. */
+/** The setup guide. Everyone sees every step; nothing here turns a feature on or off by itself. */
 internal fun resolveOnboardingSteps(
-  answers: OnboardingAnswers,
   copy: OnboardingCopy,
   state: OnboardingState,
   onEvent: (OnboardingEvent) -> Unit,
@@ -32,59 +29,17 @@ internal fun resolveOnboardingSteps(
   setupEnv: OnboardingSetupEnv,
   setupActions: OnboardingSetupActions,
 ): List<OnboardingStep> {
-  val goal = answers.selectedOption(OnboardingGoalIds.GOAL_STEP) ?: OnboardingGoalIds.CHECKOUT_FAST
-  val goalLabel =
-    when (goal) {
-      OnboardingGoalIds.TRACK_CAPS -> copy.capsOptTitle
-      OnboardingGoalIds.AUTO_IMPORT -> copy.importOptTitle
-      else -> copy.checkoutOptTitle
-    }
-  val activeFeature =
-    when (goal) {
-      OnboardingGoalIds.TRACK_CAPS -> copy.summaryCapsActive
-      OnboardingGoalIds.AUTO_IMPORT -> copy.summaryImportActive
-      else -> copy.summaryCheckoutActive
-    }
-
-  val branchStep =
-    when (goal) {
-      OnboardingGoalIds.TRACK_CAPS -> capsSetupStep(copy, state, setupEnv, setupActions)
-      OnboardingGoalIds.AUTO_IMPORT -> importSetupStep(copy, state, showRestricted, setupEnv, setupActions)
-      else -> checkoutSetupStep(copy, state, onEvent, setupEnv, setupActions)
-    }
-
   return listOf(
-    OnboardingStep.ChoiceStep(
-      id = OnboardingGoalIds.GOAL_STEP,
-      eyebrow = copy.goalEyebrow,
-      title = copy.goalTitle,
-      subtitle = copy.goalSubtitle,
+    OnboardingStep.WalkthroughStep(
+      id = OnboardingStepIds.TOUR,
+      eyebrow = copy.tourEyebrow,
+      title = copy.tourTitle,
+      subtitle = copy.tourSubtitle,
       media = OnboardingMedia.Graphic { CheckoutScannerGraphic(it) },
-      options =
-        listOf(
-          OnboardingOption(
-            id = OnboardingGoalIds.CHECKOUT_FAST,
-            title = copy.checkoutOptTitle,
-            subtitle = copy.checkoutOptBody,
-            icon = OnboardingIcons.Sparkle,
-            badge = copy.checkoutBadge,
-          ),
-          OnboardingOption(
-            id = OnboardingGoalIds.TRACK_CAPS,
-            title = copy.capsOptTitle,
-            subtitle = copy.capsOptBody,
-            icon = OnboardingIcons.Shield,
-          ),
-          OnboardingOption(
-            id = OnboardingGoalIds.AUTO_IMPORT,
-            title = copy.importOptTitle,
-            subtitle = copy.importOptBody,
-            icon = OnboardingIcons.Check,
-          ),
-        ),
+      highlights = listOf(copy.tourCheckout, copy.tourCaps, copy.tourImport),
     ),
     OnboardingStep.WalkthroughStep(
-      id = OnboardingGoalIds.WALLET_STEP,
+      id = OnboardingStepIds.WALLET,
       eyebrow = copy.walletEyebrow,
       title = copy.walletTitle,
       subtitle = copy.walletSubtitle,
@@ -99,9 +54,11 @@ internal fun resolveOnboardingSteps(
         )
       },
     ),
-    branchStep,
+    checkoutSetupStep(copy, state, onEvent, setupEnv, setupActions),
+    capsSetupStep(copy, state, setupEnv, setupActions),
+    importSetupStep(copy, state, showRestricted, setupEnv, setupActions),
     OnboardingStep.WalkthroughStep(
-      id = OnboardingGoalIds.DEMO_STEP,
+      id = OnboardingStepIds.DEMO,
       eyebrow = copy.demoEyebrow,
       title = copy.demoTitle,
       subtitle = copy.demoSubtitle,
@@ -120,7 +77,7 @@ internal fun resolveOnboardingSteps(
       interactiveDemo = { mod -> OnboardingLivePickDemo(state = state, modifier = mod) },
     ),
     OnboardingStep.ReadyStep(
-      id = OnboardingGoalIds.READY_STEP,
+      id = OnboardingStepIds.READY,
       eyebrow = copy.readyEyebrow,
       title = copy.readyTitle,
       subtitle = copy.readySubtitle,
@@ -132,9 +89,8 @@ internal fun resolveOnboardingSteps(
         },
       summaryItems =
         listOf(
-          OnboardingSummaryHighlight(copy.summaryGoalLabel, goalLabel, OnboardingIcons.Sparkle),
           OnboardingSummaryHighlight(copy.summaryWalletLabel, copy.summaryWalletValue, OnboardingIcons.Check),
-          OnboardingSummaryHighlight(copy.summaryFeatureLabel, activeFeature, OnboardingIcons.Shield),
+          OnboardingSummaryHighlight(copy.summaryIncludedLabel, copy.summaryIncludedValue, OnboardingIcons.Shield),
         ),
       primaryActionLabel = copy.readyCta,
     ),
@@ -190,7 +146,7 @@ private fun checkoutSetupStep(
     }
   }
   return OnboardingStep.SetupStep(
-    id = OnboardingGoalIds.SETUP_CHECKOUT_STEP,
+    id = OnboardingStepIds.SETUP_CHECKOUT,
     eyebrow = copy.checkoutSetupEyebrow,
     title = copy.checkoutSetupTitle,
     subtitle = copy.checkoutSetupSubtitle,
@@ -217,7 +173,7 @@ private fun capsSetupStep(
 ): OnboardingStep.SetupStep {
   val reminders = state.settings.reminders
   return OnboardingStep.SetupStep(
-    id = OnboardingGoalIds.SETUP_CAPS_STEP,
+    id = OnboardingStepIds.SETUP_CAPS,
     eyebrow = copy.capsSetupEyebrow,
     title = copy.capsSetupTitle,
     subtitle = copy.capsSetupSubtitle,
@@ -329,7 +285,7 @@ private fun importSetupStep(
     }
   }
   return OnboardingStep.SetupStep(
-    id = OnboardingGoalIds.SETUP_IMPORT_STEP,
+    id = OnboardingStepIds.SETUP_IMPORT,
     eyebrow = copy.importSetupEyebrow,
     title = copy.importSetupTitle,
     subtitle = copy.importSetupSubtitle,

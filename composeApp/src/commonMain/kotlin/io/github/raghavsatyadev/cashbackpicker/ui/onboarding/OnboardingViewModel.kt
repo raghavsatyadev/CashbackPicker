@@ -33,19 +33,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** Primary onboarding goals that shape downstream setup steps. */
-object OnboardingGoalIds {
-  const val GOAL_STEP = "goal"
-  const val WALLET_STEP = "wallet_cards"
-  const val SETUP_CHECKOUT_STEP = "setup_checkout"
-  const val SETUP_CAPS_STEP = "setup_caps"
-  const val SETUP_IMPORT_STEP = "setup_import"
-  const val DEMO_STEP = "demo"
-  const val READY_STEP = "ready"
-
-  const val CHECKOUT_FAST = "checkout_fast"
-  const val TRACK_CAPS = "track_caps"
-  const val AUTO_IMPORT = "auto_import"
+/** Ids of the setup guide's steps. */
+object OnboardingStepIds {
+  const val TOUR = "tour"
+  const val WALLET = "wallet_cards"
+  const val SETUP_CHECKOUT = "setup_checkout"
+  const val SETUP_CAPS = "setup_caps"
+  const val SETUP_IMPORT = "setup_import"
+  const val DEMO = "demo"
+  const val READY = "ready"
 }
 
 @Immutable
@@ -71,8 +67,6 @@ sealed interface OnboardingEvent {
   data class Issuer(val issuer: String?) : OnboardingEvent
 
   data class Wallet(val event: WalletEvent) : OnboardingEvent
-
-  data class SaveGoal(val goalId: String?) : OnboardingEvent
 
   data object ConfirmScanExplain : OnboardingEvent
 
@@ -134,7 +128,6 @@ class OnboardingViewModel(
       is OnboardingEvent.Search -> search.value = event.text
       is OnboardingEvent.Issuer -> issuer.value = event.issuer
       is OnboardingEvent.Wallet -> store.apply(event.event)
-      is OnboardingEvent.SaveGoal -> settingsStore.update { it.copy(onboardingGoal = event.goalId) }
       OnboardingEvent.ConfirmScanExplain -> settingsStore.update { it.copy(scanExplained = true) }
       is OnboardingEvent.SetReminders -> settingsStore.setReminders(event.transform)
       is OnboardingEvent.SetTracking -> settingsStore.setTracking(event.transform)

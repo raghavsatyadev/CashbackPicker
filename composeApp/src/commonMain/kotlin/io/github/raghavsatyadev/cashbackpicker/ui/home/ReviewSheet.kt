@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -295,7 +295,7 @@ private fun ReviewPrimaryActions(
       onClick = onConfirm,
       enabled = canConfirm,
       shapes = ButtonDefaults.shapes(),
-      modifier = Modifier.fillMaxWidth().height(ButtonDefaults.MediumContainerHeight),
+      modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
     ) {
       Text(stringResource(Res.string.track_review_confirm))
     }

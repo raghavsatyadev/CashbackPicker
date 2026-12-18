@@ -303,7 +303,7 @@
   <string name="wallet_networks_pick">Networks (pick up to %1$s)</string>
   <string name="lookup_title">Best card for…</string>
   <string name="lookup_home_bar">Search a shop or brand</string>
-  <string name="lookup_field">Shop or brand, e.g. BMS or Instamart</string>
+  <string name="lookup_field">Shop or brand, e.g. Instamart</string>
   <string name="lookup_clear">Clear search</string>
   <string name="lookup_browse">Or pick a kind of spend</string>
   <string name="lookup_no_match">No brand matches that. Pick a kind of spend.</string>

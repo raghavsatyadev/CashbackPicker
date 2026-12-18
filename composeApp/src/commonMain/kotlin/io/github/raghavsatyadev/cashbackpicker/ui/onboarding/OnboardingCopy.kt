@@ -32,16 +32,12 @@ import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_subtitle
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_title
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_video_subtitle
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_demo_video_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_goal_caps_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_goal_caps_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_goal_checkout_badge
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_goal_checkout_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_goal_checkout_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_goal_eyebrow
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_goal_import_body
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_goal_import_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_goal_subtitle
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_goal_title
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_tour_caps_body
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_tour_checkout_body
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_tour_eyebrow
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_tour_import_body
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_tour_subtitle
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_tour_title
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_eyebrow
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_gmail_action
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_import_gmail_body
@@ -61,11 +57,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_cta
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_eyebrow
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_subtitle
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_title
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_caps_active
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_checkout_active
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_feature
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_goal
-import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_import_active
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_included
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_included_value
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_wallet_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_wallet_count
@@ -74,18 +67,14 @@ import io.github.raghavsatyadev.cashbackpicker.resources.onboard_wallet_subtitle
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_wallet_title
 import org.jetbrains.compose.resources.stringResource
 
-/** Resolved localized strings for the adaptive CashbackPicker onboarding graph. */
+/** Resolved localized strings for the CashbackPicker setup guide. */
 internal data class OnboardingCopy(
-  val goalEyebrow: String,
-  val goalTitle: String,
-  val goalSubtitle: String,
-  val checkoutOptTitle: String,
-  val checkoutOptBody: String,
-  val checkoutBadge: String,
-  val capsOptTitle: String,
-  val capsOptBody: String,
-  val importOptTitle: String,
-  val importOptBody: String,
+  val tourEyebrow: String,
+  val tourTitle: String,
+  val tourSubtitle: String,
+  val tourCheckout: String,
+  val tourCaps: String,
+  val tourImport: String,
   val walletEyebrow: String,
   val walletTitle: String,
   val walletSubtitle: String,
@@ -136,28 +125,21 @@ internal data class OnboardingCopy(
   val readyTitle: String,
   val readySubtitle: String,
   val readyCta: String,
-  val summaryGoalLabel: String,
   val summaryWalletLabel: String,
   val summaryWalletValue: String,
-  val summaryFeatureLabel: String,
-  val summaryCheckoutActive: String,
-  val summaryCapsActive: String,
-  val summaryImportActive: String,
+  val summaryIncludedLabel: String,
+  val summaryIncludedValue: String,
 )
 
 @Composable
 internal fun rememberOnboardingCopy(state: OnboardingState): OnboardingCopy =
   OnboardingCopy(
-    goalEyebrow = stringResource(Res.string.onboard_goal_eyebrow),
-    goalTitle = stringResource(Res.string.onboard_goal_title),
-    goalSubtitle = stringResource(Res.string.onboard_goal_subtitle),
-    checkoutOptTitle = stringResource(Res.string.onboard_goal_checkout_title),
-    checkoutOptBody = stringResource(Res.string.onboard_goal_checkout_body),
-    checkoutBadge = stringResource(Res.string.onboard_goal_checkout_badge),
-    capsOptTitle = stringResource(Res.string.onboard_goal_caps_title),
-    capsOptBody = stringResource(Res.string.onboard_goal_caps_body),
-    importOptTitle = stringResource(Res.string.onboard_goal_import_title),
-    importOptBody = stringResource(Res.string.onboard_goal_import_body),
+    tourEyebrow = stringResource(Res.string.onboard_tour_eyebrow),
+    tourTitle = stringResource(Res.string.onboard_tour_title),
+    tourSubtitle = stringResource(Res.string.onboard_tour_subtitle),
+    tourCheckout = stringResource(Res.string.onboard_tour_checkout_body),
+    tourCaps = stringResource(Res.string.onboard_tour_caps_body),
+    tourImport = stringResource(Res.string.onboard_tour_import_body),
     walletEyebrow = stringResource(Res.string.onboard_wallet_eyebrow),
     walletTitle = stringResource(Res.string.onboard_wallet_title),
     walletSubtitle = stringResource(Res.string.onboard_wallet_subtitle),
@@ -213,7 +195,6 @@ internal fun rememberOnboardingCopy(state: OnboardingState): OnboardingCopy =
     readyTitle = stringResource(Res.string.onboard_ready_title),
     readySubtitle = stringResource(Res.string.onboard_ready_subtitle),
     readyCta = stringResource(Res.string.onboard_ready_cta),
-    summaryGoalLabel = stringResource(Res.string.onboard_summary_goal),
     summaryWalletLabel = stringResource(Res.string.onboard_summary_wallet),
     summaryWalletValue =
       if (state.wallet.cards.isEmpty() && state.wallet.apps.isEmpty()) {
@@ -225,8 +206,6 @@ internal fun rememberOnboardingCopy(state: OnboardingState): OnboardingCopy =
           state.wallet.apps.size.toString(),
         )
       },
-    summaryFeatureLabel = stringResource(Res.string.onboard_summary_feature),
-    summaryCheckoutActive = stringResource(Res.string.onboard_summary_checkout_active),
-    summaryCapsActive = stringResource(Res.string.onboard_summary_caps_active),
-    summaryImportActive = stringResource(Res.string.onboard_summary_import_active),
+    summaryIncludedLabel = stringResource(Res.string.onboard_summary_included),
+    summaryIncludedValue = stringResource(Res.string.onboard_summary_included_value),
   )
