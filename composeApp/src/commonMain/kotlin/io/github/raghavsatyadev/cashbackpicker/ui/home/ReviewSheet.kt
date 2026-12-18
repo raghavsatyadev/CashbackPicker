@@ -28,9 +28,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -50,27 +53,30 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_close_filled
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_search
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_clear
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_alert
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_alert_from
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_back
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_card
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_confirm
+import io.github.raghavsatyadev.cashbackpicker.resources.track_review_dismiss_single
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_ending
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_false_detection
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_learn
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_learned_cleared
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_no_text
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_not_card
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_position
+import io.github.raghavsatyadev.cashbackpicker.resources.track_review_search_reasons
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_tag_hint
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_title
 import io.github.raghavsatyadev.cashbackpicker.resources.track_review_unknown_card
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_why_false
-import io.github.raghavsatyadev.cashbackpicker.resources.track_review_why_not_card
+import io.github.raghavsatyadev.cashbackpicker.resources.track_review_why_dismiss
 import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_app_rewards
 import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_atm_cash
 import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_balance_limit
 import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_bill_reminder
+import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_closed_card
 import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_debit_card
 import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_duplicate
 import io.github.raghavsatyadev.cashbackpicker.resources.track_tag_failed
@@ -93,6 +99,7 @@ import kotlin.time.Clock
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Steps through pending alerts one by one: pick a card or tag why it shouldn't be logged. */
@@ -150,7 +157,7 @@ fun ReviewSheetBody(
 ) {
   val haptics = rememberAppHaptics()
   var picked by remember(txn.id) { mutableStateOf(txn.suggestedCardId ?: cards.singleOrNull()?.id) }
-  var dismissReason by remember(txn.id) { mutableStateOf(initialDismissReason) }
+  var pickingReason by remember(txn.id) { mutableStateOf(initialDismissReason != null) }
   Column(
     Modifier.fillMaxWidth().navigationBarsPadding(),
   ) {
@@ -251,28 +258,27 @@ fun ReviewSheetBody(
       }
     }
     AnimatedContent(
-      targetState = dismissReason,
+      targetState = pickingReason,
       label = "review-actions",
       modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 12.dp, bottom = 16.dp),
-    ) { reason ->
-      if (reason == null) {
+    ) { showReasons ->
+      if (!showReasons) {
         ReviewPrimaryActions(
           canConfirm = picked != null,
           onConfirm = {
             haptics.confirm()
             picked?.let { onConfirm(txn.id, it) }
           },
-          onChooseReason = {
+          onDismiss = {
             haptics.tick()
-            dismissReason = it
+            pickingReason = true
           },
         )
       } else {
         DismissTagPicker(
-          reason = reason,
           onBack = {
             haptics.tick()
-            dismissReason = null
+            pickingReason = false
           },
           onPickTag = { tag ->
             haptics.reject()
@@ -288,7 +294,7 @@ fun ReviewSheetBody(
 private fun ReviewPrimaryActions(
   canConfirm: Boolean,
   onConfirm: () -> Unit,
-  onChooseReason: (DismissReason) -> Unit,
+  onDismiss: () -> Unit,
 ) {
   Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Button(
@@ -299,45 +305,36 @@ private fun ReviewPrimaryActions(
     ) {
       Text(stringResource(Res.string.track_review_confirm))
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      OutlinedButton(
-        onClick = { onChooseReason(DismissReason.NOT_A_CARD) },
-        shapes = ButtonDefaults.shapes(),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-        modifier = Modifier.weight(1f),
-      ) {
-        Text(stringResource(Res.string.track_review_not_card), maxLines = 1, overflow = TextOverflow.Ellipsis)
-      }
-      OutlinedButton(
-        onClick = { onChooseReason(DismissReason.FALSE_DETECTION) },
-        shapes = ButtonDefaults.shapes(),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-        modifier = Modifier.weight(1f),
-      ) {
-        Text(stringResource(Res.string.track_review_false_detection), maxLines = 1, overflow = TextOverflow.Ellipsis)
-      }
+    OutlinedButton(
+      onClick = onDismiss,
+      shapes = ButtonDefaults.shapes(),
+      contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Text(stringResource(Res.string.track_review_dismiss_single), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
   }
 }
 
 @Composable
 private fun DismissTagPicker(
-  reason: DismissReason,
   onBack: () -> Unit,
   onPickTag: (DismissTag) -> Unit,
 ) {
-  val isFalse = reason == DismissReason.FALSE_DETECTION
+  var search by remember { mutableStateOf("") }
+  val labeled = DismissTag.entries.map { it to stringResource(it.label()) }
+  val q = search.trim()
+  val filtered =
+    if (q.isEmpty()) labeled else labeled.filter { (_, label) -> label.contains(q, ignoreCase = true) }
   Surface(
-    color = if (isFalse) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+    color = MaterialTheme.colorScheme.surfaceContainerHigh,
     shape = MaterialTheme.shapes.large,
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-          stringResource(if (isFalse) Res.string.track_review_why_false else Res.string.track_review_why_not_card),
+          stringResource(Res.string.track_review_why_dismiss),
           style = MaterialTheme.typography.titleSmall,
           fontWeight = FontWeight.SemiBold,
           modifier = Modifier.weight(1f),
@@ -346,6 +343,24 @@ private fun DismissTagPicker(
           Text(stringResource(Res.string.track_review_back))
         }
       }
+      OutlinedTextField(
+        value = search,
+        onValueChange = { search = it },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        shape = CircleShape,
+        placeholder = { Text(stringResource(Res.string.track_review_search_reasons), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        leadingIcon = { Icon(painterResource(Res.drawable.ic_search), null) },
+        trailingIcon =
+          if (search.isEmpty()) null
+          else {
+            {
+              IconButton(onClick = { search = "" }) {
+                Icon(painterResource(Res.drawable.ic_close_filled), stringResource(Res.string.lookup_clear))
+              }
+            }
+          },
+      )
       Text(
         stringResource(Res.string.track_review_tag_hint),
         style = MaterialTheme.typography.bodySmall,
@@ -355,10 +370,11 @@ private fun DismissTagPicker(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        DismissTag.forReason(reason).forEach { tag ->
+        filtered.forEach { (tag, label) ->
+          val isFalse = tag.reason == DismissReason.FALSE_DETECTION
           AssistChip(
             onClick = { onPickTag(tag) },
-            label = { Text(stringResource(tag.label())) },
+            label = { Text(label) },
             colors =
               if (isFalse) {
                 AssistChipDefaults.assistChipColors(labelColor = MaterialTheme.colorScheme.error)
@@ -418,6 +434,7 @@ internal fun DismissTag.label(): StringResource =
     DismissTag.FALSE_FAILED_DECLINED -> Res.string.track_tag_failed
     DismissTag.FALSE_REFUND_REVERSAL -> Res.string.track_tag_refund
     DismissTag.FALSE_DUPLICATE -> Res.string.track_tag_duplicate
+    DismissTag.FALSE_CLOSED_CARD -> Res.string.track_tag_closed_card
     DismissTag.FALSE_NOT_PAYMENT -> Res.string.track_tag_not_payment
   }
 

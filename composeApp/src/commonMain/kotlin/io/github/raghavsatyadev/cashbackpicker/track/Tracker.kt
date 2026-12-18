@@ -379,7 +379,7 @@ class Tracker(
     if (target == null) return 0
     val nowMs = Clock.System.now().toEpochMilliseconds()
     val trained = feedbackStore.recordAndTrain(target, tag, nowMs)
-    if (tag.reason == DismissReason.NOT_A_CARD && target.last4 != null) {
+    if ((tag.reason == DismissReason.NOT_A_CARD || tag == DismissTag.FALSE_CLOSED_CARD) && target.last4 != null) {
       val key = Tracking.nonCardKey(target.bank, target.last4)
       settings.setTracking { it.copy(nonCardLast4s = it.nonCardLast4s + key) }
     }
