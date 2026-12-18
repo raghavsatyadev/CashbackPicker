@@ -10,7 +10,6 @@ captures/
 .externalNativeBuild/
 .cxx/
 local.properties
-gradle-daemon-jvm.properties
 
 # Secrets and signing (never commit)
 *.jks
