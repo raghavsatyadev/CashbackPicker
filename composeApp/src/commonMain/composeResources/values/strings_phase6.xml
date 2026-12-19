@@ -33,6 +33,7 @@
   <!-- Why not X -->
   <string name="why_open">Why not another card?</string>
   <string name="why_title">Why not these?</string>
+  <string name="why_shop_no_credit">This shop doesn't take credit cards on UPI</string>
   <string name="why_person">Payments to people don't earn card rewards</string>
   <string name="why_excluded">%1$s payments earn nothing on this card</string>
   <string name="why_excluded_unknown">This kind of payment earns nothing on this card</string>

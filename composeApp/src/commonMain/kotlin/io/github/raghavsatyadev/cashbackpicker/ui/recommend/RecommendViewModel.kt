@@ -7,6 +7,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
+import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
@@ -99,6 +100,8 @@ data class RecommendUiState(
   /** Spend contexts for a multi-MCC brand when the QR has no real MCC. */
   val availableContexts: ImmutableList<MerchantContext> = persistentListOf(),
   val selectedContextId: String? = null,
+  /** The plain pay button and the preferred payment app behind it. */
+  val plainPay: PlainPay = PlainPay(),
 ) {
   val amountFixed: Boolean
     get() = qr?.amount != null
@@ -112,9 +115,15 @@ sealed interface RecommendEvent {
 
   data class AmountChanged(val text: String) : RecommendEvent
 
-  data class SetKind(val kind: PayeeKind) : RecommendEvent
+  data class SetKind(val kind: PayeeKind, val noCredit: Boolean = false) : RecommendEvent
 
   data class Pay(val option: PayOption) : RecommendEvent
+
+  /** Pays in the preferred app with no reward. */
+  data object PayPlain : RecommendEvent
+
+  /** Remembers the preferred payment app and, with [payNow], opens it. */
+  data class PickPayApp(val packageName: String, val payNow: Boolean) : RecommendEvent
 
   data class Returned(val result: PaymentResult) : RecommendEvent
 
@@ -146,6 +155,9 @@ sealed interface RecommendEffect {
   data class OpenPayment(val uri: String, val packageName: String?) : RecommendEffect
 
   data class OpenApp(val packageName: String) : RecommendEffect
+
+  /** Logged with nothing earned: said quietly, without the celebration. */
+  data object SavedNoReward : RecommendEffect
 }
 
 class RecommendViewModel(
@@ -153,6 +165,7 @@ class RecommendViewModel(
   private val catalogs: CatalogRepository,
   private val walletStore: WalletStore,
   private val paymentLog: PaymentLog,
+  private val settingsStore: SettingsStore,
 ) : ViewModel() {
   private val _state = MutableStateFlow(RecommendUiState())
   val state: StateFlow<RecommendUiState> = _state.asStateFlow()
@@ -191,10 +204,10 @@ class RecommendViewModel(
       _state.update { it.copy(lastTime = lastTime) }
       combine(
           combine(walletStore.wallet, paymentLog.payments, amount) { w, p, a -> Triple(w, p, a) },
-          installed,
+          combine(installed, settingsStore.settings) { apps, s -> apps to s.payAppPackage },
           askDismissed,
           channel,
-        ) { (wallet, payments, amt), apps, dismissed, ch ->
+        ) { (wallet, payments, amt), (apps, payApp), dismissed, ch ->
           // Custom cards follow the live wallet, so adding or editing one shows up here at once.
           val catalog = catalog.copy(cards = catalog.cards.filterNot { it.custom }).withCustom(wallet.customCards)
           liveCatalog = catalog
@@ -208,6 +221,7 @@ class RecommendViewModel(
             channel = ch,
             catalog = catalog,
             nowMs = Clock.System.now().toEpochMilliseconds(),
+            payAppPackage = payApp,
           )
         }
         .collect { d ->
@@ -221,6 +235,7 @@ class RecommendViewModel(
               defaultSwipeCardId = d.defaultSwipe,
               availableContexts = d.availableContexts,
               selectedContextId = d.selectedContextId,
+              plainPay = d.plainPay,
             )
           }
         }
@@ -238,9 +253,15 @@ class RecommendViewModel(
       }
       is RecommendEvent.SetKind -> {
         val vpa = _state.value.qr?.payeeVpa ?: return
-        walletStore.setPayeeOverride(vpa, event.kind)
+        walletStore.setPayeeOverride(vpa, event.kind, event.noCredit)
       }
       is RecommendEvent.Pay -> startPayment(event.option)
+      RecommendEvent.PayPlain -> startPayment(PlainPay.option(_state.value.plainPay.app, liveCatalog))
+      is RecommendEvent.PickPayApp -> {
+        settingsStore.update { it.copy(payAppPackage = event.packageName) }
+        val app = installed.value.firstOrNull { it.packageName == event.packageName }
+        if (event.payNow) startPayment(PlainPay.option(app, liveCatalog))
+      }
       is RecommendEvent.Returned -> onResult(event.result)
       RecommendEvent.ConfirmPaid -> confirm(txnId = null)
       RecommendEvent.SimulateSuccess -> confirm(txnId = "SIMULATED")
@@ -336,12 +357,13 @@ class RecommendViewModel(
         category = s.recommendation?.category,
         mcc = qr.mcc,
         bestOptionReward = best?.rewardRupees,
-        tookBest = best?.key == option.key,
+        // With nothing earning here there was no pick to take or miss.
+        tookBest = best?.let { it.key == option.key },
         spendContextId = s.selectedContextId,
       )
     )
     val via = option.cardName ?: option.appName ?: ""
-    _state.update { it.copy(pending = null, celebration = Celebration(earned, via)) }
+    finish(earned, via)
   }
 
   /** Logs a physical POS card swipe directly from the scanned QR without re-entering payee details. */
@@ -410,6 +432,11 @@ class RecommendViewModel(
       _state.update { it.copy(amountText = Handoff.formatAmount(swipeAmount)) }
       amount.value = swipeAmount
     }
-    _state.update { it.copy(pending = null, celebration = Celebration(earned, cardName)) }
+    finish(earned, cardName)
+  }
+
+  private fun finish(earned: Double, via: String) {
+    _state.update { it.copy(pending = null, celebration = if (earned > 0.0) Celebration(earned, via) else null) }
+    if (earned <= 0.0) _effects.trySend(RecommendEffect.SavedNoReward)
   }
 }

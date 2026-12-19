@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,11 +36,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.cashbackpicker.merchant.Confidence
+import io.github.raghavsatyadev.cashbackpicker.merchant.GuessReason
+import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
@@ -54,12 +54,13 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.home_paste_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_channel_instore
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_channel_online
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_options
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_open_wallet
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_saved_no_reward
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_credit_note
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_other_options
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_person_note
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_skipped
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_title
+import io.github.raghavsatyadev.cashbackpicker.rules.Recommendation
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CelebrationOverlay
 import io.github.raghavsatyadev.cashbackpicker.ui.components.OptionCard
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
@@ -115,6 +116,8 @@ fun RecommendScreen(
           if (!bridge.openApp(effect.packageName)) {
             viewModel.onEvent(RecommendEvent.Returned(PaymentResult.CouldNotOpen))
           }
+        RecommendEffect.SavedNoReward ->
+          scope.launch { snackbar.showSnackbar(getString(Res.string.pay_saved_no_reward)) }
       }
     }
   }
@@ -148,6 +151,8 @@ fun RecommendContent(
 ) {
   var showWhy by rememberSaveable { mutableStateOf(false) }
   var showCardSwipe by rememberSaveable { mutableStateOf(false) }
+  // Null: closed. True: pay as soon as an app is picked.
+  var payAppSheet by rememberSaveable { mutableStateOf<Boolean?>(null) }
   Box(Modifier.fillMaxSize()) {
     Scaffold(
       snackbarHost = { SnackbarHost(snackbar) },
@@ -208,7 +213,8 @@ fun RecommendContent(
                 rec.guess,
                 rec.category,
                 categoryFromUser = state.categoryFromUser,
-                onKind = { onEvent(RecommendEvent.SetKind(it)) },
+                refusesCredit = rec.shopRefusesCredit,
+                onKind = { kind, noCredit -> onEvent(RecommendEvent.SetKind(kind, noCredit)) },
               )
             }
             if (rec.guess.kind == PayeeKind.SHOP && state.availableContexts.size > 1) {
@@ -250,6 +256,9 @@ fun RecommendContent(
               item(key = "presets") { AmountPresetRow(state.amount, onPick = { onEvent(RecommendEvent.Preset(it)) }) }
             }
             if (rec.creditNotAllowed) item(key = "person") { Note(stringResource(Res.string.recommend_person_note)) }
+            if (rec.shopRefusesCredit) {
+              item(key = "no-credit") { Note(stringResource(Res.string.recommend_no_credit_note)) }
+            }
             if (rec.options.isEmpty()) {
               item(key = "empty") { EmptyOptions(onWallet) }
             }
@@ -269,6 +278,21 @@ fun RecommendContent(
                   onSource = onSource,
                   // Placement animates when a preset or category pick changes the winner.
                   modifier = Modifier.animateItem(placementSpec = place).staggerIn(0),
+                )
+              }
+            }
+            if (state.plainPay.needed) {
+              item(key = "plain-pay") {
+                PlainPayCard(
+                  state.plainPay,
+                  hasAmount = state.amount != null,
+                  onPay = {
+                    // First time, with apps to choose from: pick one, then pay in it.
+                    if (state.plainPay.app == null && state.plainPay.apps.isNotEmpty()) payAppSheet = true
+                    else onEvent(RecommendEvent.PayPlain)
+                  },
+                  onChange = { payAppSheet = false },
+                  modifier = Modifier.animateItem(),
                 )
               }
             }
@@ -321,6 +345,16 @@ fun RecommendContent(
       }
     }
     if (showWhy) WhyNotSheet(state.whyNot, onDismiss = { showWhy = false })
+    payAppSheet?.let { payNow ->
+      PayAppSheet(
+        state.plainPay,
+        onPick = {
+          payAppSheet = null
+          onEvent(RecommendEvent.PickPayApp(it, payNow))
+        },
+        onDismiss = { payAppSheet = null },
+      )
+    }
     val qr = state.qr
     if (showCardSwipe && qr != null && state.walletCards.isNotEmpty()) {
       CardSwipeLogSheet(
@@ -385,6 +419,29 @@ fun sampleRecommendState() =
     defaultSwipeCardId = PreviewFixtures.cards.firstOrNull()?.id,
   )
 
+/** A person, with nothing in the wallet that earns: the pay button must still be there. */
+fun samplePersonState() =
+  RecommendUiState(
+    qr = PreviewFixtures.sampleQr,
+    amountText = "500",
+    recommendation =
+      Recommendation(
+        PayeeGuess(PayeeKind.PERSON, Confidence.SURE, GuessReason.USER_SAID),
+        category = null,
+        creditNotAllowed = true,
+      ),
+    walletCards = sampleRecommendState().walletCards,
+    plainPay = samplePlainPay(),
+  )
+
+@Preview(showBackground = true)
+@Composable
+private fun RecommendPersonPreview() {
+  PreviewHost(dark = false) {
+    RecommendContent(samplePersonState(), isDebug = false, onEvent = {}, onBack = {}, onWallet = {}, onSource = {})
+  }
+}
+
 @Composable
 private fun Note(text: String) {
   Surface(
@@ -421,24 +478,6 @@ private fun SpendChannelToggle(selected: SpendChannel, onSelect: (SpendChannel) 
           maxLines = 1,
         )
       }
-    }
-  }
-}
-
-@Composable
-private fun EmptyOptions(onWallet: () -> Unit) {
-  Column(
-    Modifier.fillMaxWidth().padding(vertical = 24.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
-    Text(
-      stringResource(Res.string.recommend_no_options),
-      style = MaterialTheme.typography.titleMedium,
-      textAlign = TextAlign.Center,
-    )
-    Button(onClick = onWallet, shapes = ButtonDefaults.shapes()) {
-      Text(stringResource(Res.string.recommend_open_wallet))
     }
   }
 }

@@ -73,4 +73,6 @@ data class Recommendation(
   val skipped: ImmutableList<CardSkip> = persistentListOf(),
   /** True for a person: credit cards can't pay people over UPI. */
   val creditNotAllowed: Boolean = false,
+  /** True for a shop the user said refuses credit cards on UPI. */
+  val shopRefusesCredit: Boolean = false,
 )

@@ -19,6 +19,13 @@
       <action android:name="android.intent.action.VIEW" />
       <data android:scheme="upi" />
     </intent>
+    <!-- Apps that register only for upi://pay (not any upi: link) stay hidden without the host. -->
+    <intent>
+      <action android:name="android.intent.action.VIEW" />
+      <data
+        android:host="pay"
+        android:scheme="upi" />
+    </intent>
     <!-- Catalogue UPI apps, checked directly (AndroidPlatformBridge.KNOWN_UPI_PACKAGES). -->
     <package android:name="com.google.android.apps.nbu.paisa.user" />
     <package android:name="com.phonepe.app" />

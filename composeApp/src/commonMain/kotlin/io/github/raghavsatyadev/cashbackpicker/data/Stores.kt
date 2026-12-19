@@ -224,9 +224,13 @@ class WalletStore(settings: Settings) {
     )
   }
 
-  fun setPayeeOverride(vpa: String, kind: PayeeKind?) = slot.update { w ->
+  /** Remembers (or with null forgets) who a payee is. [noCredit]: a shop that refuses credit cards on UPI. */
+  fun setPayeeOverride(vpa: String, kind: PayeeKind?, noCredit: Boolean = false) = slot.update { w ->
     val key = vpa.lowercase()
-    w.copy(payeeOverrides = if (kind == null) w.payeeOverrides - key else w.payeeOverrides + (key to kind))
+    w.copy(
+      payeeOverrides = if (kind == null) w.payeeOverrides - key else w.payeeOverrides + (key to kind),
+      noCreditPayees = if (noCredit) w.noCreditPayees + key else w.noCreditPayees - key,
+    )
   }
 
   /** Remembers (or with null forgets) the category of a payee; blank VPAs are ignored. */

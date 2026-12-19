@@ -195,6 +195,7 @@ object WhatIf {
             channel = if (p.mode == PayMode.CARD_ONLINE) SpendChannel.ONLINE else null,
             merchantId = merchantId,
             spendPurpose = spendPurpose,
+            noCreditOnUpi = CategoryMemory.key(p.payeeVpa) in wallet.noCreditPayees,
           )
         )
       val best = rec.options.firstOrNull { it.cardId == card.id }

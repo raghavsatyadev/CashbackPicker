@@ -20,6 +20,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.payees_forget
 import io.github.raghavsatyadev.cashbackpicker.resources.payees_header
 import io.github.raghavsatyadev.cashbackpicker.resources.payees_person
 import io.github.raghavsatyadev.cashbackpicker.resources.payees_shop
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_shop_no_credit
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import org.jetbrains.compose.resources.stringResource
@@ -31,7 +32,7 @@ fun PayeeMemorySettings(content: @Composable (LazyListScope.() -> Unit) -> Unit)
   val store = koinInject<WalletStore>()
   val wallet by store.wallet.collectAsStateWithLifecycle()
   val haptics = rememberAppHaptics()
-  val vpas = (wallet.payeeOverrides.keys + wallet.categoryOverrides.keys).sorted()
+  val vpas = (wallet.payeeOverrides.keys + wallet.noCreditPayees + wallet.categoryOverrides.keys).sorted()
   content {
     item(key = "cat-payees") {
       SettingsCategoryCard(
@@ -41,7 +42,13 @@ fun PayeeMemorySettings(content: @Composable (LazyListScope.() -> Unit) -> Unit)
         vpas.forEach { vpa ->
           val kind = wallet.payeeOverrides[vpa]
           val category = wallet.categoryOverrides[vpa]
-          val kindText = kind?.let { stringResource(if (it == PayeeKind.PERSON) Res.string.payees_person else Res.string.payees_shop) }
+          val kindText =
+            when {
+              kind == PayeeKind.PERSON -> stringResource(Res.string.payees_person)
+              vpa in wallet.noCreditPayees -> stringResource(Res.string.recommend_shop_no_credit)
+              kind != null -> stringResource(Res.string.payees_shop)
+              else -> null
+            }
           val categoryText = category?.let { stringResource(it.label()).replaceFirstChar { c -> c.uppercase() } }
           ListItem(
             headlineContent = { Text(vpa) },

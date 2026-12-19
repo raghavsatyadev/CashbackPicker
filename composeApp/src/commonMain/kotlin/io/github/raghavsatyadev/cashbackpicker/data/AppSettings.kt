@@ -63,6 +63,8 @@ data class AppSettings(
   val tilePrompted: Boolean = false,
   /** Highest best-pick streak already celebrated. */
   val streakCelebrated: Int = 0,
+  /** Package of the UPI app the pay button opens when no reward needs a certain app; null asks. */
+  val payAppPackage: String? = null,
 )
 
 class SettingsStore(settings: Settings) {
