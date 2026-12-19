@@ -6,6 +6,15 @@
   <string name="scan_explain_ok">Open scanner</string>
 
   <!-- Onboarding chrome -->
+  <string name="onboard_step_of">Step %1$s of %2$s</string>
+  <string name="onboard_status_required">Required</string>
+  <string name="onboard_status_setting_up">Setting up</string>
+  <string name="onboard_status_done">Done</string>
+  <string name="onboard_status_skipped">Skipped</string>
+  <string name="onboard_status_attention">Action needed</string>
+  <string name="onboard_status_not_started">Not started</string>
+  <string name="onboard_ready_title_empty">Add a card to see your best pick</string>
+  <string name="onboard_ready_subtitle_empty">You have not chosen a card yet. Go back to add one, or do it later in Wallet.</string>
   <string name="onboard_back">Back</string>
   <string name="onboard_continue">Continue</string>
   <string name="onboard_skip">Skip</string>
@@ -18,8 +27,8 @@
   <string name="onboard_feat_rank_desc">Shows which RuPay card and UPI app earns the most back at each shop.</string>
   <string name="onboard_feat_caps_title">Cap and milestone tracking</string>
   <string name="onboard_feat_caps_desc">Tracks monthly reward limits and yearly spend targets on your phone.</string>
-  <string name="onboard_feat_redirect_title">Redirect-only payments</string>
-  <string name="onboard_feat_redirect_desc">Opens your UPI app to pay. Card numbers and UPI PINs stay out of this app.</string>
+  <string name="onboard_feat_redirect_title">You pay in your own UPI app</string>
+  <string name="onboard_feat_redirect_desc">We open the app for you. Your card numbers and UPI PIN never come here.</string>
 
   <!-- Step 2: Add your cards -->
   <string name="onboard_wallet_eyebrow">Your wallet</string>
@@ -32,13 +41,13 @@
   <string name="onboard_wallet_browse_all">Browse all %1$s cards</string>
   <string name="onboard_wallet_open_all">Open all cards</string>
   <string name="onboard_wallet_empty_search">No matching cards. Clear your search or open all cards to add a custom one.</string>
-  <string name="onboard_wallet_apps_heading">Installed UPI apps (preselected)</string>
-  <string name="onboard_wallet_count">%1$s cards, %2$s UPI apps selected</string>
+  <string name="onboard_wallet_apps_heading">UPI apps on this phone</string>
+  <string name="onboard_wallet_count">%1$s cards, %2$s UPI apps</string>
 
   <!-- Step 3: Alerts for caps and bills -->
   <string name="onboard_notif_eyebrow">Alerts</string>
   <string name="onboard_notif_title">Alerts for caps and bills</string>
-  <string name="onboard_notif_subtitle">Allow notifications for local alerts before rewards drop or a bill is due.</string>
+  <string name="onboard_notif_subtitle">Get told before a reward limit runs out or a bill is due.</string>
   <string name="onboard_notif_action">Allow notifications</string>
   <string name="onboard_notif_allowed">Notifications allowed</string>
   <string name="onboard_notif_not_now">Not now</string>
@@ -48,45 +57,45 @@
   <string name="onboard_notif_reason_cap_desc">Know before a card hits its monthly cashback limit.</string>
   <string name="onboard_notif_reason_milestone_title">Milestones and fee waivers</string>
   <string name="onboard_notif_reason_milestone_desc">Get a reminder when yearly spend nears a fee waiver or bonus.</string>
-  <string name="onboard_notif_reason_bill_title">Bill due check-ins</string>
-  <string name="onboard_notif_reason_bill_desc">Monthly nudge for statement dates and external spends.</string>
+  <string name="onboard_notif_reason_bill_title">Bill reminders</string>
+  <string name="onboard_notif_reason_bill_desc">A monthly reminder to check your statement and add spending from outside this app.</string>
 
   <!-- Step 4: Track spending automatically -->
-  <string name="onboard_import_eyebrow">Auto-import</string>
+  <string name="onboard_import_eyebrow">Spending</string>
   <string name="onboard_import_title">Track spending automatically</string>
-  <string name="onboard_import_subtitle">Parsing stays on your phone and nothing is uploaded. Connect any optional source below.</string>
+  <string name="onboard_import_subtitle">All of these are optional. Messages are read on your phone and never uploaded.</string>
   <string name="onboard_import_sms_title">Bank SMS</string>
-  <string name="onboard_import_sms_body">Reads bank debit and credit SMS locally to update monthly caps.</string>
+  <string name="onboard_import_sms_body">Reads debit and credit messages from your bank to keep monthly limits up to date.</string>
   <string name="onboard_import_sms_action">Allow SMS</string>
   <string name="onboard_import_sms_denied">SMS access was denied. Try again or allow it in App Info.</string>
   <string name="onboard_import_notif_title">Payment notifications</string>
-  <string name="onboard_import_notif_body">Reads card and UPI app notifications on this phone as payments happen.</string>
+  <string name="onboard_import_notif_body">Reads card and UPI app notifications as payments happen.</string>
   <string name="onboard_import_notif_action">Allow access</string>
   <string name="onboard_import_gmail_title">Gmail bank alerts</string>
-  <string name="onboard_import_gmail_body">Read-only check for bank transaction emails on your device.</string>
+  <string name="onboard_import_gmail_body">Reads bank transaction emails. It cannot send or change anything.</string>
   <string name="onboard_import_gmail_action">Connect Gmail</string>
   <string name="onboard_import_gmail_failed">Could not connect Gmail. Try again or skip for now.</string>
-  <string name="onboard_import_restricted_title">Restricted setting help</string>
-  <string name="onboard_import_restricted_body">Sideloaded installs need one tap in App Info before Android allows SMS or notification access.</string>
+  <string name="onboard_import_restricted_title">Android says “Restricted setting”?</string>
+  <string name="onboard_import_restricted_body">This can happen when the app was not installed from Google Play. One extra tap in App info fixes it.</string>
   <string name="onboard_import_restricted_action">See steps</string>
 
   <!-- Step 5: Ready -->
-  <string name="onboard_ready_eyebrow">Ready</string>
-  <string name="onboard_ready_title">You are ready to pick</string>
+  <string name="onboard_ready_eyebrow">Summary</string>
+  <string name="onboard_ready_title">Your cards are set up</string>
   <string name="onboard_ready_subtitle">Scan a UPI QR or search a shop on Home to see your best card.</string>
-  <string name="onboard_ready_cta">Start picking</string>
+  <string name="onboard_ready_cta">Open CashbackPicker</string>
   <string name="onboard_summary_wallet">Wallet</string>
-  <string name="onboard_summary_wallet_empty">No cards yet (add anytime in Wallet)</string>
+  <string name="onboard_summary_wallet_empty">No cards yet</string>
   <string name="onboard_summary_alerts">Cap and bill alerts</string>
   <string name="onboard_summary_alerts_on">On for caps, milestones, and bills</string>
-  <string name="onboard_summary_alerts_allowed">Allowed (configure switches in Settings)</string>
-  <string name="onboard_summary_alerts_off">Off (turn on anytime in Settings)</string>
+  <string name="onboard_summary_alerts_allowed">Allowed, but every alert is switched off in Settings</string>
+  <string name="onboard_summary_alerts_off">Off</string>
   <string name="onboard_summary_tracking">Spend tracking</string>
-  <string name="onboard_summary_tracking_connected">Connected: %1$s (on-device only)</string>
-  <string name="onboard_summary_tracking_off">Off (connect anytime in Settings)</string>
+  <string name="onboard_summary_tracking_connected">On for %1$s</string>
+  <string name="onboard_summary_tracking_off">Off</string>
   <string name="onboard_summary_source_sms">Bank SMS</string>
   <string name="onboard_summary_source_notifs">Notifications</string>
   <string name="onboard_summary_source_gmail">Gmail</string>
   <string name="onboard_summary_shortcuts">Quick tile and widget</string>
-  <string name="onboard_summary_shortcuts_value">Add the Quick Settings scan tile or home screen widget anytime in Settings.</string>
+  <string name="onboard_summary_shortcuts_value">Add them from Settings to scan faster</string>
 </resources>

@@ -119,7 +119,7 @@
     - action: wait
       value: "1.5"
     - action: assert_ui_text
-      value: "Credit (|Debit (|Your wallet is empty|Downloading signed card catalogue|Could not reach the catalogue server"
+      value: "Credit (|Debit (|Your wallet is empty|Getting the card list|Could not get the card list"
     - action: tap_text
       target: "Payments"
     - action: wait

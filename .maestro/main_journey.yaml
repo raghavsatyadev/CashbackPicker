@@ -6,24 +6,18 @@ appId: io.github.raghavsatyadev.cashbackpicker.debug
 # for the Maestro driver (dev.mobile.maestro); otherwise it fails with "Permission Denied Activity".
 - launchApp:
     clearState: true
-# First launch asks about local crash logs before the guide.
-- runFlow:
-    when:
-      visible: "Not now"
-    commands:
-      - tapOn: "Not now"
 - extendedWaitUntil:
-    visible: "What's your main goal.*"
+    visible: "Pick the best card every time"
     timeout: 15000
-# Goal -> wallet -> checkout setup -> demo -> summary; the default goal is already selected.
+# What it does -> cards -> alerts -> spending -> summary. The alerts step has "Not now" instead of "Continue".
 - repeat:
     times: 8
     while:
-      notVisible: "Start picking"
+      notVisible: "Open CashbackPicker"
     commands:
-      - tapOn: "Continue"
+      - tapOn: "Continue|Not now"
       - waitForAnimationToEnd
-- tapOn: "Start picking"
+- tapOn: "Open CashbackPicker"
 # Home: onboarding preselects installed UPI apps, so the wallet is not empty and Home has no
 # "Set up wallet" card. Go to Wallet from the bottom bar (point = % of the screen) and turn on the first RuPay card.
 - tapOn:

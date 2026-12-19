@@ -109,16 +109,6 @@ fun CatalogSyncEmptyContent(
             SyncStagePill(stringResource(Res.string.catalog_sync_stage_save), active = stepIndex >= 2)
           }
         } else {
-          status.detail?.takeIf { it.isNotBlank() }?.let { reason ->
-            Surface(shape = MaterialTheme.shapes.small, color = s.errorContainer) {
-              Text(
-                reason,
-                style = MaterialTheme.typography.labelMedium,
-                color = s.onErrorContainer,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-              )
-            }
-          }
           Button(
             onClick = onRetry,
             shapes = ButtonDefaults.shapes(),

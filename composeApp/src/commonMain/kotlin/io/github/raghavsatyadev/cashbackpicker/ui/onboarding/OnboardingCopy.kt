@@ -45,7 +45,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_title
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_cta
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_eyebrow
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_subtitle
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_subtitle_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_title
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_title_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_alerts
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_alerts_allowed
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_summary_alerts_off
@@ -117,10 +119,13 @@ internal data class OnboardingCopy(
   val readyCta: String,
   val summaryWalletLabel: String,
   val summaryWalletValue: String,
+  val walletSet: Boolean,
   val summaryAlertsLabel: String,
   val summaryAlertsValue: String,
+  val alertsSet: Boolean,
   val summaryTrackingLabel: String,
   val summaryTrackingValue: String,
+  val trackingSet: Boolean,
   val summaryShortcutsLabel: String,
   val summaryShortcutsValue: String,
 )
@@ -154,6 +159,8 @@ internal fun rememberOnboardingCopy(
     } else {
       stringResource(Res.string.onboard_summary_tracking_connected, connectedSources.joinToString(", "))
     }
+
+  val hasCards = state.wallet.cards.isNotEmpty()
 
   return OnboardingCopy(
     featuresEyebrow = stringResource(Res.string.onboard_features_eyebrow),
@@ -200,12 +207,18 @@ internal fun rememberOnboardingCopy(
     restrictedBody = stringResource(Res.string.onboard_import_restricted_body),
     restrictedAction = stringResource(Res.string.onboard_import_restricted_action),
     readyEyebrow = stringResource(Res.string.onboard_ready_eyebrow),
-    readyTitle = stringResource(Res.string.onboard_ready_title),
-    readySubtitle = stringResource(Res.string.onboard_ready_subtitle),
+    readyTitle =
+      stringResource(
+        if (hasCards) Res.string.onboard_ready_title else Res.string.onboard_ready_title_empty
+      ),
+    readySubtitle =
+      stringResource(
+        if (hasCards) Res.string.onboard_ready_subtitle else Res.string.onboard_ready_subtitle_empty
+      ),
     readyCta = stringResource(Res.string.onboard_ready_cta),
     summaryWalletLabel = stringResource(Res.string.onboard_summary_wallet),
     summaryWalletValue =
-      if (state.wallet.cards.isEmpty() && state.wallet.apps.isEmpty()) {
+      if (!hasCards) {
         stringResource(Res.string.onboard_summary_wallet_empty)
       } else {
         stringResource(
@@ -214,10 +227,13 @@ internal fun rememberOnboardingCopy(
           state.wallet.apps.size.toString(),
         )
       },
+    walletSet = hasCards,
     summaryAlertsLabel = stringResource(Res.string.onboard_summary_alerts),
     summaryAlertsValue = alertsValue,
+    alertsSet = setupEnv.notificationsAllowed && anyAlertOn,
     summaryTrackingLabel = stringResource(Res.string.onboard_summary_tracking),
     summaryTrackingValue = trackingValue,
+    trackingSet = connectedSources.isNotEmpty(),
     summaryShortcutsLabel = stringResource(Res.string.onboard_summary_shortcuts),
     summaryShortcutsValue = stringResource(Res.string.onboard_summary_shortcuts_value),
   )
