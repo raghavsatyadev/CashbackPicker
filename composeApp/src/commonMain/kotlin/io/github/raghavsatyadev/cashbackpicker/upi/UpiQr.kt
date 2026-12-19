@@ -70,7 +70,7 @@ object UpiQrParser {
         payeeVpa = vpa,
         payeeName = params["pn"]?.trim()?.takeIf { it.isNotEmpty() },
         mcc = normaliseMcc(params["mc"]),
-        amount = params["am"]?.trim()?.toDoubleOrNull()?.takeIf { it > 0 },
+        amount = params["am"]?.trim()?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 },
         transactionRef = params["tr"]?.takeIf { it.isNotBlank() },
         isSigned = !params["sign"].isNullOrBlank(),
       )

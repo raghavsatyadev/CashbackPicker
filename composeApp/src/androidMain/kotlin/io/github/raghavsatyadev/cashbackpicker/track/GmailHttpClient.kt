@@ -43,14 +43,14 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
   override suspend fun listPage(sinceMs: Long?, pageToken: String?, maxResults: Int): MailPage =
     withContext(Dispatchers.IO) {
       val query = buildString {
-        append("-in:spam")
+        append("-in:spam -in:trash")
         if (sinceMs != null) append(" after:${sinceMs / 1000}")
       }
       val q = URLEncoder.encode(query, "UTF-8")
       val path = buildString {
         append("/gmail/v1/users/me/messages?q=")
         append(q)
-        append("&includeSpamTrash=true&maxResults=")
+        append("&maxResults=")
         append(maxResults.coerceIn(1, 500))
         if (!pageToken.isNullOrBlank()) {
           append("&pageToken=")
@@ -93,7 +93,7 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
       val decoded = appJson.decodeFromString(AttachmentResponse.serializer(), raw)
       if (decoded.size > MAX_PDF_ATTACHMENT_BYTES) return@withContext null
       val data = decoded.data?.takeIf { it.isNotBlank() } ?: return@withContext null
-      val bytes = Base64.getUrlDecoder().decode(data)
+      val bytes = runCatching { Base64.getUrlDecoder().decode(data) }.getOrNull() ?: return@withContext null
       if (bytes.size > MAX_PDF_ATTACHMENT_BYTES) null else bytes
     }
 
@@ -117,7 +117,9 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
   }
 
   private fun plainText(p: Part): String? {
-    if (p.mimeType == "text/plain" && p.body?.data != null) return String(Base64.getUrlDecoder().decode(p.body.data))
+    if (p.mimeType == "text/plain" && p.body?.data != null) {
+      return runCatching { String(Base64.getUrlDecoder().decode(p.body.data)) }.getOrNull()
+    }
     return p.parts.firstNotNullOfOrNull(::plainText)
   }
 

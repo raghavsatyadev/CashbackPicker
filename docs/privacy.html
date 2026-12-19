@@ -58,7 +58,7 @@
   <div class="wrap">
     <a class="back" href="./">&larr; Back to CashbackPicker</a>
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: December 13, 2026</p>
+    <p class="updated">Last updated: December 19, 2026</p>
 
     <div class="callout">
       <p>
@@ -71,9 +71,11 @@
     <h2>1. Data We Access &amp; How It Is Used</h2>
     <ul>
       <li><strong>Wallet &amp; Payment History:</strong> Card names/issuers you select, optional last-4 digits for alert matching, and logged payment amounts/categories are stored locally on your device to calculate remaining monthly cashback caps and annual milestones. CashbackPicker never asks for or stores full card numbers, CVVs, expiry dates, or UPI PINs.</li>
-      <li><strong>Camera / QR Photos:</strong> Used only when you scan or share a UPI QR code to read the payee name, VPA, and merchant category code (MCC) on-device.</li>
+      <li><strong>Camera / QR Photos &amp; On-Device OCR:</strong> Used only when you scan or share a UPI QR code or import statement images/PDFs to read the payee name, VPA, merchant category code (MCC), or transactions locally on-device (including bundled Google ML Kit text recognition for scanned statements).</li>
       <li><strong>Bank Transaction SMS (Optional):</strong> If you grant SMS permission, CashbackPicker reads bank transaction alert messages locally on your device to extract merchant name, amount, and card last-4 digits for cap tracking.</li>
-      <li><strong>Google Gmail Read-Only Access (Optional):</strong> If you opt in to Gmail auto-tracking, CashbackPicker requests the Google OAuth scope <code>https://www.googleapis.com/auth/gmail.readonly</code> to query and read bank/credit-card transaction alert emails directly from Google's Gmail API on your device. Extracted transaction fields (amount, merchant name, card last-4, date) are stored only in private local app storage to update your cashback caps.</li>
+      <li><strong>Notification Listener (Optional):</strong> If you enable Notification access, CashbackPicker reads incoming bank/UPI payment alert notifications locally on-device to detect spend and update cashback caps.</li>
+      <li><strong>Google Gmail Read-Only Access &amp; PDF Statements (Optional):</strong> If you opt in to Gmail auto-tracking, CashbackPicker requests the Google OAuth scope <code>https://www.googleapis.com/auth/gmail.readonly</code> to query and read bank/credit-card transaction alert emails and PDF statement attachments directly from Google's Gmail API on your device. Extracted transaction fields (amount, merchant name, card last-4, date) are stored only in private local app storage to update your cashback caps.</li>
+      <li><strong>Saved Statement Passwords (Optional):</strong> If you choose to save a PDF statement password so CashbackPicker can unlock encrypted statements on-device, it is encrypted using the Android Keystore and stored only locally on your device.</li>
     </ul>
 
     <h2>2. Google API Services User Data Policy (Limited Use Disclosure)</h2>
@@ -95,6 +97,7 @@
       <li><strong>Public card-rate catalogue updates:</strong> Fetching signed public credit-card reward rules from our read-only catalogue endpoint. Zero personal or transaction data is included in these requests.</li>
       <li><strong>Google Gmail API (only if you enable Gmail tracking):</strong> Direct device-to-Google HTTPS requests to <code>gmail.googleapis.com</code> using your on-device Google OAuth token.</li>
       <li><strong>Optional manual merchant-name donation:</strong> Only if you explicitly tap "Donate merchant names", review the stripped list of shop names/MCCs/categories, and submit a public GitHub issue yourself in your browser.</li>
+      <li><strong>App update checks (GitHub Releases build only):</strong> Non-Play builds check <code>api.github.com</code> for newer signed releases. Google Play builds do not include self-update functionality.</li>
     </ul>
 
     <h2>4. Data Storage, Security &amp; Retention</h2>
