@@ -3,8 +3,8 @@ package io.github.raghavsatyadev.cashbackpicker.rules
 import androidx.compose.runtime.Immutable
 
 /**
- * "₹180 cap left on Axis; above ₹6,000, Kiwi earns more." Shown when the top pick only partly fits
- * under its cap, so the user can split the payment or knows where the rest earns more.
+ * "₹180 cap left on Axis; it covers ₹6,000. For a payment above ₹12,000, Kiwi earns more." Shown when
+ * a card only partly fits under its cap. The switch point compares the whole payment on each card.
  */
 @Immutable
 data class CapAdvice(
@@ -13,8 +13,10 @@ data class CapAdvice(
   val capLeft: Double,
   /** Spend that cashback covers at the top pick's rate. */
   val coversSpend: Double,
-  /** The option that earns most on spend above the cap; null when nothing else earns. */
-  val spillOver: PayOption?,
+  /** The option that overtakes the capped card first as the payment grows; null when none does. */
+  val better: PayOption?,
+  /** Payment size above which [better] earns more than the capped card. */
+  val betterAbove: Double?,
 )
 
 object CapAdvisor {
@@ -24,14 +26,23 @@ object CapAdvisor {
     val left = top.capLeft ?: return null
     if (OptionWarning.CAP_PARTIAL !in top.warnings || top.ratePercent <= 0.0) return null
     val covers = left * 100.0 / top.ratePercent
-    val spill =
-      rec.options
-        .filter { it.key != top.key && it.ratePercent > 0.0 }
-        // Another way of paying with the same capped rule earns nothing more above the cap.
-        .filter { top.capKey == null || it.capKey != top.capKey }
-        .filter { it.capLeft == null || it.capLeft > 0.0 }
-        .maxByOrNull { it.ratePercent }
-    return CapAdvice(top.cardName ?: return null, left, covers, spill)
+    val better = overtaking(top, rec.options)
+    return CapAdvice(top.cardName ?: return null, left, covers, better?.first, better?.second)
+  }
+
+  /**
+   * The first option to earn more than [capped] on one whole payment, with the size it does so from.
+   * The capped card stays at its full cap, so the other card's own cap must allow more than that.
+   */
+  fun overtaking(capped: PayOption, options: List<PayOption>): Pair<PayOption, Double>? {
+    val most = capped.rewardRupees ?: capped.capLeft ?: return null
+    return options
+      .filter { it.key != capped.key && it.ratePercent > 0.0 }
+      // Another way of paying with the same capped rule stops at the same cap.
+      .filter { capped.capKey == null || it.capKey != capped.capKey }
+      .filter { it.capLeft == null || it.capLeft > most }
+      .map { it to most * 100.0 / it.ratePercent }
+      .minByOrNull { it.second }
   }
 
   /** Short name for an option in the advice line: the card, or the app for bank-account UPI. */

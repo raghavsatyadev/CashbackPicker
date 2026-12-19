@@ -15,9 +15,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.cap_advice_better
 import io.github.raghavsatyadev.cashbackpicker.resources.cap_advice_line
 import io.github.raghavsatyadev.cashbackpicker.resources.cap_advice_none
-import io.github.raghavsatyadev.cashbackpicker.resources.cap_advice_spill
 import io.github.raghavsatyadev.cashbackpicker.resources.cap_used_up
 import io.github.raghavsatyadev.cashbackpicker.resources.cap_used_up_none
 import io.github.raghavsatyadev.cashbackpicker.resources.cap_used_up_rate
@@ -31,18 +31,20 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * "₹40 cap left on Axis. That covers ₹800 of this payment. Above ₹800, Kiwi earns more." The cap
- * animation plays once beside it.
+ * "₹40 cap left on Axis. That covers ₹800 of this payment. The rest earns nothing on it. For a payment
+ * above ₹4,000, Kiwi earns more." The cap animation plays once beside it.
  */
 @Composable
 fun CapAdviceLine(advice: CapAdvice, modifier: Modifier = Modifier) {
   val covers = formatRupees(advice.coversSpend, paise = false)
-  val spill = advice.spillOver
+  val better = advice.better
+  val above = advice.betterAbove
   CapNotice(
     line = stringResource(Res.string.cap_advice_line, formatRupees(advice.capLeft), advice.cardName, covers),
     detail =
-      if (spill != null) stringResource(Res.string.cap_advice_spill, covers, CapAdvisor.name(spill))
-      else stringResource(Res.string.cap_advice_none, covers),
+      if (better != null && above != null) {
+        stringResource(Res.string.cap_advice_better, formatRupees(above, paise = false), CapAdvisor.name(better))
+      } else stringResource(Res.string.cap_advice_none),
     modifier = modifier,
   )
 }
