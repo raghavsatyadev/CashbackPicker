@@ -2,6 +2,11 @@ package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
 import androidx.compose.foundation.layout.FlowRow
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStage
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncCard
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import androidx.compose.foundation.layout.size
@@ -67,6 +72,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.surfaces.PasteCheck
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
@@ -86,6 +92,8 @@ fun RecommendScreen(
 ) {
   val bridge = LocalPlatformBridge.current
   val settingsStore = koinInject<SettingsStore>()
+  val syncStatus by koinInject<CatalogSync>().status.collectAsStateWithLifecycle()
+  val syncTrigger = koinInject<CatalogSyncTrigger>()
   val state by viewModel.state.collectAsStateWithLifecycle()
   val snackbar = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
@@ -134,6 +142,8 @@ fun RecommendScreen(
     onRecover = ::recover,
     snackbar = snackbar,
     fromImage = fromImage,
+    syncStatus = syncStatus,
+    onRetrySync = syncTrigger::triggerSyncNow,
   )
 }
 
@@ -149,6 +159,8 @@ fun RecommendContent(
   snackbar: SnackbarHostState = remember { SnackbarHostState() },
   fromImage: Boolean = false,
   payeeOpen: Boolean = false,
+  syncStatus: CatalogSyncStatus = CatalogSyncStatus(),
+  onRetrySync: () -> Unit = {},
 ) {
   var showWhy by rememberSaveable { mutableStateOf(false) }
   var showCardSwipe by rememberSaveable { mutableStateOf(false) }
@@ -259,10 +271,14 @@ fun RecommendContent(
                   },
                   onChange = { payAppSheet = false },
                   modifier = Modifier.animateItem(),
-                  reason = rec.noRewardReason(),
+                  reason = rec.noRewardReason(state.catalogMissing),
                   secondary = rec.options.isNotEmpty(),
                 )
               }
+            }
+            if (state.catalogMissing) {
+              // Below the pay button: the payment itself doesn't wait for the download.
+              item(key = "card-list") { CatalogSyncCard(syncStatus, onRetrySync, Modifier.animateItem()) }
             }
             state.ask?.let { ask ->
               item(key = "ask-category") {
@@ -279,8 +295,9 @@ fun RecommendContent(
               Column(Modifier.animateItem()) {
                 RecommendNotes(state, fromImage)
                 FlowRow {
-                  if (state.walletCards.isEmpty()) OpenWalletButton(onWallet)
-                  else CardSwipeQuickAction(onClick = { showCardSwipe = true })
+                  // Without the card list every wallet looks empty, so don't ask for cards.
+                  if (state.walletCards.isNotEmpty()) CardSwipeQuickAction(onClick = { showCardSwipe = true })
+                  else if (!state.catalogMissing) OpenWalletButton(onWallet)
                   if (state.whyNot.isNotEmpty()) WhyNotButton(onClick = { showWhy = true })
                 }
               }
@@ -440,5 +457,31 @@ fun samplePersonState() =
 private fun RecommendPersonPreview() {
   PreviewHost(dark = false) {
     RecommendContent(samplePersonState(), isDebug = false, onEvent = {}, onBack = {}, onWallet = {}, onSource = {})
+  }
+}
+
+/** The card list was never downloaded: say so, offer a retry, and still let the payment go through. */
+fun sampleNoCardListState() =
+  RecommendUiState(
+    qr = PreviewFixtures.sampleQr,
+    amountText = "500",
+    recommendation = PreviewFixtures.sampleRecommendation.copy(options = persistentListOf()),
+    catalogMissing = true,
+    plainPay = samplePlainPay(),
+  )
+
+@Preview(showBackground = true)
+@Composable
+private fun RecommendNoCardListPreview() {
+  PreviewHost(dark = false) {
+    RecommendContent(
+      sampleNoCardListState(),
+      isDebug = false,
+      onEvent = {},
+      onBack = {},
+      onWallet = {},
+      onSource = {},
+      syncStatus = CatalogSyncStatus(CatalogSyncStage.FAILED),
+    )
   }
 }

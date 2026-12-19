@@ -7,6 +7,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvisor
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_options
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_credit_note
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_card_list
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_person_note
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -100,10 +101,11 @@ internal fun RecommendNotes(state: RecommendUiState, fromImage: Boolean, modifie
 
 /** The one line the plain pay card opens with when no reward applies. */
 @Composable
-internal fun Recommendation.noRewardReason(): String? =
+internal fun Recommendation.noRewardReason(catalogMissing: Boolean): String? =
   when {
     options.isNotEmpty() -> null
     creditNotAllowed -> stringResource(Res.string.recommend_person_note)
+    catalogMissing -> stringResource(Res.string.recommend_no_card_list)
     shopRefusesCredit -> stringResource(Res.string.recommend_no_credit_note)
     betterMissing != null -> null
     else -> stringResource(Res.string.recommend_no_options)

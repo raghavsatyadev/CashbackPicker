@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.screenshots
 
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStage
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.sampleScannedState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -21,6 +23,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendContent
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendUiState
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendNotesSample
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.PlainPaySample
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.sampleNoCardListState
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.samplePersonState
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.sampleRecommendState
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsContent
@@ -108,6 +111,24 @@ fun RecommendPayeeOpenScreenshot() {
 fun RecommendPersonScreenshot() {
   ScreenHost {
     RecommendContent(samplePersonState(), isDebug = false, onEvent = {}, onBack = {}, onWallet = {}, onSource = {})
+  }
+}
+
+/** The card list was never downloaded: the reason, a retry, and the plain pay button. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun RecommendNoCardListScreenshot() {
+  ScreenHost {
+    RecommendContent(
+      sampleNoCardListState(),
+      isDebug = false,
+      onEvent = {},
+      onBack = {},
+      onWallet = {},
+      onSource = {},
+      syncStatus = CatalogSyncStatus(CatalogSyncStage.FAILED),
+    )
   }
 }
 

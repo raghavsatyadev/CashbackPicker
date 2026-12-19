@@ -55,6 +55,7 @@
   <string name="pay_app_settings_title">Paying</string>
   <string name="pay_app_settings_body">The app that opens when no reward needs a different one.</string>
   <string name="pay_saved_no_reward">Payment saved. No cashback on this one.</string>
+  <string name="recommend_no_card_list">The card list isn't downloaded yet, so rewards can't be worked out.</string>
   <string name="recommend_no_options">Nothing in your wallet earns a reward here.</string>
   <string name="recommend_open_wallet">Edit wallet</string>
   <string name="recommend_skipped">%1$s excludes %2$s, so it earns nothing here.</string>

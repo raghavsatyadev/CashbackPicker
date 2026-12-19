@@ -34,6 +34,7 @@ internal class RecommendDerived(
   val availableContexts: ImmutableList<MerchantContext>,
   val selectedContextId: String?,
   val plainPay: PlainPay,
+  val catalogMissing: Boolean,
 )
 
 /**
@@ -134,5 +135,6 @@ internal fun computeRecommendDerived(
     availableContexts = pick.availableContexts.toImmutableList(),
     selectedContextId = pick.spendContextId,
     plainPay = plainPay,
+    catalogMissing = catalog.version == 0,
   )
 }

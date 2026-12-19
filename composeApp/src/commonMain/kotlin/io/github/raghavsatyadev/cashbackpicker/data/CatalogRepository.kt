@@ -108,6 +108,14 @@ class CatalogRepository(
     )
   }
 
+  /** Like [catalogs], but starts with the empty placeholder (version 0) while nothing is downloaded. */
+  val catalogsOrEmpty: Flow<Catalog> =
+    flow {
+        emit(catalog())
+        emitAll(catalogs)
+      }
+      .distinctUntilChanged()
+
   /** The catalogue with the user's own cards, or an empty placeholder if Room has not synced yet. */
   suspend fun catalog(): Catalog = (rawOrNull() ?: EMPTY_CATALOG).withCustom(wallet.value.customCards)
 

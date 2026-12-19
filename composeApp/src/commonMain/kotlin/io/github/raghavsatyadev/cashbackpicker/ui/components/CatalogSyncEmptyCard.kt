@@ -50,6 +50,21 @@ fun CatalogSyncEmptyContent(
   onRetry: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  Box(
+    modifier.fillMaxSize().padding(24.dp).testTag(CATALOG_SYNC_EMPTY_TAG),
+    contentAlignment = Alignment.Center,
+  ) {
+    CatalogSyncCard(status, onRetry, Modifier.widthIn(max = 420.dp))
+  }
+}
+
+/** The card alone, for a screen that still has other things to show without the card list. */
+@Composable
+fun CatalogSyncCard(
+  status: CatalogSyncStatus,
+  onRetry: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
   val failed = status.stage == CatalogSyncStage.FAILED
   val s = MaterialTheme.colorScheme
   val stepIndex =
@@ -68,54 +83,49 @@ fun CatalogSyncEmptyContent(
       else -> 0f
     }
 
-  Box(
-    modifier.fillMaxSize().padding(24.dp).testTag(CATALOG_SYNC_EMPTY_TAG),
-    contentAlignment = Alignment.Center,
+  Surface(
+    shape = MaterialTheme.shapes.extraLarge,
+    color = s.surfaceContainerLow,
+    modifier = modifier.fillMaxWidth(),
   ) {
-    Surface(
-      shape = MaterialTheme.shapes.extraLarge,
-      color = s.surfaceContainerLow,
-      modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+    Column(
+      Modifier.padding(24.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      Column(
-        Modifier.padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-      ) {
-        Text(
-          stringResource(if (failed) Res.string.catalog_sync_failed_title else Res.string.catalog_sync_title),
-          style = MaterialTheme.typography.titleLarge,
-          fontWeight = FontWeight.SemiBold,
-          textAlign = TextAlign.Center,
+      Text(
+        stringResource(if (failed) Res.string.catalog_sync_failed_title else Res.string.catalog_sync_title),
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.SemiBold,
+        textAlign = TextAlign.Center,
+      )
+      Text(
+        stringResource(if (failed) Res.string.catalog_sync_failed_body else Res.string.catalog_sync_body),
+        style = MaterialTheme.typography.bodyMedium,
+        color = s.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+      )
+      if (!failed) {
+        LinearProgressIndicator(
+          progress = { progress },
+          modifier = Modifier.fillMaxWidth(),
         )
-        Text(
-          stringResource(if (failed) Res.string.catalog_sync_failed_body else Res.string.catalog_sync_body),
-          style = MaterialTheme.typography.bodyMedium,
-          color = s.onSurfaceVariant,
-          textAlign = TextAlign.Center,
-        )
-        if (!failed) {
-          LinearProgressIndicator(
-            progress = { progress },
-            modifier = Modifier.fillMaxWidth(),
-          )
-          FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            SyncStagePill(stringResource(Res.string.catalog_sync_stage_fetch), active = stepIndex >= 0)
-            SyncStagePill(stringResource(Res.string.catalog_sync_stage_verify), active = stepIndex >= 1)
-            SyncStagePill(stringResource(Res.string.catalog_sync_stage_save), active = stepIndex >= 2)
-          }
-        } else {
-          Button(
-            onClick = onRetry,
-            shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(CATALOG_SYNC_RETRY_TAG),
-          ) {
-            Text(stringResource(Res.string.catalog_sync_retry))
-          }
+        FlowRow(
+          Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          SyncStagePill(stringResource(Res.string.catalog_sync_stage_fetch), active = stepIndex >= 0)
+          SyncStagePill(stringResource(Res.string.catalog_sync_stage_verify), active = stepIndex >= 1)
+          SyncStagePill(stringResource(Res.string.catalog_sync_stage_save), active = stepIndex >= 2)
+        }
+      } else {
+        Button(
+          onClick = onRetry,
+          shapes = ButtonDefaults.shapes(),
+          modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(CATALOG_SYNC_RETRY_TAG),
+        ) {
+          Text(stringResource(Res.string.catalog_sync_retry))
         }
       }
     }

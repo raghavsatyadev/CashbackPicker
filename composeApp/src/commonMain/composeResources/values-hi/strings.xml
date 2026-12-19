@@ -47,6 +47,7 @@
   <string name="pay_app_settings_title">भुगतान</string>
   <string name="pay_app_settings_body">जब किसी इनाम के लिए दूसरा ऐप ज़रूरी न हो, तब खुलने वाला ऐप।</string>
   <string name="pay_saved_no_reward">भुगतान सहेजा गया। इस पर कोई कैशबैक नहीं।</string>
+  <string name="recommend_no_card_list">कार्ड सूची अभी डाउनलोड नहीं हुई है, इसलिए इनाम का हिसाब नहीं लग सकता।</string>
   <string name="recommend_no_options">आपके वॉलेट में यहाँ कुछ भी इनाम नहीं देता।</string>
   <string name="recommend_open_wallet">वॉलेट बदलें</string>
   <string name="recommend_skipped">%1$s में %2$s शामिल नहीं है, इसलिए यहाँ कुछ नहीं मिलता।</string>

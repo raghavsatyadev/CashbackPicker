@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -84,6 +85,8 @@ data class RecommendUiState(
   val problem: ParseProblem? = null,
   val amountText: String = "",
   val recommendation: Recommendation? = null,
+  /** True until the card list is downloaded: rewards can't be worked out, whatever the wallet holds. */
+  val catalogMissing: Boolean = false,
   /** Why each other owned card or app lost; for the "Why not?" sheet. */
   val whyNot: List<WhyNotItem> = emptyList(),
   val pending: PendingPayment? = null,
@@ -202,20 +205,24 @@ class RecommendViewModel(
   @OptIn(ExperimentalTime::class)
   private fun observe(qr: UpiQr) {
     viewModelScope.launch {
-      val catalog = catalogs.catalog()
-      walletStore.keepOneVariant(catalog)
       val openedAt = Clock.System.now().toEpochMilliseconds()
-      // Only payments from before this visit count as "last time".
-      val lastTime = MerchantMemory.last(qr.payeeVpa, paymentLog.payments.value.filter { it.atEpochMs < openedAt }, catalog)
-      _state.update { it.copy(lastTime = lastTime) }
+      // Live, so a card list that arrives while this screen is open ranks the options at once.
+      val liveList =
+        catalogs.catalogsOrEmpty.onEach { list ->
+          walletStore.keepOneVariant(list)
+          // Only payments from before this visit count as "last time".
+          val before = paymentLog.payments.value.filter { it.atEpochMs < openedAt }
+          _state.update { it.copy(lastTime = MerchantMemory.last(qr.payeeVpa, before, list)) }
+        }
       combine(
+          liveList,
           combine(walletStore.wallet, paymentLog.payments, amount) { w, p, a -> Triple(w, p, a) },
           combine(installed.filterNotNull(), settingsStore.settings) { apps, s -> apps to s.payAppPackage },
           askDismissed,
           channel,
-        ) { (wallet, payments, amt), (apps, payApp), dismissed, ch ->
+        ) { list, (wallet, payments, amt), (apps, payApp), dismissed, ch ->
           // Custom cards follow the live wallet, so adding or editing one shows up here at once.
-          val catalog = catalog.copy(cards = catalog.cards.filterNot { it.custom }).withCustom(wallet.customCards)
+          val catalog = list.copy(cards = list.cards.filterNot { it.custom }).withCustom(wallet.customCards)
           liveCatalog = catalog
           computeRecommendDerived(
             qr = qr,
@@ -234,6 +241,7 @@ class RecommendViewModel(
           _state.update {
             it.copy(
               recommendation = d.rec,
+              catalogMissing = d.catalogMissing,
               whyNot = d.why,
               categoryFromUser = d.fromUser,
               ask = d.ask,
