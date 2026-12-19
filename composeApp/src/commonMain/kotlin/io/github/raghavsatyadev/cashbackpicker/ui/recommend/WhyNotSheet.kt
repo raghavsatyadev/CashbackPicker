@@ -32,6 +32,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.why_minimum
 import io.github.raghavsatyadev.cashbackpicker.resources.why_no_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.why_open
 import io.github.raghavsatyadev.cashbackpicker.resources.why_person
+import io.github.raghavsatyadev.cashbackpicker.resources.why_shop_no_credit
 import io.github.raghavsatyadev.cashbackpicker.resources.why_title
 import io.github.raghavsatyadev.cashbackpicker.rules.LossReason
 import io.github.raghavsatyadev.cashbackpicker.rules.WhyNotItem
@@ -83,6 +84,7 @@ private fun WhyRow(item: WhyNotItem, modifier: Modifier) {
 private fun reasonText(item: WhyNotItem): String =
   when (item.reason) {
     LossReason.PERSON_NO_CREDIT -> stringResource(Res.string.why_person)
+    LossReason.SHOP_NO_CREDIT -> stringResource(Res.string.why_shop_no_credit)
     LossReason.EXCLUDED_CATEGORY ->
       item.category?.let { stringResource(Res.string.why_excluded, stringResource(it.label())) }
         ?: stringResource(Res.string.why_excluded_unknown)

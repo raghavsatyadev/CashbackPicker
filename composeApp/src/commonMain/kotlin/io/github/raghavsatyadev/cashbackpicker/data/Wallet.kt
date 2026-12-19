@@ -86,6 +86,8 @@ data class Wallet(
   val apps: List<OwnedApp> = emptyList(),
   /** Shop/person corrections the user made, keyed by lower-case VPA. */
   val payeeOverrides: Map<String, PayeeKind> = emptyMap(),
+  /** Shops the user said don't take credit cards on UPI, by lower-case VPA. */
+  val noCreditPayees: Set<String> = emptySet(),
   /** Category the user picked for a payee whose QR has no MCC, keyed by lower-case VPA. */
   val categoryOverrides: Map<String, Category> = emptyMap(),
   /** Spend context id the user picked for a multi-MCC payee whose QR has no MCC, keyed by lower-case VPA. */

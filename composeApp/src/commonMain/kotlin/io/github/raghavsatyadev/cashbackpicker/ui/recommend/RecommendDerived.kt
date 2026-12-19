@@ -32,6 +32,7 @@ internal class RecommendDerived(
   val defaultSwipe: String?,
   val availableContexts: ImmutableList<MerchantContext>,
   val selectedContextId: String?,
+  val plainPay: PlainPay,
 )
 
 internal fun computeRecommendDerived(
@@ -44,6 +45,7 @@ internal fun computeRecommendDerived(
   channel: SpendChannel,
   catalog: Catalog,
   nowMs: Long,
+  payAppPackage: String?,
 ): RecommendDerived {
   val override = wallet.payeeOverrides[qr.payeeVpa.lowercase()]
   val pick = CategoryMemory.effective(qr.mcc, qr.payeeVpa, wallet, qr.payeeName, catalog.merchants)
@@ -61,8 +63,11 @@ internal fun computeRecommendDerived(
       channel = channel,
       merchantId = pick.merchantId,
       spendPurpose = pick.spendPurpose,
+      noCreditOnUpi = qr.payeeVpa.lowercase() in wallet.noCreditPayees,
     )
-  val rec = RewardEngine.recommend(input)
+  val ranked = RewardEngine.recommend(input)
+  val plainPay = PlainPay.of(ranked.options, apps, payAppPackage)
+  val rec = ranked.copy(options = PlainPay.routeAnyApp(ranked.options, plainPay.app, catalog).toImmutableList())
   val ask =
     if (dismissed || input.guess.kind != PayeeKind.SHOP) null
     else
@@ -112,5 +117,6 @@ internal fun computeRecommendDerived(
     defaultSwipe = defaultSwipe,
     availableContexts = pick.availableContexts.toImmutableList(),
     selectedContextId = pick.spendContextId,
+    plainPay = plainPay,
   )
 }

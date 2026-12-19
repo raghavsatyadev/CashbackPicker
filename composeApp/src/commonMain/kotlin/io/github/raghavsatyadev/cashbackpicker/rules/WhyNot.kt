@@ -8,6 +8,8 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 enum class LossReason {
   /** Credit cards can't pay people over UPI. */
   PERSON_NO_CREDIT,
+  /** The user said this shop refuses credit cards on UPI. */
+  SHOP_NO_CREDIT,
   /** The card earns nothing in this category. */
   EXCLUDED_CATEGORY,
   /** The amount is under the rule's minimum. */
@@ -51,7 +53,7 @@ object WhyNot {
         cardReason(input, PointValues.apply(card, owned), owned, mine, isShop)
       }
     val apps =
-      if (!isShop) emptyList()
+      if (!isShop || input.noCreditOnUpi) emptyList()
       else
         input.wallet.apps.mapNotNull { owned ->
           val app = input.catalog.app(owned.appId) ?: return@mapNotNull null
@@ -73,6 +75,9 @@ object WhyNot {
     if (!isShop && card.kind == CardKind.CREDIT) return item(LossReason.PERSON_NO_CREDIT)
     if (isShop && card.excludesShop(input.category, input.mcc)) return item(LossReason.EXCLUDED_CATEGORY)
     val top = mine.firstOrNull()
+    if (top == null && input.noCreditOnUpi && card.kind == CardKind.CREDIT && card.supportsUpiFor(owned)) {
+      return item(LossReason.SHOP_NO_CREDIT)
+    }
     val userRate = owned.userRatePercent
     val activeNetworks = card.effectiveNetworks(owned)
     val rules = card.upiRules.filter { it.appliesToNetworks(activeNetworks) }

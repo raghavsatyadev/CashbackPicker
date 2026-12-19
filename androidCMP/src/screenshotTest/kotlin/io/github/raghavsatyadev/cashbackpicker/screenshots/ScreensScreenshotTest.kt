@@ -18,6 +18,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.sampleOnboardingSta
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.ParseProblem
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendContent
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendUiState
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.PlainPaySample
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.samplePersonState
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.sampleRecommendState
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsContent
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -67,6 +69,24 @@ fun RecommendScreenshot() {
       onSource = {},
     )
   }
+}
+
+/** Recommend for a person when nothing earns: the plain pay button still shows. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun RecommendPersonScreenshot() {
+  ScreenHost {
+    RecommendContent(samplePersonState(), isDebug = false, onEvent = {}, onBack = {}, onWallet = {}, onSource = {})
+  }
+}
+
+/** The plain pay card's states and the payment app picker. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun PlainPayScreenshot() {
+  ScreenHost { PlainPaySample() }
 }
 
 /** Recommend for a QR that isn't a UPI payment. */

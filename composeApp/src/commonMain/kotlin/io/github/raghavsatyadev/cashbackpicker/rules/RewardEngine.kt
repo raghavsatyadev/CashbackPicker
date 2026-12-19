@@ -30,6 +30,8 @@ data class EngineInput(
   val merchantId: String? = null,
   /** Spend purpose for multi-MCC brands (e.g. DIRECT vs WALLET_LOAD). */
   val spendPurpose: SpendPurpose? = null,
+  /** The shop refuses credit cards on UPI; swiping, online and bank-account UPI still work. */
+  val noCreditOnUpi: Boolean = false,
 )
 
 /**
@@ -60,6 +62,7 @@ object RewardEngine {
       options = options.sortedWith(ranking(input.amount != null)).toImmutableList(),
       skipped = skipped.toImmutableList(),
       creditNotAllowed = !isShop,
+      shopRefusesCredit = isShop && input.noCreditOnUpi,
     )
   }
 
@@ -84,7 +87,7 @@ object RewardEngine {
       val activeNetworks = card.effectiveNetworks(owned)
       val supportsUpi = card.supportsUpiFor(owned)
       val rules = card.upiRules.filter { it.appliesToNetworks(activeNetworks) }
-      if (supportsUpi) {
+      if (supportsUpi && !(input.noCreditOnUpi && card.kind == CardKind.CREDIT)) {
         val viaApps = rules.filter { r -> r.modes.any { it.isUpi } }.flatMap { it.viaApps }
         val apps: List<String?> =
           (viaApps + input.wallet.apps.map { it.appId })

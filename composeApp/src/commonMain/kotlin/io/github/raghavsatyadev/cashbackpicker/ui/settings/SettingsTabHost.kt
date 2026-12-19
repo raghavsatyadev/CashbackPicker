@@ -15,25 +15,28 @@ fun SettingsTabHost(
     BackupSettings { backup ->
       PayeeMemorySettings { payees ->
         MerchantDonateSettings { donate ->
-          SurfaceSettings { surfaces ->
-            ReminderSettings { reminders ->
-              TrackingSettings(onOpenStatementPasswords = onOpenStatementPasswords) { tracking ->
-                SettingsScreen(
-                  koinViewModel(),
-                  onBack = onBack,
-                  onEditWallet = onEditWallet,
-                  onRedoSetup = onRedoSetup,
-                  extra = {
-                    tracking()
-                    reminders()
-                    surfaces()
-                    payees()
-                    donate()
-                    backup()
-                    updates()
-                    diagnosticsSettings()
-                  },
-                )
+          PayAppSettings { payApp ->
+            SurfaceSettings { surfaces ->
+              ReminderSettings { reminders ->
+                TrackingSettings(onOpenStatementPasswords = onOpenStatementPasswords) { tracking ->
+                  SettingsScreen(
+                    koinViewModel(),
+                    onBack = onBack,
+                    onEditWallet = onEditWallet,
+                    onRedoSetup = onRedoSetup,
+                    extra = {
+                      payApp()
+                      tracking()
+                      reminders()
+                      surfaces()
+                      payees()
+                      donate()
+                      backup()
+                      updates()
+                      diagnosticsSettings()
+                    },
+                  )
+                }
               }
             }
           }

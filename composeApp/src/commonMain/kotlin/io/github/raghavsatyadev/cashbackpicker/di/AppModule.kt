@@ -67,7 +67,7 @@ val appModule = module {
   single { ScanCoordinator(get(), get()) }
   single { BackupService(get(), get(), get(), get(), get(), get()) }
   single { SettingsTransfer(get(), get()) }
-  viewModel { params -> RecommendViewModel(params.get(), get(), get(), get()) }
+  viewModel { params -> RecommendViewModel(params.get(), get(), get(), get(), get()) }
   viewModel { HomeViewModel(get(), get(), get(), get(), get()) }
   viewModel { WalletViewModel(get(), get(), get()) }
   viewModel { params -> CardDetailViewModel(params.get(), get(), get(), get(), get(), get()) }

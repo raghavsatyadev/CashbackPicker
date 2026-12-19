@@ -108,6 +108,13 @@
           "description": "Set by the app: highest best-pick streak already celebrated. Leave out. Default 0.",
           "type": "integer",
           "minimum": 0
+        },
+        "payAppPackage": {
+          "description": "Android package of the UPI app the pay button opens when no reward needs a certain app. Null asks. Default null.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     },
@@ -253,6 +260,13 @@
               "SHOP",
               "PERSON"
             ]
+          }
+        },
+        "noCreditPayees": {
+          "type": "array",
+          "description": "Lower-case VPAs of shops that refuse credit cards on UPI. Pair each with SHOP in payeeOverrides.",
+          "items": {
+            "type": "string"
           }
         },
         "categoryOverrides": {
