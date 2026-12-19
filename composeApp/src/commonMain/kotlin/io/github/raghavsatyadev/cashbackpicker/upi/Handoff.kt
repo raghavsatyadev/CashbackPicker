@@ -59,8 +59,19 @@ object Handoff {
             qr.raw
           }
         if (am != null && qr.amount == null && !qr.isSigned) {
-          val sep = if ('?' in base) "&" else "?"
-          "$base${sep}am=$am"
+          val cleaned =
+            if ('?' in base) {
+              val schemeAndPath = base.substringBefore('?')
+              val params = base.substringAfter('?').split('&').filter { part ->
+                val key = part.substringBefore('=').lowercase()
+                part.isNotEmpty() && key != "am"
+              }
+              if (params.isEmpty()) schemeAndPath else "$schemeAndPath?${params.joinToString("&")}"
+            } else {
+              base
+            }
+          val sep = if ('?' in cleaned) "&" else "?"
+          "$cleaned${sep}am=$am"
         } else {
           base
         }

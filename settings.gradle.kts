@@ -21,7 +21,7 @@ dependencyResolutionManagement {
     maven("https://jitpack.io") { content { includeGroup("com.github.raghavsatyadev.AppKit") } }
   }
   // Shared AppKit modules and versions (appkit.*); app-specific versions stay in libs.
-  versionCatalogs { create("appkit") { from("com.github.raghavsatyadev.AppKit:catalog:0.2.13") } }
+  versionCatalogs { create("appkit") { from("com.github.raghavsatyadev.AppKit:catalog:0.2.14") } }
 }
 
 rootProject.name = "CashbackPicker"

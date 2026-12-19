@@ -105,7 +105,7 @@ actual fun rememberStatementPicker(
             passwords = candidates,
             onProgress = currentProgress,
           )
-        val newlyUnlocked = outcome.items.isNotEmpty()
+        val newlyUnlocked = outcome.items.isNotEmpty() || outcome.lockedUris.size < locked.size
         if (newlyUnlocked && saveToVault) {
           passwordStore.save(label = label, password = trimmedPw, cardId = preferredId)
         }

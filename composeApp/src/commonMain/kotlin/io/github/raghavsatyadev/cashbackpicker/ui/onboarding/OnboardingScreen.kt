@@ -115,6 +115,9 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
     notificationsAllowed = allowed
     if (allowed) notificationsDenied = false
     if (trackingStatus.smsGranted) smsDenied = false
+    if (trackingStatus.listenerOn) {
+      viewModel.onEvent(OnboardingEvent.SetTracking { it.copy(notifications = true) })
+    }
     onPauseOrDispose {}
   }
 
@@ -167,7 +170,9 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
         }
       },
       onOpenListenerSettings = {
-        viewModel.onEvent(OnboardingEvent.SetTracking { it.copy(notifications = true) })
+        if (trackingStatus.listenerOn) {
+          viewModel.onEvent(OnboardingEvent.SetTracking { it.copy(notifications = true) })
+        }
         trackingAccess.openListenerSettings()
       },
       onRequestSms = {

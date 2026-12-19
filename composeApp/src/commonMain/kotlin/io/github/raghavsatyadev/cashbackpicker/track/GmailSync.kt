@@ -96,9 +96,19 @@ class GmailSync(
   suspend fun run(nowMs: Long, firstSinceMs: Long): Int? {
     val prefs = settings.settings.value.tracking
     if (!available || !prefs.gmail) return null
-    val ids = safe { client.listSince(prefs.gmailSyncedAt ?: firstSinceMs) } ?: return null
+    val sinceMs = prefs.gmailSyncedAt ?: firstSinceMs
+    val allIds = mutableListOf<String>()
+    var pageToken: String? = null
+    var pages = 0
+    while (pages < MAX_SYNC_PAGES) {
+      val page = safe { client.listPage(sinceMs, pageToken, maxResults = 100) } ?: return null
+      allIds.addAll(page.ids)
+      pageToken = page.nextPageToken?.takeIf { it.isNotBlank() }
+      pages++
+      if (pageToken == null) break
+    }
     var found = 0
-    for (id in ids.asReversed()) {
+    for (id in allIds.distinct().asReversed()) {
       // A failed read leaves syncedAt where it was, so the next run lists this mail again.
       val mail = safe { client.get(id) } ?: return found
       val alert =
@@ -116,7 +126,10 @@ class GmailSync(
         found += safe { pdfProcessor.process(id, mail) } ?: 0
       }
     }
-    settings.setTracking { it.copy(gmailSyncedAt = nowMs) }
+    // Only advance watermark if pagination completed (not truncated at MAX_SYNC_PAGES).
+    if (pageToken == null) {
+      settings.setTracking { it.copy(gmailSyncedAt = nowMs) }
+    }
     return found
   }
 
@@ -140,6 +153,7 @@ class GmailSync(
     }
 
     private const val MAX_CHARS = 600
+    private const val MAX_SYNC_PAGES = 20
   }
 }
 

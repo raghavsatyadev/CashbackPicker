@@ -20,6 +20,7 @@ import kotlinx.serialization.Serializable
 data class GmailLockedPdfSummary(
   val lockedCount: Int = 0,
   val senders: List<String> = emptyList(),
+  val seenKeys: List<String> = emptyList(),
 )
 
 /**
@@ -70,7 +71,7 @@ class GmailPdfAttachmentProcessor(
 
       when (extracted) {
         PdfExtractResult.Encrypted -> {
-          recordLocked(mail.from)
+          recordLocked(messageId, att.attachmentId, mail.from)
         }
         PdfExtractResult.Empty -> Unit
         is PdfExtractResult.Text -> {
@@ -128,16 +129,19 @@ class GmailPdfAttachmentProcessor(
     return updated + added
   }
 
-  private fun recordLocked(rawFrom: String) {
+  private fun recordLocked(messageId: String, attachmentId: String, rawFrom: String) {
+    val dedupeKey = "$messageId:$attachmentId"
     val senderLabel = cleanSender(rawFrom)
     lockedSlot.update { cur ->
+      if (dedupeKey in cur.seenKeys) return@update cur
       val nextSenders =
         if (senderLabel != null && senderLabel !in cur.senders) {
           (cur.senders + senderLabel).take(MAX_SENDERS)
         } else {
           cur.senders
         }
-      cur.copy(lockedCount = cur.lockedCount + 1, senders = nextSenders)
+      val nextKeys = (cur.seenKeys + dedupeKey).takeLast(MAX_LOCKED_KEYS)
+      cur.copy(lockedCount = cur.lockedCount + 1, senders = nextSenders, seenKeys = nextKeys)
     }
   }
 
@@ -153,5 +157,6 @@ class GmailPdfAttachmentProcessor(
   private companion object {
     const val MAX_PDF_BYTES = 15L * 1024 * 1024
     const val MAX_SENDERS = 5
+    const val MAX_LOCKED_KEYS = 200
   }
 }

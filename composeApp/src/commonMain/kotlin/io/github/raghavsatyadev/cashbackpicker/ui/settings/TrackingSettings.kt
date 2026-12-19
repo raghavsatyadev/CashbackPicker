@@ -126,9 +126,13 @@ fun TrackingSettings(
   val pdfProcessor = koinInject<GmailPdfAttachmentProcessor>()
   val lockedPdfs by pdfProcessor.lockedSummary.collectAsStateWithLifecycle()
   var gmailSignInFailed by remember { mutableStateOf(false) }
+  var gmailConnecting by remember { mutableStateOf(false) }
 
   LifecycleResumeEffect(access) {
     status = access.status()
+    if (status.listenerOn && !prefs.tracking.notifications) {
+      store.setTracking { it.copy(notifications = true) }
+    }
     onPauseOrDispose {}
   }
   val tracking = prefs.tracking
@@ -171,8 +175,13 @@ fun TrackingSettings(
 
   val onNotifications: (Boolean) -> Unit = { on ->
     haptics.tick()
-    store.setTracking { it.copy(notifications = on) }
-    if (on && !status.listenerOn) sheet = if (access.restrictedLikely()) TrackSheet.RESTRICTED else TrackSheet.LISTENER
+    if (!on) {
+      store.setTracking { it.copy(notifications = false) }
+    } else if (status.listenerOn) {
+      store.setTracking { it.copy(notifications = true) }
+    } else {
+      sheet = if (access.restrictedLikely()) TrackSheet.RESTRICTED else TrackSheet.LISTENER
+    }
   }
 
   val gmail =
@@ -188,13 +197,18 @@ fun TrackingSettings(
             scanCoordinator.pause(ScanSource.GMAIL)
             scope.launch { gmailSync.disconnect() }
             gmailSignInFailed = false
-          } else {
+          } else if (!gmailConnecting) {
+            gmailConnecting = true
             scope.launch {
-              val ok = gmailSync.connect()
-              gmailSignInFailed = !ok
-              if (ok) {
-                scanCoordinator.scheduleAutoScan()
-                scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = false)
+              try {
+                val ok = gmailSync.connect()
+                gmailSignInFailed = !ok
+                if (ok) {
+                  scanCoordinator.scheduleAutoScan()
+                  scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = false)
+                }
+              } finally {
+                gmailConnecting = false
               }
             }
           }
@@ -203,13 +217,18 @@ fun TrackingSettings(
           haptics.tick()
           if (tracking.gmail) {
             scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = true)
-          } else {
+          } else if (!gmailConnecting) {
+            gmailConnecting = true
             scope.launch {
-              val ok = gmailSync.connect()
-              gmailSignInFailed = !ok
-              if (ok) {
-                scanCoordinator.scheduleAutoScan()
-                scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = true)
+              try {
+                val ok = gmailSync.connect()
+                gmailSignInFailed = !ok
+                if (ok) {
+                  scanCoordinator.scheduleAutoScan()
+                  scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = true)
+                }
+              } finally {
+                gmailConnecting = false
               }
             }
           }

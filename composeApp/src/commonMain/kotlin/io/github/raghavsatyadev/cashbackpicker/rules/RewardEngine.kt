@@ -191,7 +191,7 @@ object RewardEngine {
             (it.minAmount == null || input.amount == null || input.amount >= it.minAmount)
         }
     rate += offers.sumOf { it.ratePercent }
-    if (rate <= 0.0) return null
+    if (rate <= 0.0 && OptionWarning.BELOW_MINIMUM !in warnings) return null
     if (input.category == null && input.guess.kind == PayeeKind.SHOP) warnings += OptionWarning.UNKNOWN_CATEGORY
     if (!mode.isCard && card.kind == CardKind.CREDIT && input.amount != null && input.amount > SMALL_SHOP_CREDIT_LIMIT) {
       warnings += OptionWarning.SMALL_SHOP_LIMIT
