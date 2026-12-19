@@ -99,16 +99,17 @@ fun RestrictedPageContent(
           listOf(Res.string.restricted_step_1, Res.string.restricted_step_2, Res.string.restricted_step_3, Res.string.restricted_step_4)
             .forEachIndexed { i, step -> Step(i + 1, stringResource(step)) }
         }
+        // In step order: App info has no ⋮ menu until Android has blocked the switch once.
         Button(
           onClick = {
             haptics.tick()
-            onOpenAppInfo()
+            onCheck()
           },
           shapes = ButtonDefaults.shapes(),
         ) {
-          Text(stringResource(Res.string.restricted_open))
+          Text(stringResource(Res.string.restricted_check))
         }
-        TextButton(onClick = onCheck, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.restricted_check)) }
+        TextButton(onClick = onOpenAppInfo, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.restricted_open)) }
         Text(
           stringResource(Res.string.restricted_later),
           style = MaterialTheme.typography.bodySmall,

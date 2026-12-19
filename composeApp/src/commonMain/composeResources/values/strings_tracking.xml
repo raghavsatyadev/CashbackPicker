@@ -72,7 +72,7 @@
   <string name="settings_track_gmail_failed">Couldn't reach the test server. Start server/gmail-mock and try again.</string>
   <string name="settings_track_needs_access">Needs access. Tap to allow.</string>
   <string name="restricted_title">Allow restricted settings</string>
-  <string name="restricted_body">Android blocks this for apps installed outside the Play Store. To allow it: open App info, tap the ⋮ menu at the top, choose "Allow restricted settings", then come back and turn this on again.</string>
+  <string name="restricted_body">Android blocks this for apps installed outside the Play Store. First open notification access and try the switch, so Android blocks it once. Then open App info, tap the ⋮ menu at the top, choose "Allow restricted settings", and come back to turn this on again. The ⋮ menu only appears after that first try.</string>
   <string name="restricted_open">Open App info</string>
   <string name="restricted_try">Try again</string>
   <string name="listener_title">Read payment notifications</string>

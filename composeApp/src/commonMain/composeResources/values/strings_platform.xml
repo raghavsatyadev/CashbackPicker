@@ -3,13 +3,13 @@
   <!-- Onboarding: restricted settings -->
   <string name="restricted_page_title">One more step for auto-tracking</string>
   <string name="restricted_page_body">Android blocks SMS and notification access for apps installed from a file. Allow it once so payments can log themselves. Everything stays on this phone.</string>
-  <string name="restricted_step_1">Tap Open App info below</string>
-  <string name="restricted_step_2">Tap the ⋮ menu at the top right</string>
-  <string name="restricted_step_3">Choose "Allow restricted settings" and confirm</string>
-  <string name="restricted_step_4">Come back here</string>
+  <string name="restricted_step_1">Tap Open notification access below and try the switch. Android will block it; close its message</string>
+  <string name="restricted_step_2">Come back and tap Open App info</string>
+  <string name="restricted_step_3">Tap the ⋮ menu at the top right and choose "Allow restricted settings"</string>
+  <string name="restricted_step_4">Come back and turn the switch on again</string>
   <string name="restricted_allowed_title">Restricted settings allowed</string>
   <string name="restricted_allowed_body">You can turn on SMS and notification tracking in Settings whenever you like.</string>
-  <string name="restricted_check">Done that? Turn on notification access</string>
+  <string name="restricted_check">Open notification access</string>
   <string name="restricted_later">You can skip this and do it later from Settings.</string>
   <string name="backup_header">Your data</string>
   <string name="backup_export">Back up to a file</string>

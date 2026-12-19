@@ -35,11 +35,11 @@ import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalTrackingAccess
 import io.github.raghavsatyadev.cashbackpicker.platform.TrackingStatus
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.common_cancel
 import io.github.raghavsatyadev.cashbackpicker.resources.listener_body
 import io.github.raghavsatyadev.cashbackpicker.resources.listener_open
 import io.github.raghavsatyadev.cashbackpicker.resources.listener_title
 import io.github.raghavsatyadev.cashbackpicker.resources.restricted_body
+import io.github.raghavsatyadev.cashbackpicker.resources.restricted_check
 import io.github.raghavsatyadev.cashbackpicker.resources.restricted_open
 import io.github.raghavsatyadev.cashbackpicker.resources.restricted_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
@@ -287,8 +287,12 @@ fun TrackingSettings(
           sheet = null
           access.openAppInfo()
         },
-        secondary = Res.string.common_cancel,
-        onSecondary = { sheet = null },
+        // App info has no ⋮ menu until Android has blocked the switch once.
+        secondary = Res.string.restricted_check,
+        onSecondary = {
+          sheet = null
+          access.openListenerSettings()
+        },
         onDismiss = { sheet = null },
       )
     null -> Unit

@@ -3,13 +3,13 @@
   <!-- Onboarding: restricted settings. System menu labels stay in English: phones often show them untranslated. -->
   <string name="restricted_page_title">ऑटो-ट्रैकिंग के लिए एक और कदम</string>
   <string name="restricted_page_body">फ़ाइल से इंस्टॉल ऐप के लिए Android, SMS और सूचना एक्सेस रोकता है। एक बार अनुमति दें ताकि भुगतान खुद दर्ज हो सकें। सब कुछ इसी फ़ोन पर रहता है।</string>
-  <string name="restricted_step_1">नीचे App info खोलें पर टैप करें</string>
-  <string name="restricted_step_2">ऊपर दाईं ओर ⋮ मेन्यू पर टैप करें</string>
-  <string name="restricted_step_3">"Allow restricted settings" चुनें और पुष्टि करें</string>
-  <string name="restricted_step_4">यहाँ वापस आएँ</string>
+  <string name="restricted_step_1">नीचे सूचना एक्सेस खोलें पर टैप करें और स्विच चालू करके देखें। Android इसे रोकेगा; उसका संदेश बंद करें</string>
+  <string name="restricted_step_2">वापस आकर App info खोलें पर टैप करें</string>
+  <string name="restricted_step_3">ऊपर दाईं ओर ⋮ मेन्यू पर टैप करें और "Allow restricted settings" चुनें</string>
+  <string name="restricted_step_4">वापस आकर स्विच फिर से चालू करें</string>
   <string name="restricted_allowed_title">प्रतिबंधित सेटिंग की अनुमति मिल गई</string>
   <string name="restricted_allowed_body">जब चाहें सेटिंग में SMS और सूचना ट्रैकिंग चालू कर सकते हैं।</string>
-  <string name="restricted_check">हो गया? सूचना एक्सेस चालू करें</string>
+  <string name="restricted_check">सूचना एक्सेस खोलें</string>
   <string name="restricted_later">इसे अभी छोड़कर बाद में सेटिंग से कर सकते हैं।</string>
   <string name="backup_header">आपका डेटा</string>
   <string name="backup_export">फ़ाइल में बैकअप लें</string>
