@@ -9,8 +9,8 @@
   <string name="cap_used_up">%1$s has used up its cap.</string>
   <string name="cap_used_up_rate">This payment earns only %1$s% on it.</string>
   <string name="cap_used_up_none">This payment earns nothing on it.</string>
-  <string name="cap_advice_spill">Above %1$s, %2$s earns more.</string>
-  <string name="cap_advice_none">Above %1$s, this earns nothing more.</string>
+  <string name="cap_advice_better">The rest earns nothing on it. For a payment above %1$s, %2$s earns more.</string>
+  <string name="cap_advice_none">The rest earns nothing on it.</string>
 
   <string name="settings_reminders">Notifications &amp; reminders</string>
   <string name="settings_reminders_body">Value-add alerts worked out on this phone. Each category is off until you turn it on and can be disabled anytime.</string>

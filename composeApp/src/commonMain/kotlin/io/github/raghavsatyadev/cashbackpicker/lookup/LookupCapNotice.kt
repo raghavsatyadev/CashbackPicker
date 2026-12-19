@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.cashbackpicker.lookup
 
 import androidx.compose.runtime.Immutable
 import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvice
+import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvisor
 import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 
 /** Told straight under the amount: this payment goes past a card's cap, or the cap is already used up. */
@@ -28,10 +29,9 @@ fun LookupRanking.capNotice(amount: Double?): LookupCapNotice? {
   if (amount == null || amount <= 0.0) return null
   val over = results.firstOrNull { it.coveredSpend != null }
   if (over != null) {
-    val spill =
-      results.filter { it.card.id != over.card.id && it.ratePercent > 0.0 }.maxByOrNull { it.ratePercent }?.option
+    val better = CapAdvisor.overtaking(over.option, results.filter { it.card.id != over.card.id }.map { it.option })
     return LookupCapNotice.Over(
-      CapAdvice(over.displayName, over.option.capLeft ?: 0.0, over.coveredSpend ?: 0.0, spill)
+      CapAdvice(over.displayName, over.option.capLeft ?: 0.0, over.coveredSpend ?: 0.0, better?.first, better?.second)
     )
   }
   val used = results.firstOrNull { it.cap?.reached == true } ?: return null

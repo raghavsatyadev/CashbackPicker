@@ -9,8 +9,8 @@
   <string name="cap_used_up">%1$s की सीमा पूरी हो चुकी है।</string>
   <string name="cap_used_up_rate">इस भुगतान पर इससे सिर्फ़ %1$s% मिलेगा।</string>
   <string name="cap_used_up_none">इस भुगतान पर इससे कुछ नहीं मिलेगा।</string>
-  <string name="cap_advice_spill">%1$s से ऊपर, %2$s ज़्यादा कमाता है।</string>
-  <string name="cap_advice_none">%1$s से ऊपर, इससे और कुछ नहीं मिलता।</string>
+  <string name="cap_advice_better">बाकी रकम पर इससे कुछ नहीं मिलता। %1$s से बड़े भुगतान पर %2$s ज़्यादा कमाता है।</string>
+  <string name="cap_advice_none">बाकी रकम पर इससे कुछ नहीं मिलता।</string>
 
   <string name="settings_reminders">सूचनाएँ और रिमाइंडर</string>
   <string name="settings_reminders_body">सिर्फ़ काम की सूचनाएँ, इसी फ़ोन पर तय होती हैं। हर श्रेणी चालू करने तक बंद रहती है और कभी भी बंद की जा सकती है।</string>
