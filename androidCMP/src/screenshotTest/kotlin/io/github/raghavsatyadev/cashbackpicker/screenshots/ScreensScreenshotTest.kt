@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.screenshots
 
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.sampleScannedState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -68,6 +69,34 @@ fun RecommendScreenshot() {
       onBack = {},
       onWallet = {},
       onSource = {},
+    )
+  }
+}
+
+/** Recommend right after scanning a shop QR with no amount. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun RecommendScannedScreenshot() {
+  ScreenHost {
+    RecommendContent(sampleScannedState(), isDebug = false, onEvent = {}, onBack = {}, onWallet = {}, onSource = {})
+  }
+}
+
+/** The same screen with the payee's "Change" open. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun RecommendPayeeOpenScreenshot() {
+  ScreenHost {
+    RecommendContent(
+      sampleScannedState(),
+      isDebug = false,
+      onEvent = {},
+      onBack = {},
+      onWallet = {},
+      onSource = {},
+      payeeOpen = true,
     )
   }
 }

@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
@@ -42,7 +41,6 @@ import io.github.raghavsatyadev.cashbackpicker.resources.pay_plain_amount
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_plain_body
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_plain_button
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_plain_title
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_options
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_open_wallet
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
@@ -114,22 +112,28 @@ fun PlainPayCard(
   onPay: () -> Unit,
   onChange: () -> Unit,
   modifier: Modifier = Modifier,
+  /** Why nothing earns here; replaces the general line. */
+  reason: String? = null,
+  /** True when a best pick sits above: this card then steps down so the pick stays the focus. */
+  secondary: Boolean = false,
 ) {
   val s = MaterialTheme.colorScheme
+  val content = if (secondary) s.onSurface else s.onPrimaryContainer
   Surface(
     modifier = modifier.fillMaxWidth(),
     // Concentric with the 56dp button set 20dp in, like the best-pick card.
     shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 48.dp, bottomEnd = 48.dp),
-    color = s.primaryContainer,
-    contentColor = s.onPrimaryContainer,
+    color = if (secondary) s.surfaceContainer else s.primaryContainer,
+    contentColor = content,
   ) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(stringResource(Res.string.pay_plain_title), style = MaterialTheme.typography.titleMedium)
-      Text(stringResource(Res.string.pay_plain_body), style = MaterialTheme.typography.bodyMedium)
+      Text(reason ?: stringResource(Res.string.pay_plain_body), style = MaterialTheme.typography.bodyMedium)
       Button(
         onClick = onPay,
         enabled = hasAmount,
         shapes = ButtonDefaults.shapes(),
+        colors = if (secondary) ButtonDefaults.filledTonalButtonColors() else ButtonDefaults.buttonColors(),
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = ButtonDefaults.MediumContainerHeight),
         contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
       ) {
@@ -145,7 +149,7 @@ fun PlainPayCard(
       if (plain.app != null) {
         TextButton(
           onClick = onChange,
-          colors = ButtonDefaults.textButtonColors(contentColor = s.onPrimaryContainer),
+          colors = ButtonDefaults.textButtonColors(contentColor = content),
           modifier = Modifier.align(Alignment.CenterHorizontally),
         ) {
           Text(stringResource(Res.string.pay_app_change))
@@ -155,23 +159,11 @@ fun PlainPayCard(
   }
 }
 
-/** Nothing in the wallet earns here. */
+/** Shown only with no card in the wallet: adding one is what makes this screen useful. */
 @Composable
-internal fun EmptyOptions(onWallet: () -> Unit) {
-  Column(
-    Modifier.fillMaxWidth().padding(vertical = 8.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(4.dp),
-  ) {
-    Text(
-      stringResource(Res.string.recommend_no_options),
-      style = MaterialTheme.typography.titleMedium,
-      textAlign = TextAlign.Center,
-    )
-    // A text button: the pay button below is the main action.
-    TextButton(onClick = onWallet, shapes = ButtonDefaults.shapes()) {
-      Text(stringResource(Res.string.recommend_open_wallet))
-    }
+internal fun OpenWalletButton(onWallet: () -> Unit, modifier: Modifier = Modifier) {
+  TextButton(onClick = onWallet, shapes = ButtonDefaults.shapes(), modifier = modifier) {
+    Text(stringResource(Res.string.recommend_open_wallet))
   }
 }
 
@@ -254,6 +246,7 @@ fun PlainPaySample() {
   Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
     PlainPayCard(plain, hasAmount = true, onPay = {}, onChange = {})
     PlainPayCard(plain.copy(app = null), hasAmount = false, onPay = {}, onChange = {})
+    PlainPayCard(plain, hasAmount = true, onPay = {}, onChange = {}, secondary = true)
     PayAppSheetContent(plain, onPick = {}, onClear = {})
   }
 }

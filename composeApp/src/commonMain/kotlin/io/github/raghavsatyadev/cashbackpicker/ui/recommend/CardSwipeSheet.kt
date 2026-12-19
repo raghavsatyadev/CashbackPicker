@@ -2,6 +2,7 @@
 
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +20,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -40,7 +40,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_payments_filled
@@ -68,14 +67,13 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun CardSwipeQuickAction(onClick: () -> Unit, modifier: Modifier = Modifier) {
   val haptics = rememberAppHaptics()
-  FilledTonalButton(
+  TextButton(
     onClick = {
       haptics.tick()
       onClick()
     },
-    border = controlBorder(),
     shapes = ButtonDefaults.shapes(),
-    modifier = modifier.fillMaxWidth(),
+    modifier = modifier,
   ) {
     Icon(painterResource(Res.drawable.ic_payments_filled), contentDescription = null, modifier = Modifier.size(18.dp))
     Spacer(Modifier.width(8.dp))

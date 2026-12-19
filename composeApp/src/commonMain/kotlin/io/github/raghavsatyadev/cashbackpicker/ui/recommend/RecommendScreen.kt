@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
+import androidx.compose.foundation.layout.FlowRow
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
@@ -50,9 +51,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.home_paste_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_saved_no_reward
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_credit_note
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_other_options
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_person_note
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_skipped
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_title
 import io.github.raghavsatyadev.cashbackpicker.rules.Recommendation
@@ -72,8 +71,6 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
-import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvisor
-import io.github.raghavsatyadev.cashbackpicker.ui.components.SpendContextRow
 import io.github.raghavsatyadev.cashbackpicker.upi.PaymentResult
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -150,6 +147,7 @@ fun RecommendContent(
   onRecover: (QrRecovery) -> Unit = {},
   snackbar: SnackbarHostState = remember { SnackbarHostState() },
   fromImage: Boolean = false,
+  payeeOpen: Boolean = false,
 ) {
   var showWhy by rememberSaveable { mutableStateOf(false) }
   var showCardSwipe by rememberSaveable { mutableStateOf(false) }
@@ -216,68 +214,24 @@ fun RecommendContent(
                 rec.category,
                 categoryFromUser = state.categoryFromUser,
                 refusesCredit = rec.shopRefusesCredit,
+                extras = state.spendExtras(),
                 onKind = { kind, noCredit -> onEvent(RecommendEvent.SetKind(kind, noCredit)) },
-              )
-            }
-            if (rec.guess.kind == PayeeKind.SHOP && state.availableContexts.size > 1) {
-              item(key = "spend-context") {
-                SpendContextRow(
-                  contexts = state.availableContexts,
-                  selectedId = state.selectedContextId,
-                  onSelect = { onEvent(RecommendEvent.PickContext(it)) },
-                  modifier = Modifier.animateItem(),
-                )
-              }
-            }
-            if (rec.guess.kind == PayeeKind.SHOP) {
-              item(key = "channel") {
-                SpendChannelToggle(
-                  selected = state.channel,
-                  onSelect = { onEvent(RecommendEvent.SetChannel(it)) },
-                )
-              }
-            }
-            state.ask?.let { ask ->
-              item(key = "ask-category") {
-                CategoryAskCard(
-                  ask,
-                  onPick = { onEvent(RecommendEvent.PickCategory(it)) },
-                  onDismiss = { onEvent(RecommendEvent.DismissAsk) },
-                  modifier = Modifier.animateItem(),
-                )
+                startOpen = payeeOpen,
+              ) {
+                SpendDetails(state, onEvent)
               }
             }
             item(key = "amount") {
-              AmountField(
-                state.amountText,
-                state.amountFixed,
-                onChange = { onEvent(RecommendEvent.AmountChanged(it)) },
-              )
-            }
-            if (!state.amountFixed) {
-              item(key = "presets") { AmountPresetRow(state.amount, onPick = { onEvent(RecommendEvent.Preset(it)) }) }
-            }
-            if (rec.creditNotAllowed) item(key = "person") { Note(stringResource(Res.string.recommend_person_note)) }
-            if (rec.shopRefusesCredit) {
-              item(key = "no-credit") { Note(stringResource(Res.string.recommend_no_credit_note)) }
-            }
-            val missing = rec.betterMissing
-            if (missing != null) {
-              item(key = "missing-app") {
-                MissingAppNote(missing, rec.options.firstOrNull(), Modifier.animateItem())
+              Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                AmountField(
+                  state.amountText,
+                  state.amountFixed,
+                  onChange = { onEvent(RecommendEvent.AmountChanged(it)) },
+                )
+                if (!state.amountFixed) {
+                  AmountPresetRow(state.amount, onPick = { onEvent(RecommendEvent.Preset(it)) })
+                }
               }
-            }
-            if (fromImage && (state.amount ?: 0.0) > PHOTO_QR_LIMIT) {
-              item(key = "photo-qr") { PhotoQrNote(rec.options.firstOrNull { it.mode.isUpi }, Modifier.animateItem()) }
-            }
-            if (rec.options.isEmpty() && missing == null) {
-              item(key = "empty") { EmptyOptions(onWallet) }
-            }
-            CapAdvisor.advise(rec, state.amount)?.let { advice ->
-              item(key = "cap-advice") { CapAdviceLine(advice, Modifier.animateItem()) }
-            }
-            state.lastTime?.let { last ->
-              item(key = "last-time") { LastTimeLine(last, Modifier.animateItem()) }
             }
             rec.options.firstOrNull()?.let { best ->
               item(key = best.key) {
@@ -304,15 +258,30 @@ fun RecommendContent(
                   },
                   onChange = { payAppSheet = false },
                   modifier = Modifier.animateItem(),
+                  reason = rec.noRewardReason(),
+                  secondary = rec.options.isNotEmpty(),
                 )
               }
             }
-            if (state.walletCards.isNotEmpty()) {
-              item(key = "card-swipe-quick-log") {
-                CardSwipeQuickAction(
-                  onClick = { showCardSwipe = true },
+            state.ask?.let { ask ->
+              item(key = "ask-category") {
+                CategoryAskCard(
+                  ask,
+                  onPick = { onEvent(RecommendEvent.PickCategory(it)) },
+                  onDismiss = { onEvent(RecommendEvent.DismissAsk) },
                   modifier = Modifier.animateItem(),
                 )
+              }
+            }
+            item(key = "notes-actions") {
+              // One item: with no notes it adds no empty gap.
+              Column(Modifier.animateItem()) {
+                RecommendNotes(state, fromImage)
+                FlowRow {
+                  if (state.walletCards.isEmpty()) OpenWalletButton(onWallet)
+                  else CardSwipeQuickAction(onClick = { showCardSwipe = true })
+                  if (state.whyNot.isNotEmpty()) WhyNotButton(onClick = { showWhy = true })
+                }
               }
             }
             val others = rec.options.drop(1)
@@ -343,9 +312,6 @@ fun RecommendContent(
                 onSource = onSource,
                 modifier = Modifier.animateItem(placementSpec = place).staggerIn(i + 1),
               )
-            }
-            if (state.whyNot.isNotEmpty()) {
-              item(key = "why-not") { WhyNotButton(onClick = { showWhy = true }) }
             }
             rec.skipped.forEach { skip ->
               item(key = "skip-${skip.cardName}") {
@@ -429,6 +395,28 @@ fun sampleRecommendState() =
         .toImmutableList(),
     defaultSwipeCardId = PreviewFixtures.cards.firstOrNull()?.id,
   )
+
+/** A shop QR with no amount: the first thing seen after most scans. */
+fun sampleScannedState(): RecommendUiState {
+  val rec = PreviewFixtures.sampleRecommendation
+  return sampleRecommendState()
+    .copy(
+      qr = PreviewFixtures.sampleQr.copy(amount = null),
+      amountText = "",
+      recommendation =
+        rec.copy(
+          options = rec.options.map { it.copy(rewardRupees = null) }.toImmutableList(),
+        ),
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RecommendScannedPreview() {
+  PreviewHost(dark = true) {
+    RecommendContent(sampleScannedState(), isDebug = false, onEvent = {}, onBack = {}, onWallet = {}, onSource = {})
+  }
+}
 
 /** A person, with nothing in the wallet that earns: the pay button must still be there. */
 fun samplePersonState() =

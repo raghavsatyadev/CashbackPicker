@@ -1,5 +1,13 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.spendContextLabelRes
+import io.github.raghavsatyadev.cashbackpicker.ui.components.SpendContextRow
+import io.github.raghavsatyadev.cashbackpicker.rules.Recommendation
+import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvisor
+import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_options
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_credit_note
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_person_note
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,9 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_rupees
-import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_saved
 import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_title
-import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_usable
 import io.github.raghavsatyadev.cashbackpicker.resources.photo_qr_handoff
 import io.github.raghavsatyadev.cashbackpicker.resources.photo_qr_scan
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_channel_instore
@@ -52,6 +58,57 @@ internal fun Note(text: String, modifier: Modifier = Modifier) {
   }
 }
 
+/** Where and how the money is spent, inside the payee header's "Change". */
+@Composable
+internal fun SpendDetails(state: RecommendUiState, onEvent: (RecommendEvent) -> Unit) {
+  if (state.recommendation?.guess?.kind != PayeeKind.SHOP) return
+  SpendContextRow(
+    contexts = state.availableContexts,
+    selectedId = state.selectedContextId,
+    onSelect = { onEvent(RecommendEvent.PickContext(it)) },
+  )
+  SpendChannelToggle(selected = state.channel, onSelect = { onEvent(RecommendEvent.SetChannel(it)) })
+}
+
+/** The spending choices that differ from a plain in-store payment. */
+@Composable
+internal fun RecommendUiState.spendExtras(): List<String> {
+  if (recommendation?.guess?.kind != PayeeKind.SHOP) return emptyList()
+  return buildList {
+    availableContexts
+      .firstOrNull { it.id == selectedContextId && !it.default }
+      ?.let { add(stringResource(spendContextLabelRes(it))) }
+    if (channel == SpendChannel.ONLINE) add(stringResource(Res.string.recommend_channel_online))
+  }
+}
+
+/** Why the pick is what it is: below the pay button, so it never pushes it off the screen. */
+@Composable
+internal fun RecommendNotes(state: RecommendUiState, fromImage: Boolean, modifier: Modifier = Modifier) {
+  val rec = state.recommendation ?: return
+  val best = rec.options.firstOrNull()
+  Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    CapAdvisor.advise(rec, state.amount)?.let { CapAdviceLine(it) }
+    if (fromImage && (state.amount ?: 0.0) > PHOTO_QR_LIMIT) PhotoQrNote(rec.options.firstOrNull { it.mode.isUpi })
+    rec.betterMissing?.let { MissingAppNote(it, best) }
+    // With nothing to rank, the plain pay card already says why.
+    if (best != null && rec.creditNotAllowed) Note(stringResource(Res.string.recommend_person_note))
+    if (best != null && rec.shopRefusesCredit) Note(stringResource(Res.string.recommend_no_credit_note))
+    state.lastTime?.let { LastTimeLine(it) }
+  }
+}
+
+/** The one line the plain pay card opens with when no reward applies. */
+@Composable
+internal fun Recommendation.noRewardReason(): String? =
+  when {
+    options.isNotEmpty() -> null
+    creditNotAllowed -> stringResource(Res.string.recommend_person_note)
+    shopRefusesCredit -> stringResource(Res.string.recommend_no_credit_note)
+    betterMissing != null -> null
+    else -> stringResource(Res.string.recommend_no_options)
+  }
+
 @Composable
 internal fun SpendChannelToggle(selected: SpendChannel, onSelect: (SpendChannel) -> Unit) {
   val channels = SpendChannel.entries
@@ -78,7 +135,7 @@ internal fun SpendChannelToggle(selected: SpendChannel, onSelect: (SpendChannel)
 
 /**
  * "supermoney isn't on this phone. Axis would earn ₹30 more through it." Explains why the pick
- * below isn't the highest-earning way, without asking for an install in the middle of a payment.
+ * above isn't the highest-earning way, without asking for an install in the middle of a payment.
  */
 @Composable
 internal fun MissingAppNote(missing: PayOption, best: PayOption?, modifier: Modifier = Modifier) {
@@ -101,12 +158,6 @@ internal fun MissingAppNote(missing: PayOption, best: PayOption?, modifier: Modi
         },
         style = MaterialTheme.typography.bodyMedium,
       )
-      if (best != null) {
-        Text(stringResource(Res.string.missing_app_usable), style = MaterialTheme.typography.bodyMedium)
-      }
-      if (reward != null) {
-        Text(stringResource(Res.string.missing_app_saved), style = MaterialTheme.typography.bodySmall)
-      }
     }
   }
 }

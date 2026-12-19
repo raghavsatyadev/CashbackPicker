@@ -61,9 +61,11 @@
   <string name="missing_app_title">%1$s isn't on this phone</string>
   <string name="missing_app_rupees">%1$s would earn %2$s more through it.</string>
   <string name="missing_app_rate">%1$s would earn %2$s through it.</string>
-  <string name="missing_app_usable">Everything below works now.</string>
-  <string name="missing_app_saved">We'll keep this amount with the payment, so you can decide later if the app is worth it.</string>
   <string name="history_missing_app">%1$s wasn't on this phone. It would have earned %2$s more here.</string>
   <string name="photo_qr_handoff">UPI apps stop at ₹2,000 when you add a QR from photos. Pay here opens the app with the shop's details filled in instead. If the app still refuses, scan the printed QR.</string>
   <string name="photo_qr_scan">UPI apps stop at ₹2,000 when you add a QR from photos. This way needs a scan inside the app, so scan the printed QR with the camera.</string>
+  <!-- Payee header after a scan -->
+  <string name="payee_change">Change</string>
+  <string name="payee_done">Done</string>
+  <string name="payee_based_on">Based on: %1$s</string>
 </resources>
