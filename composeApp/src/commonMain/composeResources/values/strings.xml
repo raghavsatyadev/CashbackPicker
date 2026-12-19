@@ -83,7 +83,7 @@
   <string name="warn_unknown_category">Shop type unknown</string>
   <string name="warn_unverified">Rate unverified</string>
   <string name="warn_cap_reached">Monthly cap used up</string>
-  <string name="warn_cap_partial">Partly over cap</string>
+  <string name="warn_cap_partial">Goes over the cap</string>
   <string name="warn_below_minimum">Below minimum</string>
   <string name="warn_not_installed">Not installed</string>
   <string name="warn_small_shop">Small shops may refuse credit above ₹2,000</string>
@@ -302,11 +302,11 @@
   <string name="wallet_network">Network</string>
   <string name="wallet_networks_pick">Networks (pick up to %1$s)</string>
   <string name="lookup_title">Best card for…</string>
-  <string name="lookup_home_bar">Search a shop or brand</string>
-  <string name="lookup_field">Shop or brand, e.g. Instamart</string>
+  <string name="lookup_home_bar">Search a shop, brand or MCC</string>
+  <string name="lookup_field">Shop, brand or MCC, e.g. 5732</string>
   <string name="lookup_clear">Clear search</string>
   <string name="lookup_browse">Or pick a kind of spend</string>
-  <string name="lookup_no_match">No brand matches that. Pick a kind of spend.</string>
+  <string name="lookup_no_match">No brand matches that. Type a 4-digit MCC or pick a kind of spend.</string>
   <string name="lookup_amount">Amount (optional)</string>
   <string name="lookup_mode_online">Online</string>
   <string name="lookup_mode_pos">In-store POS</string>
@@ -325,6 +325,7 @@
   <string name="lookup_cap_cycle">this statement cycle</string>
   <string name="lookup_cap_quarter">this quarter</string>
   <string name="lookup_cap_year">this card year</string>
+  <string name="lookup_cap_over">Only %1$s left under the cap: covers %2$s of this payment</string>
   <string name="lookup_cap_reached">Cap reached</string>
   <string name="lookup_cap_fallback">Cap reached → %1$s% fallback</string>
   <string name="lookup_cashback">Direct cashback</string>

@@ -8,6 +8,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
+import io.github.raghavsatyadev.cashbackpicker.data.indiaDays
 import io.github.raghavsatyadev.cashbackpicker.lookup.LookupCardResult
 import io.github.raghavsatyadev.cashbackpicker.lookup.MerchantChannel
 import io.github.raghavsatyadev.cashbackpicker.lookup.MerchantLookupEngine
@@ -32,12 +33,15 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** An owned card as the tracking sheets show it. */
 @Immutable
@@ -113,11 +117,18 @@ class HomeViewModel(
     val installed: List<InstalledApp>,
     val diff: CatalogDiff?,
     val trainedCleared: Int,
+    /** Unused by the state itself; a new day makes it work out the month and caps again. */
+    val day: String,
   )
 
   private val heroInputs =
-    combine(selectedCategory, installedApps, catalogs.pendingDiff, lastTrainedCleared) { cat, apps, diff, cleared ->
-      HeroInputs(cat, apps, diff, cleared)
+    combine(selectedCategory, installedApps, catalogs.pendingDiff, lastTrainedCleared, indiaDays()) {
+      cat,
+      apps,
+      diff,
+      cleared,
+      day ->
+      HeroInputs(cat, apps, diff, cleared, day)
     }
 
   @OptIn(ExperimentalTime::class)
@@ -186,7 +197,11 @@ class HomeViewModel(
 
   init {
     // Alerts queued before their bank + last four was matched get logged now.
-    viewModelScope.launch { tracker.autoApproveKnown() }
+    viewModelScope.launch {
+      tracker.autoApproveKnown()
+      catalogs.catalogs.first()
+      withContext(Dispatchers.Default) { tracker.settleCaps() }
+    }
   }
 
   @OptIn(ExperimentalTime::class)

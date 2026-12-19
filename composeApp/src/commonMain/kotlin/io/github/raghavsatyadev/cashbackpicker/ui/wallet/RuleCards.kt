@@ -77,6 +77,11 @@ internal fun ruleTitles(
   merchantNames: Map<String, String> = emptyMap(),
 ): List<String> {
   val anySpecific = card.upiRules.any { it.categories.isNotEmpty() || it.mccs.isNotEmpty() }
+  // "Everything else" would undersell a rule that covers all online spends (BoB Eterna 5X).
+  val onlineHasSpecific =
+    card.upiRules.any {
+      (it.categories.isNotEmpty() || it.mccs.isNotEmpty()) && it.matchesMode(PayMode.CARD_ONLINE)
+    }
   val names =
     card.upiRules.map { r ->
       // Null unless every partner has a name, so a partial list never hides one.
@@ -85,6 +90,8 @@ internal fun ruleTitles(
         partners != null -> partners.joinToString(", ")
         r.categories.isNotEmpty() -> r.categories.map { stringResource(it.label()).replaceFirstChar { c -> c.uppercase() } }.joinToString(", ")
         r.mccs.isNotEmpty() -> stringResource(Res.string.detail_rule_merchants)
+        r.modes == listOf(PayMode.CARD_ONLINE) && !onlineHasSpecific ->
+          stringResource(Res.string.detail_rule_card_online_general)
         anySpecific -> stringResource(Res.string.detail_rule_else)
         r.modes == listOf(PayMode.CARD_ONLINE) -> stringResource(Res.string.detail_rule_card_online_general)
         r.modes == listOf(PayMode.CARD_POS) -> stringResource(Res.string.detail_rule_card_pos_general)

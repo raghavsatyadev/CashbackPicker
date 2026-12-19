@@ -48,7 +48,7 @@ object MerchantLookupEngine {
     val entry = MerchantClassifier.entryById(merchant?.entryId, catalog.merchants)
     val context = entry?.contextById(spendContextId) ?: entry?.defaultContext()
     val spendCategory = context?.category ?: category ?: merchant?.category
-    val spendMcc = context?.mcc ?: entry?.mcc
+    val spendMcc = context?.mcc ?: entry?.mcc ?: merchant?.mcc
     val spendPurpose = context?.purpose ?: if (entry != null) SpendPurpose.DIRECT else null
     val input =
       EngineInput(

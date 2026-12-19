@@ -164,6 +164,15 @@ private val MIGRATION_6_7 =
     }
   }
 
+private val MIGRATION_7_8 =
+  object : Migration(7, 8) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+      connection.execSQL("ALTER TABLE `reward_rules` ADD COLUMN `excludedMerchantIdsJson` TEXT NOT NULL DEFAULT '[]'")
+      // A build without the column may hold a newer catalogue minus its excludedMerchantIds; fetch it again.
+      connection.execSQL("UPDATE `catalog_meta` SET `version` = 24 WHERE `version` > 24")
+    }
+  }
+
 actual fun Scope.createCashbackDatabase(): CashbackDatabase {
   val appContext = androidContext().applicationContext
   val dbFile = appContext.getDatabasePath("cashbackpicker.db")
@@ -171,7 +180,15 @@ actual fun Scope.createCashbackDatabase(): CashbackDatabase {
       context = appContext,
       name = dbFile.absolutePath,
     )
-    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+    .addMigrations(
+      MIGRATION_1_2,
+      MIGRATION_2_3,
+      MIGRATION_3_4,
+      MIGRATION_4_5,
+      MIGRATION_5_6,
+      MIGRATION_6_7,
+      MIGRATION_7_8,
+    )
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)
     .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)

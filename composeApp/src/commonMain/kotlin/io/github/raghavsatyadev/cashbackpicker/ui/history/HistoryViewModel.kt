@@ -4,29 +4,23 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
-import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
-import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
-import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
-import io.github.raghavsatyadev.cashbackpicker.track.Estimate
 import io.github.raghavsatyadev.cashbackpicker.track.ImportedTxn
-import io.github.raghavsatyadev.cashbackpicker.track.NewImportedTxn
 import io.github.raghavsatyadev.cashbackpicker.track.ReconcileMatch
 import io.github.raghavsatyadev.cashbackpicker.track.StatementCashbackAiRefiner
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReadItem
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReadProgress
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReadResult
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReconciler
+import io.github.raghavsatyadev.cashbackpicker.track.Tracker
 import io.github.raghavsatyadev.cashbackpicker.ui.components.paymentNames
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.HistoryQuery
-import kotlin.random.Random
-import kotlin.time.Clock
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
@@ -109,6 +103,7 @@ class HistoryViewModel(
   private val paymentLog: PaymentLog,
   private val walletStore: WalletStore,
   catalogs: CatalogRepository,
+  private val tracker: Tracker,
 ) : ViewModel() {
   private val catalog = MutableStateFlow<Catalog?>(null)
   private val query = MutableStateFlow(HistoryQuery())
@@ -165,8 +160,11 @@ class HistoryViewModel(
       if (finalReconcile.matches.isNotEmpty()) updated += applyMatches(finalReconcile.matches)
       val survivingKeys = finalReconcile.unmatched.mapTo(HashSet()) { it.dedupeKey }
       val toInsert = selectedNew.filter { it.dedupeKey in survivingKeys }
-      if (toInsert.isNotEmpty()) added = addNewPayments(toInsert, current.selectedCardId)
+      if (toInsert.isNotEmpty()) {
+        added = paymentLog.addAllSuspend(importBuilder().entries(toInsert, current.selectedCardId))
+      }
     }
+    tracker.settleCaps()
     lastRawItems = emptyList()
     lastParsedTxns = emptyList()
     _importState.value = StatementImportUiState()
@@ -176,7 +174,7 @@ class HistoryViewModel(
   fun onEvent(event: HistoryEvent) {
     when (event) {
       is HistoryEvent.Query -> query.value = event.query
-      is HistoryEvent.Update -> paymentLog.update(event.payment)
+      is HistoryEvent.Update -> viewModelScope.launch { tracker.editPayment(event.payment) }
       is HistoryEvent.Delete -> paymentLog.remove(event.payment.id)
       is HistoryEvent.Restore -> paymentLog.restore(event.payment)
       is HistoryEvent.ImportReading ->
@@ -231,7 +229,11 @@ class HistoryViewModel(
           )
         }
       }
-      is HistoryEvent.ApplyReconcile -> viewModelScope.launch { applyMatches(event.matches) }
+      is HistoryEvent.ApplyReconcile ->
+        viewModelScope.launch {
+          applyMatches(event.matches)
+          tracker.settleCaps()
+        }
     }
   }
 
@@ -356,7 +358,7 @@ class HistoryViewModel(
         selectedCardId = selectedCardId,
         relatedCardIds = related,
       )
-    val newItems = buildNewPayments(reconciled.unmatched, selectedCardId, existing)
+    val newItems = importBuilder().newPayments(reconciled.unmatched, selectedCardId, existing)
     _importState.update {
       it.copy(
         reading = false,
@@ -372,7 +374,8 @@ class HistoryViewModel(
         matches = reconciled.matches.toImmutableList(),
         selectedMatchIds = reconciled.matches.map { m -> m.payment.id }.toImmutableSet(),
         newPayments = newItems.toImmutableList(),
-        selectedNewIds = newItems.map { n -> n.id }.toImmutableSet(),
+        // Without a date a row would land in today's month and cap, so the user ticks it themselves.
+        selectedNewIds = newItems.filter { n -> n.txn.dateEpochMs != null }.map { n -> n.id }.toImmutableSet(),
         aiCashbackCount = aiCashbackCount,
         failure = null,
       )
@@ -398,95 +401,10 @@ class HistoryViewModel(
     }
   }
 
-  private fun buildNewPayments(
-    unmatched: List<NewImportedTxn>,
-    selectedCardId: String?,
-    existing: List<LoggedPayment>,
-  ): List<ImportNewPayment> {
-    if (unmatched.isEmpty()) return emptyList()
-    val nowMs = Clock.System.now().toEpochMilliseconds()
-    val cat = catalog.value
-    val wallet = walletStore.wallet.value
-    val card = selectedCardId?.let { cat?.card(it) }
-    val running = existing.toMutableList()
-    return unmatched.mapIndexed { index, item ->
-      val txn = item.txn
-      val atMs = txn.dateEpochMs ?: nowMs
-      val explicit = txn.cashback?.takeIf { it >= 0.0 }
-      val estimated =
-        if (explicit == null && selectedCardId != null && cat != null) {
-          val draft =
-            LoggedPayment(
-              id = "draft-$index",
-              atEpochMs = atMs,
-              month = IndiaTime.monthKey(atMs),
-              payeeName = txn.merchant,
-              amount = txn.amount,
-              funding = card?.funding ?: Funding.RUPAY_CREDIT,
-              cardId = selectedCardId,
-              source = PaymentSource.MANUAL,
-              dedupeKey = item.dedupeKey,
-            )
-          val result = Estimate.onCard(draft, wallet, cat, running)
-          running.add(result)
-          result.earned to result.capKey
-        } else {
-          0.0 to null
-        }
-      val displayEarned = explicit ?: estimated.first
-      val isEstimated = explicit == null && estimated.first > 0.0
-      ImportNewPayment(
-        id = "${item.dedupeKey}#$index",
-        txn = txn,
-        dedupeKey = item.dedupeKey,
-        displayEarned = displayEarned,
-        isEstimated = isEstimated,
-        capKey = estimated.second,
-      )
-    }
-  }
+  private fun importBuilder() = StatementImportBuilder(catalog.value, walletStore.wallet.value)
 
-  private suspend fun applyMatches(matches: List<ReconcileMatch>): Int {
-    val cat = catalog.value
-    val updates =
-      matches.associate { m ->
-        m.payment.id to { p: LoggedPayment ->
-          val nextCardId = m.proposedCardId ?: p.cardId
-          val nextFunding = m.proposedCardId?.let { cat?.card(it)?.funding } ?: p.funding
-          p.copy(
-            payeeName = m.proposedPayee ?: p.payeeName,
-            earned = m.proposedEarned ?: p.earned,
-            cardId = nextCardId,
-            funding = nextFunding,
-          )
-        }
-      }
-    return paymentLog.updateAllSuspend(updates)
-  }
-
-  private suspend fun addNewPayments(items: List<ImportNewPayment>, selectedCardId: String?): Int {
-    val nowMs = Clock.System.now().toEpochMilliseconds()
-    val card = selectedCardId?.let { catalog.value?.card(it) }
-    val funding = card?.funding ?: Funding.RUPAY_CREDIT
-    val entries =
-      items.mapIndexed { index, item ->
-        val atMs = item.txn.dateEpochMs ?: nowMs
-        LoggedPayment(
-          id = "$atMs-${Random.nextInt(1_000_000)}-$index",
-          atEpochMs = atMs,
-          month = IndiaTime.monthKey(atMs),
-          payeeName = item.txn.merchant?.trim()?.takeIf { it.isNotBlank() },
-          amount = item.txn.amount,
-          earned = item.displayEarned,
-          funding = funding,
-          cardId = selectedCardId,
-          capKey = item.capKey,
-          source = PaymentSource.MANUAL,
-          dedupeKey = item.dedupeKey,
-        )
-      }
-    return paymentLog.addAllSuspend(entries)
-  }
+  private suspend fun applyMatches(matches: List<ReconcileMatch>): Int =
+    paymentLog.updateAllSuspend(importBuilder().matchUpdates(matches, paymentLog.payments.value))
 
   private fun buildCardOptions(wallet: Wallet, cat: Catalog?): List<ImportCardOption> {
     if (cat == null) return emptyList()

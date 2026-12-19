@@ -2,9 +2,17 @@ package io.github.raghavsatyadev.cashbackpicker.merchant
 
 import androidx.compose.runtime.Immutable
 
-/** A brand (or, with a null [entryId], a kind of shop) offered for a typed search. */
+/**
+ * A brand (or, with a null [entryId], a kind of shop) offered for a typed search. [mcc] is set when
+ * the user searched by merchant category code.
+ */
 @Immutable
-data class MerchantSuggestion(val entryId: String?, val label: String, val category: Category)
+data class MerchantSuggestion(
+  val entryId: String?,
+  val label: String,
+  val category: Category,
+  val mcc: String? = null,
+)
 
 /**
  * How people type brands into a search bar. Read only by [search]: short forms such as "bb" or
@@ -64,12 +72,21 @@ private val BRANDS: Map<String, Brand> =
 
 private const val MIN_SUBSTRING = 3
 
-/** Ranks brands for [query]: exact alias, prefix, word prefix, substring; else the shop word's category. */
+/** "5732", "mcc 5732", or the picked label "MCC 5732 · Electronics stores". */
+private val MCC_QUERY = Regex("""^(?:mcc[\s:-]*)?(\d{4})(?:\s*·.*)?$""", RegexOption.IGNORE_CASE)
+
+private fun mccSuggestion(query: String): MerchantSuggestion? {
+  val mcc = MCC_QUERY.find(query.trim())?.groupValues?.get(1) ?: return null
+  return MerchantSuggestion(null, MccNames.label(mcc), MccCategories.of(mcc) ?: Category.OTHER, mcc)
+}
+
+/** A 4-digit MCC gives that code. Otherwise ranks brands for [query]: exact alias, prefix, word prefix, substring; else the shop word's category. */
 fun MerchantClassifier.search(
   query: String,
   merchants: List<MerchantEntry> = emptyList(),
   limit: Int = 6,
 ): List<MerchantSuggestion> {
+  mccSuggestion(query)?.let { return listOf(it) }
   val words = MerchantText.tokens(query)
   if (words.isEmpty()) return emptyList()
   val typed = words.joinToString(" ")

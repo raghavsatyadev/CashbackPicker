@@ -76,6 +76,10 @@ object Estimate {
     return chosen?.let { p.copy(earned = it.rewardRupees!!, capKey = it.capKey) } ?: p
   }
 
+  /** The cap [p]'s cashback counts under on its card; null when the card gives it none. */
+  fun capKeyFor(p: LoggedPayment, wallet: Wallet, catalog: Catalog): String? =
+    onCard(p.copy(capKey = null), wallet, catalog, emptyList()).capKey
+
   /** Real QR MCC wins; else logged/remembered spend context, user category, or brand default context. */
   private fun resolveSpend(p: LoggedPayment, wallet: Wallet, catalog: Catalog): ResolvedSpend {
     val brand = MerchantClassifier.classify(p.payeeName, p.payeeVpa, catalog.merchants)?.takeIf { it.isBrand }

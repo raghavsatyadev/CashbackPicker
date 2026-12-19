@@ -92,7 +92,13 @@ internal class SmsChunkScanner(
         val cursor =
           context.contentResolver.query(
             Telephony.Sms.Inbox.CONTENT_URI,
-            arrayOf(Telephony.Sms._ID, Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE),
+            arrayOf(
+              Telephony.Sms._ID,
+              Telephony.Sms.ADDRESS,
+              Telephony.Sms.BODY,
+              Telephony.Sms.DATE,
+              Telephony.Sms.DATE_SENT,
+            ),
             selection,
             args,
             "${Telephony.Sms._ID} DESC",
@@ -128,8 +134,10 @@ internal class SmsChunkScanner(
                       text = body,
                       atEpochMs = dateMs,
                       sourceItemId = "sms:$smsId",
+                      sentAtEpochMs = c.getLong(4).takeIf { it > 0L },
                     ),
                     force = true,
+                    settleLater = true,
                   )
                 if (outcome.result == IngestResult.LOGGED || outcome.result == IngestResult.REVIEW) chunkMatched++
                 if (!fullScan && TransactionAlertNotifier.isFresh(dateMs)) {
@@ -169,6 +177,7 @@ internal class SmsChunkScanner(
         onProgress(checkpoint)
 
         if (nextStatus == ScanStatus.COMPLETED) {
+          tracker.settleCaps()
           settingsStore.setTracking { it.copy(smsBackfilledAt = ts) }
           if (!fullScan && (freshPending.isNotEmpty() || freshLogged.isNotEmpty())) {
             runCatching { TransactionAlertNotifier.onCatchupBatch(context, PaymentSource.SMS, freshPending, freshLogged) }

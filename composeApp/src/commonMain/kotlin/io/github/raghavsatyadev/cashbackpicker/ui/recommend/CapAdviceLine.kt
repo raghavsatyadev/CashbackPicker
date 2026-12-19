@@ -18,10 +18,14 @@ import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.cap_advice_line
 import io.github.raghavsatyadev.cashbackpicker.resources.cap_advice_none
 import io.github.raghavsatyadev.cashbackpicker.resources.cap_advice_spill
+import io.github.raghavsatyadev.cashbackpicker.resources.cap_used_up
+import io.github.raghavsatyadev.cashbackpicker.resources.cap_used_up_none
+import io.github.raghavsatyadev.cashbackpicker.resources.cap_used_up_rate
 import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvice
 import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvisor
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
+import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import org.jetbrains.compose.resources.stringResource
@@ -33,6 +37,30 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun CapAdviceLine(advice: CapAdvice, modifier: Modifier = Modifier) {
   val covers = formatRupees(advice.coversSpend, paise = false)
+  val spill = advice.spillOver
+  CapNotice(
+    line = stringResource(Res.string.cap_advice_line, formatRupees(advice.capLeft), advice.cardName, covers),
+    detail =
+      if (spill != null) stringResource(Res.string.cap_advice_spill, covers, CapAdvisor.name(spill))
+      else stringResource(Res.string.cap_advice_none, covers),
+    modifier = modifier,
+  )
+}
+
+/** "Axis has used up its cap. This payment earns 1% on it." */
+@Composable
+fun CapUsedUpLine(cardName: String, ratePercent: Double, modifier: Modifier = Modifier) {
+  CapNotice(
+    line = stringResource(Res.string.cap_used_up, cardName),
+    detail =
+      if (ratePercent > 0.0) stringResource(Res.string.cap_used_up_rate, formatRate(ratePercent))
+      else stringResource(Res.string.cap_used_up_none),
+    modifier = modifier,
+  )
+}
+
+@Composable
+private fun CapNotice(line: String, detail: String, modifier: Modifier) {
   Surface(
     color = MaterialTheme.colorScheme.tertiaryContainer,
     contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -46,16 +74,8 @@ fun CapAdviceLine(advice: CapAdvice, modifier: Modifier = Modifier) {
     ) {
       ThemedLottie(LottieFiles.CAP_REACHED, modifier = Modifier.size(48.dp), loop = false)
       Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(
-          stringResource(Res.string.cap_advice_line, formatRupees(advice.capLeft), advice.cardName, covers),
-          style = MaterialTheme.typography.bodyMedium,
-        )
-        val spill = advice.spillOver
-        Text(
-          if (spill != null) stringResource(Res.string.cap_advice_spill, covers, CapAdvisor.name(spill))
-          else stringResource(Res.string.cap_advice_none, covers),
-          style = MaterialTheme.typography.labelLarge,
-        )
+        Text(line, style = MaterialTheme.typography.bodyMedium)
+        Text(detail, style = MaterialTheme.typography.labelLarge)
       }
     }
   }

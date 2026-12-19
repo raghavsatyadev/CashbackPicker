@@ -11,6 +11,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
+import io.github.raghavsatyadev.cashbackpicker.data.indiaDays
 import io.github.raghavsatyadev.cashbackpicker.insights.CardInsight
 import io.github.raghavsatyadev.cashbackpicker.insights.CardInsights
 import io.github.raghavsatyadev.cashbackpicker.insights.Insights
@@ -65,12 +66,17 @@ class InsightsViewModel(
   private val settingsStore: SettingsStore,
 ) : ViewModel() {
   private val catalog = MutableStateFlow(catalogs.currentCatalog())
-  private val now = Clock.System.now().toEpochMilliseconds()
-  private val currentMonth = IndiaTime.monthKey(now)
-  private val month = MutableStateFlow(currentMonth)
+  /** The month picked with the arrows; null follows the current month, past midnight too. */
+  private val month = MutableStateFlow<String?>(null)
+  private val shownMonth = combine(month, indiaDays()) { picked, day -> (picked ?: day.take(7)) to day }
 
   val state: StateFlow<InsightsUiState> =
-    combine(paymentLog.payments, walletStore.wallet, catalog, month, settingsStore.settings) { payments, wallet, c, m, s ->
+    combine(paymentLog.payments, walletStore.wallet, catalog, shownMonth, settingsStore.settings) {
+        payments,
+        wallet,
+        c,
+        (m, _),
+        s ->
         buildState(payments, wallet, c, m, s)
       }
       .stateIn(
@@ -80,7 +86,7 @@ class InsightsViewModel(
           paymentLog.payments.value,
           walletStore.wallet.value,
           catalog.value,
-          currentMonth,
+          IndiaTime.monthKey(Clock.System.now().toEpochMilliseconds()),
           settingsStore.settings.value,
         ),
       )
@@ -92,6 +98,8 @@ class InsightsViewModel(
     m: String,
     s: AppSettings,
   ): InsightsUiState {
+    val now = Clock.System.now().toEpochMilliseconds()
+    val currentMonth = IndiaTime.monthKey(now)
     val inMonth = payments.filter { it.month == m }
     val earliest = payments.minOfOrNull { it.month } ?: currentMonth
     val streak = Insights.streak(payments)
@@ -114,11 +122,16 @@ class InsightsViewModel(
 
   fun onEvent(event: InsightsEvent) {
     when (event) {
-      InsightsEvent.PrevMonth -> if (state.value.canGoBack) month.value = Insights.shiftMonth(month.value, -1)
-      InsightsEvent.NextMonth -> if (state.value.canGoForward) month.value = Insights.shiftMonth(month.value, 1)
+      InsightsEvent.PrevMonth -> if (state.value.canGoBack) shiftMonth(-1)
+      InsightsEvent.NextMonth -> if (state.value.canGoForward) shiftMonth(1)
       is InsightsEvent.Celebrated ->
         settingsStore.update { it.copy(streakCelebrated = maxOf(it.streakCelebrated, event.milestone)) }
     }
+  }
+
+  private fun shiftMonth(by: Int) {
+    val target = Insights.shiftMonth(state.value.month, by)
+    month.value = target.takeIf { it != IndiaTime.monthKey(Clock.System.now().toEpochMilliseconds()) }
   }
 
   /** Every logged payment as CSV, with card and app names from the catalogue. */

@@ -1,6 +1,6 @@
 {
-  "version": 24,
-  "updatedOn": "2026-12-18",
+  "version": 25,
+  "updatedOn": "2026-12-19",
   "cards": [
     {
       "id": "kiwi_yes_rupay",
@@ -525,23 +525,18 @@
         {
           "ratePercent": 3.75,
           "modes": [
-            "CARD_POS",
             "CARD_ONLINE"
-          ],
-          "categories": [
-            "DINING",
-            "TRAVEL",
-            "SHOPPING"
           ],
           "minAmount": 100,
           "blockRupees": 100,
           "monthlyCap": 1250,
-          "note": "5X Reward Points (15 RP per ₹100 = 3.75% at ₹0.25/RP) on dining, online shopping, travel and international card spends, capped at 5,000 RP (₹1,250) per statement cycle.",
+          "note": "5X Reward Points (15 RP per ₹100 = 3.75% at ₹0.25/RP) on all online and international card spends, capped at 5,000 RP (₹1,250) per statement cycle together with dining and travel. Never on UPI.",
           "source": {
             "url": "https://media.bobcard.co.in/media/ioxnz3mm/product-feature-reward-mitc.pdf",
-            "checkedOn": "2026-12-14",
+            "checkedOn": "2026-12-19",
             "verified": true
-          }
+          },
+          "capGroup": "5x"
         },
         {
           "ratePercent": 0.75,
@@ -557,6 +552,30 @@
           "source": {
             "url": "https://media.bobcard.co.in/media/ioxnz3mm/product-feature-reward-mitc.pdf",
             "checkedOn": "2026-12-14",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 3.75,
+          "modes": [
+            "CARD_POS"
+          ],
+          "categories": [
+            "DINING",
+            "TRAVEL"
+          ],
+          "mccs": [
+            "5812",
+            "4722"
+          ],
+          "minAmount": 100,
+          "blockRupees": 100,
+          "monthlyCap": 1250,
+          "capGroup": "5x",
+          "note": "5X Reward Points at restaurants (MCC 5812) and travel agencies (MCC 4722) paid in store by card. Shares the 5,000 RP (₹1,250) cap with online spends.",
+          "source": {
+            "url": "https://media.bobcard.co.in/media/ioxnz3mm/product-feature-reward-mitc.pdf",
+            "checkedOn": "2026-12-19",
             "verified": true
           }
         }
@@ -1316,7 +1335,78 @@
         "6513",
         "6540",
         "7012",
-        "7349"
+        "7349",
+        "7333",
+        "8211",
+        "8220",
+        "8241",
+        "8244",
+        "8249",
+        "9950",
+        "9223",
+        "5192",
+        "5199",
+        "5932",
+        "2842",
+        "7372",
+        "7395",
+        "7829",
+        "8299",
+        "6010",
+        "7995",
+        "8062",
+        "5047",
+        "5122",
+        "4829",
+        "5111",
+        "5960",
+        "6012",
+        "6300",
+        "7399",
+        "8398",
+        "9311",
+        "2741",
+        "2791",
+        "9222",
+        "9405",
+        "5039",
+        "5045",
+        "5046",
+        "5051",
+        "5072",
+        "5074",
+        "5085",
+        "5099",
+        "5169",
+        "5198",
+        "7311",
+        "7322",
+        "7361",
+        "7375",
+        "8351",
+        "8641",
+        "8734",
+        "9211",
+        "9402",
+        "5021",
+        "5044",
+        "5065",
+        "5094",
+        "5131",
+        "5137",
+        "5139",
+        "5193",
+        "5300",
+        "5937",
+        "5944",
+        "7379",
+        "5013",
+        "9399",
+        "4111",
+        "4784",
+        "6011",
+        "6051",
+        "6211"
       ],
       "upiRules": [
         {
@@ -1329,15 +1419,79 @@
             "DINING",
             "GROCERY",
             "SHOPPING",
-            "UTILITIES"
+            "UTILITIES",
+            "TELECOM",
+            "ELECTRONICS"
           ],
           "monthlyCap": 1200,
-          "note": "10% accelerated cashback up to ₹1,200 a month across dining, food delivery, grocery, shopping and utility spends (card POS or online; Visa cannot pay on UPI).",
+          "note": "10% accelerated cashback up to ₹1,200 per statement cycle on dining, food delivery, grocery, shopping, electronics, phone and utility MCCs (card POS or online; Visa cannot pay on UPI). Amazon, Flipkart and Myntra earn 1.5%.",
           "source": {
-            "url": "https://www.hsbc.bank.in/credit-cards/products/live-plus/",
-            "checkedOn": "2026-12-14",
+            "url": "https://www.hsbc.bank.in/content/dam/hsbc/in/documents/credit-cards/visa-cashback/terms-and-condition.pdf",
+            "checkedOn": "2026-12-19",
             "verified": true
-          }
+          },
+          "mccs": [
+            "5411",
+            "5422",
+            "5441",
+            "5451",
+            "5462",
+            "5499",
+            "5811",
+            "5812",
+            "5813",
+            "5814",
+            "5921",
+            "4812",
+            "5261",
+            "5309",
+            "5310",
+            "5311",
+            "5331",
+            "5399",
+            "5611",
+            "5621",
+            "5631",
+            "5977",
+            "5641",
+            "5651",
+            "5655",
+            "5661",
+            "5681",
+            "5691",
+            "5697",
+            "5698",
+            "5699",
+            "5732",
+            "5735",
+            "5931",
+            "5933",
+            "5941",
+            "5945",
+            "5948",
+            "5950",
+            "5964",
+            "5965",
+            "5969",
+            "7631",
+            "7622",
+            "5992",
+            "5993",
+            "5997",
+            "5998",
+            "5999",
+            "7251",
+            "7296",
+            "4900",
+            "4814"
+          ],
+          "excludedMerchantIds": [
+            "amazon",
+            "amazon_fresh",
+            "flipkart",
+            "flipkart_minutes",
+            "myntra"
+          ]
         },
         {
           "ratePercent": 1.5,
@@ -1846,12 +2000,69 @@
           ],
           "minAmount": 100,
           "monthlyCap": 1500,
-          "note": "5% cashback on eligible online shopping MCCs across apparel, electronics, department stores and entertainment (min ₹100), capped at ₹1,500 per statement cycle.",
+          "note": "5% cashback on listed online shopping MCCs across apparel, electronics, health, entertainment and travel (min ₹100), capped at ₹1,500 per statement cycle.",
           "source": {
-            "url": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
-            "checkedOn": "2026-12-14",
-            "verified": true
-          }
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/swiggy-ornge-hdfc-bank-credit-card/pdf/combined-tncs-ornge-and-blck-1211.pdf",
+            "checkedOn": "2026-12-19",
+            "verified": false
+          },
+          "mccs": [
+            "5137",
+            "5139",
+            "5611",
+            "5621",
+            "5631",
+            "5641",
+            "5651",
+            "5655",
+            "5661",
+            "5691",
+            "5697",
+            "5699",
+            "5948",
+            "5122",
+            "5912",
+            "5975",
+            "8042",
+            "8043",
+            "5192",
+            "5733",
+            "5735",
+            "5941",
+            "5942",
+            "5945",
+            "5995",
+            "7829",
+            "7941",
+            "5977",
+            "7230",
+            "7297",
+            "7298",
+            "4111",
+            "4121",
+            "5511",
+            "5521",
+            "7512",
+            "1731",
+            "5045",
+            "5046",
+            "5065",
+            "5099",
+            "5722",
+            "5732",
+            "5734",
+            "5946",
+            "7372",
+            "7622",
+            "7623",
+            "7629",
+            "7631",
+            "4112",
+            "4131",
+            "4722",
+            "7011"
+          ],
+          "capGroup": "5pct"
         },
         {
           "ratePercent": 1,
@@ -1866,6 +2077,42 @@
             "checkedOn": "2026-12-14",
             "verified": true
           }
+        },
+        {
+          "ratePercent": 5,
+          "modes": [
+            "CARD_ONLINE"
+          ],
+          "categories": [
+            "SHOPPING",
+            "ELECTRONICS",
+            "ENTERTAINMENT",
+            "HEALTH",
+            "TRAVEL",
+            "GROCERY",
+            "UTILITIES"
+          ],
+          "merchantIds": [
+            "amazon",
+            "flipkart",
+            "myntra",
+            "nykaa",
+            "cleartrip",
+            "ajio",
+            "netflix",
+            "hotstar",
+            "bookmyshow",
+            "meesho"
+          ],
+          "minAmount": 100,
+          "monthlyCap": 1500,
+          "capGroup": "5pct",
+          "note": "5% cashback on online spends at listed brands (min ₹100). Shares the ₹1,500 per statement cycle cap with the other 5% spends.",
+          "source": {
+            "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/swiggy-ornge-hdfc-bank-credit-card/pdf/combined-tncs-ornge-and-blck-1211.pdf",
+            "checkedOn": "2026-12-19",
+            "verified": false
+          }
         }
       ],
       "source": {
@@ -1873,7 +2120,33 @@
         "checkedOn": "2026-12-14",
         "verified": true
       },
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "excludedMccs": [
+        "5172",
+        "5541",
+        "5542",
+        "5983",
+        "6513",
+        "6540",
+        "5094",
+        "5944",
+        "9211",
+        "9222",
+        "9223",
+        "9311",
+        "9399",
+        "9402",
+        "9405",
+        "9950",
+        "5947",
+        "5816",
+        "8211",
+        "8220",
+        "8241",
+        "8244",
+        "8249",
+        "8299"
+      ]
     },
     {
       "id": "hdfc_regalia_gold",

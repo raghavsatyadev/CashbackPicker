@@ -6,6 +6,9 @@
   <string name="wallet_credit_limit_hint">Caps like Kiwi's 1% are a share of this limit. Leave it blank and that cap isn't applied.</string>
 
   <string name="cap_advice_line">%1$s cap left on %2$s. That covers %3$s of this payment.</string>
+  <string name="cap_used_up">%1$s has used up its cap.</string>
+  <string name="cap_used_up_rate">This payment earns only %1$s% on it.</string>
+  <string name="cap_used_up_none">This payment earns nothing on it.</string>
   <string name="cap_advice_spill">Above %1$s, %2$s earns more.</string>
   <string name="cap_advice_none">Above %1$s, this earns nothing more.</string>
 

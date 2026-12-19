@@ -142,7 +142,10 @@ class LookupViewModel(
     val entry = MerchantClassifier.entryById(merchant?.entryId, catalog?.merchants.orEmpty())
     val contexts = entry?.contexts.orEmpty()
     val activeCtx = entry?.contextById(contextOverride) ?: entry?.defaultContext()
-    val mode = modeOverride ?: merchant?.let { MerchantChannel.defaultFor(it.entryId, activeCtx?.category ?: it.category) } ?: state.mode
+    val mode =
+      modeOverride
+        ?: merchant?.let { MerchantChannel.defaultFor(it.entryId, activeCtx?.category ?: it.category, it.mcc) }
+        ?: state.mode
     val ranking =
       if (catalog == null || merchant == null) {
         LookupRanking()
