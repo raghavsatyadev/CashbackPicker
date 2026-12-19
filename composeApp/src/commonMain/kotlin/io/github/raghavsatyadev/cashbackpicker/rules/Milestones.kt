@@ -69,7 +69,7 @@ object Milestones {
       val logged =
         payments
           .filter { (it.cardId == owned.cardId || it.cardId in owned.formerIds) && it.atEpochMs >= startMs && it.atEpochMs <= nowMs }
-          .sumOf { it.amount }
+          .sumOf { it.netAmount }
       val elsewhere = if (matchesCardYear(owned.spentElsewhereYear, start)) owned.spentElsewhere ?: 0.0 else 0.0
       owned.cardId to logged + elsewhere
     }

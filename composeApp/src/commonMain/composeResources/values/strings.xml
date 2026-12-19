@@ -401,4 +401,6 @@
   <string name="detail_pdf_pw_saved_toast">PDF password saved</string>
   <string name="detail_pdf_pw_cleared_toast">PDF password cleared</string>
   <string name="import_ai_cashback_badge">On-device AI · Cashback extracted for %1$s</string>
+  <string name="payment_refunded_full">Refunded</string>
+  <string name="payment_refunded_part">%1$s refunded</string>
 </resources>

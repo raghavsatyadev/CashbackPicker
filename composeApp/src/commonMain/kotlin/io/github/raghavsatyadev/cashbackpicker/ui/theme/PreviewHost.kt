@@ -173,6 +173,10 @@ object PreviewFixtures {
 
   val installedIds = persistentSetOf(kiwiApp.id, phonePeApp.id, gpayApp.id)
 
+  /** One payment given back in full and one in part. */
+  val refundedPayments
+    get() = listOf(samplePayments[0].withRefund(1250.0), samplePayments[1].withRefund(240.0))
+
   val samplePayments =
     persistentListOf(
       LoggedPayment(

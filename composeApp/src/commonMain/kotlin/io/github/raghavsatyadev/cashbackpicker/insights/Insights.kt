@@ -34,7 +34,7 @@ object Insights {
     return MonthSummary(
       month = month,
       count = inMonth.size,
-      spent = inMonth.sumOf { it.amount },
+      spent = inMonth.sumOf { it.netAmount },
       earned = inMonth.sumOf { it.earned },
       missed = missed(inMonth),
       hitRate = hitRate(inMonth),

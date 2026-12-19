@@ -88,7 +88,7 @@ object WhatIf {
   fun whatIf(catalog: Catalog, wallet: Wallet, payments: List<LoggedPayment>, nowMs: Long, days: Int = DAYS): WhatIfResult {
     val from = nowMs - days * DAY_MS
     val verdicts =
-      payments.filter { it.atEpochMs in from..nowMs && it.amount > 0.0 }.map { it to verdict(it, wallet, catalog) }
+      payments.filter { it.atEpochMs in from..nowMs && it.netAmount > 0.0 }.map { it to verdict(it, wallet, catalog) }
     val eligible =
       verdicts
         .mapNotNull { (p, v) -> (v as? Verdict.Shop)?.let { Replay(p, it.category, it.merchantId, it.mcc, it.spendPurpose) } }
@@ -107,7 +107,7 @@ object WhatIf {
     return WhatIfResult(
       days = days,
       paymentsCounted = eligible.size,
-      spent = eligible.sumOf { it.p.amount },
+      spent = eligible.sumOf { it.p.netAmount },
       actualEarned = eligible.sumOf { it.p.earned },
       cards = cards,
       skipped = skipped,
@@ -186,7 +186,7 @@ object WhatIf {
             guess = PayeeGuess(PayeeKind.SHOP, Confidence.SURE, GuessReason.USER_SAID),
             category = category,
             mcc = effectiveMcc,
-            amount = p.amount,
+            amount = p.netAmount,
             wallet = alone,
             catalog = catalog,
             installed = installed,

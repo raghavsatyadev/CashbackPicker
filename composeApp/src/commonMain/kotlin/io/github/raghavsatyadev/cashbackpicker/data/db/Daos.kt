@@ -78,6 +78,9 @@ interface AlertEvidenceDao {
   @Query("SELECT * FROM alert_evidence WHERE matchedPaymentId = :paymentId")
   suspend fun findByMatchedPaymentId(paymentId: String): List<AlertEvidenceEntity>
 
+  @Query("SELECT * FROM alert_evidence WHERE kind = :kind")
+  suspend fun getByKind(kind: String): List<AlertEvidenceEntity>
+
   @Query("UPDATE alert_evidence SET matchedPaymentId = :paymentId WHERE id = :id")
   suspend fun linkPayment(id: String, paymentId: String)
 
