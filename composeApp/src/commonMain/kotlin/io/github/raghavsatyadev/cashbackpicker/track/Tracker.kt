@@ -1,9 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.track
 
-import com.russhwolf.settings.Settings
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
-import io.github.raghavsatyadev.cashbackpicker.data.JsonSlot
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
@@ -19,43 +17,8 @@ import kotlin.math.abs
 import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.serialization.builtins.ListSerializer
-
-/**
- * Alerts waiting for "Is this yours?", newest first. Each keeps its alert text only until it is
- * logged or dismissed (see [PendingTxn.text]).
- */
-class PendingStore(settings: Settings) {
-  private val slot = JsonSlot(settings, "pending.v1", ListSerializer(PendingTxn.serializer()), emptyList())
-  val pending: StateFlow<List<PendingTxn>> = slot.flow
-
-  fun add(t: PendingTxn) = slot.update { (listOf(t) + it).sortedByDescending { p -> p.atEpochMs }.take(MAX_KEPT) }
-
-  fun update(id: String, transform: (PendingTxn) -> PendingTxn) = slot.update { list ->
-    list.map { if (it.id == id) transform(it) else it }
-  }
-
-  fun remove(id: String) = slot.update { list -> list.filterNot { it.id == id } }
-
-  /** Drops every alert matching [predicate] and returns how many there were. */
-  fun removeWhere(predicate: (PendingTxn) -> Boolean): Int {
-    val ids = pending.value.filter(predicate).map { it.id }.toSet()
-    if (ids.isNotEmpty()) slot.update { list -> list.filterNot { it.id in ids } }
-    return ids.size
-  }
-
-  fun removeFrom(source: PaymentSource) = slot.update { list -> list.filterNot { it.source == source } }
-
-  /** Restore: swaps the whole review queue. */
-  fun replaceAll(list: List<PendingTxn>) = slot.update { list.sortedByDescending { it.atEpochMs }.take(MAX_KEPT) }
-
-  private companion object {
-    const val MAX_KEPT = 200
-  }
-}
 
 /** What one ingest did, for logs and tests. */
 enum class IngestResult {
@@ -94,8 +57,11 @@ class Tracker(
   /** [force] skips the source switch; the debug and scan paths use it after their own checks. */
   suspend fun ingest(alert: RawAlert, force: Boolean = false): IngestResult = ingestDetailed(alert, force).result
 
-  /** Like [ingest], returning the newly queued [PendingTxn] or auto-logged [LoggedPayment]. */
-  suspend fun ingestDetailed(alert: RawAlert, force: Boolean = false): IngestOutcome =
+  /**
+   * Like [ingest], returning the newly queued [PendingTxn] or auto-logged [LoggedPayment]. A scan that
+   * reads newest first passes [settleLater] and calls [settleCaps] at the end.
+   */
+  suspend fun ingestDetailed(alert: RawAlert, force: Boolean = false, settleLater: Boolean = false): IngestOutcome =
     mutex.withLock {
       if (!force && !settings.settings.value.tracking.allows(alert.source)) {
         return@withLock IngestOutcome(IngestResult.SOURCE_OFF)
@@ -106,7 +72,9 @@ class Tracker(
       val amountPaise = amountToPaise(parsed.amount)
       val sourceItemId = AlertReconciler.stableSourceItemId(alert, parsed)
       val existingEvidence = evidenceDao.findBySourceItem(alert.source.name, sourceItemId)
-      if (existingEvidence?.matchedPaymentId != null) return@withLock IngestOutcome(IngestResult.DUPLICATE)
+      if (existingEvidence?.matchedPaymentId != null && !isMergedRepeat(existingEvidence, alert.sentAtEpochMs)) {
+        return@withLock IngestOutcome(IngestResult.DUPLICATE)
+      }
 
       val nowMs = Clock.System.now().toEpochMilliseconds()
       val evidenceId = existingEvidence?.id ?: newId(nowMs)
@@ -142,8 +110,24 @@ class Tracker(
 
       val minMs = parsed.atEpochMs - AlertReconciler.WIDE_WINDOW_MS
       val maxMs = parsed.atEpochMs + AlertReconciler.WIDE_WINDOW_MS
-      val nearPayments = paymentLog.findNearAmount(amountPaise, minMs, maxMs)
-      val nearEvidence = evidenceDao.findNearAmount(amountPaise, minMs, maxMs)
+      val incoming = AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs)
+      fun separate(ev: AlertEvidenceEntity) = RepeatPurchase.isSeparate(ev, incoming, alert.sentAtEpochMs)
+      val allEvidence = evidenceDao.findNearAmount(amountPaise, minMs, maxMs).filter { it.id != evidenceId }
+      val allPayments = paymentLog.findNearAmount(amountPaise, minMs, maxMs)
+      // Payments that stand for another purchase of the same amount; this alert must not join them.
+      val repeatIds =
+        (allPayments.map { it.id } + allEvidence.mapNotNull { it.matchedPaymentId })
+          .distinct()
+          .filter { id ->
+            val payment = allPayments.firstOrNull { it.id == id } ?: paymentLog.getById(id) ?: return@filter false
+            ownerOf(payment, alert.source.name)?.let(::separate) == true
+          }
+          .toSet()
+      val nearPayments = allPayments.filter { it.id !in repeatIds }
+      val nearEvidence = allEvidence.filter { it.matchedPaymentId !in repeatIds }
+      // A waiting alert shares its id with its own evidence.
+      val repeatPendingIds = allEvidence.filter(::separate).mapTo(HashSet()) { it.id }
+      val waiting = pendingStore.pending.value.filter { it.id !in repeatPendingIds }
       val evidenceByPayment = nearEvidence.filter { it.matchedPaymentId != null }.groupBy { it.matchedPaymentId!! }
 
       val matchedPayment =
@@ -165,7 +149,7 @@ class Tracker(
         val enriched0 = AlertReconciler.enrichPayment(matchedPayment, parsed, autoCardId)
         val enriched =
           if (enriched0.cardId != null && matchedPayment.cardId == null && enriched0.earned == 0.0) {
-            estimate(enriched0, wallet, catalog)
+            estimate(enriched0, wallet, catalog, settleLater)
           } else {
             enriched0
           }
@@ -174,12 +158,12 @@ class Tracker(
         return@withLock IngestOutcome(IngestResult.DUPLICATE)
       }
 
-      val matchingPending = findMatchingPending(parsed, candidates, pendingStore.pending.value)
+      val matchingPending = findMatchingPending(parsed, candidates, waiting)
       if (matchingPending != null) {
         val enrichedPending = enrichPending(matchingPending, parsed, candidates.singleOrNull())
         if (autoCardId != null) {
-          val payment = estimate(Tracking.confirm(enrichedPending, autoCardId), wallet, catalog)
-          paymentLog.addAllSuspend(listOf(payment))
+          val payment = estimate(Tracking.confirm(enrichedPending, autoCardId), wallet, catalog, settleLater)
+          insert(payment)
           pendingStore.remove(enrichedPending.id)
           evidenceDao.linkPayment(enrichedPending.id, payment.id)
           evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, payment.id, nowMs))
@@ -190,19 +174,19 @@ class Tracker(
         return@withLock IngestOutcome(IngestResult.DUPLICATE)
       }
 
-      val decided = Tracking.decide(parsed, wallet, catalog, nearPayments, pendingStore.pending.value, activeTemplates)
+      val decided = Tracking.decide(parsed, wallet, catalog, nearPayments, waiting, activeTemplates)
       val decision = if (!trusted && decided is Decision.Log) Decision.Review(decided.cardId) else decided
       when (decision) {
         is Decision.Log -> {
           val paymentId = newId(parsed.atEpochMs)
           val unlinkedMatches =
             nearEvidence.filter {
-              it.matchedPaymentId == null && AlertReconciler.findMatchingEvidence(parsed, listOf(it)) != null
+              it.matchedPaymentId == null && !separate(it) && AlertReconciler.findMatchingEvidence(parsed, listOf(it)) != null
             }
           val basePayment = Tracking.toPayment(parsed, decision.cardId, paymentId)
           val enriched = AlertReconciler.enrichPaymentFromEvidence(basePayment, unlinkedMatches)
-          val estimated = estimate(enriched, wallet, catalog)
-          paymentLog.addAllSuspend(listOf(estimated))
+          val estimated = estimate(enriched, wallet, catalog, settleLater)
+          insert(estimated)
           evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, estimated.id, nowMs))
           unlinkedMatches.forEach { evidenceDao.linkPayment(it.id, estimated.id) }
           IngestOutcome(IngestResult.LOGGED, logged = estimated)
@@ -295,6 +279,7 @@ class Tracker(
   private suspend fun logPending(t: PendingTxn, cardId: String) {
     val payment = log(Tracking.confirm(t, cardId))
     evidenceDao.linkPayment(t.id, payment.id)
+    val own = evidenceDao.findByMatchedPaymentId(payment.id).firstOrNull { it.id == t.id }
     val amountPaise = amountToPaise(t.amount)
     val near =
       evidenceDao.findNearAmount(
@@ -302,7 +287,9 @@ class Tracker(
         minEpochMs = t.atEpochMs - AlertReconciler.TIGHT_WINDOW_MS,
         maxEpochMs = t.atEpochMs + AlertReconciler.TIGHT_WINDOW_MS,
       )
-    near.filter { it.matchedPaymentId == null }.forEach { evidenceDao.linkPayment(it.id, payment.id) }
+    near
+      .filter { it.matchedPaymentId == null && (own == null || !RepeatPurchase.isSeparate(it, own, null)) }
+      .forEach { evidenceDao.linkPayment(it.id, payment.id) }
   }
 
   /** A "Paid elsewhere" entry from the quick-add sheet. */
@@ -324,12 +311,83 @@ class Tracker(
   /** Adds [p] with its estimated reward, so it counts against caps like an in-app payment. */
   private suspend fun log(p: LoggedPayment): LoggedPayment {
     val estimated = estimate(p, walletStore.wallet.value, catalogs.catalog())
-    paymentLog.addAllSuspend(listOf(estimated))
+    insert(estimated)
     return estimated
   }
 
-  private suspend fun estimate(p: LoggedPayment, wallet: Wallet, catalog: Catalog): LoggedPayment {
+  /** [p] was already checked against the log, so a shared dedupeKey means a quick repeat, not a copy. */
+  private suspend fun insert(p: LoggedPayment) {
+    val added = paymentLog.addAllSuspend(listOf(p))
+    if (added == 0 && p.dedupeKey != null) paymentLog.addAllSuspend(listOf(p.copy(dedupeKey = null)))
+  }
+
+  private suspend fun ownerOf(payment: LoggedPayment, source: String): AlertEvidenceEntity? =
+    RepeatPurchase.owner(payment, evidenceDao.findByMatchedPaymentId(payment.id), source)
+
+  /**
+   * True when [evidence] was linked to a payment that stands for another purchase (older versions
+   * merged repeats), so it should be read again. False when the user deleted that payment.
+   */
+  suspend fun isMergedRepeat(evidence: AlertEvidenceEntity, sentAtEpochMs: Long? = null): Boolean {
+    val payment = paymentLog.getById(evidence.matchedPaymentId ?: return false) ?: return false
+    val owner = ownerOf(payment, evidence.source) ?: return false
+    return owner.id != evidence.id && RepeatPurchase.isSeparate(owner, evidence, sentAtEpochMs)
+  }
+
+  /** Holds estimated cashback to each card's limits, oldest payment first (see [CapSettler]). */
+  suspend fun settleCaps() = mutex.withLock { settleCapsLocked() }
+
+  private suspend fun settleCapsLocked() {
+    val catalog = catalogs.catalog()
+    if (catalog.cards.isEmpty()) return
+    val before = paymentLog.getAllFromDb()
+    val changed = CapSettler.settle(walletStore.wallet.value, catalog, before)
+    if (changed.isEmpty()) return
+    val read = before.associateBy { it.id }
+    paymentLog.updateAllSuspend(
+      changed.associate { next ->
+        next.id to
+          { now: LoggedPayment ->
+            val was = read[now.id]
+            // Skip a row the user changed while this ran.
+            if (now.earned == was?.earned && now.cardId == was.cardId) now.copy(earned = next.earned, capKey = next.capKey)
+            else now
+          }
+      }
+    )
+  }
+
+  /** Saves the user's edit and keeps its cashback counting under the right limit. */
+  suspend fun editPayment(edited: LoggedPayment) =
+    mutex.withLock {
+      val wallet = walletStore.wallet.value
+      val catalog = catalogs.catalog()
+      val before = paymentLog.getById(edited.id) ?: return@withLock
+      val sameCard = edited.cardId == before.cardId
+      val samePayee = edited.payeeName == before.payeeName
+      val next =
+        when {
+          edited.cardId == null -> edited.copy(capKey = null)
+          sameCard && before.capKey != null && (samePayee || edited.source == PaymentSource.IN_APP) -> edited
+          // The card changed and the cashback was never typed in, so work it out for the new card.
+          !sameCard &&
+            edited.earned == before.earned &&
+            if (before.cardId == null) before.earned == 0.0 else CapSettler.isPlainEstimate(before, wallet, catalog) ->
+            estimate(edited.copy(earned = 0.0, capKey = null), wallet, catalog)
+          else -> edited.copy(capKey = Estimate.capKeyFor(edited, wallet, catalog))
+        }
+      paymentLog.updateSuspend(next)
+      settleCapsLocked()
+    }
+
+  private suspend fun estimate(
+    p: LoggedPayment,
+    wallet: Wallet,
+    catalog: Catalog,
+    settleLater: Boolean = false,
+  ): LoggedPayment {
     val cardId = p.cardId ?: return p
+    if (settleLater) return Estimate.onCard(p, wallet, catalog, emptyList())
     val owned = wallet.cards.firstOrNull { it.cardId == cardId }
     val ids = listOf(cardId) + (owned?.formerIds ?: emptyList())
     val minMs = p.atEpochMs - 370L * 86_400_000L

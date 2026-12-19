@@ -10,7 +10,6 @@ import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
-import kotlin.time.Clock
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
 
@@ -106,11 +105,12 @@ class GmailPdfAttachmentProcessor(
     }
 
     var added = 0
-    if (reconciled.unmatched.isNotEmpty()) {
-      val nowMs = Clock.System.now().toEpochMilliseconds()
+    // A row without a date can't be placed in a month; adding it as today's would inflate this month.
+    val dated = reconciled.unmatched.filter { it.txn.dateEpochMs != null }
+    if (dated.isNotEmpty()) {
       val entries =
-        reconciled.unmatched.mapIndexed { idx, item ->
-          val atMs = item.txn.dateEpochMs ?: nowMs
+        dated.mapIndexed { idx, item ->
+          val atMs = item.txn.dateEpochMs!!
           LoggedPayment(
             id = "$atMs-${Random.nextInt(1_000_000)}-gpdf-$idx",
             atEpochMs = atMs,

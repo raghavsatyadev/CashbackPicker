@@ -30,12 +30,17 @@ import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStage
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
+import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
+import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
+import io.github.raghavsatyadev.cashbackpicker.lookup.LookupCapNotice
 import io.github.raghavsatyadev.cashbackpicker.lookup.LookupMode
 import io.github.raghavsatyadev.cashbackpicker.lookup.MerchantLookupEngine
+import io.github.raghavsatyadev.cashbackpicker.lookup.capNotice
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
-import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantSuggestion
+import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantClassifier
+import io.github.raghavsatyadev.cashbackpicker.merchant.search
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_add_card
@@ -62,6 +67,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncEmptyCon
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.CapAdviceLine
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.CapUsedUpLine
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
 import kotlinx.collections.immutable.persistentListOf
@@ -182,6 +189,14 @@ fun LookupContent(
         }
       }
       item(key = "amount") { LookupAmount(state.amountText) { onEvent(LookupEvent.Amount(it)) } }
+      state.ranking.capNotice(state.amount)?.let { notice ->
+        item(key = "cap-notice") {
+          when (notice) {
+            is LookupCapNotice.Over -> CapAdviceLine(notice.advice)
+            is LookupCapNotice.UsedUp -> CapUsedUpLine(notice.cardName, notice.ratePercent)
+          }
+        }
+      }
       item(key = "mode") { LookupModeToggle(state.mode) { onEvent(LookupEvent.Mode(it)) } }
       when {
         !state.ready ->
@@ -273,8 +288,27 @@ private fun LookupEmptyQueryPreview() {
   PreviewHost(dark = false) { LookupContent(LookupUiState(), onEvent = {}) }
 }
 
-/** BookMyShow online for a points card with a movie perk and a capped cashback card. */
-fun sampleLookupState(): LookupUiState {
+@Preview(showBackground = true, heightDp = 1200)
+@Composable
+private fun LookupOverCapLightPreview() {
+  PreviewHost(dark = false) { LookupContent(sampleLookupState(query = "5732", amount = 30_000), onEvent = {}) }
+}
+
+@Preview(showBackground = true, heightDp = 1200)
+@Composable
+private fun LookupOverCapDarkPreview() {
+  PreviewHost(dark = true) { LookupContent(sampleLookupState(query = "5732", amount = 30_000), onEvent = {}) }
+}
+
+@Preview(showBackground = true, heightDp = 1200)
+@Composable
+private fun LookupCapUsedUpPreview() {
+  PreviewHost(dark = false) { LookupContent(sampleLookupState(capUsed = 1_000.0), onEvent = {}) }
+}
+
+/** [query] online for a points card with a movie perk and a cashback card capped at ₹1,000. */
+fun sampleLookupState(query: String = "BMS", amount: Int = 2_000, capUsed: Double = 0.0): LookupUiState {
+  val nowMs = 1_796_303_400_000L
   val movieCard =
     CardProduct(
       id = "icici_sapphiro",
@@ -297,26 +331,40 @@ fun sampleLookupState(): LookupUiState {
       network = "Visa",
       artColor = "#5B3A29",
     )
-  val merchant = MerchantSuggestion("bookmyshow", "BookMyShow", Category.ENTERTAINMENT)
+  val merchant = MerchantClassifier.search(query).first()
   val catalog = Catalog(version = 1, updatedOn = "2026-12-14", cards = listOf(movieCard, cashCard), apps = emptyList())
   return LookupUiState(
-    query = "BMS",
-    amountText = "2000",
+    query = query,
+    amountText = amount.toString(),
     suggestions = persistentListOf(merchant),
     merchant = merchant,
     mode = LookupMode.ONLINE,
     ranking =
       MerchantLookupEngine.rank(
-        query = "BMS",
+        query = query,
         resolvedMerchant = merchant,
         category = merchant.category,
-        amount = 2_000.0,
+        amount = amount.toDouble(),
         mode = LookupMode.ONLINE,
         wallet = Wallet(cards = listOf(OwnedCard(movieCard.id), OwnedCard(cashCard.id))),
         catalog = catalog,
-        payments = emptyList(),
+        payments =
+          if (capUsed <= 0.0) emptyList()
+          else
+            listOf(
+              LoggedPayment(
+                id = "sample",
+                atEpochMs = nowMs,
+                month = IndiaTime.monthKey(nowMs),
+                amount = capUsed * 20,
+                earned = capUsed,
+                cardId = cashCard.id,
+                mode = PayMode.CARD_ONLINE,
+                capKey = "${cashCard.id}#0",
+              )
+            ),
         installed = emptyMap(),
-        nowMs = 1_796_303_400_000L,
+        nowMs = nowMs,
       ),
   )
 }

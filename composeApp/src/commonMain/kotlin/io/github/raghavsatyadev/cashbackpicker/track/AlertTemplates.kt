@@ -14,6 +14,8 @@ data class RawAlert(
   val senderVerified: Boolean = true,
   /** Stable per-source item id (`sms:<_id>` or `gmail:<msgId>`), used to deduplicate alert evidence. */
   val sourceItemId: String? = null,
+  /** When the bank sent an inbox SMS; [atEpochMs] is when the phone received it, maybe hours later. */
+  val sentAtEpochMs: Long? = null,
 )
 
 /**

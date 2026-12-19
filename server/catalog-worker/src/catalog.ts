@@ -37,6 +37,18 @@ function checkRuleMerchantIds(rule: Record<string, unknown>, merchantIds: Set<st
   );
 }
 
+/** Brands a rule never pays on; every id must be in the catalogue. */
+function checkRuleExcludedMerchantIds(rule: Record<string, unknown>, merchantIds: Set<string>): boolean {
+  const ids = rule.excludedMerchantIds;
+  if (ids === undefined) return true;
+  return (
+    Array.isArray(ids) &&
+    ids.length > 0 &&
+    ids.every((id) => typeof id === "string" && merchantIds.has(id)) &&
+    new Set(ids).size === ids.length
+  );
+}
+
 /** Checks the optional rule fields the app reads (block rounding, MCC rules, shared caps, limit caps). */
 export function checkCardRules(card: Record<string, unknown>, merchantIds: Set<string>): void {
   if (card.kind !== undefined && !["CREDIT", "DEBIT", "BANK_ACCOUNT"].includes(String(card.kind))) {
@@ -89,6 +101,7 @@ export function checkCardRules(card: Record<string, unknown>, merchantIds: Set<s
       throw new Error("rule capMultiplierOfOtherCashback");
     }
     if (!checkRuleMerchantIds(rule, merchantIds)) throw new Error("rule merchantIds " + card.id);
+    if (!checkRuleExcludedMerchantIds(rule, merchantIds)) throw new Error("rule excludedMerchantIds " + card.id);
   }
 }
 

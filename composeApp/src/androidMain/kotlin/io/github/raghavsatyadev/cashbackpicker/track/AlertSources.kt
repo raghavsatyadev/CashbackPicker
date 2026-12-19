@@ -106,7 +106,13 @@ internal object SmsBackfill {
       runCatching {
           context.contentResolver.query(
             Telephony.Sms.Inbox.CONTENT_URI,
-            arrayOf(Telephony.Sms._ID, Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE),
+            arrayOf(
+              Telephony.Sms._ID,
+              Telephony.Sms.ADDRESS,
+              Telephony.Sms.BODY,
+              Telephony.Sms.DATE,
+              Telephony.Sms.DATE_SENT,
+            ),
             "${Telephony.Sms.DATE} > ?",
             arrayOf(sinceMs.toString()),
             "${Telephony.Sms.DATE} ASC",
@@ -126,6 +132,7 @@ internal object SmsBackfill {
               text = c.getString(2).orEmpty(),
               atEpochMs = c.getLong(3),
               sourceItemId = "sms:$smsId",
+              sentAtEpochMs = c.getLong(4).takeIf { it > 0L },
             ),
             force = true,
           )

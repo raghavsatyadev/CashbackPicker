@@ -27,6 +27,7 @@ import io.github.raghavsatyadev.cashbackpicker.lookup.CapStatus
 import io.github.raghavsatyadev.cashbackpicker.lookup.LookupCardResult
 import io.github.raghavsatyadev.cashbackpicker.lookup.MilestoneBoost
 import io.github.raghavsatyadev.cashbackpicker.lookup.RedemptionBreakdown
+import io.github.raghavsatyadev.cashbackpicker.lookup.coveredSpend
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_best_value
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_bonus
@@ -36,6 +37,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_cycle
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_fallback
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_left
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_month
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_over
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_quarter
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_reached
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_year
@@ -100,9 +102,17 @@ internal fun LookupResultCard(result: LookupCardResult, onClick: () -> Unit, mod
         RateBadge(result.ratePercent)
       }
       result.cap?.let { CapLine(it) }
+      result.coveredSpend?.let { covers ->
+        val left = formatRupees(option.capLeft ?: 0.0)
+        Pill(
+          stringResource(Res.string.lookup_cap_over, left, formatRupees(covers, paise = false)),
+          s.errorContainer,
+          s.onErrorContainer,
+        )
+      }
       Redemption(result.redemption)
       result.milestone?.let { MilestoneLine(it) }
-      val warnings = option.warnings.filter { it != OptionWarning.CAP_REACHED && it != OptionWarning.UNKNOWN_CATEGORY }
+      val warnings = option.warnings.filter { it !in SAID_ELSEWHERE }
       if (warnings.isNotEmpty()) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
           warnings.forEach { Pill(stringResource(it.label()), s.surfaceContainerHighest, s.onSurfaceVariant) }
@@ -117,6 +127,10 @@ internal fun LookupResultCard(result: LookupCardResult, onClick: () -> Unit, mod
     }
   }
 }
+
+/** Cap state has its own lines above; the user picked the kind of shop. */
+private val SAID_ELSEWHERE =
+  setOf(OptionWarning.CAP_REACHED, OptionWarning.CAP_PARTIAL, OptionWarning.UNKNOWN_CATEGORY)
 
 @Composable
 private fun CapLine(cap: CapStatus) {

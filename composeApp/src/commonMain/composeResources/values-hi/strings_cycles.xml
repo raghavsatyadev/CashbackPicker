@@ -6,6 +6,9 @@
   <string name="wallet_credit_limit_hint">Kiwi के 1% जैसी कैप इस लिमिट के हिस्से पर तय होती हैं। खाली छोड़ने पर वह कैप लागू नहीं होगी।</string>
 
   <string name="cap_advice_line">%2$s पर %1$s की सीमा बाकी है। यह इस भुगतान के %3$s को कवर करती है।</string>
+  <string name="cap_used_up">%1$s की सीमा पूरी हो चुकी है।</string>
+  <string name="cap_used_up_rate">इस भुगतान पर इससे सिर्फ़ %1$s% मिलेगा।</string>
+  <string name="cap_used_up_none">इस भुगतान पर इससे कुछ नहीं मिलेगा।</string>
   <string name="cap_advice_spill">%1$s से ऊपर, %2$s ज़्यादा कमाता है।</string>
   <string name="cap_advice_none">%1$s से ऊपर, इससे और कुछ नहीं मिलता।</string>
 

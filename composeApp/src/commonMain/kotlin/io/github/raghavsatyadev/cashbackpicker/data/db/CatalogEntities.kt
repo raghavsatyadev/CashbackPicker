@@ -119,6 +119,7 @@ data class RewardRuleEntity(
   val sourceJson: String?,
   val lastVerified: String?,
   @ColumnInfo(defaultValue = "'[]'") val merchantIdsJson: String = "[]",
+  @ColumnInfo(defaultValue = "'[]'") val excludedMerchantIdsJson: String = "[]",
   @ColumnInfo(defaultValue = "'[]'") val networksJson: String = "[]",
 )
 
@@ -341,6 +342,7 @@ private fun RewardRule.toEntity(cardId: String, ruleIndex: Int): RewardRuleEntit
     categoriesJson = appJson.encodeToString(categoryListSer, categories),
     mccsJson = appJson.encodeToString(stringListSer, mccs),
     merchantIdsJson = appJson.encodeToString(stringListSer, merchantIds),
+    excludedMerchantIdsJson = appJson.encodeToString(stringListSer, excludedMerchantIds),
     networksJson = appJson.encodeToString(stringListSer, networks),
     minAmount = minAmount,
     monthlyCap = monthlyCap,
@@ -374,6 +376,8 @@ private fun RewardRuleEntity.toDomain(): RewardRule =
     blockRupees = blockRupees,
     mccs = runCatching { appJson.decodeFromString(stringListSer, mccsJson) }.getOrDefault(emptyList()),
     merchantIds = runCatching { appJson.decodeFromString(stringListSer, merchantIdsJson) }.getOrDefault(emptyList()),
+    excludedMerchantIds =
+      runCatching { appJson.decodeFromString(stringListSer, excludedMerchantIdsJson) }.getOrDefault(emptyList()),
     capGroup = capGroup,
     monthlyCapPercentOfLimit = monthlyCapPercentOfLimit,
     networks = runCatching { appJson.decodeFromString(stringListSer, networksJson) }.getOrDefault(emptyList()),

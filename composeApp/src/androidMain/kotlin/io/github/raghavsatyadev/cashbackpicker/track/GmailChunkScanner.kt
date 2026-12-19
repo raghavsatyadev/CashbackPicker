@@ -111,7 +111,8 @@ internal class GmailChunkScanner(
             break
           }
           val sourceItemId = "gmail:$msgId"
-          val alreadyMatched = evidenceDao.findBySourceItem(PaymentSource.EMAIL.name, sourceItemId)?.matchedPaymentId != null
+          val known = evidenceDao.findBySourceItem(PaymentSource.EMAIL.name, sourceItemId)
+          val alreadyMatched = known?.matchedPaymentId != null && !tracker.isMergedRepeat(known)
           if (!alreadyMatched) {
             val mail = mailClient.get(msgId)
             if (mail != null) {
@@ -125,7 +126,7 @@ internal class GmailChunkScanner(
                   senderVerified = MailAuth.verifies(mail.authResults, mail.from),
                   sourceItemId = sourceItemId,
                 )
-              val outcome = tracker.ingestDetailed(alert, force = true)
+              val outcome = tracker.ingestDetailed(alert, force = true, settleLater = true)
               if (outcome.result == IngestResult.LOGGED || outcome.result == IngestResult.REVIEW) chunkMatched++
               if (!fullScan && TransactionAlertNotifier.isFresh(mail.atEpochMs)) {
                 outcome.pending?.let(freshPending::add)
@@ -181,6 +182,7 @@ internal class GmailChunkScanner(
         onProgress(checkpoint)
 
         if (done) {
+          tracker.settleCaps()
           settingsStore.setTracking { it.copy(gmailSyncedAt = newestEpochMs ?: ts) }
           val appCtx = context
           if (!fullScan && appCtx != null && (freshPending.isNotEmpty() || freshLogged.isNotEmpty())) {

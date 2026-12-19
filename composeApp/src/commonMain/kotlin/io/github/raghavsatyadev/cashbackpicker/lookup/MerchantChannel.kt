@@ -14,14 +14,14 @@ object MerchantChannel {
       "lic", "policybazaar", "dream11", "mpl", "urban_company", "pharmeasy", "tata_1mg", "netmeds",
     )
 
-  fun defaultFor(entryId: String?, category: Category): LookupMode =
+  fun defaultFor(entryId: String?, category: Category, mcc: String? = null): LookupMode =
     when {
       entryId != null && entryId in ONLINE_BRANDS -> LookupMode.ONLINE
       category == Category.UTILITIES || category == Category.INSURANCE -> LookupMode.ONLINE
       // A kind of shop rather than a brand.
       entryId == null && category in setOf(Category.TRAVEL, Category.TELECOM) -> LookupMode.ONLINE
-      // The corner kirana takes a QR more readily than a card.
-      entryId == null && category == Category.GROCERY -> LookupMode.UPI_QR
+      // The corner kirana takes a QR more readily than a card; an MCC search is about card spend.
+      entryId == null && mcc == null && category == Category.GROCERY -> LookupMode.UPI_QR
       else -> LookupMode.POS
     }
 }

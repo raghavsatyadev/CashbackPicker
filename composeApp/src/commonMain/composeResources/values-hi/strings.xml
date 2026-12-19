@@ -359,11 +359,11 @@
   <string name="wallet_network">नेटवर्क</string>
   <string name="wallet_networks_pick">नेटवर्क (%1$s तक चुनें)</string>
   <string name="lookup_title">सबसे अच्छा कार्ड…</string>
-  <string name="lookup_home_bar">दुकान या ब्रांड खोजें</string>
-  <string name="lookup_field">दुकान या ब्रांड, जैसे BMS या Instamart</string>
+  <string name="lookup_home_bar">दुकान, ब्रांड या MCC खोजें</string>
+  <string name="lookup_field">दुकान, ब्रांड या MCC, जैसे 5732</string>
   <string name="lookup_clear">खोज साफ़ करें</string>
   <string name="lookup_browse">या खर्च की श्रेणी चुनें</string>
-  <string name="lookup_no_match">इससे मिलता कोई ब्रांड नहीं। खर्च की श्रेणी चुनें।</string>
+  <string name="lookup_no_match">इससे मिलता कोई ब्रांड नहीं। 4 अंकों का MCC लिखें या खर्च की श्रेणी चुनें।</string>
   <string name="lookup_amount">रकम (वैकल्पिक)</string>
   <string name="lookup_mode_online">ऑनलाइन</string>
   <string name="lookup_mode_pos">दुकान में POS</string>
@@ -382,6 +382,7 @@
   <string name="lookup_cap_cycle">इस स्टेटमेंट साइकल में</string>
   <string name="lookup_cap_quarter">इस तिमाही</string>
   <string name="lookup_cap_year">इस कार्ड वर्ष में</string>
+  <string name="lookup_cap_over">सीमा में सिर्फ़ %1$s बाकी: इस भुगतान के %2$s तक कवर</string>
   <string name="lookup_cap_reached">सीमा पूरी</string>
   <string name="lookup_cap_fallback">सीमा पूरी → आगे %1$s%</string>
   <string name="lookup_cashback">सीधा कैशबैक</string>

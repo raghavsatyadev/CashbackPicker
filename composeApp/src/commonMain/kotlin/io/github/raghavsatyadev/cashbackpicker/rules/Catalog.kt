@@ -104,6 +104,8 @@ data class RewardRule(
    * [categories] and [mccs] check. Keep [categories] set for older builds, which ignore this field.
    */
   val merchantIds: List<String> = emptyList(),
+  /** Catalogue `MerchantEntry.id`s that never earn this rule, whatever their MCC (HSBC's 10% skips Amazon). */
+  val excludedMerchantIds: List<String> = emptyList(),
   /** Card networks this rate is paid on (case-insensitive); empty means any network of the card. */
   val networks: List<String> = emptyList(),
   /**
@@ -125,6 +127,7 @@ data class RewardRule(
     merchantId: String? = null,
     spendPurpose: SpendPurpose? = null,
   ): Boolean {
+    if (merchantId != null && merchantId in excludedMerchantIds) return false
     val isWalletLoad = spendPurpose == SpendPurpose.WALLET_LOAD || MccCategories.isWalletLoad(mcc)
     return when {
       merchantIds.isNotEmpty() -> {
