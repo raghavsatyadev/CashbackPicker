@@ -40,6 +40,13 @@ import io.github.raghavsatyadev.cashbackpicker.resources.onboard_back
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_continue
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_ready_cta
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_skip
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_status_attention
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_status_done
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_status_not_started
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_status_required
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_status_setting_up
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_status_skipped
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_step_of
 import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_dark
 import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_light
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
@@ -220,12 +227,22 @@ fun OnboardingContent(
 ) {
   var showFullCardSheet by rememberSaveable { mutableStateOf(false) }
   val copy = rememberOnboardingCopy(state, setupEnv)
+  val stepTemplate = stringResource(Res.string.onboard_step_of)
   val labels =
     OnboardingFlowLabels(
       back = stringResource(Res.string.onboard_back),
       next = stringResource(Res.string.onboard_continue),
       skip = stringResource(Res.string.onboard_skip),
       done = stringResource(Res.string.onboard_ready_cta),
+      stepOf = { current, count ->
+        stepTemplate.replace("%1\$s", "$current").replace("%2\$s", "$count")
+      },
+      required = stringResource(Res.string.onboard_status_required),
+      settingUp = stringResource(Res.string.onboard_status_setting_up),
+      completed = stringResource(Res.string.onboard_status_done),
+      skipped = stringResource(Res.string.onboard_status_skipped),
+      needsAttention = stringResource(Res.string.onboard_status_attention),
+      notStarted = stringResource(Res.string.onboard_status_not_started),
     )
 
   val flowState =

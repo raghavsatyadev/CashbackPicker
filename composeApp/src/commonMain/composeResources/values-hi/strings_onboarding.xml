@@ -6,6 +6,15 @@
   <string name="scan_explain_ok">स्कैनर खोलें</string>
 
   <!-- Onboarding chrome -->
+  <string name="onboard_step_of">चरण %1$s / %2$s</string>
+  <string name="onboard_status_required">ज़रूरी</string>
+  <string name="onboard_status_setting_up">सेट हो रहा है</string>
+  <string name="onboard_status_done">हो गया</string>
+  <string name="onboard_status_skipped">छोड़ा गया</string>
+  <string name="onboard_status_attention">ध्यान दें</string>
+  <string name="onboard_status_not_started">शुरू नहीं हुआ</string>
+  <string name="onboard_ready_title_empty">सबसे अच्छा विकल्प देखने के लिए कार्ड जोड़ें</string>
+  <string name="onboard_ready_subtitle_empty">आपने अभी कोई कार्ड नहीं चुना है। वापस जाकर जोड़ें, या बाद में वॉलेट में जोड़ें।</string>
   <string name="onboard_back">वापस</string>
   <string name="onboard_continue">आगे बढ़ें</string>
   <string name="onboard_skip">छोड़ें</string>
@@ -18,8 +27,8 @@
   <string name="onboard_feat_rank_desc">बताता है कि किस दुकान पर कौन-सा RuPay कार्ड और UPI ऐप सबसे ज़्यादा लौटाता है।</string>
   <string name="onboard_feat_caps_title">सीमा और माइलस्टोन पर नज़र</string>
   <string name="onboard_feat_caps_desc">आपके फ़ोन पर ही मासिक कैशबैक सीमा और सालाना खर्च लक्ष्य का हिसाब रखता है।</string>
-  <string name="onboard_feat_redirect_title">सिर्फ़ आपके ऐप पर रीडायरेक्ट</string>
-  <string name="onboard_feat_redirect_desc">भुगतान के लिए आपका UPI ऐप खोलता है। कार्ड नंबर और UPI PIN इस ऐप में नहीं आते।</string>
+  <string name="onboard_feat_redirect_title">भुगतान आपके अपने UPI ऐप में</string>
+  <string name="onboard_feat_redirect_desc">हम सिर्फ़ आपका ऐप खोलते हैं। कार्ड नंबर और UPI PIN यहाँ कभी नहीं आते।</string>
 
   <!-- Step 2: Add your cards -->
   <string name="onboard_wallet_eyebrow">आपका वॉलेट</string>
@@ -32,13 +41,13 @@
   <string name="onboard_wallet_browse_all">सभी %1$s कार्ड देखें</string>
   <string name="onboard_wallet_open_all">सभी कार्ड खोलें</string>
   <string name="onboard_wallet_empty_search">कोई मिलता कार्ड नहीं मिला। खोज साफ़ करें या कस्टम कार्ड जोड़ने के लिए सभी कार्ड खोलें।</string>
-  <string name="onboard_wallet_apps_heading">इंस्टॉल UPI ऐप (पहले से चुने हुए)</string>
-  <string name="onboard_wallet_count">%1$s कार्ड, %2$s UPI ऐप चुने गए</string>
+  <string name="onboard_wallet_apps_heading">इस फ़ोन के UPI ऐप</string>
+  <string name="onboard_wallet_count">%1$s कार्ड, %2$s UPI ऐप</string>
 
   <!-- Step 3: Alerts for caps and bills -->
   <string name="onboard_notif_eyebrow">अलर्ट</string>
   <string name="onboard_notif_title">सीमा और बिल के लिए अलर्ट</string>
-  <string name="onboard_notif_subtitle">इनाम घटने से पहले या बिल की तारीख पर फ़ोन पर अलर्ट पाने के लिए अनुमति दें।</string>
+  <string name="onboard_notif_subtitle">इनाम की सीमा पूरी होने या बिल की तारीख से पहले सूचना पाएँ।</string>
   <string name="onboard_notif_action">सूचनाओं की अनुमति दें</string>
   <string name="onboard_notif_allowed">सूचनाओं की अनुमति मिल गई</string>
   <string name="onboard_notif_not_now">अभी नहीं</string>
@@ -48,45 +57,45 @@
   <string name="onboard_notif_reason_cap_desc">कार्ड की मासिक कैशबैक सीमा पूरी होने से पहले जानें।</string>
   <string name="onboard_notif_reason_milestone_title">माइलस्टोन और फ़ीस माफ़ी</string>
   <string name="onboard_notif_reason_milestone_desc">सालाना खर्च फ़ीस माफ़ी या बोनस के पास हो तो याद दिलाए।</string>
-  <string name="onboard_notif_reason_bill_title">बिल और साइकल याद</string>
-  <string name="onboard_notif_reason_bill_desc">स्टेटमेंट तारीख और बाहर के खर्च देखने की मासिक याद।</string>
+  <string name="onboard_notif_reason_bill_title">बिल की याद</string>
+  <string name="onboard_notif_reason_bill_desc">हर महीने स्टेटमेंट देखने और इस ऐप के बाहर का खर्च जोड़ने की याद।</string>
 
   <!-- Step 4: Track spending automatically -->
-  <string name="onboard_import_eyebrow">ऑटो-इम्पोर्ट</string>
+  <string name="onboard_import_eyebrow">खर्च</string>
   <string name="onboard_import_title">खर्च अपने-आप दर्ज करें</string>
-  <string name="onboard_import_subtitle">सब कुछ आपके फ़ोन पर ही पढ़ा जाता है और कुछ भी अपलोड नहीं होता। नीचे से चाहें तो स्रोत जोड़ें।</string>
+  <string name="onboard_import_subtitle">ये सभी वैकल्पिक हैं। संदेश आपके फ़ोन पर ही पढ़े जाते हैं, कहीं अपलोड नहीं होते।</string>
   <string name="onboard_import_sms_title">बैंक SMS</string>
-  <string name="onboard_import_sms_body">मासिक सीमा अपडेट रखने के लिए बैंक के डेबिट और क्रेडिट SMS फ़ोन पर ही पढ़ता है।</string>
+  <string name="onboard_import_sms_body">मासिक सीमा सही रखने के लिए बैंक के डेबिट और क्रेडिट SMS पढ़ता है।</string>
   <string name="onboard_import_sms_action">SMS की अनुमति दें</string>
   <string name="onboard_import_sms_denied">SMS की अनुमति नहीं मिली। फिर कोशिश करें या App Info में अनुमति दें।</string>
   <string name="onboard_import_notif_title">भुगतान सूचनाएँ</string>
-  <string name="onboard_import_notif_body">भुगतान होते ही फ़ोन पर बैंक और UPI ऐप की सूचनाएँ पढ़ता है।</string>
+  <string name="onboard_import_notif_body">भुगतान होते ही कार्ड और UPI ऐप की सूचनाएँ पढ़ता है।</string>
   <string name="onboard_import_notif_action">एक्सेस दें</string>
   <string name="onboard_import_gmail_title">Gmail बैंक अलर्ट</string>
-  <string name="onboard_import_gmail_body">आपके फ़ोन पर बैंक लेन-देन ईमेल की सिर्फ़ पढ़ने की अनुमति।</string>
+  <string name="onboard_import_gmail_body">बैंक के लेन-देन वाले ईमेल पढ़ता है। कुछ भेज या बदल नहीं सकता।</string>
   <string name="onboard_import_gmail_action">Gmail जोड़ें</string>
   <string name="onboard_import_gmail_failed">Gmail नहीं जुड़ सका। फिर कोशिश करें या अभी छोड़ दें।</string>
-  <string name="onboard_import_restricted_title">प्रतिबंधित सेटिंग सहायता</string>
-  <string name="onboard_import_restricted_body">Play Store के बाहर से इंस्टॉल ऐप में SMS या सूचना एक्सेस से पहले App Info में एक टैप ज़रूरी है।</string>
+  <string name="onboard_import_restricted_title">Android “प्रतिबंधित सेटिंग” दिखा रहा है?</string>
+  <string name="onboard_import_restricted_body">ऐप Google Play से इंस्टॉल न हो तो ऐसा हो सकता है। App info में एक और टैप से यह ठीक हो जाता है।</string>
   <string name="onboard_import_restricted_action">तरीका देखें</string>
 
   <!-- Step 5: Ready -->
-  <string name="onboard_ready_eyebrow">तैयार</string>
-  <string name="onboard_ready_title">कार्ड चुनने के लिए तैयार</string>
+  <string name="onboard_ready_eyebrow">सारांश</string>
+  <string name="onboard_ready_title">आपके कार्ड जुड़ गए हैं</string>
   <string name="onboard_ready_subtitle">सबसे अच्छा कार्ड देखने के लिए होम पर UPI QR स्कैन करें या दुकान खोजें।</string>
-  <string name="onboard_ready_cta">चुनना शुरू करें</string>
+  <string name="onboard_ready_cta">CashbackPicker खोलें</string>
   <string name="onboard_summary_wallet">वॉलेट</string>
-  <string name="onboard_summary_wallet_empty">अभी कोई कार्ड नहीं (वॉलेट में कभी भी जोड़ें)</string>
+  <string name="onboard_summary_wallet_empty">अभी कोई कार्ड नहीं</string>
   <string name="onboard_summary_alerts">सीमा और बिल अलर्ट</string>
   <string name="onboard_summary_alerts_on">सीमा, माइलस्टोन और बिल के लिए चालू</string>
-  <string name="onboard_summary_alerts_allowed">अनुमति मिली (सेटिंग में अलर्ट चुनें)</string>
-  <string name="onboard_summary_alerts_off">बंद (सेटिंग में कभी भी चालू करें)</string>
+  <string name="onboard_summary_alerts_allowed">अनुमति है, पर सेटिंग में सभी अलर्ट बंद हैं</string>
+  <string name="onboard_summary_alerts_off">बंद</string>
   <string name="onboard_summary_tracking">खर्च ट्रैकिंग</string>
-  <string name="onboard_summary_tracking_connected">जुड़े स्रोत: %1$s (सिर्फ़ फ़ोन पर)</string>
-  <string name="onboard_summary_tracking_off">बंद (सेटिंग में कभी भी जोड़ें)</string>
+  <string name="onboard_summary_tracking_connected">%1$s के लिए चालू</string>
+  <string name="onboard_summary_tracking_off">बंद</string>
   <string name="onboard_summary_source_sms">बैंक SMS</string>
   <string name="onboard_summary_source_notifs">सूचनाएँ</string>
   <string name="onboard_summary_source_gmail">Gmail</string>
   <string name="onboard_summary_shortcuts">त्वरित टाइल और विजेट</string>
-  <string name="onboard_summary_shortcuts_value">1-टैप स्कैन के लिए सेटिंग में जाकर Quick Settings टाइल या होम स्क्रीन विजेट जोड़ें।</string>
+  <string name="onboard_summary_shortcuts_value">जल्दी स्कैन करने के लिए इन्हें सेटिंग से जोड़ें</string>
 </resources>

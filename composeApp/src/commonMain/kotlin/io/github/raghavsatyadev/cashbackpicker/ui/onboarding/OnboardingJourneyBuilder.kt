@@ -173,6 +173,9 @@ private fun trackingStep(
   )
 }
 
+/** Only rows that are really set up get a check mark. */
+private fun checkIf(done: Boolean) = if (done) OnboardingIcons.Check else null
+
 private fun readyStep(copy: OnboardingCopy): OnboardingStep.ReadyStep =
   OnboardingStep.ReadyStep(
     id = OnboardingStepIds.READY,
@@ -181,10 +184,10 @@ private fun readyStep(copy: OnboardingCopy): OnboardingStep.ReadyStep =
     subtitle = copy.readySubtitle,
     summaryItems =
       listOf(
-        OnboardingSummaryHighlight(copy.summaryWalletLabel, copy.summaryWalletValue, OnboardingIcons.Check),
-        OnboardingSummaryHighlight(copy.summaryAlertsLabel, copy.summaryAlertsValue, OnboardingIcons.Sparkle),
-        OnboardingSummaryHighlight(copy.summaryTrackingLabel, copy.summaryTrackingValue, OnboardingIcons.Shield),
-        OnboardingSummaryHighlight(copy.summaryShortcutsLabel, copy.summaryShortcutsValue, OnboardingIcons.Play),
+        OnboardingSummaryHighlight(copy.summaryWalletLabel, copy.summaryWalletValue, checkIf(copy.walletSet)),
+        OnboardingSummaryHighlight(copy.summaryAlertsLabel, copy.summaryAlertsValue, checkIf(copy.alertsSet)),
+        OnboardingSummaryHighlight(copy.summaryTrackingLabel, copy.summaryTrackingValue, checkIf(copy.trackingSet)),
+        OnboardingSummaryHighlight(copy.summaryShortcutsLabel, copy.summaryShortcutsValue, icon = null),
       ),
     primaryActionLabel = copy.readyCta,
   )
