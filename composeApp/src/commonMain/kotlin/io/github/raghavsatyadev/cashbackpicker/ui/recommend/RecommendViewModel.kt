@@ -25,6 +25,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.OptionQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.home.CardChoice
+import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.cashbackpicker.rules.Recommendation
@@ -156,6 +157,9 @@ sealed interface RecommendEffect {
   data class OpenPayment(val uri: String, val packageName: String?) : RecommendEffect
 
   data class OpenApp(val packageName: String) : RecommendEffect
+
+  /** The store page of an app this phone doesn't have. */
+  data class OpenStore(val url: String) : RecommendEffect
 
   /** Logged with nothing earned: said quietly, without the celebration. */
   data object SavedNoReward : RecommendEffect
@@ -298,6 +302,9 @@ class RecommendViewModel(
     val qr = s.qr ?: return
     val pkg = option.appPackage
     when {
+      // Nothing can be paid through a missing app, so nothing is logged: the tap only leads to it.
+      OptionWarning.NOT_INSTALLED in option.warnings ->
+        _effects.trySend(RecommendEffect.OpenStore(storeUrl(liveCatalog?.app(option.appId.orEmpty()), option.appName)))
       option.mode == PayMode.HANDOFF -> {
         _state.update { it.copy(pending = PendingPayment(option, PayStage.WAITING)) }
         _effects.trySend(RecommendEffect.OpenPayment(Handoff.uri(qr, s.amount), pkg))

@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -34,7 +36,10 @@ import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_scan
 import io.github.raghavsatyadev.cashbackpicker.resources.option_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.option_source
 import io.github.raghavsatyadev.cashbackpicker.resources.other_bank_account
+import io.github.raghavsatyadev.cashbackpicker.resources.other_missing_body
+import io.github.raghavsatyadev.cashbackpicker.resources.other_missing_title
 import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
+import io.github.raghavsatyadev.cashbackpicker.rules.PayApp
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
@@ -47,6 +52,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.headline
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -165,6 +172,39 @@ fun CardGroupCard(
   }
 }
 
+/** Ways through apps this phone doesn't have: always last, however much they earn. */
+internal fun LazyListScope.missingWays(
+  options: List<PayOption>,
+  onGet: (PayOption) -> Unit,
+  onSource: (String) -> Unit,
+) {
+  if (options.isEmpty()) return
+  item(key = "missing-header") {
+    Column(Modifier.animateItem().padding(top = 8.dp, start = 4.dp)) {
+      Text(
+        stringResource(Res.string.other_missing_title),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Text(
+        stringResource(Res.string.other_missing_body),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+  }
+  items(cardGroups(options), key = { "missing-${it.key}" }) { group ->
+    CardGroupCard(group, onPay = onGet, onSource = onSource, modifier = Modifier.animateItem())
+  }
+}
+
+/** The app's store page, or a store search when its package isn't known. */
+internal fun storeUrl(app: PayApp?, name: String?): String {
+  val pkg = app?.packages?.firstOrNull()
+  if (pkg != null) return "https://play.google.com/store/apps/details?id=$pkg"
+  return "https://play.google.com/store/search?c=apps&q=" + name.orEmpty().trim().replace(Regex("[^\\p{L}\\p{N}.]+"), "+")
+}
+
 @Composable
 private fun PayOption.chipLabel(): String =
   when {
@@ -203,6 +243,17 @@ private fun OtherWaysPreviewList() {
     }
   }
 }
+
+/** Preview and screenshot fixture: one card through an app the phone doesn't have. */
+internal fun sampleMissingWays(): ImmutableList<PayOption> =
+  persistentListOf(
+    PreviewFixtures.sampleRecommendation.options[1].copy(
+      key = "missing",
+      appName = "super.money",
+      appPackage = null,
+      warnings = persistentListOf(OptionWarning.NOT_INSTALLED),
+    )
+  )
 
 /**
  * Preview and screenshot fixture: two cards, each paid through several apps (one scan-in-app, one

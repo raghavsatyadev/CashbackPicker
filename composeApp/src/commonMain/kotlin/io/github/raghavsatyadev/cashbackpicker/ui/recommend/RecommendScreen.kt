@@ -109,6 +109,7 @@ fun RecommendScreen(
     viewModel.effects.collect { effect ->
       when (effect) {
         is RecommendEffect.OpenPayment -> bridge.pay(effect.uri, effect.packageName)
+        is RecommendEffect.OpenStore -> bridge.openUrl(effect.url)
         is RecommendEffect.OpenApp ->
           if (!bridge.openApp(effect.packageName)) {
             viewModel.onEvent(RecommendEvent.Returned(PaymentResult.CouldNotOpen))
@@ -313,6 +314,7 @@ fun RecommendContent(
                 modifier = Modifier.animateItem(placementSpec = place).staggerIn(i + 1),
               )
             }
+            missingWays(state.query.apply(rec.notInstalled), { onEvent(RecommendEvent.Pay(it)) }, onSource)
             rec.skipped.forEach { skip ->
               item(key = "skip-${skip.cardName}") {
                 Note(stringResource(Res.string.recommend_skipped, skip.cardName, stringResource(skip.category.label())))
@@ -388,7 +390,7 @@ fun sampleRecommendState() =
   RecommendUiState(
     qr = PreviewFixtures.sampleQr,
     amountText = "1250",
-    recommendation = PreviewFixtures.sampleRecommendation,
+    recommendation = PreviewFixtures.sampleRecommendation.copy(notInstalled = sampleMissingWays()),
     walletCards =
       PreviewFixtures.cards
         .map { CardChoice(it.id, it.name, it.issuer, it.network, it.artColor, last4 = "4821") }

@@ -74,7 +74,7 @@
   <string name="option_chip_scan">%1$s (ऐप में स्कैन करें)</string>
   <string name="option_chip_card">कार्ड (टैप / ऑनलाइन)</string>
   <string name="option_chip_card_app">%1$s (कार्ड से)</string>
-  <string name="option_chip_not_installed">%1$s (इंस्टॉल नहीं है)</string>
+  <string name="option_chip_not_installed">%1$s पाएं</string>
   <string name="other_bank_account">बैंक खाता</string>
   <string name="recover_body">QR फिर से स्कैन करें, उसकी फ़ोटो चुनें, या UPI लिंक पेस्ट करें।</string>
 
