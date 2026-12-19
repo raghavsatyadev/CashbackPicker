@@ -89,6 +89,8 @@
   <string name="option_chip_card_online">Online card</string>
   <string name="option_chip_card_app">%1$s (by card)</string>
   <string name="option_chip_not_installed">Get %1$s</string>
+  <string name="option_note_more">More</string>
+  <string name="option_note_less">Less</string>
   <string name="other_bank_account">Bank account</string>
   <string name="recover_body">Scan the QR again, pick its photo, or paste the UPI link.</string>
 

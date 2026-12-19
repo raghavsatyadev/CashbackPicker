@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,12 +21,21 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.theme.ui.filterChipEdge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_open_in_new
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_card
@@ -33,6 +44,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_card_online
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_card_pos
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_not_installed
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_scan
+import io.github.raghavsatyadev.cashbackpicker.resources.option_note_less
+import io.github.raghavsatyadev.cashbackpicker.resources.option_note_more
 import io.github.raghavsatyadev.cashbackpicker.resources.option_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.option_source
 import io.github.raghavsatyadev.cashbackpicker.resources.other_bank_account
@@ -44,7 +57,6 @@ import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
-import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.MilestoneLine
 import io.github.raghavsatyadev.cashbackpicker.ui.components.WarningChips
 import io.github.raghavsatyadev.cashbackpicker.ui.components.appLabel
@@ -57,7 +69,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.filterChipEdge
 
 private const val BANK_GROUP = "bank-account"
 
@@ -99,12 +110,11 @@ fun CardGroupCard(
       CardDefaults.cardColors(containerColor = s.surfaceContainer, contentColor = s.onSurface),
   ) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      val cardName = first.cardName
+      val bankLabel = stringResource(Res.string.other_bank_account)
       Row(verticalAlignment = Alignment.CenterVertically) {
-        val cardName = first.cardName
-        val bankLabel = stringResource(Res.string.other_bank_account)
         // Every row leads with artwork: the card's own, a drawn face when the issuer is unknown, or
-        // a
-        // plain bank-account face, so no row opens on a blank tile.
+        // a plain bank-account face, so no row opens on a blank tile.
         CardArt(
           name = cardName ?: bankLabel,
           issuer = first.cardIssuer ?: first.appName ?: "UPI",
@@ -114,33 +124,22 @@ fun CardGroupCard(
           artMotif = first.cardArtMotif,
           portrait = first.cardPortrait,
           kind = if (cardName == null) io.github.raghavsatyadev.cashbackpicker.rules.CardKind.BANK_ACCOUNT else first.cardKind,
-          size = CardArtSize.S,
+          size = CardArtSize.M,
           cardId = first.cardId.takeIf { cardName != null },
         )
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-          Text(
-            cardName ?: bankLabel,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-          )
-          first.note?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = s.onSurfaceVariant)
-          }
-        }
-        Spacer(Modifier.width(8.dp))
-        Column(horizontalAlignment = Alignment.End) {
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
           Text(
             first.headline(),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.End,
           )
           if (first.rewardRupees != null) {
             Text(
               stringResource(Res.string.option_rate, formatRate(first.ratePercent)),
-              style = MaterialTheme.typography.labelMedium,
+              style = MaterialTheme.typography.labelLarge,
+              color = s.onSurfaceVariant,
             )
           }
         }
@@ -153,21 +152,66 @@ fun CardGroupCard(
           }
         }
       }
+      Column {
+        Text(
+          cardName ?: bankLabel,
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.SemiBold,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+        )
+        first.note?.let { NoteText(it) }
+      }
       if (cardWarnings.isNotEmpty()) WarningChips(cardWarnings)
       MilestoneLine(first.next, first.milestoneBonus)
       FlowRow(
+        // Chips already keep a 48dp touch height, so wrapped lines need no extra gap.
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         for (option in group.options) {
           FilterChip(
             selected = false,
             onClick = { onPay(option) },
-            label = { Text(option.chipLabel(), maxLines = 1) },
+            label = {
+              // The big amount is the first app's; an app that earns something else says so itself.
+              val earns = option.headline().takeIf { it != first.headline() }
+              Text(listOfNotNull(option.chipLabel(), earns).joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            },
             border = filterChipEdge(selected = false),
           )
         }
       }
+    }
+  }
+}
+
+/** A card's small print: two lines, with the rest one tap away. */
+@Composable
+private fun NoteText(note: String) {
+  var expanded by rememberSaveable(note) { mutableStateOf(false) }
+  var long by remember(note) { mutableStateOf(false) }
+  val toggle = stringResource(if (expanded) Res.string.option_note_less else Res.string.option_note_more)
+  Column(
+    Modifier.fillMaxWidth()
+      .clip(MaterialTheme.shapes.small)
+      .clickable(enabled = long, onClickLabel = toggle) { expanded = !expanded }
+      .animateContentSize()
+  ) {
+    Text(
+      note,
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      maxLines = if (expanded) Int.MAX_VALUE else 2,
+      overflow = TextOverflow.Ellipsis,
+      onTextLayout = { if (!expanded) long = it.hasVisualOverflow },
+    )
+    if (long) {
+      Text(
+        toggle,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(vertical = 6.dp),
+      )
     }
   }
 }
@@ -252,7 +296,18 @@ internal fun sampleMissingWays(): ImmutableList<PayOption> =
       appName = "super.money",
       appPackage = null,
       warnings = persistentListOf(OptionWarning.NOT_INSTALLED),
-    )
+      note =
+        "The 3% is capped each statement cycle at the cashback this card earned on other spends, " +
+          "but never below ₹100. With no other spends that is ₹100 a cycle.",
+    ),
+    PreviewFixtures.sampleRecommendation.options[1].copy(
+      key = "missing-2",
+      appName = "Google Pay",
+      appPackage = null,
+      rewardRupees = 2.5,
+      ratePercent = 0.5,
+      warnings = persistentListOf(OptionWarning.NOT_INSTALLED),
+    ),
   )
 
 /**
