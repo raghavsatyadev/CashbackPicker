@@ -65,6 +65,8 @@ data class HomeUiState(
   /** Card and app names by id, for the "card · app" line on each recent payment. */
   val names: ImmutableMap<String, String> = persistentMapOf(),
   val walletEmpty: Boolean = true,
+  /** True until the card list is downloaded: no best card can be picked, whatever the wallet holds. */
+  val catalogMissing: Boolean = false,
   /** Alerts waiting for "Is this yours?". */
   val pending: ImmutableList<PendingTxn> = persistentListOf(),
   val cards: ImmutableList<CardChoice> = persistentListOf(),
@@ -133,7 +135,7 @@ class HomeViewModel(
 
   @OptIn(ExperimentalTime::class)
   val state: StateFlow<HomeUiState> =
-    combine(paymentLog.payments, walletStore.wallet, pendingStore.pending, catalogs.catalogs, heroInputs) {
+    combine(paymentLog.payments, walletStore.wallet, pendingStore.pending, catalogs.catalogsOrEmpty, heroInputs) {
         payments,
         wallet,
         pending,
@@ -167,6 +169,7 @@ class HomeViewModel(
           recent = payments.take(RECENT).toImmutableList(),
           names = catalog.paymentNames().toImmutableMap(),
           walletEmpty = wallet.cards.isEmpty() && wallet.apps.isEmpty(),
+          catalogMissing = catalog.version == 0,
           pending = pending.sortedByDescending { it.atEpochMs }.toImmutableList(),
           cards =
             wallet.cards

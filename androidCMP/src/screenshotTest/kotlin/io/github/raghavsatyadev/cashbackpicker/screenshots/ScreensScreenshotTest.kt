@@ -36,7 +36,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.whatif.WhatIfContent
 import io.github.raghavsatyadev.cashbackpicker.ui.whatif.sampleWhatIfState
 
 @Composable
-private fun Home(state: HomeUiState) {
+private fun Home(state: HomeUiState, syncStatus: CatalogSyncStatus = CatalogSyncStatus()) {
   ScreenHost {
     HomeContent(
       state = state,
@@ -46,6 +46,7 @@ private fun Home(state: HomeUiState) {
       onPaste = {},
       onWallet = {},
       onHistory = {},
+      syncStatus = syncStatus,
     )
   }
 }
@@ -58,6 +59,13 @@ private fun Home(state: HomeUiState) {
 @ScreenPreviews
 @Composable
 fun HomeEmptyWalletScreenshot() = Home(HomeUiState(walletEmpty = true))
+
+/** Home with cards in the wallet but no card list: a retry instead of the set-up prompt. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun HomeNoCardListScreenshot() =
+  Home(HomeUiState(walletEmpty = false, catalogMissing = true), CatalogSyncStatus(CatalogSyncStage.FAILED))
 
 /** Recommend: payee header, best-pick hero and the runner-up options. */
 @PreviewTest

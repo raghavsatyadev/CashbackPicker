@@ -28,6 +28,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncCard
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStage
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.lookup.LookupMode
 import io.github.raghavsatyadev.cashbackpicker.lookup.MerchantLookupEngine
@@ -91,6 +96,8 @@ fun HomeScreen(
     }
   }
   val settingsStore = koinInject<SettingsStore>()
+  val syncStatus by koinInject<CatalogSync>().status.collectAsStateWithLifecycle()
+  val syncTrigger = koinInject<CatalogSyncTrigger>()
   val state by viewModel.state.collectAsStateWithLifecycle()
   val settings by settingsStore.settings.collectAsStateWithLifecycle()
   val snackbar = remember { SnackbarHostState() }
@@ -153,6 +160,8 @@ fun HomeScreen(
     onCategory = { viewModel.onEvent(HomeEvent.SelectCategory(it)) },
     onCard = onCard,
     onSettings = onSettings,
+    syncStatus = syncStatus,
+    onRetrySync = syncTrigger::triggerSyncNow,
   )
   val diff = state.catalogDiff
   if (seeingDiff && diff != null) {
@@ -228,6 +237,8 @@ fun HomeContent(
   onCategory: (Category) -> Unit = {},
   onCard: (String) -> Unit = {},
   onSettings: () -> Unit = {},
+  syncStatus: CatalogSyncStatus = CatalogSyncStatus(),
+  onRetrySync: () -> Unit = {},
 ) {
   Scaffold(
     topBar = {
@@ -275,6 +286,8 @@ fun HomeContent(
       item(key = "actions") { ScanActions(onScan, onPickImage, onPaste) }
       if (state.walletEmpty) {
         item(key = "setup") { SetupCard(onWallet) }
+      } else if (state.catalogMissing) {
+        item(key = "card-list") { CatalogSyncCard(syncStatus, onRetrySync, Modifier.animateItem()) }
       } else {
         item(key = "categories") {
           HomeCategoryChips(selected = state.selectedCategory, onSelect = onCategory)
@@ -292,7 +305,8 @@ fun HomeContent(
       state.catalogDiff?.let { d ->
         item(key = "catalog-diff") { CatalogBanner(d, onDiff, Modifier.animateItem()) }
       }
-      if (state.pending.isNotEmpty()) {
+      // Reviewing means picking a card, which needs the card list.
+      if (state.pending.isNotEmpty() && !state.catalogMissing) {
         item(key = "pending") {
           HomePendingBanner(pendingCount = state.pending.size, onReview = onReview)
         }
@@ -355,6 +369,24 @@ private fun HomeEmptyWalletPreview() {
       onPaste = {},
       onWallet = {},
       onHistory = {},
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeNoCardListPreview() {
+  PreviewHost(dark = false) {
+    HomeContent(
+      state = HomeUiState(walletEmpty = false, catalogMissing = true),
+      snackbar = remember { SnackbarHostState() },
+      onScan = {},
+      onPickImage = {},
+      onPaste = {},
+      onWallet = {},
+      onHistory = {},
+      onLookup = {},
+      syncStatus = CatalogSyncStatus(CatalogSyncStage.FAILED),
     )
   }
 }
