@@ -33,6 +33,7 @@ object Estimate {
 
   fun onCard(p: LoggedPayment, wallet: Wallet, catalog: Catalog, payments: List<LoggedPayment>): LoggedPayment {
     val cardId = p.cardId ?: return p
+    if (p.isFullyRefunded) return p.copy(earned = 0.0)
     val owned = wallet.cards.filter { it.cardId == cardId }
     if (owned.isEmpty()) return p
     val card = catalog.card(cardId) ?: return p
@@ -55,7 +56,7 @@ object Estimate {
           mcc = resolved.mcc,
           merchantId = resolved.merchantId,
           spendPurpose = resolved.spendPurpose,
-          amount = p.amount,
+          amount = p.netAmount,
           wallet = Wallet(cards = owned),
           catalog = plainCatalog,
           installed = emptyMap(),
@@ -78,7 +79,7 @@ object Estimate {
 
   /** The cap [p]'s cashback counts under on its card; null when the card gives it none. */
   fun capKeyFor(p: LoggedPayment, wallet: Wallet, catalog: Catalog): String? =
-    onCard(p.copy(capKey = null), wallet, catalog, emptyList()).capKey
+    onCard(p.copy(capKey = null, refunded = 0.0), wallet, catalog, emptyList()).capKey
 
   /** Real QR MCC wins; else logged/remembered spend context, user category, or brand default context. */
   private fun resolveSpend(p: LoggedPayment, wallet: Wallet, catalog: Catalog): ResolvedSpend {

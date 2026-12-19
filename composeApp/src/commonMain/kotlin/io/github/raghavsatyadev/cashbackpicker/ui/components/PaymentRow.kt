@@ -31,6 +31,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_travel
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_payments
 import io.github.raghavsatyadev.cashbackpicker.resources.option_any_app
 import io.github.raghavsatyadev.cashbackpicker.resources.payment_fallback_payee
+import io.github.raghavsatyadev.cashbackpicker.resources.payment_refunded_full
+import io.github.raghavsatyadev.cashbackpicker.resources.payment_refunded_part
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
@@ -62,7 +64,7 @@ fun PaymentRow(p: LoggedPayment, names: Map<String, String>, modifier: Modifier 
     headlineContent = { Text(headline, maxLines = 1) },
     supportingContent = {
       Text(
-        "${IndiaTime.dayLabel(p.atEpochMs)} · ${formatRupees(p.amount)}\n$via",
+        listOfNotNull(IndiaTime.dayLabel(p.atEpochMs), formatRupees(p.amount), refundLabel(p)).joinToString(" · ") + "\n$via",
         style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
         maxLines = 3,
       )
@@ -79,6 +81,15 @@ fun PaymentRow(p: LoggedPayment, names: Map<String, String>, modifier: Modifier 
     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
   )
 }
+
+/** "Refunded" or "₹200 refunded"; null for a payment with no refund. */
+@Composable
+internal fun refundLabel(p: LoggedPayment): String? =
+  when {
+    p.isFullyRefunded -> stringResource(Res.string.payment_refunded_full)
+    p.refunded > 0.0 -> stringResource(Res.string.payment_refunded_part, formatRupees(p.refunded))
+    else -> null
+  }
 
 /** The category as a small round icon; a generic payment icon when the payee has no category. */
 @Composable
@@ -124,5 +135,6 @@ private fun PaymentRowDarkPreview() {
 private fun PaymentRowSamples() {
   Column {
     PreviewFixtures.samplePayments.forEach { PaymentRow(it, PreviewFixtures.sampleNames) }
+    PreviewFixtures.refundedPayments.forEach { PaymentRow(it, PreviewFixtures.sampleNames) }
   }
 }

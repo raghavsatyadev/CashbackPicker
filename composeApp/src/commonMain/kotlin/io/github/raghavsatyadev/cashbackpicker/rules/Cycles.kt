@@ -82,7 +82,7 @@ object Cycles {
   /** Spend on [owned] in the current statement cycle. */
   fun cycleSpend(owned: OwnedCard, payments: List<LoggedPayment>, nowMs: Long): Double {
     val start = cycleStart(nowMs, owned.statementDay)
-    return payments.filter { it.cardId == owned.cardId && it.atEpochMs in start..nowMs }.sumOf { it.amount }
+    return payments.filter { it.cardId == owned.cardId && it.atEpochMs in start..nowMs }.sumOf { it.netAmount }
   }
 
   /** Cashback still to earn under rule [ruleIndex]'s cap this window; null when it has no cap. */

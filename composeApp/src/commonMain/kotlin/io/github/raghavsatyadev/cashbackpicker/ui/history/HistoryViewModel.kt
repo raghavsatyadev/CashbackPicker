@@ -56,7 +56,7 @@ data class HistoryUiState(
     get() = payments.sumOf { it.earned }
 
   val totalSpent: Double
-    get() = payments.sumOf { it.amount }
+    get() = payments.sumOf { it.netAmount }
 }
 
 data class ImportApplyResult(val updated: Int, val added: Int)

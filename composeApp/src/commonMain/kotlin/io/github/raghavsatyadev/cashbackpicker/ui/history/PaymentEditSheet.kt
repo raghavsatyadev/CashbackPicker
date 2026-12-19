@@ -61,6 +61,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.history_source_notifica
 import io.github.raghavsatyadev.cashbackpicker.resources.history_source_sms
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.components.refundLabel
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.appkit.theme.ui.assistChipEdge
@@ -134,6 +135,7 @@ internal fun PaymentEditSheetContent(
   val meta =
     listOfNotNull(
       formatRupees(payment.amount),
+      refundLabel(payment),
       IndiaTime.dayLabel(payment.atEpochMs),
       via.takeIf { it.isNotEmpty() },
     ).joinToString(" · ")

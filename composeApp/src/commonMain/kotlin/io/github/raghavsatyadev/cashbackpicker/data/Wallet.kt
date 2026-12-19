@@ -146,4 +146,20 @@ data class LoggedPayment(
   val dedupeKey: String? = null,
   /** Spend context id chosen for a multi-MCC brand when QR had no MCC (e.g. `wallet_load`). */
   val spendContextId: String? = null,
-)
+  /** How much of [amount] the shop gave back. [amount] stays what was paid. */
+  val refunded: Double = 0.0,
+) {
+  /** What the payment really cost, so what counts as spend. */
+  val netAmount: Double
+    get() = (amount - refunded).coerceAtLeast(0.0)
+
+  val isFullyRefunded: Boolean
+    get() = refunded > 0.0 && netAmount < 0.005
+
+  /** This payment with [total] refunded and its cashback reduced by the same share. */
+  fun withRefund(total: Double): LoggedPayment {
+    val next = copy(refunded = total)
+    val share = if (netAmount > 0.0) next.netAmount / netAmount else 0.0
+    return next.copy(earned = earned * share, bestOptionReward = bestOptionReward?.times(share))
+  }
+}

@@ -192,9 +192,10 @@ object StatementReconciler {
       } else {
         null
       }
+    val cashback = netCashback(payment, imported)
     val proposedEarned =
-      if (imported.cashback != null && imported.cashback >= 0.0 && abs(imported.cashback - payment.earned) > AMOUNT_TOLERANCE) {
-        StatementTextParser.roundPaise(imported.cashback)
+      if (cashback != null && cashback >= 0.0 && abs(cashback - payment.earned) > AMOUNT_TOLERANCE) {
+        StatementTextParser.roundPaise(cashback)
       } else {
         null
       }
@@ -207,6 +208,12 @@ object StatementReconciler {
       proposedEarned = proposedEarned,
       proposedCardId = proposedCardId,
     )
+  }
+
+  /** A statement lists the purchase's full cashback; the part on a refunded amount is taken back. */
+  private fun netCashback(payment: LoggedPayment, imported: ImportedTxn): Double? {
+    val full = imported.cashback ?: return null
+    return if (payment.refunded > 0.0 && payment.amount > 0.0) full * (payment.netAmount / payment.amount) else full
   }
 
   private fun improvementScore(
@@ -225,7 +232,8 @@ object StatementReconciler {
       else if (namesEquivalent(current, merchant)) score += 3
       else if (merchant.contains(current, ignoreCase = true) || current.contains(merchant, ignoreCase = true)) score += 2
     }
-    if (imported.cashback != null && abs(imported.cashback - payment.earned) > AMOUNT_TOLERANCE) {
+    val cashback = netCashback(payment, imported)
+    if (cashback != null && abs(cashback - payment.earned) > AMOUNT_TOLERANCE) {
       score += if (payment.earned == 0.0) 3 else 1
     }
     return score

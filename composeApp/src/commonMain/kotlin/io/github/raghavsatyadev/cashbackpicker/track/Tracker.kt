@@ -79,6 +79,14 @@ class Tracker(
       val nowMs = Clock.System.now().toEpochMilliseconds()
       val evidenceId = existingEvidence?.id ?: newId(nowMs)
 
+      val trusted =
+        alert.senderVerified && (alert.source != PaymentSource.EMAIL || activeTemplates.mailRuleFor(alert.sender) != null)
+      if (trusted && RefundMatcher.isUsable(parsed)) {
+        val refund = AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs)
+        evidenceDao.upsert(refund.copy(kind = RefundMatcher.KIND))
+        if (!settleLater) applyRefunds()
+        return@withLock IngestOutcome(IngestResult.IGNORED)
+      }
       if (parsed.kind != TxnKind.DEBIT || parsed.instrument == Instrument.BANK_ACCOUNT || parsed.instrument == Instrument.DEBIT_CARD) {
         evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
         return@withLock IngestOutcome(IngestResult.IGNORED)
@@ -95,8 +103,6 @@ class Tracker(
         evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
         return@withLock IngestOutcome(IngestResult.IGNORED)
       }
-      val trusted =
-        alert.senderVerified && (alert.source != PaymentSource.EMAIL || activeTemplates.mailRuleFor(alert.sender) != null)
       val autoCardId =
         if (
           trusted &&
@@ -112,7 +118,7 @@ class Tracker(
       val maxMs = parsed.atEpochMs + AlertReconciler.WIDE_WINDOW_MS
       val incoming = AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs)
       fun separate(ev: AlertEvidenceEntity) = RepeatPurchase.isSeparate(ev, incoming, alert.sentAtEpochMs)
-      val allEvidence = evidenceDao.findNearAmount(amountPaise, minMs, maxMs).filter { it.id != evidenceId }
+      val allEvidence = evidenceDao.findNearAmount(amountPaise, minMs, maxMs).filter { it.id != evidenceId && it.isDebit }
       val allPayments = paymentLog.findNearAmount(amountPaise, minMs, maxMs)
       // Payments that stand for another purchase of the same amount; this alert must not join them.
       val repeatIds =
@@ -234,7 +240,9 @@ class Tracker(
       }
       pendingStore.remove(id)
       pruneStale()
-      1 + approveLearned()
+      val logged = 1 + approveLearned()
+      applyRefunds()
+      logged
     }
 
   /**
@@ -246,7 +254,7 @@ class Tracker(
       feedbackStore.repairHpPayCoinFeedback(Clock.System.now().toEpochMilliseconds())
       // First, so a learned last four can't log a queued bank-account alert as a card spend.
       pruneStale()
-      approveLearned()
+      approveLearned().also { if (it > 0) applyRefunds() }
     }
 
   /** Drops queued alerts that are not card spends (see [Tracking.isStalePending]). Returns how many. */
@@ -288,7 +296,7 @@ class Tracker(
         maxEpochMs = t.atEpochMs + AlertReconciler.TIGHT_WINDOW_MS,
       )
     near
-      .filter { it.matchedPaymentId == null && (own == null || !RepeatPurchase.isSeparate(it, own, null)) }
+      .filter { it.isDebit && it.matchedPaymentId == null && (own == null || !RepeatPurchase.isSeparate(it, own, null)) }
       .forEach { evidenceDao.linkPayment(it.id, payment.id) }
   }
 
@@ -322,7 +330,15 @@ class Tracker(
   }
 
   private suspend fun ownerOf(payment: LoggedPayment, source: String): AlertEvidenceEntity? =
-    RepeatPurchase.owner(payment, evidenceDao.findByMatchedPaymentId(payment.id), source)
+    RepeatPurchase.owner(payment, evidenceDao.findByMatchedPaymentId(payment.id).filter { it.isDebit }, source)
+
+  private val AlertEvidenceEntity.isDebit
+    get() = kind == TxnKind.DEBIT.name
+
+  private suspend fun applyRefunds() {
+    val catalog = catalogs.catalog()
+    if (catalog.cards.isNotEmpty()) RefundMatcher.apply(evidenceDao, paymentLog, walletStore.wallet.value, catalog)
+  }
 
   /**
    * True when [evidence] was linked to a payment that stands for another purchase (older versions
@@ -334,35 +350,25 @@ class Tracker(
     return owner.id != evidence.id && RepeatPurchase.isSeparate(owner, evidence, sentAtEpochMs)
   }
 
-  /** Holds estimated cashback to each card's limits, oldest payment first (see [CapSettler]). */
+  /** Applies waiting refunds, then holds estimated cashback to each card's limits (see [CapSettler]). */
   suspend fun settleCaps() = mutex.withLock { settleCapsLocked() }
 
   private suspend fun settleCapsLocked() {
     val catalog = catalogs.catalog()
     if (catalog.cards.isEmpty()) return
+    applyRefunds()
     val before = paymentLog.getAllFromDb()
-    val changed = CapSettler.settle(walletStore.wallet.value, catalog, before)
-    if (changed.isEmpty()) return
-    val read = before.associateBy { it.id }
-    paymentLog.updateAllSuspend(
-      changed.associate { next ->
-        next.id to
-          { now: LoggedPayment ->
-            val was = read[now.id]
-            // Skip a row the user changed while this ran.
-            if (now.earned == was?.earned && now.cardId == was.cardId) now.copy(earned = next.earned, capKey = next.capKey)
-            else now
-          }
-      }
-    )
+    paymentLog.saveSettled(before, CapSettler.settle(walletStore.wallet.value, catalog, before))
   }
 
   /** Saves the user's edit and keeps its cashback counting under the right limit. */
-  suspend fun editPayment(edited: LoggedPayment) =
+  suspend fun editPayment(edit: LoggedPayment) =
     mutex.withLock {
       val wallet = walletStore.wallet.value
       val catalog = catalogs.catalog()
-      val before = paymentLog.getById(edited.id) ?: return@withLock
+      val before = paymentLog.getById(edit.id) ?: return@withLock
+      // A refund can arrive while the edit sheet is open.
+      val edited = edit.copy(refunded = before.refunded)
       val sameCard = edited.cardId == before.cardId
       val samePayee = edited.payeeName == before.payeeName
       val next =

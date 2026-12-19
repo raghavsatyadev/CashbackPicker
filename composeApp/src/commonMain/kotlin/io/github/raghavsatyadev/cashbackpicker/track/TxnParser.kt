@@ -44,6 +44,21 @@ object TxnParser {
       RegexOption.IGNORE_CASE,
     )
   private val refundRx = Regex("""\b(refund(ed)?|reversal|reversed)\b""", RegexOption.IGNORE_CASE)
+  /** Refunds that haven't happened, and fees or interest given back, which were never a purchase. */
+  private val notRefundRx =
+    Regex(
+      """\b(initiated|(?:will|would|shall|to) be (?:credited|refunded|reversed|processed|posted|initiated)|request(?:ed)?|declined|failed|rejected|unsuccessful|in process|under process|if debited)\b|\b(?:fees?|charges?|surcharge|interest|gst|emi)\b.{0,30}\b(?:refund|revers)|\b(?:refund(?:ed)?|reversal|reversed)\b.{0,40}\b(?:fees?|charges?|surcharge|interest|gst|emi)\b""",
+      RegexOption.IGNORE_CASE,
+    )
+  private val refundAmountRx =
+    Regex("""\b(?:refund(?:ed)?|reversal|reversed)\b\s*(?:(?:amount|amt)\s*)?(?:(?:of|with|for|by)\s+)?$AMOUNT""", RegexOption.IGNORE_CASE)
+  /** "credited to your card" names the card, so only "from", "by" and "at" name the shop. */
+  private val refundMerchantRx =
+    Regex(
+      """\b(?:from|by|at)\s+([A-Za-z0-9][A-Za-z0-9 &._'@*-]{1,40}?)(?=\s+(?:on|via|ref|upi|avl|avbl|using|txn|for|to|has|have|is|was|dated|credited|processed|and|of|in)\b|[.,;:]|\s*$)""",
+      RegexOption.IGNORE_CASE,
+    )
+  private val bankOrDateRx = Regex("""\b(bank|card|account)\b|^\d{1,2}\b|^(rs|inr)\b""", RegexOption.IGNORE_CASE)
   private val debitRx =
     Regex("""\b(spent|debited|paid|sent|used|purchase|charged|withdrawn|txn of|transaction of)\b""", RegexOption.IGNORE_CASE)
   private val cardLast4 =
@@ -86,14 +101,22 @@ object TxnParser {
     if (notTxn.containsMatchIn(text)) return null
     val refund = refundRx.containsMatchIn(text)
     if (!refund && !debitRx.containsMatchIn(text)) return null
-    val amount = amount(text) ?: return null
+    if (refund && notRefundRx.containsMatchIn(text)) return null
+    val amount = (if (refund) refundAmount(text) else null) ?: amount(text) ?: return null
     val rule = templates.ruleFor(alert.sender) ?: templates.bankInText(text)
     val instrument = instrument(text)
     val last4 = if (instrument == Instrument.BANK_ACCOUNT) null else last4(text)
     val vpa = vpaRx.find(text)?.groupValues?.get(1)
     val merchantText = text.replace(helplineTailRx, "").replace(sentenceActionTailRx, "").trim()
     val merchant =
-      merchantRx.findAll(merchantText).map { it.groupValues[1].trim() }.firstOrNull(::isValidMerchant)
+      if (refund) {
+        refundMerchantRx
+          .findAll(merchantText)
+          .map { it.groupValues[1].trim() }
+          .firstOrNull { isValidMerchant(it) && !bankOrDateRx.containsMatchIn(it) }
+      } else {
+        merchantRx.findAll(merchantText).map { it.groupValues[1].trim() }.firstOrNull(::isValidMerchant)
+      }
     var confidence = 0.5
     if (templates.ruleFor(alert.sender) != null) confidence += 0.2
     if (last4 != null) confidence += 0.15
@@ -112,6 +135,10 @@ object TxnParser {
       confidence = confidence.coerceAtMost(1.0),
     )
   }
+
+  /** The amount next to the word refund, for a text that also names the purchase amount. */
+  private fun refundAmount(text: String): Double? =
+    refundAmountRx.find(text)?.groupValues?.get(1)?.replace(",", "")?.toDoubleOrNull()?.takeIf { it > 0 }
 
   /** First rupee amount that isn't a balance or limit. */
   private fun amount(text: String): Double? =

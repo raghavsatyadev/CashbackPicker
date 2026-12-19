@@ -173,14 +173,14 @@ object AlertReconciler {
     return rule.issuerWords.any { Regex("\\b${Regex.escape(it)}\\b").containsMatchIn(issuer) }
   }
 
-  private fun sameMerchant(a: String?, b: String?): Boolean {
+  internal fun sameMerchant(a: String?, b: String?): Boolean {
     val na = normalizeMerchant(a) ?: return false
     val nb = normalizeMerchant(b) ?: return false
     if (na == nb) return true
     return na.length >= 4 && nb.length >= 4 && (na in nb || nb in na)
   }
 
-  private fun sameVpa(a: String?, b: String?): Boolean {
+  internal fun sameVpa(a: String?, b: String?): Boolean {
     val va = a?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return false
     val vb = b?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return false
     return va == vb

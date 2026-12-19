@@ -18,6 +18,7 @@ fun PaymentRowScreenshot() {
       PreviewFixtures.samplePayments.take(2).forEach { PaymentRow(it, PreviewFixtures.sampleNames) }
       DayHeader("01-12-2026")
       PreviewFixtures.samplePayments.drop(3).forEach { PaymentRow(it, PreviewFixtures.sampleNames) }
+      PreviewFixtures.refundedPayments.forEach { PaymentRow(it, PreviewFixtures.sampleNames) }
     }
   }
 }

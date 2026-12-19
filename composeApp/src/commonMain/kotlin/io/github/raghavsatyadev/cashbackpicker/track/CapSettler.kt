@@ -41,6 +41,50 @@ internal object CapSettler {
     return changed
   }
 
+  /**
+   * The rows that change when [refunded] (new total by payment id) goes in: those payments, and later
+   * estimates on the same card that were held back by a limit the refund frees up.
+   */
+  fun applyRefunds(
+    wallet: Wallet,
+    catalog: Catalog,
+    payments: List<LoggedPayment>,
+    refunded: Map<String, Double>,
+  ): List<LoggedPayment> {
+    val changed = mutableListOf<LoggedPayment>()
+    for (owned in wallet.cards) {
+      val ids = owned.formerIds.toSet() + owned.cardId
+      val rows = payments.filter { it.cardId in ids }.sortedBy { it.atEpochMs }
+      if (rows.none { it.id in refunded }) continue
+      val only = catalog.card(owned.cardId)?.let { catalog.copy(cards = listOf(it)) }
+      val old = ArrayList<LoggedPayment>(rows.size)
+      val new = ArrayList<LoggedPayment>(rows.size)
+      for (p in rows) {
+        val from = p.atEpochMs - YEAR_MS
+        // Read before the refund goes in: an amount the user typed or a statement gave is only scaled.
+        val estimated =
+          only != null &&
+            p.cardId == owned.cardId &&
+            p.source in ESTIMATED_SOURCES &&
+            (isPlainEstimate(p, wallet, only) || isEstimate(p, wallet, only, old.filter { it.atEpochMs >= from }))
+        val given = refunded[p.id]?.let(p::withRefund) ?: p
+        val next =
+          if (estimated && only != null) {
+            Estimate.onCard(given, wallet, only, new.filter { it.atEpochMs >= from })
+          } else {
+            given
+          }
+        if (next != p) changed += next
+        old += p
+        new += next
+      }
+    }
+    return changed
+  }
+
   fun isPlainEstimate(p: LoggedPayment, wallet: Wallet, catalog: Catalog): Boolean =
-    abs(Estimate.onCard(p, wallet, catalog, emptyList()).earned - p.earned) <= HALF_PAISA
+    isEstimate(p, wallet, catalog, emptyList())
+
+  private fun isEstimate(p: LoggedPayment, wallet: Wallet, catalog: Catalog, earlier: List<LoggedPayment>): Boolean =
+    abs(Estimate.onCard(p, wallet, catalog, earlier).earned - p.earned) <= HALF_PAISA
 }

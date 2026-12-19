@@ -414,4 +414,6 @@
   <string name="lookup_unlocks_now">इस भुगतान से आपका अगला लक्ष्य पूरा होगा</string>
   <string name="lookup_boost">+%1$s% बूस्ट</string>
   <string name="lookup_unverified">असत्यापित</string>
+  <string name="payment_refunded_full">पूरा रिफ़ंड</string>
+  <string name="payment_refunded_part">%1$s रिफ़ंड</string>
 </resources>
