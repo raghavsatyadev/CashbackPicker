@@ -38,6 +38,8 @@ object PayeeClassifier {
   private val merchantHandles =
     listOf(
       Regex("^paytmqr"),
+      // Paytm's newer shop QRs: paytm.s3j63z6@pty.
+      Regex("^paytm\\.s(?=[a-z]*[0-9])[0-9a-z]+$"),
       Regex("^q\\d{6,}$"),
       Regex("^bharatpe"),
       Regex("^mab\\."),
