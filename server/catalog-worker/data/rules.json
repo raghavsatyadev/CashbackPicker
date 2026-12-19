@@ -1,5 +1,5 @@
 {
-  "version": 25,
+  "version": 26,
   "updatedOn": "2026-12-19",
   "cards": [
     {
@@ -2004,7 +2004,7 @@
           "source": {
             "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/swiggy-ornge-hdfc-bank-credit-card/pdf/combined-tncs-ornge-and-blck-1211.pdf",
             "checkedOn": "2026-12-19",
-            "verified": false
+            "verified": true
           },
           "mccs": [
             "5137",
@@ -2111,7 +2111,7 @@
           "source": {
             "url": "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/swiggy-ornge-hdfc-bank-credit-card/pdf/combined-tncs-ornge-and-blck-1211.pdf",
             "checkedOn": "2026-12-19",
-            "verified": false
+            "verified": true
           }
         }
       ],
