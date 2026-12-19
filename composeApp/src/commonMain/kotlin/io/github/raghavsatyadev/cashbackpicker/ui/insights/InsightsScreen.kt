@@ -162,6 +162,11 @@ fun InsightsContent(
         }
       } else {
         item(key = "summary") { MonthSummaryCard(summary, Modifier.animateItem().staggerIn(0)) }
+        if (summary.missingApps > 0.0) {
+          item(key = "missing-apps") {
+            MissingAppsCard(summary.missingApps, state.missingAppNames, Modifier.animateItem())
+          }
+        }
         if (state.categories.isNotEmpty()) {
           item(key = "categories-title") {
             SectionTitle(stringResource(Res.string.insights_categories))
@@ -243,6 +248,7 @@ fun sampleInsightsState() =
   InsightsUiState(
     month = "2026-11",
     summary = PreviewFixtures.sampleMonthSummary,
+    missingAppNames = persistentListOf("super.money"),
     categories =
       persistentListOf(
         Category.GROCERY to 295.0,

@@ -18,6 +18,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.sampleOnboardingSta
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.ParseProblem
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendContent
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendUiState
+import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendNotesSample
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.PlainPaySample
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.samplePersonState
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.sampleRecommendState
@@ -87,6 +88,14 @@ fun RecommendPersonScreenshot() {
 @Composable
 fun PlainPayScreenshot() {
   ScreenHost { PlainPaySample() }
+}
+
+/** Notes for an app this phone doesn't have and for a QR read from a photo. */
+@PreviewTest
+@ScreenPreviews
+@Composable
+fun RecommendNotesScreenshot() {
+  ScreenHost { RecommendNotesSample() }
 }
 
 /** Recommend for a QR that isn't a UPI payment. */

@@ -10,7 +10,7 @@ import kotlinx.serialization.modules.subclass
 @Serializable data object HomeRoute : NavKey
 
 /** [raw] is the scanned or pasted QR text; the screen parses it. */
-@Serializable data class RecommendRoute(val raw: String) : NavKey
+@Serializable data class RecommendRoute(val raw: String, val fromImage: Boolean = false) : NavKey
 
 @Serializable data object WalletRoute : NavKey
 

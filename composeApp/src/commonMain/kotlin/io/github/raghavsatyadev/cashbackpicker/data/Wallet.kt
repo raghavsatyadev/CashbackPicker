@@ -148,7 +148,15 @@ data class LoggedPayment(
   val spendContextId: String? = null,
   /** How much of [amount] the shop gave back. [amount] stays what was paid. */
   val refunded: Double = 0.0,
+  /** Catalogue app that would have earned more but wasn't on the phone when this was paid. */
+  val missingAppId: String? = null,
+  /** What [missingAppId] would have earned in total. */
+  val missingAppReward: Double? = null,
 ) {
+  /** Extra cashback [missingAppId] would have brought over what this payment earned; null when none. */
+  val missingAppExtra: Double?
+    get() = missingAppReward?.minus(earned)?.takeIf { missingAppId != null && it >= 0.01 }
+
   /** What the payment really cost, so what counts as spend. */
   val netAmount: Double
     get() = (amount - refunded).coerceAtLeast(0.0)
@@ -160,6 +168,10 @@ data class LoggedPayment(
   fun withRefund(total: Double): LoggedPayment {
     val next = copy(refunded = total)
     val share = if (netAmount > 0.0) next.netAmount / netAmount else 0.0
-    return next.copy(earned = earned * share, bestOptionReward = bestOptionReward?.times(share))
+    return next.copy(
+      earned = earned * share,
+      bestOptionReward = bestOptionReward?.times(share),
+      missingAppReward = missingAppReward?.times(share),
+    )
   }
 }

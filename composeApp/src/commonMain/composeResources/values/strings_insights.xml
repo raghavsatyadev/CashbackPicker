@@ -36,4 +36,6 @@
   <string name="insights_export_failed">Couldn't save the file</string>
   <string name="insights_empty_month_title">Nothing in this month</string>
   <string name="insights_card_details">Card details</string>
+  <string name="insights_missing_title">%1$s more with other apps</string>
+  <string name="insights_missing_body">These weren't on this phone when you paid: %1$s</string>
 </resources>

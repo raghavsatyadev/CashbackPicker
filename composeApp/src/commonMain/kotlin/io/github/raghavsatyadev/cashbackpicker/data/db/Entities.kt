@@ -46,6 +46,8 @@ data class PaymentEntity(
   val dedupeKey: String?,
   val spendContextId: String? = null,
   val refunded: Double = 0.0,
+  val missingAppId: String? = null,
+  val missingAppReward: Double? = null,
 )
 
 fun PaymentEntity.toDomain(): LoggedPayment =
@@ -71,6 +73,8 @@ fun PaymentEntity.toDomain(): LoggedPayment =
     dedupeKey = dedupeKey,
     spendContextId = spendContextId,
     refunded = refunded,
+    missingAppId = missingAppId,
+    missingAppReward = missingAppReward,
   )
 
 fun LoggedPayment.toEntity(): PaymentEntity =
@@ -97,6 +101,8 @@ fun LoggedPayment.toEntity(): PaymentEntity =
     dedupeKey = dedupeKey,
     spendContextId = spendContextId,
     refunded = refunded,
+    missingAppId = missingAppId,
+    missingAppReward = missingAppReward,
   )
 
 /**

@@ -18,6 +18,8 @@ enum class LossReason {
   CAP_USED,
   /** The app doesn't take RuPay credit cards. */
   APP_NO_CREDIT,
+  /** It only earns through an app this phone doesn't have. */
+  NOT_INSTALLED,
   /** The card has no UPI reward the catalogue knows of. */
   NO_UPI_RATE,
   /** It earns, just less than the pick. */
@@ -35,6 +37,8 @@ data class WhyNotItem(
   /** For [LossReason.LOWER_REWARD]: its best rate and reward against the pick's. */
   val ratePercent: Double? = null,
   val rewardRupees: Double? = null,
+  /** For [LossReason.NOT_INSTALLED]: the app it needs. */
+  val appName: String? = null,
 )
 
 /**
@@ -50,6 +54,10 @@ object WhyNot {
         val card = input.catalog.card(owned.cardId) ?: return@mapNotNull null
         val mine = rec.options.filter { it.cardId == card.id }
         if (best != null && mine.firstOrNull()?.key == best.key) return@mapNotNull null
+        val missing = rec.notInstalled.firstOrNull { it.cardId == card.id }
+        if (mine.isEmpty() && missing != null) {
+          return@mapNotNull WhyNotItem(card.name, LossReason.NOT_INSTALLED, cardId = card.id, appName = missing.appName)
+        }
         cardReason(input, PointValues.apply(card, owned), owned, mine, isShop)
       }
     val apps =

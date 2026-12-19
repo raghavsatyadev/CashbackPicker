@@ -153,7 +153,7 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
       .process(image)
       .addOnSuccessListener { codes ->
         val text = codes.firstNotNullOfOrNull { it.rawValue }
-        _events.tryEmit(if (text != null) BridgeEvent.QrText(text) else BridgeEvent.QrNotFound)
+        _events.tryEmit(if (text != null) BridgeEvent.QrText(text, fromImage = true) else BridgeEvent.QrNotFound)
       }
       .addOnFailureListener { _events.tryEmit(BridgeEvent.QrNotFound) }
   }
@@ -280,4 +280,5 @@ internal val KNOWN_UPI_PACKAGES =
     "com.tatadigital.tcp",
     "in.gokiwi.kiwitpap",
     "money.super.payments",
+    "com.popclub.android",
   )

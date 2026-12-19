@@ -35,6 +35,8 @@ import kotlin.time.ExperimentalTime
 data class InsightsUiState(
   val month: String = "",
   val summary: MonthSummary? = null,
+  /** Names of [MonthSummary.missingAppIds]. */
+  val missingAppNames: ImmutableList<String> = persistentListOf(),
   val categories: ImmutableList<Pair<Category, Double>> = persistentListOf(),
   val cards: ImmutableList<CardInsight> = persistentListOf(),
   /** Best-pick streak over every payment, not just this month. */
@@ -103,9 +105,11 @@ class InsightsViewModel(
     val inMonth = payments.filter { it.month == m }
     val earliest = payments.minOfOrNull { it.month } ?: currentMonth
     val streak = Insights.streak(payments)
+    val summary = Insights.monthSummary(payments, m)
     return InsightsUiState(
       month = m,
-      summary = Insights.monthSummary(payments, m),
+      summary = summary,
+      missingAppNames = summary.missingAppIds.map { c?.app(it)?.name ?: it }.toImmutableList(),
       categories = Insights.byCategory(inMonth).toImmutableList(),
       cards = c?.let { CardInsights.of(wallet.cards, it, payments, now) }.orEmpty().toImmutableList(),
       streak = streak,

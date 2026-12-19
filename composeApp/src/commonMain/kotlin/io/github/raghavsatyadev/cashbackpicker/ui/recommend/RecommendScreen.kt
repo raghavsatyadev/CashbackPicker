@@ -18,12 +18,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -39,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.merchant.Confidence
 import io.github.raghavsatyadev.cashbackpicker.merchant.GuessReason
@@ -52,8 +49,6 @@ import io.github.raghavsatyadev.cashbackpicker.resources.home_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.home_paste_empty
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_channel_instore
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_channel_online
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_saved_no_reward
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_credit_note
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_other_options
@@ -78,7 +73,6 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvisor
-import io.github.raghavsatyadev.cashbackpicker.rules.SpendChannel
 import io.github.raghavsatyadev.cashbackpicker.ui.components.SpendContextRow
 import io.github.raghavsatyadev.cashbackpicker.upi.PaymentResult
 import org.jetbrains.compose.resources.painterResource
@@ -91,6 +85,7 @@ fun RecommendScreen(
   onBack: () -> Unit,
   onWallet: () -> Unit,
   onQrText: (String) -> Unit,
+  fromImage: Boolean = false,
 ) {
   val bridge = LocalPlatformBridge.current
   val settingsStore = koinInject<SettingsStore>()
@@ -108,6 +103,11 @@ fun RecommendScreen(
     }
   }
   LaunchedEffect(Unit) { viewModel.onEvent(RecommendEvent.InstalledApps(bridge.installedUpiApps())) }
+  // Coming back with a newly installed app ranks the options again.
+  LifecycleResumeEffect(Unit) {
+    viewModel.onEvent(RecommendEvent.InstalledApps(bridge.installedUpiApps()))
+    onPauseOrDispose {}
+  }
   LaunchedEffect(Unit) {
     viewModel.effects.collect { effect ->
       when (effect) {
@@ -135,6 +135,7 @@ fun RecommendScreen(
     onSource = bridge::openUrl,
     onRecover = ::recover,
     snackbar = snackbar,
+    fromImage = fromImage,
   )
 }
 
@@ -148,6 +149,7 @@ fun RecommendContent(
   onSource: (String) -> Unit,
   onRecover: (QrRecovery) -> Unit = {},
   snackbar: SnackbarHostState = remember { SnackbarHostState() },
+  fromImage: Boolean = false,
 ) {
   var showWhy by rememberSaveable { mutableStateOf(false) }
   var showCardSwipe by rememberSaveable { mutableStateOf(false) }
@@ -259,7 +261,16 @@ fun RecommendContent(
             if (rec.shopRefusesCredit) {
               item(key = "no-credit") { Note(stringResource(Res.string.recommend_no_credit_note)) }
             }
-            if (rec.options.isEmpty()) {
+            val missing = rec.betterMissing
+            if (missing != null) {
+              item(key = "missing-app") {
+                MissingAppNote(missing, rec.options.firstOrNull(), Modifier.animateItem())
+              }
+            }
+            if (fromImage && (state.amount ?: 0.0) > PHOTO_QR_LIMIT) {
+              item(key = "photo-qr") { PhotoQrNote(rec.options.firstOrNull { it.mode.isUpi }, Modifier.animateItem()) }
+            }
+            if (rec.options.isEmpty() && missing == null) {
               item(key = "empty") { EmptyOptions(onWallet) }
             }
             CapAdvisor.advise(rec, state.amount)?.let { advice ->
@@ -439,45 +450,5 @@ fun samplePersonState() =
 private fun RecommendPersonPreview() {
   PreviewHost(dark = false) {
     RecommendContent(samplePersonState(), isDebug = false, onEvent = {}, onBack = {}, onWallet = {}, onSource = {})
-  }
-}
-
-@Composable
-private fun Note(text: String) {
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainer,
-    shape = MaterialTheme.shapes.large,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Text(
-      text,
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(16.dp),
-    )
-  }
-}
-
-@Composable
-private fun SpendChannelToggle(selected: SpendChannel, onSelect: (SpendChannel) -> Unit) {
-  val channels = SpendChannel.entries
-  SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-    channels.forEachIndexed { index, ch ->
-      SegmentedButton(
-        selected = selected == ch,
-        onClick = { onSelect(ch) },
-        shape = SegmentedButtonDefaults.itemShape(index = index, count = channels.size),
-      ) {
-        Text(
-          stringResource(
-            when (ch) {
-              SpendChannel.IN_STORE -> Res.string.recommend_channel_instore
-              SpendChannel.ONLINE -> Res.string.recommend_channel_online
-            }
-          ),
-          maxLines = 1,
-        )
-      }
-    }
   }
 }

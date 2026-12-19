@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -173,7 +174,8 @@ class RecommendViewModel(
   private val _effects = Channel<RecommendEffect>(Channel.BUFFERED)
   val effects: Flow<RecommendEffect> = _effects.receiveAsFlow()
 
-  private val installed = MutableStateFlow<List<InstalledApp>>(emptyList())
+  /** Null until the phone has answered, so the first pick is never through a missing app. */
+  private val installed = MutableStateFlow<List<InstalledApp>?>(null)
   private val amount = MutableStateFlow<Double?>(null)
   private val askDismissed = MutableStateFlow(false)
   private val channel = MutableStateFlow(SpendChannel.IN_STORE)
@@ -204,7 +206,7 @@ class RecommendViewModel(
       _state.update { it.copy(lastTime = lastTime) }
       combine(
           combine(walletStore.wallet, paymentLog.payments, amount) { w, p, a -> Triple(w, p, a) },
-          combine(installed, settingsStore.settings) { apps, s -> apps to s.payAppPackage },
+          combine(installed.filterNotNull(), settingsStore.settings) { apps, s -> apps to s.payAppPackage },
           askDismissed,
           channel,
         ) { (wallet, payments, amt), (apps, payApp), dismissed, ch ->
@@ -259,7 +261,7 @@ class RecommendViewModel(
       RecommendEvent.PayPlain -> startPayment(PlainPay.option(_state.value.plainPay.app, liveCatalog))
       is RecommendEvent.PickPayApp -> {
         settingsStore.update { it.copy(payAppPackage = event.packageName) }
-        val app = installed.value.firstOrNull { it.packageName == event.packageName }
+        val app = installed.value?.firstOrNull { it.packageName == event.packageName }
         if (event.payNow) startPayment(PlainPay.option(app, liveCatalog))
       }
       is RecommendEvent.Returned -> onResult(event.result)
@@ -339,6 +341,7 @@ class RecommendViewModel(
     val now = Clock.System.now().toEpochMilliseconds()
     val earned = option.rewardRupees ?: 0.0
     val best = s.recommendation?.options?.firstOrNull()
+    val missing = s.recommendation?.betterMissing
     paymentLog.add(
       LoggedPayment(
         id = "$now-${Random.nextInt(1_000_000)}",
@@ -360,6 +363,8 @@ class RecommendViewModel(
         // With nothing earning here there was no pick to take or miss.
         tookBest = best?.let { it.key == option.key },
         spendContextId = s.selectedContextId,
+        missingAppId = missing?.appId,
+        missingAppReward = missing?.rewardRupees,
       )
     )
     val via = option.cardName ?: option.appName ?: ""
@@ -404,6 +409,7 @@ class RecommendViewModel(
       }
     val earned = posOption?.rewardRupees ?: 0.0
     val best = s.recommendation?.options?.firstOrNull()
+    val missing = s.recommendation?.betterMissing?.takeIf { s.amount == swipeAmount }
     val bestReward = if (s.amount == swipeAmount) best?.rewardRupees else null
     val cardName = owned?.nickname ?: card?.name ?: ""
     paymentLog.add(

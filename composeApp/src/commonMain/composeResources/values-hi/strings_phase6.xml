@@ -56,4 +56,14 @@
   <string name="catalog_diff_rate">नियम %1$s: %2$s से %3$s</string>
   <string name="catalog_diff_terms">दूसरी शर्तें बदलीं (सीमा, ऐप या श्रेणियाँ)</string>
   <string name="catalog_diff_ok">समझ गया</string>
+  <!-- Ways that need an app this phone doesn't have, and QRs read from a photo -->
+  <string name="why_not_installed">इसके लिए %1$s चाहिए, जो इस फ़ोन में नहीं है</string>
+  <string name="missing_app_title">%1$s इस फ़ोन में नहीं है</string>
+  <string name="missing_app_rupees">उससे %1$s पर %2$s ज़्यादा मिलते।</string>
+  <string name="missing_app_rate">उससे %1$s पर %2$s मिलता।</string>
+  <string name="missing_app_usable">नीचे दिए सभी तरीके अभी काम करते हैं।</string>
+  <string name="missing_app_saved">यह रकम भुगतान के साथ सेव रहेगी, ताकि ऐप लेना है या नहीं, आप बाद में तय कर सकें।</string>
+  <string name="history_missing_app">%1$s इस फ़ोन में नहीं था। उससे यहाँ %2$s ज़्यादा मिलते।</string>
+  <string name="photo_qr_handoff">फ़ोटो से QR जोड़ने पर UPI ऐप ₹2,000 पर रोक देते हैं। यहाँ से भुगतान करने पर ऐप दुकान की जानकारी भरकर खुलता है। ऐप फिर भी मना करे, तो छपा हुआ QR स्कैन करें।</string>
+  <string name="photo_qr_scan">फ़ोटो से QR जोड़ने पर UPI ऐप ₹2,000 पर रोक देते हैं। इस तरीके में ऐप के अंदर स्कैन करना होता है, इसलिए छपा हुआ QR कैमरे से स्कैन करें।</string>
 </resources>

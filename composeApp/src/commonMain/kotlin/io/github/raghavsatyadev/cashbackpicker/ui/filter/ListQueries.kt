@@ -46,19 +46,17 @@ data class OptionQuery(
   val text: String = "",
   /** Null shows both cards and bank account. */
   val funding: Funding? = null,
-  val installedOnly: Boolean = false,
   val verifiedOnly: Boolean = false,
   val sort: OptionSort = OptionSort.BEST,
 ) {
   val isActive: Boolean
-    get() = text.isNotBlank() || funding != null || installedOnly || verifiedOnly
+    get() = text.isNotBlank() || funding != null || verifiedOnly
 
   fun apply(options: List<PayOption>): List<PayOption> {
     val kept =
       options.filter { o ->
         matches(text, o.cardName, o.appName) &&
           (funding == null || o.funding == funding) &&
-          (!installedOnly || OptionWarning.NOT_INSTALLED !in o.warnings) &&
           (!verifiedOnly || (OptionWarning.UNVERIFIED !in o.warnings && OptionWarning.USER_RATE !in o.warnings))
       }
     return when (sort) {

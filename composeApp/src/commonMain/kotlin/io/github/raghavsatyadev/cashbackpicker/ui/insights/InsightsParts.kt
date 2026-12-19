@@ -24,6 +24,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_earned
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_hit_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_missed
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_missing_body
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_missing_title
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_no_rating
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_payments
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_streak
@@ -108,6 +110,29 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
           Modifier.weight(1f),
         )
       }
+    }
+  }
+}
+
+/** Cashback that needed apps this phone didn't have, with their names. */
+@Composable
+internal fun MissingAppsCard(extra: Double, apps: List<String>, modifier: Modifier = Modifier) {
+  Surface(
+    color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    shape = MaterialTheme.shapes.extraLarge,
+    modifier = modifier.fillMaxWidth(),
+  ) {
+    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Text(
+        stringResource(Res.string.insights_missing_title, formatRupees(extra)),
+        style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+        fontWeight = FontWeight.SemiBold,
+      )
+      Text(
+        stringResource(Res.string.insights_missing_body, apps.joinToString(", ")),
+        style = MaterialTheme.typography.bodyMedium,
+      )
     }
   }
 }

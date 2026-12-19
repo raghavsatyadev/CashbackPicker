@@ -140,10 +140,10 @@ fun App(
         fun openOnboarding() {
           if (backStack.lastOrNull() != OnboardingRoute) backStack.add(OnboardingRoute)
         }
-        fun open(raw: String) {
+        fun open(raw: String, fromImage: Boolean = false) {
           // A new scan replaces any result already on screen.
           backStack.removeAll { it is RecommendRoute }
-          backStack.add(RecommendRoute(raw))
+          backStack.add(RecommendRoute(raw, fromImage))
         }
         fun openWallet() {
           if (backStack.lastOrNull() != WalletRoute) backStack.add(WalletRoute)
@@ -179,7 +179,7 @@ fun App(
             when (it) {
               is BridgeEvent.QrText -> {
                 settingsStore.update { s -> s.copy(scanCount = s.scanCount + 1) }
-                open(it.text)
+                open(it.text, it.fromImage)
               }
               is BridgeEvent.Entry -> {
                 backStack.removeAll { r -> r != HomeRoute && r != OnboardingRoute }
@@ -295,7 +295,7 @@ fun App(
                             entry<HomeRoute>(metadata = tabRoot) {
                               HomeScreen(
                                 koinViewModel(),
-                                onQrText = ::open,
+                                onQrText = { open(it) },
                                 onWallet = ::openManage,
                                 onHistory = ::openHistory,
                                 onInsights = ::openInsights,
@@ -318,6 +318,7 @@ fun App(
                                 onBack = { backStack.remove(route) },
                                 onWallet = ::openManage,
                                 onQrText = { open(it) },
+                                fromImage = route.fromImage,
                               )
                             }
                             entry<WalletRoute>(metadata = listPane + tabRoot + cardHost) {

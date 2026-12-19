@@ -196,6 +196,7 @@ internal suspend fun PaymentLog.saveSettled(before: List<LoggedPayment>, changed
               capKey = next.capKey,
               refunded = next.refunded,
               bestOptionReward = next.bestOptionReward,
+              missingAppReward = next.missingAppReward,
             )
           } else {
             now

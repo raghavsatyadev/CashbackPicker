@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
+import io.github.raghavsatyadev.cashbackpicker.data.OwnedApp
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantContext
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeClassifier
@@ -35,6 +36,21 @@ internal class RecommendDerived(
   val plainPay: PlainPay,
 )
 
+/**
+ * Ranks only what this phone can do now; ways through missing apps land in
+ * [Recommendation.notInstalled]. When none of the wallet's apps is on the phone, the UPI apps that
+ * are here stand in for them.
+ */
+private fun recommendUsable(input: EngineInput): Recommendation {
+  val rec = RewardEngine.recommend(input).splitMissingApps()
+  if (rec.options.any { it.mode.isUpi }) return rec
+  val owned = input.wallet.apps.map { it.appId }
+  val here = input.installed.keys.filter { it !in owned }.map { OwnedApp(it) }
+  if (here.isEmpty()) return rec
+  val wider = input.copy(wallet = input.wallet.copy(apps = input.wallet.apps + here))
+  return RewardEngine.recommend(wider).splitMissingApps()
+}
+
 internal fun computeRecommendDerived(
   qr: UpiQr,
   wallet: Wallet,
@@ -65,7 +81,7 @@ internal fun computeRecommendDerived(
       spendPurpose = pick.spendPurpose,
       noCreditOnUpi = qr.payeeVpa.lowercase() in wallet.noCreditPayees,
     )
-  val ranked = RewardEngine.recommend(input)
+  val ranked = recommendUsable(input)
   val plainPay = PlainPay.of(ranked.options, apps, payAppPackage)
   val rec = ranked.copy(options = PlainPay.routeAnyApp(ranked.options, plainPay.app, catalog).toImmutableList())
   val ask =

@@ -10,7 +10,7 @@ data class InstalledApp(val packageName: String, val label: String)
 
 sealed interface BridgeEvent {
   /** A QR was read (camera, image or shared link). */
-  data class QrText(val text: String) : BridgeEvent
+  data class QrText(val text: String, /** Read from a saved photo, not the camera. */ val fromImage: Boolean = false) : BridgeEvent
 
   /** The picked image has no QR in it. */
   data object QrNotFound : BridgeEvent

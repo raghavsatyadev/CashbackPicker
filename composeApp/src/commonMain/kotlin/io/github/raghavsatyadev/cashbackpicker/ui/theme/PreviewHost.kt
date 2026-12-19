@@ -333,6 +333,7 @@ object PreviewFixtures {
       earned = 612.5,
       missed = 34.0,
       hitRate = 0.89,
+      missingApps = 48.0,
     )
 
   val sampleCardInsights =

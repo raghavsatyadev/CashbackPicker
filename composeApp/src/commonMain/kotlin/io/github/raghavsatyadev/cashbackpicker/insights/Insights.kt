@@ -4,6 +4,9 @@ import androidx.compose.runtime.Immutable
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 
 /** One month of payments, as the Insights summary card shows it. */
 @Immutable
@@ -17,6 +20,10 @@ data class MonthSummary(
   val missed: Double,
   /** Share (0..1) of rated payments made with the top pick; null when none were rated. */
   val hitRate: Double?,
+  /** Extra cashback that needed apps missing from the phone, on top of [missed]. */
+  val missingApps: Double = 0.0,
+  /** Those apps' catalogue ids, biggest loss first. */
+  val missingAppIds: ImmutableList<String> = persistentListOf(),
 )
 
 /**
@@ -31,6 +38,7 @@ object Insights {
   /** Same month test as the History filter (stored `month`), so the totals match it. */
   fun monthSummary(payments: List<LoggedPayment>, month: String): MonthSummary {
     val inMonth = payments.filter { it.month == month }
+    val missing = missingApps(inMonth)
     return MonthSummary(
       month = month,
       count = inMonth.size,
@@ -38,6 +46,8 @@ object Insights {
       earned = inMonth.sumOf { it.earned },
       missed = missed(inMonth),
       hitRate = hitRate(inMonth),
+      missingApps = missing.sumOf { it.second },
+      missingAppIds = missing.map { it.first }.toImmutableList(),
     )
   }
 
@@ -46,6 +56,21 @@ object Insights {
     payments
       .filter { it.tookBest == false && it.bestOptionReward != null }
       .sumOf { (it.bestOptionReward!! - it.earned).coerceAtLeast(0.0) }
+
+  /**
+   * Extra cashback per app that wasn't on the phone, biggest first. Counted over the best way that
+   * did work, so nothing here is also in [missed].
+   */
+  private fun missingApps(payments: List<LoggedPayment>): List<Pair<String, Double>> =
+    payments
+      .mapNotNull { p ->
+        val reward = p.missingAppReward ?: return@mapNotNull null
+        p.missingAppId?.let { it to reward - maxOf(p.earned, p.bestOptionReward ?: 0.0) }
+      }
+      .filter { it.second >= 0.01 }
+      .groupBy({ it.first }, { it.second })
+      .map { (app, extra) -> app to extra.sum() }
+      .sortedByDescending { it.second }
 
   /** Share of rated payments made with the top pick; null when no payment was rated. */
   fun hitRate(payments: List<LoggedPayment>): Double? {

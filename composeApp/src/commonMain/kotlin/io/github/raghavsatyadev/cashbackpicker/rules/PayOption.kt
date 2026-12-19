@@ -5,6 +5,7 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 
 enum class OptionWarning {
   /** No MCC, so the card might exclude this shop. */
@@ -75,4 +76,23 @@ data class Recommendation(
   val creditNotAllowed: Boolean = false,
   /** True for a shop the user said refuses credit cards on UPI. */
   val shopRefusesCredit: Boolean = false,
-)
+  /** Ways that need an app this phone doesn't have. Split off so everything in [options] works now. */
+  val notInstalled: ImmutableList<PayOption> = persistentListOf(),
+) {
+  /** The best way through a missing app, when it earns more than every way that works now. */
+  val betterMissing: PayOption?
+    get() {
+      val best = options.firstOrNull()
+      val byReward = notInstalled.filter { it.rewardRupees != null }.maxByOrNull { it.rewardRupees ?: 0.0 }
+      if (byReward != null) {
+        return byReward.takeIf { (it.rewardRupees ?: 0.0) - (best?.rewardRupees ?: 0.0) >= 0.01 }
+      }
+      return notInstalled.maxByOrNull { it.ratePercent }?.takeIf { it.ratePercent > (best?.ratePercent ?: 0.0) }
+    }
+
+  /** This result with ways through apps missing from the phone moved to [notInstalled]. */
+  fun splitMissingApps(): Recommendation {
+    val (missing, usable) = options.partition { OptionWarning.NOT_INSTALLED in it.warnings }
+    return copy(options = usable.toImmutableList(), notInstalled = missing.toImmutableList())
+  }
+}

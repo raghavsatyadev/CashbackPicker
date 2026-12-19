@@ -180,6 +180,14 @@ private val MIGRATION_8_9 =
     }
   }
 
+private val MIGRATION_9_10 =
+  object : Migration(9, 10) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+      connection.execSQL("ALTER TABLE `payments` ADD COLUMN `missingAppId` TEXT")
+      connection.execSQL("ALTER TABLE `payments` ADD COLUMN `missingAppReward` REAL")
+    }
+  }
+
 actual fun Scope.createCashbackDatabase(): CashbackDatabase {
   val appContext = androidContext().applicationContext
   val dbFile = appContext.getDatabasePath("cashbackpicker.db")
@@ -196,6 +204,7 @@ actual fun Scope.createCashbackDatabase(): CashbackDatabase {
       MIGRATION_6_7,
       MIGRATION_7_8,
       MIGRATION_8_9,
+      MIGRATION_9_10,
     )
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)

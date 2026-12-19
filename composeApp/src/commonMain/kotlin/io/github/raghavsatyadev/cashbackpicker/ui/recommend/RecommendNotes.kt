@@ -1,0 +1,146 @@
+package io.github.raghavsatyadev.cashbackpicker.ui.recommend
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_rate
+import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_rupees
+import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_saved
+import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_title
+import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_usable
+import io.github.raghavsatyadev.cashbackpicker.resources.photo_qr_handoff
+import io.github.raghavsatyadev.cashbackpicker.resources.photo_qr_scan
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_channel_instore
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_channel_online
+import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
+import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
+import io.github.raghavsatyadev.cashbackpicker.rules.SpendChannel
+import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
+import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import org.jetbrains.compose.resources.stringResource
+
+/** UPI apps refuse a QR picked from photos above this many rupees. */
+internal const val PHOTO_QR_LIMIT = 2000.0
+
+@Composable
+internal fun Note(text: String, modifier: Modifier = Modifier) {
+  Surface(
+    color = MaterialTheme.colorScheme.surfaceContainer,
+    shape = MaterialTheme.shapes.large,
+    modifier = modifier.fillMaxWidth(),
+  ) {
+    Text(
+      text,
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.padding(16.dp),
+    )
+  }
+}
+
+@Composable
+internal fun SpendChannelToggle(selected: SpendChannel, onSelect: (SpendChannel) -> Unit) {
+  val channels = SpendChannel.entries
+  SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+    channels.forEachIndexed { index, ch ->
+      SegmentedButton(
+        selected = selected == ch,
+        onClick = { onSelect(ch) },
+        shape = SegmentedButtonDefaults.itemShape(index = index, count = channels.size),
+      ) {
+        Text(
+          stringResource(
+            when (ch) {
+              SpendChannel.IN_STORE -> Res.string.recommend_channel_instore
+              SpendChannel.ONLINE -> Res.string.recommend_channel_online
+            }
+          ),
+          maxLines = 1,
+        )
+      }
+    }
+  }
+}
+
+/**
+ * "supermoney isn't on this phone. Axis would earn ₹30 more through it." Explains why the pick
+ * below isn't the highest-earning way, without asking for an install in the middle of a payment.
+ */
+@Composable
+internal fun MissingAppNote(missing: PayOption, best: PayOption?, modifier: Modifier = Modifier) {
+  val app = missing.appName ?: return
+  val with = missing.cardName ?: app
+  val reward = missing.rewardRupees
+  Surface(
+    color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    shape = MaterialTheme.shapes.large,
+    modifier = modifier.fillMaxWidth(),
+  ) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Text(stringResource(Res.string.missing_app_title, app), style = MaterialTheme.typography.titleSmall)
+      Text(
+        if (reward != null) {
+          stringResource(Res.string.missing_app_rupees, with, formatRupees(reward - (best?.rewardRupees ?: 0.0)))
+        } else {
+          stringResource(Res.string.missing_app_rate, with, formatRate(missing.ratePercent) + "%")
+        },
+        style = MaterialTheme.typography.bodyMedium,
+      )
+      if (best != null) {
+        Text(stringResource(Res.string.missing_app_usable), style = MaterialTheme.typography.bodyMedium)
+      }
+      if (reward != null) {
+        Text(stringResource(Res.string.missing_app_saved), style = MaterialTheme.typography.bodySmall)
+      }
+    }
+  }
+}
+
+/** A QR read from a photo, above the apps' own limit for photos: says which way still works. */
+@Composable
+internal fun PhotoQrNote(best: PayOption?, modifier: Modifier = Modifier) {
+  Note(
+    stringResource(if (best?.mode == PayMode.SCAN) Res.string.photo_qr_scan else Res.string.photo_qr_handoff),
+    modifier,
+  )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RecommendNotesLightPreview() {
+  PreviewHost(dark = false) { RecommendNotesSample() }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RecommendNotesDarkPreview() {
+  PreviewHost(dark = true) { RecommendNotesSample() }
+}
+
+/** The missing-app note with and without an amount, and both photo-QR notes. */
+@Composable
+fun RecommendNotesSample() {
+  val (top, next) = PreviewFixtures.sampleRecommendation.options
+  val missing = top.copy(appName = "super.money", rewardRupees = 62.5, ratePercent = 5.0)
+  Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    MissingAppNote(missing, next)
+    MissingAppNote(missing.copy(rewardRupees = null), next)
+    PhotoQrNote(next.copy(mode = PayMode.HANDOFF))
+    PhotoQrNote(next.copy(mode = PayMode.SCAN))
+  }
+}

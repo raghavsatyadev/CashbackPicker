@@ -91,7 +91,7 @@ object CardInsights {
 /** Payments as CSV for the user's own export. Cells are quoted and guarded against spreadsheet formulas. */
 object PaymentsCsv {
   private val HEADER =
-    listOf("date", "month", "payee", "vpa", "amount", "refunded", "earned", "best_reward", "took_best", "card", "app", "funding", "category", "source", "txn_id")
+    listOf("date", "month", "payee", "vpa", "amount", "refunded", "earned", "best_reward", "took_best", "card", "app", "funding", "category", "source", "txn_id", "missing_app", "missing_app_reward")
 
   fun build(payments: List<LoggedPayment>, names: (String) -> String?): String = buildString {
     appendLine(HEADER.joinToString(","))
@@ -113,6 +113,8 @@ object PaymentsCsv {
           p.category?.name.orEmpty(),
           p.source.name,
           p.txnId.orEmpty(),
+          p.missingAppId?.let { names(it) ?: it }.orEmpty(),
+          p.missingAppReward?.let(::money).orEmpty(),
         )
       appendLine(cells.joinToString(",") { cell(it) })
     }

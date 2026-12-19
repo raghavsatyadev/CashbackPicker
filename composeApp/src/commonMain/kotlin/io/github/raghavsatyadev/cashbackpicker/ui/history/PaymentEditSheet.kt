@@ -3,6 +3,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.history
 
 import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -54,6 +55,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_not_a_card
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_payee
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_save
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_title
+import io.github.raghavsatyadev.cashbackpicker.resources.history_missing_app
 import io.github.raghavsatyadev.cashbackpicker.resources.history_source_email
 import io.github.raghavsatyadev.cashbackpicker.resources.history_source_in_app
 import io.github.raghavsatyadev.cashbackpicker.resources.history_source_manual
@@ -157,6 +159,16 @@ internal fun PaymentEditSheetContent(
       color = s.onSurfaceVariant,
     )
     SourceBadge(payment.source)
+    payment.missingAppExtra?.let { extra ->
+      val app = payment.missingAppId.orEmpty()
+      Text(
+        stringResource(Res.string.history_missing_app, names[app] ?: app, formatRupees(extra)),
+        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+        color = s.onSecondaryContainer,
+        modifier =
+          Modifier.fillMaxWidth().background(s.secondaryContainer, MaterialTheme.shapes.large).padding(16.dp),
+      )
+    }
     OutlinedTextField(
       value = payee,
       onValueChange = onPayeeChange,
@@ -288,7 +300,10 @@ private fun PaymentEditSheetLightPreview() {
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun PaymentEditSheetDarkPreview() {
-  val sample = PreviewFixtures.samplePayments.first()
+  val sample =
+    PreviewFixtures.samplePayments
+      .first()
+      .copy(missingAppId = PreviewFixtures.phonePeApp.id, missingAppReward = 62.5)
   PreviewHost(dark = true) {
     PaymentEditSheetContent(
       payment = sample,

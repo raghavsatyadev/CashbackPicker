@@ -30,6 +30,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.why_excluded_unknown
 import io.github.raghavsatyadev.cashbackpicker.resources.why_lower
 import io.github.raghavsatyadev.cashbackpicker.resources.why_minimum
 import io.github.raghavsatyadev.cashbackpicker.resources.why_no_rate
+import io.github.raghavsatyadev.cashbackpicker.resources.why_not_installed
 import io.github.raghavsatyadev.cashbackpicker.resources.why_open
 import io.github.raghavsatyadev.cashbackpicker.resources.why_person
 import io.github.raghavsatyadev.cashbackpicker.resources.why_shop_no_credit
@@ -91,6 +92,7 @@ private fun reasonText(item: WhyNotItem): String =
     LossReason.BELOW_MINIMUM -> stringResource(Res.string.why_minimum, formatRupees(item.minAmount ?: 0.0, paise = false))
     LossReason.CAP_USED -> stringResource(Res.string.why_cap)
     LossReason.APP_NO_CREDIT -> stringResource(Res.string.why_app_credit)
+    LossReason.NOT_INSTALLED -> stringResource(Res.string.why_not_installed, item.appName.orEmpty())
     LossReason.NO_UPI_RATE -> stringResource(Res.string.why_no_rate)
     LossReason.LOWER_REWARD ->
       stringResource(
