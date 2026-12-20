@@ -130,10 +130,10 @@ object MerchantLookupEngine {
       ratePercent = best.rate,
       rewardRupees = best.reward,
       cap = capStatus(best, card, owned, input),
-      redemption = PointRedemptions.breakdown(raw, owned, best.reward),
+      redemption = PointRedemptions.breakdown(input.catalog.tips, raw, owned, best.reward),
       milestone = milestone(best.option, card, owned, input),
-      perks = CardPerks.matching(card.id, input.merchantId, card.effectiveNetworks(owned)).toImmutableList(),
-      voucher = VoucherHints.forSpend(card.id, input.merchantId, mode, best.rate, input.spendPurpose),
+      perks = CardPerks.matching(input.catalog.tips, card.id, input.merchantId, card.effectiveNetworks(owned)).toImmutableList(),
+      voucher = VoucherHints.forSpend(input.catalog.tips, card.id, input.merchantId, mode, best.rate, input.spendPurpose),
       face =
         input.catalog.a2ui?.cardFaces?.let {
           A2uiValidator.validateFace(it[card.id] ?: it[CatalogRepository.DEFAULT_TEMPLATE_KEY])

@@ -118,6 +118,7 @@ export function validateCatalog(json: string): CatalogMeta {
     checkCardRules(card, merchantIds);
   }
   checkAlertTemplates(c.alertTemplates);
+  checkTips(c.tips, new Set((c.cards as { id: string }[]).map((card) => card.id)), merchantIds);
   validateA2uiBundle(c.a2ui);
   const a2uiObj = c.a2ui as { schemaVersion?: unknown } | undefined;
   const a2uiVersion = typeof a2uiObj?.schemaVersion === "number" ? a2uiObj.schemaVersion : 0;
@@ -206,6 +207,59 @@ export function checkMerchants(m: unknown): void {
         if (!CATEGORIES.includes(c.category as string)) throw new Error("merchant context category " + e.id);
         if (c.mcc !== undefined && !isMcc(c.mcc)) throw new Error("merchant context mcc " + e.id);
         if (c.default !== undefined && typeof c.default !== "boolean") throw new Error("merchant context default " + e.id);
+      }
+    }
+  }
+}
+
+// Mirrors composeApp rules/CatalogTips.kt.
+const TIP_KEYS: Record<string, string[]> = {
+  perks: ["cardId", "merchantIds", "networks", "title", "detail", "verified"],
+  vouchers: ["cardId", "title", "detail", "beatsBelowPercent", "notOnline"],
+  redemptions: ["cardId", "cashPerPoint", "bestPerPoint", "bestUse", "terms"],
+};
+const isText = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
+const isPositive = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
+
+/**
+ * Checks `tips` (optional): no unknown keys, and every card and merchant it names exists. A null
+ * [merchantIds] (an older delta without its merchant list) skips the merchant check.
+ */
+export function checkTips(t: unknown, cardIds: Set<string>, merchantIds: Set<string> | null): void {
+  if (t === undefined) return;
+  if (typeof t !== "object" || t === null || Array.isArray(t)) throw new Error("tips");
+  const tips = t as Record<string, unknown>;
+  for (const k of Object.keys(tips)) {
+    if (k !== "voucherBrands" && !Object.hasOwn(TIP_KEYS, k)) throw new Error("tips unknown key " + k);
+  }
+  const areMerchants = (v: unknown) => isStrings(v) && (merchantIds === null || v.every((id) => merchantIds.has(id)));
+  if (tips.voucherBrands !== undefined && !areMerchants(tips.voucherBrands)) throw new Error("tips.voucherBrands");
+  for (const [section, keys] of Object.entries(TIP_KEYS)) {
+    const list = tips[section];
+    if (list === undefined) continue;
+    if (!Array.isArray(list)) throw new Error("tips." + section);
+    for (const entry of list as unknown[]) {
+      if (typeof entry !== "object" || entry === null || Array.isArray(entry)) throw new Error("tips." + section + " entry");
+      const e = entry as Record<string, unknown>;
+      for (const k of Object.keys(e)) {
+        if (!keys.includes(k)) throw new Error("tips." + section + " unknown key " + k);
+      }
+      const at = "tips." + section + " " + String(e.cardId) + " ";
+      if (typeof e.cardId !== "string" || !cardIds.has(e.cardId)) throw new Error(at + "cardId");
+      if (section !== "redemptions" && !(isText(e.title) && isText(e.detail))) throw new Error(at + "title/detail");
+      if (section === "perks" && !(areMerchants(e.merchantIds) && (e.merchantIds as string[]).length > 0)) {
+        throw new Error(at + "merchantIds");
+      }
+      if (section === "vouchers" && !isPositive(e.beatsBelowPercent)) throw new Error(at + "beatsBelowPercent");
+      if (e.networks !== undefined && !isNetworkList(e.networks)) throw new Error(at + "networks");
+      for (const k of ["verified", "notOnline"]) {
+        if (e[k] !== undefined && typeof e[k] !== "boolean") throw new Error(at + k);
+      }
+      for (const k of ["cashPerPoint", "bestPerPoint"]) {
+        if (e[k] !== undefined && !isPositive(e[k])) throw new Error(at + k);
+      }
+      for (const k of ["bestUse", "terms"]) {
+        if (e[k] !== undefined && !isText(e[k])) throw new Error(at + k);
       }
     }
   }

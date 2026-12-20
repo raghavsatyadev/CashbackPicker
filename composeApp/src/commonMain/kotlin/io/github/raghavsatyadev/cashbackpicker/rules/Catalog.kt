@@ -346,6 +346,8 @@ data class Catalog(
   val merchants: List<MerchantEntry> = emptyList(),
   /** Content version of [a2ui] (not its schema version); it moves apart from [version]. */
   val a2uiVersion: Int = 0,
+  /** Card offers, voucher nudges and point values shown in the merchant lookup. */
+  val tips: CatalogTips = CatalogTips(),
 ) {
   fun card(id: String): CardProduct? = cards.firstOrNull { it.id == id }
 

@@ -2,7 +2,7 @@
 // and the A2UI templates) and builds static version-to-version rules diffs. Pure: no I/O.
 // Mirrors composeApp rules/RulesDelta.kt.
 
-import { checkAlertTemplates, checkCardRules, checkMerchants, signCatalog, validateCatalog } from "./catalog.ts";
+import { checkAlertTemplates, checkCardRules, checkMerchants, checkTips, signCatalog, validateCatalog } from "./catalog.ts";
 
 export interface SplitCatalog {
   rulesJson: string;
@@ -25,6 +25,7 @@ export interface RulesDelta {
   groups?: unknown;
   alertTemplates?: unknown;
   merchants?: unknown;
+  tips?: unknown;
 }
 
 type Card = Record<string, unknown> & { id: string };
@@ -51,7 +52,7 @@ export function stableStringify(v: unknown): string {
   return "{" + keys.map((k) => JSON.stringify(k) + ":" + stableStringify(o[k])).join(",") + "}";
 }
 
-const OPTIONAL_SECTIONS = ["apps", "groups", "alertTemplates", "merchants"] as const;
+const OPTIONAL_SECTIONS = ["apps", "groups", "alertTemplates", "merchants", "tips"] as const;
 /** Top-level keys a delta can express (or that travel in the A2UI bundle). */
 const DELTA_KEYS = new Set<string>(["version", "updatedOn", "cards", "a2ui", "a2uiVersion", ...OPTIONAL_SECTIONS]);
 
@@ -87,8 +88,8 @@ export function computeRulesDelta(fromJson: string, toJson: string): string {
   };
   for (const k of OPTIONAL_SECTIONS) {
     if (!changed(k)) continue;
-    // An absent section means "unchanged", so removing the alert templates has no encoding.
-    if (k === "alertTemplates" && to[k] === undefined) throw new Error("delta cannot remove alertTemplates");
+    // An absent section means "unchanged", so removing an object section has no encoding.
+    if ((k === "alertTemplates" || k === "tips") && to[k] === undefined) throw new Error("delta cannot remove " + k);
     delta[k] = to[k] ?? [];
   }
   return JSON.stringify(delta);
@@ -118,6 +119,7 @@ export function validateRulesDelta(text: string, currentJson?: string | null): R
   const merchants = (d.merchants ?? (current?.version === to ? (current.merchants ?? []) : undefined)) as
     | { id: string }[]
     | undefined;
+  checkTips(d.tips, new Set(cardOrder), merchants ? new Set(merchants.map((m) => m.id)) : null);
   const upserted = new Set<string>();
   for (const card of upsertCards) {
     if (typeof card?.id !== "string" || typeof card.name !== "string") throw new Error("delta card id/name");

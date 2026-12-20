@@ -58,9 +58,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.lookup_title
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.rules.CatalogTips
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestone
 import io.github.raghavsatyadev.cashbackpicker.rules.MilestoneKind
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
+import io.github.raghavsatyadev.cashbackpicker.rules.PerkTip
 import io.github.raghavsatyadev.cashbackpicker.rules.RewardRule
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncEmptyContent
@@ -332,7 +334,22 @@ fun sampleLookupState(query: String = "BMS", amount: Int = 2_000, capUsed: Doubl
       artColor = "#5B3A29",
     )
   val merchant = MerchantClassifier.search(query).first()
-  val catalog = Catalog(version = 1, updatedOn = "2026-12-14", cards = listOf(movieCard, cashCard), apps = emptyList())
+  val moviePerk =
+    PerkTip(
+      cardId = movieCard.id,
+      merchantIds = listOf("bookmyshow"),
+      title = "Buy 1 get 1 movies",
+      detail = "Free ticket up to ₹500, twice a month (once on dual cards). Check ICICI's terms.",
+      verified = false,
+    )
+  val catalog =
+    Catalog(
+      version = 1,
+      updatedOn = "2026-12-14",
+      cards = listOf(movieCard, cashCard),
+      apps = emptyList(),
+      tips = CatalogTips(perks = listOf(moviePerk)),
+    )
   return LookupUiState(
     query = query,
     amountText = amount.toString(),

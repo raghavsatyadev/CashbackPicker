@@ -85,6 +85,10 @@ internal object CapSettler {
   fun isPlainEstimate(p: LoggedPayment, wallet: Wallet, catalog: Catalog): Boolean =
     isEstimate(p, wallet, catalog, emptyList())
 
-  private fun isEstimate(p: LoggedPayment, wallet: Wallet, catalog: Catalog, earlier: List<LoggedPayment>): Boolean =
-    abs(Estimate.onCard(p, wallet, catalog, earlier).earned - p.earned) <= HALF_PAISA
+  /** Also true for the card rate that older versions gave payments made by UPI. */
+  private fun isEstimate(p: LoggedPayment, wallet: Wallet, catalog: Catalog, earlier: List<LoggedPayment>): Boolean {
+    fun matches(ignoreUpi: Boolean) =
+      abs(Estimate.onCard(p, wallet, catalog, earlier, ignoreUpi).earned - p.earned) <= HALF_PAISA
+    return matches(ignoreUpi = false) || (p.alertSaysUpi && matches(ignoreUpi = true))
+  }
 }

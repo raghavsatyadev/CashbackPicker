@@ -1,5 +1,5 @@
 {
-  "version": 28,
+  "version": 29,
   "updatedOn": "2026-12-20",
   "cards": [
     {
@@ -15716,14 +15716,20 @@
       "names": [
         "cred"
       ],
-      "mcc": "5399",
+      "mcc": "5947",
       "contexts": [
+        {
+          "id": "gift_voucher",
+          "purpose": "GIFT_VOUCHER",
+          "category": "SHOPPING",
+          "mcc": "5947",
+          "default": true
+        },
         {
           "id": "direct",
           "purpose": "DIRECT",
           "category": "SHOPPING",
-          "mcc": "5399",
-          "default": true
+          "mcc": "5399"
         },
         {
           "id": "dining",
@@ -16406,5 +16412,190 @@
       "mcc": "5311",
       "checkedOn": "2026-12-18"
     }
-  ]
+  ],
+  "tips": {
+    "perks": [
+      {
+        "cardId": "icici_sapphiro",
+        "merchantIds": [
+          "bookmyshow",
+          "district"
+        ],
+        "title": "Buy 1 get 1 movies",
+        "detail": "Free ticket up to ₹500, twice a month (once on dual cards). Check ICICI's terms.",
+        "verified": false
+      },
+      {
+        "cardId": "bob_eterna_rupay",
+        "merchantIds": [
+          "district"
+        ],
+        "title": "Buy 1 get 1 movies",
+        "detail": "Second ticket up to ₹250 off on District, once a month, 2 tickets minimum."
+      },
+      {
+        "cardId": "axis_my_zone",
+        "merchantIds": [
+          "district"
+        ],
+        "title": "Buy 1 get 1 movies",
+        "detail": "BOGO on District movies, up to ₹200 a month."
+      },
+      {
+        "cardId": "axis_my_zone",
+        "merchantIds": [
+          "swiggy"
+        ],
+        "title": "₹120 off Swiggy",
+        "detail": "Twice a month on orders of ₹500 or more."
+      }
+    ],
+    "voucherBrands": [
+      "amazon",
+      "flipkart",
+      "swiggy",
+      "swiggy_instamart",
+      "zomato",
+      "bigbasket",
+      "blinkit",
+      "zepto",
+      "myntra",
+      "ajio",
+      "nykaa",
+      "tata_cliq",
+      "bookmyshow",
+      "pvr_inox",
+      "uber",
+      "makemytrip",
+      "croma",
+      "reliance_digital",
+      "decathlon",
+      "ikea",
+      "starbucks",
+      "dominos"
+    ],
+    "vouchers": [
+      {
+        "cardId": "hdfc_infinia_metal",
+        "title": "HDFC SmartBuy GyFTR",
+        "detail": "Up to 16.67% back in points, capped at 3,000 bonus points a month.",
+        "beatsBelowPercent": 5
+      },
+      {
+        "cardId": "hdfc_dcb_metal",
+        "title": "HDFC SmartBuy GyFTR",
+        "detail": "Accelerated points on vouchers, capped at 3,000 bonus points a month.",
+        "beatsBelowPercent": 5
+      },
+      {
+        "cardId": "hdfc_regalia_gold",
+        "title": "HDFC SmartBuy GyFTR",
+        "detail": "Vouchers bought on SmartBuy can earn bonus points. Check today's multiplier.",
+        "beatsBelowPercent": 5
+      },
+      {
+        "cardId": "hdfc_millennia",
+        "title": "HDFC SmartBuy GyFTR",
+        "detail": "Vouchers bought on SmartBuy can earn extra CashPoints. Check today's rate.",
+        "beatsBelowPercent": 5
+      },
+      {
+        "cardId": "amex_gold_charge",
+        "title": "Amex Reward Multiplier",
+        "detail": "5X points (4.5%) on brand vouchers.",
+        "beatsBelowPercent": 4.5
+      },
+      {
+        "cardId": "amex_platinum_reserve",
+        "title": "Amex Reward Multiplier",
+        "detail": "3X points on brand vouchers.",
+        "beatsBelowPercent": 4.5
+      },
+      {
+        "cardId": "sbi_cashback",
+        "title": "Amazon Pay gift card",
+        "detail": "Buying one online first may earn 5%. Check SBI excludes no gift cards.",
+        "beatsBelowPercent": 5,
+        "notOnline": true
+      }
+    ],
+    "redemptions": [
+      {
+        "cardId": "hdfc_regalia_gold",
+        "cashPerPoint": 0.2,
+        "bestPerPoint": 0.5,
+        "bestUse": "SmartBuy travel and Gold Catalogue"
+      },
+      {
+        "cardId": "hdfc_infinia_metal",
+        "cashPerPoint": 0.3,
+        "bestPerPoint": 1,
+        "bestUse": "SmartBuy flights and hotels, 1:1 airmiles"
+      },
+      {
+        "cardId": "hdfc_dcb_metal",
+        "bestPerPoint": 1,
+        "bestUse": "SmartBuy travel, 1:1 airmiles"
+      },
+      {
+        "cardId": "hdfc_dcp",
+        "bestPerPoint": 0.5,
+        "bestUse": "SmartBuy travel and Dining Catalogue"
+      },
+      {
+        "cardId": "hdfc_millennia",
+        "cashPerPoint": 1,
+        "terms": "₹50 + GST redemption fee; up to 3,000 points as cash a month"
+      },
+      {
+        "cardId": "sbi_simplysave_upi_rupay",
+        "cashPerPoint": 0.25,
+        "terms": "Redeem from 2,000 points; redemption fee applies"
+      },
+      {
+        "cardId": "sbi_simplyclick",
+        "terms": "₹99 + GST redemption fee"
+      },
+      {
+        "cardId": "sbi_prime",
+        "cashPerPoint": 0.25
+      },
+      {
+        "cardId": "icici_emeralde_private_metal",
+        "cashPerPoint": 0.4,
+        "bestPerPoint": 1,
+        "bestUse": "iShop travel, luxury vouchers, 1:1 airmiles"
+      },
+      {
+        "cardId": "axis_magnus",
+        "bestPerPoint": 0.4,
+        "bestUse": "5:2 partner transfer (vouchers ₹0.20)"
+      },
+      {
+        "cardId": "axis_reserve",
+        "bestPerPoint": 0.4,
+        "bestUse": "5:2 partner transfer (vouchers ₹0.20)"
+      },
+      {
+        "cardId": "amex_mrcc",
+        "bestPerPoint": 0.55,
+        "bestUse": "1:1 Marriott transfer (vouchers ₹0.40)"
+      },
+      {
+        "cardId": "kotak_league_platinum",
+        "cashPerPoint": 0.07,
+        "bestPerPoint": 0.1,
+        "bestUse": "vouchers"
+      },
+      {
+        "cardId": "kotak_solitaire",
+        "bestPerPoint": 1,
+        "bestUse": "travel (vouchers ₹0.50)"
+      },
+      {
+        "cardId": "yes_pop_club_rupay",
+        "cashPerPoint": 0.1
+      }
+    ]
+  }
 }

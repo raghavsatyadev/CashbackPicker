@@ -24,14 +24,21 @@ import io.github.raghavsatyadev.cashbackpicker.smart.CategoryMemory
  * when unknown, falls back conservatively to the card's lowest shop reward.
  */
 object Estimate {
-  private data class ResolvedSpend(
+  internal data class ResolvedSpend(
     val category: Category?,
     val mcc: String?,
     val merchantId: String?,
     val spendPurpose: SpendPurpose?,
   )
 
-  fun onCard(p: LoggedPayment, wallet: Wallet, catalog: Catalog, payments: List<LoggedPayment>): LoggedPayment {
+  /** A payment whose alert says UPI earns only the card's UPI rates, unless [ignoreUpi]. */
+  fun onCard(
+    p: LoggedPayment,
+    wallet: Wallet,
+    catalog: Catalog,
+    payments: List<LoggedPayment>,
+    ignoreUpi: Boolean = false,
+  ): LoggedPayment {
     val cardId = p.cardId ?: return p
     if (p.isFullyRefunded) return p.copy(earned = 0.0)
     val owned = wallet.cards.filter { it.cardId == cardId }
@@ -41,11 +48,6 @@ object Estimate {
     if (card.excludesShop(resolved.category, resolved.mcc)) {
       return p.copy(earned = 0.0, capKey = null)
     }
-    // The app is unknown, so app-only boosts don't count when the card has a plain rate.
-    val plain = card.upiRules.filter { it.viaApps.isEmpty() }
-    val plainCatalog =
-      if (plain.isEmpty()) catalog
-      else catalog.copy(cards = catalog.cards.map { if (it.id == cardId) it.copy(upiRules = plain) else it })
     // Caps count from the payment's own window, so a backfilled alert lands in the right cycle.
     val earnedByCap = Cycles.earnedByCap(Wallet(cards = owned), catalog, payments, p.atEpochMs)
     val rec =
@@ -58,14 +60,20 @@ object Estimate {
           spendPurpose = resolved.spendPurpose,
           amount = p.netAmount,
           wallet = Wallet(cards = owned),
-          catalog = plainCatalog,
+          catalog = catalog,
           installed = emptyMap(),
           earnedInWindow = earnedByCap,
           yearSpend = Milestones.yearSpend(owned, payments, p.atEpochMs),
           channel = null,
+          // The app is unknown, so app-only boosts don't count when the card has a plain rate. The card keeps
+          // all its rules: cap keys are rule indices.
+          anyAppOnly = card.upiRules.any { it.viaApps.isEmpty() },
         )
       )
-    val cardOptions = rec.options.filter { it.cardId == cardId && it.rewardRupees != null }
+    val upiOnly = !ignoreUpi && p.alertSaysUpi && owned.any(card::supportsUpiFor)
+    val cardOptions =
+      rec.options.filter { it.cardId == cardId && it.rewardRupees != null && (!upiOnly || it.mode.isUpi) }
+    if (upiOnly && cardOptions.isEmpty()) return p.copy(earned = 0.0, capKey = null)
     val chosen =
       if (resolved.category != null || resolved.mcc != null) {
         // Known category/brand/MCC: pick the matching rule (preferring capped category rules over base fallback).
@@ -82,7 +90,7 @@ object Estimate {
     onCard(p.copy(capKey = null, refunded = 0.0), wallet, catalog, emptyList()).capKey
 
   /** Real QR MCC wins; else logged/remembered spend context, user category, or brand default context. */
-  private fun resolveSpend(p: LoggedPayment, wallet: Wallet, catalog: Catalog): ResolvedSpend {
+  internal fun resolveSpend(p: LoggedPayment, wallet: Wallet, catalog: Catalog): ResolvedSpend {
     val brand = MerchantClassifier.classify(p.payeeName, p.payeeVpa, catalog.merchants)?.takeIf { it.isBrand }
     val realMcc = p.mcc?.takeIf { it.isNotBlank() }
     MccCategories.of(realMcc)?.let { qrCat ->

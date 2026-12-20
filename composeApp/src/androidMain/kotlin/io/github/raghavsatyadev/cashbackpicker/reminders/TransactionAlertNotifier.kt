@@ -34,10 +34,11 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
 import io.github.raghavsatyadev.cashbackpicker.rules.EngineInput
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.rules.RewardEngine
-import io.github.raghavsatyadev.cashbackpicker.smart.CategoryMemory
+import io.github.raghavsatyadev.cashbackpicker.track.Estimate
 import io.github.raghavsatyadev.cashbackpicker.track.IngestOutcome
 import io.github.raghavsatyadev.cashbackpicker.track.IngestResult
 import io.github.raghavsatyadev.cashbackpicker.track.PendingTxn
+import io.github.raghavsatyadev.cashbackpicker.track.alertSaysUpi
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
@@ -174,20 +175,22 @@ internal object TransactionAlertNotifier {
     val usedCardName = usedOwned?.nickname ?: catalog.card(usedCardId)?.name ?: return
 
     val payments = koin.get<PaymentLog>().getAllFromDb()
-    val pick = CategoryMemory.effective(payment.mcc, payment.payeeVpa, wallet, payment.payeeName, catalog.merchants)
+    val spend = Estimate.resolveSpend(payment, wallet, catalog)
+    val paidByUpi = payment.alertSaysUpi
     val rec =
       RewardEngine.recommend(
         EngineInput(
           guess = PayeeGuess(PayeeKind.SHOP, Confidence.LIKELY, GuessReason.BUSINESS_NAME),
-          category = payment.category ?: pick.category,
+          category = spend.category,
           amount = payment.amount,
           wallet = wallet,
           catalog = catalog,
           installed = emptyMap(),
           earnedInWindow = Cycles.earnedByCap(wallet, catalog, payments, nowMs),
           yearSpend = Milestones.yearSpend(wallet.cards, payments, nowMs),
-          mcc = payment.mcc,
-          merchantId = pick.merchantId,
+          mcc = spend.mcc,
+          merchantId = spend.merchantId,
+          spendPurpose = spend.spendPurpose,
         )
       )
     val better =
@@ -195,6 +198,7 @@ internal object TransactionAlertNotifier {
         .firstOrNull { opt ->
           opt.cardId != null &&
             opt.cardId != usedCardId &&
+            (!paidByUpi || opt.mode.isUpi) &&
             (opt.rewardRupees ?: 0.0) - payment.earned >= MIN_MISSED_RUPEES
         }
 

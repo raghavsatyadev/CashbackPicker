@@ -22,6 +22,7 @@ data class RulesDelta(
   val groups: List<CardGroup>? = null,
   val alertTemplates: AlertTemplates? = null,
   val merchants: List<MerchantEntry>? = null,
+  val tips: CatalogTips? = null,
 ) {
   /**
    * The catalogue at [toVersion]. Throws when [current] is not at [fromVersion] or the result would
@@ -41,6 +42,7 @@ data class RulesDelta(
       groups = groups ?: current.groups,
       alertTemplates = alertTemplates ?: current.alertTemplates,
       merchants = merchants ?: current.merchants,
+      tips = tips ?: current.tips,
     )
   }
 }

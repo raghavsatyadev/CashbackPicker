@@ -18,6 +18,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.rules.CatalogTips
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestone
 import io.github.raghavsatyadev.cashbackpicker.rules.PayApp
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
@@ -42,6 +43,7 @@ data class CatalogMetaEntity(
   /** A2UI content version; [signatureB64] signs the rules (or delta), [a2uiSignatureB64] the templates. */
   @ColumnInfo(defaultValue = "0") val a2uiVersion: Int = 0,
   val a2uiSignatureB64: String? = null,
+  @ColumnInfo(defaultValue = "'{}'") val tipsJson: String = "{}",
 ) {
   companion object {
     const val SINGLETON_ID = 1
@@ -181,6 +183,7 @@ internal fun Catalog.toDbSnapshot(syncedAtMs: Long, signatureB64: String?): Cata
       signatureB64 = signatureB64,
       merchantsJson = appJson.encodeToString(merchantListSer, merchants),
       a2uiVersion = a2uiVersion,
+      tipsJson = appJson.encodeToString(CatalogTips.serializer(), tips),
     )
   val cardEntities = ArrayList<CardEntity>(cards.size)
   val ruleEntities = ArrayList<RewardRuleEntity>(cards.size * 2)
@@ -239,6 +242,7 @@ internal fun assembleCatalogFromDb(
       runCatching { appJson.decodeFromString(AlertTemplates.serializer(), it) }.getOrNull()
     }
   val merchants = runCatching { appJson.decodeFromString(merchantListSer, meta.merchantsJson) }.getOrDefault(emptyList())
+  val tips = runCatching { appJson.decodeFromString(CatalogTips.serializer(), meta.tipsJson) }.getOrDefault(CatalogTips())
   val faces = linkedMapOf<String, A2uiCardFaceTemplate>()
   val details = linkedMapOf<String, A2uiCardDetailTemplate>()
   templates.forEach { entity ->
@@ -266,6 +270,7 @@ internal fun assembleCatalogFromDb(
     a2ui = bundle,
     merchants = merchants,
     a2uiVersion = meta.a2uiVersion,
+    tips = tips,
   )
 }
 

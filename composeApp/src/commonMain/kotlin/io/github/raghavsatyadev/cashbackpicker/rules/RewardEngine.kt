@@ -32,6 +32,8 @@ data class EngineInput(
   val spendPurpose: SpendPurpose? = null,
   /** The shop refuses credit cards on UPI; swiping, online and bank-account UPI still work. */
   val noCreditOnUpi: Boolean = false,
+  /** The app paid with isn't known, so only rules that need no partner app count. */
+  val anyAppOnly: Boolean = false,
 )
 
 /**
@@ -90,10 +92,12 @@ object RewardEngine {
       if (supportsUpi && !(input.noCreditOnUpi && card.kind == CardKind.CREDIT)) {
         val viaApps = rules.filter { r -> r.modes.any { it.isUpi } }.flatMap { it.viaApps }
         val apps: List<String?> =
-          (viaApps + input.wallet.apps.map { it.appId })
-            .distinct()
-            .filter { card.kind != CardKind.CREDIT || input.catalog.app(it)?.acceptsRupayCredit != false }
-            .ifEmpty { listOf(null) }
+          if (input.anyAppOnly) listOf(null)
+          else
+            (viaApps + input.wallet.apps.map { it.appId })
+              .distinct()
+              .filter { card.kind != CardKind.CREDIT || input.catalog.app(it)?.acceptsRupayCredit != false }
+              .ifEmpty { listOf(null) }
         val upiModes =
           if (input.channel == SpendChannel.ONLINE) listOf(PayMode.HANDOFF) else RewardRule.UPI_MODES
         for (appId in apps) {
@@ -115,7 +119,8 @@ object RewardEngine {
         val hasCardRules = rules.any { it.matchesMode(cardMode, card.virtualOnly) }
         if (hasCardRules || (!supportsUpi && (owned.userRatePercent ?: 0.0) > 0.0)) {
           val cardApps: List<String?> =
-            (listOf(null) + rules.filter { it.matchesMode(cardMode, card.virtualOnly) }.flatMap { it.viaApps }).distinct()
+            if (input.anyAppOnly) listOf(null)
+            else (listOf(null) + rules.filter { it.matchesMode(cardMode, card.virtualOnly) }.flatMap { it.viaApps }).distinct()
           for (appId in cardApps) {
             cardOption(input, card, owned, appId, cardMode)?.let(::add)
           }
