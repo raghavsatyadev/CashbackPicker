@@ -59,7 +59,7 @@ object WidgetSummaries {
         )
       )
     val earning =
-      rec.options.filter { it.cardId != null && it.ratePercent > 0 && OptionWarning.CAP_REACHED !in it.warnings && it.capLeft != 0.0 }
+      rec.options.filter { it.cardId != null && it.ratePercent > 0 && it.capLeft != 0.0 }
     // Something this phone can do now comes before a better rate in a missing app.
     val top = earning.firstOrNull { OptionWarning.NOT_INSTALLED !in it.warnings } ?: earning.firstOrNull() ?: return null
     return BestPick(top.cardName ?: return null, top.appName, top.ratePercent, top.mode == PayMode.SCAN)

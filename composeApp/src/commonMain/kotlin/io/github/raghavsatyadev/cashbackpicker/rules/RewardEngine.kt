@@ -145,11 +145,15 @@ object RewardEngine {
         .filter { (_, r) -> r.appliesTo(input.mcc, input.category, input.merchantId, input.spendPurpose) }
     // Prefer the best rule whose minimum the amount meets (IDFC: 3X above ₹2,000, else 1X); only
     // when none is met does the best rule apply and show BELOW_MINIMUM.
-    val match =
-      candidates
-        .filter { (_, r) -> r.minAmount == null || input.amount == null || input.amount >= r.minAmount }
-        .maxByOrNull { (_, r) -> Milestones.tierRate(r, spent) }
+    val eligible =
+      candidates.filter { (_, r) -> r.minAmount == null || input.amount == null || input.amount >= r.minAmount }
+    val top =
+      eligible.maxByOrNull { (_, r) -> Milestones.tierRate(r, spent) }
         ?: candidates.maxByOrNull { (_, r) -> Milestones.tierRate(r, spent) }
+    // Once that rule's cap is used up, the card goes on paying its next best rate.
+    val fallback = top?.takeIf { it in eligible }?.let { afterCap(input, card, owned, mode, it, eligible, spent) }
+    val match = fallback ?: top
+    if (fallback != null) warnings += OptionWarning.CAP_REACHED
     var rate: Double
     var capKey: String? = null
     var cap: Double? = null
@@ -225,10 +229,34 @@ object RewardEngine {
       sourceUrl = source?.url ?: offers.firstNotNullOfOrNull { it.source?.url },
       capKey = capKey,
       capLeft = capLeft,
+      usedUpCapKey = fallback?.let { Cycles.capKey(card, top.index) },
       milestoneBonus = bonus.takeIf { it > 0.0 },
       next = Milestones.next(card, match?.value, spent),
       approx = match != null && card.pointValueRupees != null,
     )
+  }
+
+  /** The best of [eligible] with cap to spare when [top]'s cap is used up; null when it isn't, or nothing else pays. */
+  private fun afterCap(
+    input: EngineInput,
+    card: CardProduct,
+    owned: OwnedCard,
+    mode: PayMode,
+    top: IndexedValue<RewardRule>,
+    eligible: List<IndexedValue<RewardRule>>,
+    spent: Double,
+  ): IndexedValue<RewardRule>? {
+    fun usedUp(index: Int): Boolean {
+      val cap = Cycles.effectiveCap(card, index, input.earnedInWindow, owned) ?: return false
+      return cap - (input.earnedInWindow[Cycles.capKey(card, index)] ?: 0.0) <= 0.0
+    }
+    if (!usedUp(top.index)) return null
+    return eligible
+      .filter { (i, _) -> !usedUp(i) }
+      // PayMode.CARD covers both channels, but an online rate doesn't fall back to an in-store one.
+      .filter { (_, r) -> mode != PayMode.CARD || PayMode.CARD in r.modes + top.value.modes || r.modes.any { it in top.value.modes } }
+      .filter { (_, r) -> Milestones.tierRate(r, spent) > 0.0 }
+      .maxByOrNull { (_, r) -> Milestones.tierRate(r, spent) }
   }
 
   private fun MutableList<PayOption>.addBankOptions(input: EngineInput) {

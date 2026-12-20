@@ -12,7 +12,7 @@ enum class OptionWarning {
   UNKNOWN_CATEGORY,
   /** The rate comes from a source we haven't checked against the bank's terms. */
   UNVERIFIED,
-  /** The cap is used up for this window (month, statement cycle or card year). */
+  /** The best rate's cap is used up for this window; the option earns a lower rate or nothing. */
   CAP_REACHED,
   /** Only part of the reward fits under the cap. */
   CAP_PARTIAL,
@@ -46,6 +46,8 @@ data class PayOption(
   val capKey: String?,
   /** Cashback still under this rule's cap before this payment; null when uncapped. */
   val capLeft: Double? = null,
+  /** The higher-rate rule's cap, when it is used up and this option earns under a lower rule instead. */
+  val usedUpCapKey: String? = null,
   /** One-off top-up this payment earns by crossing a retroactive tier; already in [rewardRupees]. */
   val milestoneBonus: Double? = null,
   /** What more spend on this card unlocks next. */

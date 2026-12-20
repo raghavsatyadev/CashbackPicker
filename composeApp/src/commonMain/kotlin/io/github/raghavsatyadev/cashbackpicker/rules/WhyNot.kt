@@ -103,7 +103,7 @@ object WhyNot {
       }
     }
     return when {
-      OptionWarning.CAP_REACHED in top.warnings -> item(LossReason.CAP_USED)
+      OptionWarning.CAP_REACHED in top.warnings && top.usedUpCapKey == null -> item(LossReason.CAP_USED)
       OptionWarning.BELOW_MINIMUM in top.warnings ->
         item(LossReason.BELOW_MINIMUM, rules.mapNotNull { it.minAmount }.minOrNull())
       else -> item(LossReason.LOWER_REWARD).copy(ratePercent = top.ratePercent, rewardRupees = top.rewardRupees)

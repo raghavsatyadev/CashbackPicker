@@ -25,8 +25,6 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
 import io.github.raghavsatyadev.cashbackpicker.rules.RewardEngine
-import kotlin.math.floor
-import kotlin.math.min
 import kotlinx.collections.immutable.toImmutableList
 
 /** Ranks the user's cards for a merchant typed by name. Pure and offline. */
@@ -75,7 +73,7 @@ object MerchantLookupEngine {
         val card = PointValues.apply(raw, owned)
         val best =
           options[raw.id]
-            ?.map { evaluate(it, card, owned, input) }
+            ?.map { evaluate(it, card, input) }
             ?.maxWithOrNull(compareBy<Evaluated> { it.reward ?: it.rate }.thenBy { it.rate })
         if (best == null) {
           if (canPay(card, owned, mode)) noReward += card.name
@@ -94,45 +92,14 @@ object MerchantLookupEngine {
 
   private class Evaluated(val option: PayOption, val rate: Double, val reward: Double?)
 
-  /** The engine picks rules by rate alone, so a used-up cap is swapped for what the card still pays. */
-  private fun evaluate(option: PayOption, card: CardProduct, owned: OwnedCard, input: EngineInput): Evaluated {
+  /** With the cap used up and no lower rate to fall back on, only the partner app's own cashback is left. */
+  private fun evaluate(option: PayOption, card: CardProduct, input: EngineInput): Evaluated {
     val left = option.capLeft
     if (option.capKey == null || left == null || left > 0.0) {
       return Evaluated(option, option.ratePercent, option.rewardRupees)
     }
-    val spent = input.yearSpend[card.id] ?: 0.0
-    val networks = card.effectiveNetworks(owned)
-    val amount = input.amount
-    val fallbacks =
-      card.upiRules.withIndex().mapNotNull { (i, rule) ->
-        val key = Cycles.capKey(card, i)
-        val applies =
-          key != option.capKey &&
-            rule.appliesToNetworks(networks) &&
-            (rule.viaApps.isEmpty() || option.appId in rule.viaApps) &&
-            rule.matchesMode(option.mode, card.virtualOnly) &&
-            rule.appliesTo(input.mcc, input.category, input.merchantId, input.spendPurpose) &&
-            (rule.minAmount == null || amount == null || amount >= rule.minAmount)
-        if (!applies) return@mapNotNull null
-        val capLeft =
-          Cycles.effectiveCap(card, i, input.earnedInWindow, owned)?.minus(input.earnedInWindow[key] ?: 0.0)
-        if (capLeft != null && capLeft <= 0.0) return@mapNotNull null
-        val rate = Milestones.tierRate(rule, spent)
-        val reward =
-          amount?.let {
-            val paid = rule.blockRupees?.let { block -> floor(it / block) * block } ?: it
-            min(paid * rate / 100.0, capLeft ?: Double.MAX_VALUE)
-          }
-        rate to reward
-      }
-    val best = fallbacks.maxWithOrNull(compareBy<Pair<Double, Double?>> { it.second ?: it.first }.thenBy { it.first })
-    // The partner app's own cashback doesn't draw on the card's cap.
     val offer = appOfferRate(option, card, input)
-    return Evaluated(
-      option,
-      (best?.first ?: 0.0) + offer,
-      amount?.let { (best?.second ?: 0.0) + it * offer / 100.0 },
-    )
+    return Evaluated(option, offer, input.amount?.let { it * offer / 100.0 })
   }
 
   private fun appOfferRate(option: PayOption, card: CardProduct, input: EngineInput): Double {
@@ -174,8 +141,9 @@ object MerchantLookupEngine {
     )
 
   private fun capStatus(best: Evaluated, card: CardProduct, owned: OwnedCard, input: EngineInput): CapStatus? {
-    val key = best.option.capKey ?: return null
-    val left = best.option.capLeft ?: return null
+    val usedUp = best.option.usedUpCapKey
+    val key = usedUp ?: best.option.capKey ?: return null
+    val left = if (usedUp != null) 0.0 else best.option.capLeft ?: return null
     val used = input.earnedInWindow[key] ?: 0.0
     // Rules sharing a cap group can state different limits; take the one the option was measured on.
     val limits =
