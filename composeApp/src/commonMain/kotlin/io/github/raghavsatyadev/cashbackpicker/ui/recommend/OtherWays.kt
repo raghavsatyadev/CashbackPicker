@@ -62,6 +62,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.WarningChips
 import io.github.raghavsatyadev.cashbackpicker.ui.components.appLabel
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.headline
+import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
+import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
@@ -131,14 +133,15 @@ fun CardGroupCard(
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
           Text(
             first.headline(),
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.End,
+            modifier = Modifier.spokenAs(rememberRupeeSpeech().speakIn(first.headline())),
           )
           if (first.rewardRupees != null) {
             Text(
               stringResource(Res.string.option_rate, formatRate(first.ratePercent)),
-              style = MaterialTheme.typography.labelLarge,
+              style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
               color = s.onSurfaceVariant,
             )
           }

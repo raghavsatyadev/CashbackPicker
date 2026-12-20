@@ -353,12 +353,28 @@ class Tracker(
   /** Applies waiting refunds, then holds estimated cashback to each card's limits (see [CapSettler]). */
   suspend fun settleCaps() = mutex.withLock { settleCapsLocked() }
 
-  private suspend fun settleCapsLocked() {
+  /** Deletes a payment and re-settles limits so freed caps propagate to later estimates. */
+  suspend fun deletePayment(id: String) =
+    mutex.withLock {
+      val before = paymentLog.getAllFromDb()
+      paymentLog.removeSuspend(id)
+      settleCapsLocked(previous = before)
+    }
+
+  /** Restores a deleted payment and re-settles limits against its card's estimates. */
+  suspend fun restorePayment(payment: LoggedPayment) =
+    mutex.withLock {
+      val before = paymentLog.getAllFromDb()
+      paymentLog.restoreSuspend(payment)
+      settleCapsLocked(previous = before)
+    }
+
+  private suspend fun settleCapsLocked(previous: List<LoggedPayment> = emptyList()) {
     val catalog = catalogs.catalog()
     if (catalog.cards.isEmpty()) return
     applyRefunds()
     val before = paymentLog.getAllFromDb()
-    paymentLog.saveSettled(before, CapSettler.settle(walletStore.wallet.value, catalog, before))
+    paymentLog.saveSettled(before, CapSettler.settle(walletStore.wallet.value, catalog, before, previous))
   }
 
   /** Saves the user's edit and keeps its cashback counting under the right limit. */
@@ -366,24 +382,36 @@ class Tracker(
     mutex.withLock {
       val wallet = walletStore.wallet.value
       val catalog = catalogs.catalog()
-      val before = paymentLog.getById(edit.id) ?: return@withLock
+      val beforeList = paymentLog.getAllFromDb()
+      val before = beforeList.firstOrNull { it.id == edit.id } ?: return@withLock
       // A refund can arrive while the edit sheet is open.
       val edited = edit.copy(refunded = before.refunded)
       val sameCard = edited.cardId == before.cardId
       val samePayee = edited.payeeName == before.payeeName
+      val sameAmount = edited.amount == before.amount
+      val sameCategory = edited.category == before.category
+      val sameMcc = edited.mcc == before.mcc
+      val wasEstimate =
+        if (before.cardId == null) before.earned == 0.0
+        else CapSettler.isEstimateIn(before, wallet, catalog, beforeList)
       val next =
         when {
           edited.cardId == null -> edited.copy(capKey = null)
-          sameCard && before.capKey != null && (samePayee || edited.source == PaymentSource.IN_APP) -> edited
-          // The card changed and the cashback was never typed in, so work it out for the new card.
-          !sameCard &&
+          sameCard &&
+            before.capKey != null &&
+            (samePayee || edited.source == PaymentSource.IN_APP) &&
+            sameAmount &&
+            sameCategory &&
+            sameMcc -> edited
+          // Re-estimate when the card or rating inputs changed and cashback was never typed in.
+          (!sameCard || !sameAmount || !sameCategory || !sameMcc || !samePayee) &&
             edited.earned == before.earned &&
-            if (before.cardId == null) before.earned == 0.0 else CapSettler.isPlainEstimate(before, wallet, catalog) ->
+            wasEstimate ->
             estimate(edited.copy(earned = 0.0, capKey = null), wallet, catalog)
           else -> edited.copy(capKey = Estimate.capKeyFor(edited, wallet, catalog))
         }
       paymentLog.updateSuspend(next)
-      settleCapsLocked()
+      settleCapsLocked(previous = beforeList)
     }
 
   private suspend fun estimate(

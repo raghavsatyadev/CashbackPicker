@@ -139,18 +139,22 @@ class PaymentLog(
   }
 
   fun remove(id: String) {
-    ioScope.launch {
-      ready.await()
-      writeMutex.withLock { dao.deleteById(id) }
-    }
+    ioScope.launch { removeSuspend(id) }
+  }
+
+  suspend fun removeSuspend(id: String) {
+    ready.await()
+    writeMutex.withLock { dao.deleteById(id) }
   }
 
   /** Puts back a payment the user just deleted. */
   fun restore(payment: LoggedPayment) {
-    ioScope.launch {
-      ready.await()
-      writeMutex.withLock { dao.insertIgnore(payment.toEntity()) }
-    }
+    ioScope.launch { restoreSuspend(payment) }
+  }
+
+  suspend fun restoreSuspend(payment: LoggedPayment) {
+    ready.await()
+    writeMutex.withLock { dao.insertIgnore(payment.toEntity()) }
   }
 
   fun replaceAll(list: List<LoggedPayment>) {

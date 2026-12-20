@@ -76,8 +76,8 @@ private fun CapNotice(line: String, detail: String, modifier: Modifier) {
     ) {
       ThemedLottie(LottieFiles.CAP_REACHED, modifier = Modifier.size(48.dp), loop = false)
       Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(line, style = MaterialTheme.typography.bodyMedium)
-        Text(detail, style = MaterialTheme.typography.labelLarge)
+        Text(line, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"))
+        Text(detail, style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"))
       }
     }
   }

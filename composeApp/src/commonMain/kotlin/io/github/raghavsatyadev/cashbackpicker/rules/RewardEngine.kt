@@ -68,9 +68,15 @@ object RewardEngine {
     )
   }
 
-  private fun ranking(byRupees: Boolean): Comparator<PayOption> =
-    compareByDescending<PayOption> { if (byRupees) it.rewardRupees ?: 0.0 else it.ratePercent }
-      .thenByDescending { it.ratePercent }
+  private fun ranking(byRupees: Boolean): Comparator<PayOption> {
+    fun score(o: PayOption): Double =
+      if (byRupees) o.rewardRupees ?: 0.0
+      else if (OptionWarning.CAP_REACHED in o.warnings && o.usedUpCapKey == null) 0.0
+      else o.ratePercent
+    return compareByDescending<PayOption> { score(it) }
+      .thenByDescending {
+        if (!byRupees && OptionWarning.CAP_REACHED in it.warnings && it.usedUpCapKey == null) 0.0 else it.ratePercent
+      }
       .thenBy {
         when (it.mode) {
           PayMode.HANDOFF -> 0
@@ -80,6 +86,7 @@ object RewardEngine {
       }
       .thenBy { if (OptionWarning.NOT_INSTALLED in it.warnings) 1 else 0 }
       .thenBy { if (OptionWarning.UNVERIFIED in it.warnings) 1 else 0 }
+  }
 
   private fun MutableList<PayOption>.addCardOptions(input: EngineInput, isShop: Boolean) {
     for (owned in input.wallet.cards) {
@@ -210,6 +217,9 @@ object RewardEngine {
     }
     val reward = reward(input, rate, capKey, cap, warnings, block)?.plus(bonus)
     val capLeft = if (cap != null && capKey != null) (cap - (input.earnedInWindow[capKey] ?: 0.0)).coerceAtLeast(0.0) else null
+    if (input.amount == null && capLeft != null && capLeft <= 0.0 && OptionWarning.CAP_REACHED !in warnings) {
+      warnings += OptionWarning.CAP_REACHED
+    }
     val keyTarget = appId ?: if (mode.isCard) "card" else "any"
     return PayOption(
       key = "card:${card.id}:$keyTarget:$mode",

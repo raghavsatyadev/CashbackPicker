@@ -175,8 +175,8 @@ class HistoryViewModel(
     when (event) {
       is HistoryEvent.Query -> query.value = event.query
       is HistoryEvent.Update -> viewModelScope.launch { tracker.editPayment(event.payment) }
-      is HistoryEvent.Delete -> paymentLog.remove(event.payment.id)
-      is HistoryEvent.Restore -> paymentLog.restore(event.payment)
+      is HistoryEvent.Delete -> viewModelScope.launch { tracker.deletePayment(event.payment.id) }
+      is HistoryEvent.Restore -> viewModelScope.launch { tracker.restorePayment(event.payment) }
       is HistoryEvent.ImportReading ->
         _importState.update {
           it.copy(

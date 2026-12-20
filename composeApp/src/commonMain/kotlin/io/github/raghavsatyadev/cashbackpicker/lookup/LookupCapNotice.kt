@@ -24,16 +24,18 @@ val LookupCardResult.coveredSpend: Double?
     return left * 100.0 / option.ratePercent
   }
 
-/** The best-ranked card this amount takes over its cap; else the best-ranked one with none left. */
+/** Notice for the winning card when this amount takes it over its cap, or its cap is already used up. */
 fun LookupRanking.capNotice(amount: Double?): LookupCapNotice? {
   if (amount == null || amount <= 0.0) return null
-  val over = results.firstOrNull { it.coveredSpend != null }
-  if (over != null) {
-    val better = CapAdvisor.overtaking(over.option, results.filter { it.card.id != over.card.id }.map { it.option })
+  val winner = results.firstOrNull() ?: return null
+  if (winner.coveredSpend != null) {
+    val better = CapAdvisor.overtaking(winner.option, results.drop(1).map { it.option })
     return LookupCapNotice.Over(
-      CapAdvice(over.displayName, over.option.capLeft ?: 0.0, over.coveredSpend ?: 0.0, better?.first, better?.second)
+      CapAdvice(winner.displayName, winner.option.capLeft ?: 0.0, winner.coveredSpend ?: 0.0, better?.first, better?.second)
     )
   }
-  val used = results.firstOrNull { it.cap?.reached == true } ?: return null
-  return LookupCapNotice.UsedUp(used.displayName, used.ratePercent)
+  if (winner.cap?.reached == true) {
+    return LookupCapNotice.UsedUp(winner.displayName, winner.ratePercent)
+  }
+  return null
 }

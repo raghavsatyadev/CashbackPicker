@@ -16,20 +16,36 @@ internal object CapSettler {
   private val ESTIMATED_SOURCES = setOf(PaymentSource.SMS, PaymentSource.NOTIFICATION, PaymentSource.EMAIL)
 
   /**
-   * The rows whose cashback or cap changes. Only rows still holding the plain estimate (no limit
-   * applied yet) are touched, so amounts the user typed or a statement gave stay as they are.
+   * The rows whose cashback or cap changes. Rows holding a plain estimate (or matching the estimate
+   * under [previous] before a delete/restore/edit) are recomputed, while amounts the user typed or a
+   * statement gave stay as they are.
    */
-  fun settle(wallet: Wallet, catalog: Catalog, payments: List<LoggedPayment>): List<LoggedPayment> {
+  fun settle(
+    wallet: Wallet,
+    catalog: Catalog,
+    payments: List<LoggedPayment>,
+    previous: List<LoggedPayment> = emptyList(),
+  ): List<LoggedPayment> {
     val changed = mutableListOf<LoggedPayment>()
     for (owned in wallet.cards) {
       val card = catalog.card(owned.cardId) ?: continue
       val only = catalog.copy(cards = listOf(card))
       val ids = owned.formerIds.toSet() + owned.cardId
+      val prevRows = if (previous.isEmpty()) emptyList() else previous.filter { it.cardId in ids }.sortedBy { it.atEpochMs }
+      val prevIndex = prevRows.withIndex().associate { (i, row) -> row.id to i }
       val running = ArrayDeque<LoggedPayment>()
       for (p in payments.filter { it.cardId in ids }.sortedBy { it.atEpochMs }) {
         while (running.isNotEmpty() && running.first().atEpochMs < p.atEpochMs - YEAR_MS) running.removeFirst()
+        val wasEstimated =
+          p.cardId == owned.cardId &&
+            p.source in ESTIMATED_SOURCES &&
+            (isPlainEstimate(p, wallet, only) ||
+              prevIndex[p.id]?.let { idx ->
+                val from = p.atEpochMs - YEAR_MS
+                isEstimate(p, wallet, only, prevRows.subList(0, idx).filter { it.atEpochMs >= from })
+              } == true)
         val next =
-          if (p.cardId == owned.cardId && p.source in ESTIMATED_SOURCES && isPlainEstimate(p, wallet, only)) {
+          if (wasEstimated) {
             Estimate.onCard(p, wallet, only, running)
           } else {
             p
@@ -84,6 +100,25 @@ internal object CapSettler {
 
   fun isPlainEstimate(p: LoggedPayment, wallet: Wallet, catalog: Catalog): Boolean =
     isEstimate(p, wallet, catalog, emptyList())
+
+  /** True if [p] matches either an uncapped estimate or its estimate under [allPayments]. */
+  fun isEstimateIn(
+    p: LoggedPayment,
+    wallet: Wallet,
+    catalog: Catalog,
+    allPayments: List<LoggedPayment>,
+  ): Boolean {
+    if (isPlainEstimate(p, wallet, catalog)) return true
+    val cardId = p.cardId ?: return false
+    val owned = wallet.cards.firstOrNull { it.cardId == cardId } ?: return false
+    val only = catalog.card(cardId)?.let { catalog.copy(cards = listOf(it)) } ?: return false
+    val ids = owned.formerIds.toSet() + owned.cardId
+    val from = p.atEpochMs - YEAR_MS
+    val cardRows = allPayments.filter { it.cardId in ids }.sortedBy { it.atEpochMs }
+    val idx = cardRows.indexOfFirst { it.id == p.id }
+    val earlier = if (idx >= 0) cardRows.subList(0, idx).filter { it.atEpochMs >= from } else emptyList()
+    return isEstimate(p, wallet, only, earlier)
+  }
 
   /** Also true for the card rate that older versions gave payments made by UPI. */
   private fun isEstimate(p: LoggedPayment, wallet: Wallet, catalog: Catalog, earlier: List<LoggedPayment>): Boolean {
