@@ -1,5 +1,5 @@
 {
-  "version": 27,
+  "version": 28,
   "updatedOn": "2026-12-20",
   "cards": [
     {
@@ -9392,7 +9392,7 @@
       "issuer": "YES Bank",
       "network": "Mastercard / RuPay",
       "artColor": "#2E7D73",
-      "capPeriod": "MONTH",
+      "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 499,
       "pointValueRupees": 1,
       "pointProgramme": "PaisaSave Cashback Points",
@@ -9414,6 +9414,53 @@
         "JEWELLERY",
         "GAMBLING"
       ],
+      "excludedMccs": [
+        "6513",
+        "4900",
+        "8299",
+        "8211",
+        "8220",
+        "8241",
+        "6300",
+        "5094",
+        "5944",
+        "6538",
+        "9399",
+        "9311",
+        "8062",
+        "5912",
+        "4812",
+        "4784",
+        "4112",
+        "7538",
+        "5511",
+        "5521",
+        "5571",
+        "5533",
+        "5013",
+        "4814",
+        "8249",
+        "8099",
+        "8071",
+        "8050",
+        "5960",
+        "5965",
+        "7299",
+        "7311",
+        "7392",
+        "7399",
+        "8931",
+        "8999",
+        "8011",
+        "5172",
+        "5541",
+        "5542",
+        "5983"
+      ],
+      "excludedWhenMccUnknown": [
+        "HEALTH",
+        "TELECOM"
+      ],
       "upiRules": [
         {
           "ratePercent": 6,
@@ -9425,37 +9472,124 @@
             "DINING",
             "TRAVEL"
           ],
+          "mccs": [
+            "5812",
+            "5813",
+            "5814",
+            "4511",
+            "4582",
+            "4722",
+            "7011",
+            "3501",
+            "3509",
+            "3513",
+            "3520",
+            "3530",
+            "3543",
+            "3553",
+            "3583",
+            "3637",
+            "3640",
+            "3642",
+            "3649",
+            "3657",
+            "3659",
+            "3690",
+            "3812",
+            "3020"
+          ],
           "blockRupees": 200,
           "monthlyCap": 3000,
-          "note": "12 Cashback Points per ₹200 (6% as 1:1 statement credit) on dining and travel card spends, capped at ₹3,000/month.",
+          "capGroup": "dining_travel",
+          "note": "12 Reward Points per ₹200 (6%, 1 RP = ₹1 statement credit) on dining and travel MCCs, capped at 3,000 RP per statement cycle; the 1% base rate continues after that.",
           "source": {
-            "url": "",
-            "checkedOn": "2026-12-12",
-            "verified": false
+            "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-credit-card",
+            "checkedOn": "2026-12-20",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 1,
+          "modes": [
+            "CARD_POS",
+            "CARD_ONLINE"
+          ],
+          "minAmount": 200,
+          "blockRupees": 200,
+          "note": "2 Reward Points per ₹200 (1%) on other eligible card spends. EMI transactions earn nothing.",
+          "source": {
+            "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-credit-card",
+            "checkedOn": "2026-12-20",
+            "verified": true
           }
         },
         {
           "ratePercent": 1,
           "modes": [
             "SCAN",
-            "HANDOFF",
-            "CARD_POS",
-            "CARD_ONLINE"
+            "HANDOFF"
           ],
+          "minAmount": 2000,
           "blockRupees": 200,
-          "minAmount": 200,
-          "note": "2 Cashback Points per ₹200 (1% uncapped) on other retail spends and companion virtual RuPay UPI.",
+          "note": "2 Reward Points per ₹200 (1%) on other eligible UPI payments with the virtual RuPay card. UPI below ₹2,000 earns nothing.",
           "source": {
-            "url": "",
-            "checkedOn": "2026-12-12",
-            "verified": false
+            "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-rupay-credit-card",
+            "checkedOn": "2026-12-20",
+            "verified": true
+          }
+        },
+        {
+          "ratePercent": 6,
+          "modes": [
+            "SCAN",
+            "HANDOFF"
+          ],
+          "categories": [
+            "DINING",
+            "TRAVEL"
+          ],
+          "mccs": [
+            "5812",
+            "5813",
+            "5814",
+            "4511",
+            "4582",
+            "4722",
+            "7011",
+            "3501",
+            "3509",
+            "3513",
+            "3520",
+            "3530",
+            "3543",
+            "3553",
+            "3583",
+            "3637",
+            "3640",
+            "3642",
+            "3649",
+            "3657",
+            "3659",
+            "3690",
+            "3812",
+            "3020"
+          ],
+          "minAmount": 2000,
+          "blockRupees": 200,
+          "monthlyCap": 3000,
+          "capGroup": "dining_travel",
+          "note": "12 Reward Points per ₹200 (6%) on dining and travel UPI payments of ₹2,000 or more with the virtual RuPay card, within the 3,000 RP statement-cycle cap.",
+          "source": {
+            "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-rupay-credit-card",
+            "checkedOn": "2026-12-20",
+            "verified": true
           }
         }
       ],
       "source": {
-        "url": "",
-        "checkedOn": "2026-12-12",
-        "verified": false
+        "url": "https://www.yes.bank.in/personal-banking/yes-individual/cards/credit-cards/paisabazaar-credit-card",
+        "checkedOn": "2026-12-20",
+        "verified": true
       },
       "artAccentColor": "#B7E0D8",
       "artMotif": "CLASSIC",
