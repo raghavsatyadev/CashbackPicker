@@ -20,7 +20,7 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "main goal"
+      value: "Pick the best card every time"
     - action: tap_text
       target: "Skip"
     - action: wait_for_ui_text
@@ -42,7 +42,7 @@
     - action: wait
       value: "1.5"
     - action: tap_text
-      target: "Dark theme"
+      target: "Dark"
     - action: wait
       value: "1.5"
     - action: relaunch
@@ -80,7 +80,7 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "main goal|Which card should I pay with right now?"
+      value: "Pick the best card every time|Which card should I pay with right now?"
     - action: tap_text_optional
       target: "Skip"
     - action: tap_text
@@ -129,7 +129,7 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "main goal|Which card should I pay with right now?"
+      value: "Pick the best card every time|Which card should I pay with right now?"
     - action: tap_text_optional
       target: "Skip"
     - action: tap_text

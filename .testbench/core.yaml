@@ -20,13 +20,13 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "main goal|Which card should I pay with right now?"
+      value: "Pick the best card every time|Which card should I pay with right now?"
     - action: tap_text_optional
       target: "Skip"
     - action: wait_for_ui_text
       value: "Which card should I pay with right now?"
     - action: assert_ui_text
-      value: "Search a shop or brand"
+      value: "Search a shop, brand or MCC"
     - action: assert_ui_text
       value: "Scan QR"
     - action: assert_ui_text
@@ -63,11 +63,11 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "main goal|Which card should I pay with right now?"
+      value: "Pick the best card every time|Which card should I pay with right now?"
     - action: tap_text_optional
       target: "Skip"
     - action: tap_text
-      target: "Search a shop or brand"
+      target: "Search a shop, brand or MCC"
     - action: wait
       value: "1.5"
     - action: assert_ui_text
@@ -111,7 +111,7 @@
       target: "Not now"
       screenshot: false
     - action: wait_for_ui_text
-      value: "main goal|Which card should I pay with right now?"
+      value: "Pick the best card every time|Which card should I pay with right now?"
     - action: tap_text_optional
       target: "Skip"
     - action: tap_text
