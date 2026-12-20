@@ -51,7 +51,7 @@ Tracks monthly reward caps, spend milestones, and annual fee waivers locally on 
 
 ## Privacy & Permissions
 
-CashbackPicker has no user accounts, no analytics SDKs, and no cloud sync. Your wallet, payee memory, statement passwords, and payment history stay in local storage on your phone.
+CashbackPicker has no user accounts, no analytics SDKs, and no cloud sync. Your wallet, payee memory, statement passwords, and payment history stay in local storage on your phone, and the payment history is kept in an encrypted database.
 
 - **QR scanning (no camera permission needed):** Uses the Google Play services code scanner, which reads the QR in a system sheet and hands only the decoded `upi://` text to the app.
 - **Internet:** Downloads the weekly Ed25519-signed card reward catalogue (rates and caps only). Never sends your wallet or payment history over the network.

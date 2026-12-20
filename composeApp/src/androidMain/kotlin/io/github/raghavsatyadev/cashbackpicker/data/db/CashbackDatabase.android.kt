@@ -4,11 +4,17 @@ import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
+import io.github.raghavsatyadev.appkit.database.EncryptedDatabaseDriver
 import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.scope.Scope
+
+/** Encrypted with a key that stays in this phone's Keystore. Never rename it: the data is in it. */
+private const val ENCRYPTED_DATABASE_NAME = "cashbackpicker_encrypted.db"
+
+/** The unencrypted database of versions up to 0.2.2; the driver moves its data across, then deletes it. */
+private const val PLAIN_DATABASE_NAME = "cashbackpicker.db"
 
 private val MIGRATION_1_2 =
   object : Migration(1, 2) {
@@ -199,7 +205,7 @@ private val MIGRATION_10_11 =
 
 actual fun Scope.createCashbackDatabase(): CashbackDatabase {
   val appContext = androidContext().applicationContext
-  val dbFile = appContext.getDatabasePath("cashbackpicker.db")
+  val dbFile = appContext.getDatabasePath(ENCRYPTED_DATABASE_NAME)
   return Room.databaseBuilder<CashbackDatabase>(
       context = appContext,
       name = dbFile.absolutePath,
@@ -216,7 +222,13 @@ actual fun Scope.createCashbackDatabase(): CashbackDatabase {
       MIGRATION_9_10,
       MIGRATION_10_11,
     )
-    .setDriver(BundledSQLiteDriver())
+    // The copy keeps the old schema version, so the migrations above still run on it.
+    .setDriver(
+      EncryptedDatabaseDriver(
+        appContext,
+        plainFile = appContext.getDatabasePath(PLAIN_DATABASE_NAME),
+      )
+    )
     .setQueryCoroutineContext(Dispatchers.IO)
     .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
     .build()

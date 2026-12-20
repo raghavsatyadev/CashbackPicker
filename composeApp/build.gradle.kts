@@ -48,12 +48,14 @@ kotlin {
       implementation(libs.compottie)
       implementation(libs.materialkolor)
       implementation(appkit.bundles.multiplatform.settings)
-      implementation(appkit.bundles.room.mp)
+      // Room only: each target brings its own SQLite driver (encrypted on Android).
+      implementation(appkit.room3.runtime.mp)
     }
     androidMain.dependencies {
       implementation(appkit.androidx.activity.compose)
       implementation(appkit.androidx.compose.ui.tooling.preview)
       implementation(appkit.koin.android)
+      implementation(appkit.appkit.encrypted.database)
       implementation(appkit.play.services.auth)
       implementation(appkit.play.services.code.scanner)
       implementation(libs.play.services.mlkit.text.recognition)
