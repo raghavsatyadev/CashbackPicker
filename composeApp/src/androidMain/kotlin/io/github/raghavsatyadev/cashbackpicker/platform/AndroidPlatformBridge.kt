@@ -125,7 +125,9 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
   }
 
   override fun scanWithCamera() {
-    val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+    // Auto zoom: bank BharatQR stands pack ~200 characters into a small code, too fine to read unzoomed.
+    val options =
+      GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).enableAutoZoom().build()
     GmsBarcodeScanning.getClient(context, options)
       .startScan()
       .addOnSuccessListener { code ->
