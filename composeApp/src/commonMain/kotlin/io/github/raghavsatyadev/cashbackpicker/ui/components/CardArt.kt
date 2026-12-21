@@ -101,7 +101,6 @@ fun CardArt(
   bordered: Boolean = true,
   shadowElevation: Dp = 0.dp,
   decorative: Boolean = false,
-  overlayLabels: Boolean = false,
   a2uiFace: A2uiCardFaceTemplate? = null,
 ) {
   val image = CardImages.forId(cardId)
@@ -140,8 +139,6 @@ fun CardArt(
       bordered = bordered,
       shadowElevation = shadowElevation,
       decorative = decorative,
-      network = network,
-      overlayLabels = overlayLabels && size == CardArtSize.L,
     )
     return
   }

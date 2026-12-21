@@ -35,7 +35,8 @@ fun Modifier.appShortcuts(enabled: Boolean, onEntry: (EntryAction) -> Unit, onTa
             Key.One -> RailTab.HOME
             Key.Two -> RailTab.WALLET
             Key.Three -> RailTab.HISTORY
-            Key.Four, Key.Comma -> RailTab.SETTINGS
+            Key.Four -> RailTab.INSIGHTS
+            Key.Five, Key.Comma -> RailTab.SETTINGS
             else -> null
           }
         } else null

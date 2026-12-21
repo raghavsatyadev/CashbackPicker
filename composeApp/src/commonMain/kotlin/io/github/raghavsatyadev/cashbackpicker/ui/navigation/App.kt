@@ -321,7 +321,7 @@ fun App(
                                 fromImage = route.fromImage,
                               )
                             }
-                            entry<WalletRoute>(metadata = listPane + tabRoot + cardHost + whatIfHost) {
+                            entry<WalletRoute>(metadata = listPane + tabRoot + cardHost) {
                               RailRoot(WalletRoute) {
                                 CompositionLocalProvider(
                                   LocalEntryVisibilityScope provides
@@ -332,12 +332,6 @@ fun App(
                                     onBack = { backStack.remove(WalletRoute) },
                                     onManage = ::openManage,
                                     onCard = ::openCard,
-                                    insightsViewModel = koinViewModel(),
-                                    onWhatIf = {
-                                      if (backStack.lastOrNull() != WhatIfRoute)
-                                        backStack.add(WhatIfRoute)
-                                    },
-                                    onScan = startScan,
                                   )
                                 }
                               }
@@ -378,24 +372,21 @@ fun App(
                                 )
                               }
                             }
-                            entry<InsightsRoute>(metadata = listPane + tabRoot + cardHost + whatIfHost) {
+                            entry<InsightsRoute>(metadata = tabRoot + cardHost + whatIfHost) {
                               RailRoot(InsightsRoute) {
                                 CompositionLocalProvider(
                                   LocalEntryVisibilityScope provides
                                     LocalNavAnimatedContentScope.current
                                 ) {
-                                  WalletScreen(
+                                  InsightsScreen(
                                     koinViewModel(),
                                     onBack = { backStack.remove(InsightsRoute) },
-                                    onManage = ::openManage,
-                                    onCard = ::openCard,
-                                    insightsViewModel = koinViewModel(),
                                     onWhatIf = {
                                       if (backStack.lastOrNull() != WhatIfRoute)
                                         backStack.add(WhatIfRoute)
                                     },
+                                    onCard = ::openCard,
                                     onScan = startScan,
-                                    initialShowInsights = true,
                                   )
                                 }
                               }

@@ -126,78 +126,78 @@ fun InsightsContent(
         ),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      insightsBodyItems(state = state, onEvent = onEvent, onWhatIf = onWhatIf, onScan = onScan)
-    }
-  }
-}
-
-/** Month-level Insights content shared by the Wallet tab's Insights mode and standalone Insights. */
-fun androidx.compose.foundation.lazy.LazyListScope.insightsBodyItems(
-  state: InsightsUiState,
-  onEvent: (InsightsEvent) -> Unit,
-  onWhatIf: () -> Unit = {},
-  onScan: (() -> Unit)? = null,
-) {
-  item(key = "month") {
-    MonthSwitcher(
-      month = state.month,
-      canGoBack = state.canGoBack,
-      canGoForward = state.canGoForward,
-      onPrev = { onEvent(InsightsEvent.PrevMonth) },
-      onNext = { onEvent(InsightsEvent.NextMonth) },
-    )
-  }
-  val summary = state.summary
-  if (state.monthEmpty || summary == null) {
-    item(key = "empty") {
-      val emptyAction: Pair<String, () -> Unit>? =
-        when {
-          !state.hasAnyPayments && onScan != null ->
-            stringResource(Res.string.home_scan) to onScan
-          state.hasAnyPayments && state.canGoBack ->
-            stringResource(Res.string.insights_prev) to { onEvent(InsightsEvent.PrevMonth) }
-          onScan != null -> stringResource(Res.string.home_scan) to onScan
-          else -> null
+      item(key = "month") {
+        MonthSwitcher(
+          month = state.month,
+          canGoBack = state.canGoBack,
+          canGoForward = state.canGoForward,
+          onPrev = { onEvent(InsightsEvent.PrevMonth) },
+          onNext = { onEvent(InsightsEvent.NextMonth) },
+        )
+      }
+      val summary = state.summary
+      if (state.monthEmpty || summary == null) {
+        item(key = "empty") {
+          val emptyAction: Pair<String, () -> Unit>? =
+            when {
+              !state.hasAnyPayments && onScan != null ->
+                stringResource(Res.string.home_scan) to onScan
+              state.hasAnyPayments && state.canGoBack ->
+                stringResource(Res.string.insights_prev) to { onEvent(InsightsEvent.PrevMonth) }
+              onScan != null -> stringResource(Res.string.home_scan) to onScan
+              else -> null
+            }
+          EmptyState(
+            lottie = LottieFiles.EMPTY_HISTORY,
+            title =
+              stringResource(
+                if (state.hasAnyPayments) Res.string.insights_empty_month_title
+                else Res.string.empty_history_title
+              ),
+            body = stringResource(Res.string.empty_history_body),
+            action = emptyAction?.first,
+            onAction = emptyAction?.second ?: {},
+            modifier = Modifier.padding(vertical = 16.dp),
+          )
         }
-      EmptyState(
-        lottie = LottieFiles.EMPTY_HISTORY,
-        title =
-          stringResource(
-            if (state.hasAnyPayments) Res.string.insights_empty_month_title
-            else Res.string.empty_history_title
-          ),
-        body = stringResource(Res.string.empty_history_body),
-        action = emptyAction?.first,
-        onAction = emptyAction?.second ?: {},
-        modifier = Modifier.padding(vertical = 16.dp),
-      )
-    }
-  } else {
-    item(key = "summary") { MonthSummaryCard(summary, Modifier.animateItem().staggerIn(0)) }
-    if (summary.missingApps > 0.0) {
-      item(key = "missing-apps") {
-        MissingAppsCard(summary.missingApps, state.missingAppNames, Modifier.animateItem())
+      } else {
+        item(key = "summary") { MonthSummaryCard(summary, Modifier.animateItem().staggerIn(0)) }
+        if (summary.missingApps > 0.0) {
+          item(key = "missing-apps") {
+            MissingAppsCard(summary.missingApps, state.missingAppNames, Modifier.animateItem())
+          }
+        }
+        if (state.categories.isNotEmpty()) {
+          item(key = "categories-title") {
+            SectionTitle(stringResource(Res.string.insights_categories))
+          }
+          item(key = "categories") {
+            CategoryChart(state.categories, Modifier.animateItem().staggerIn(1))
+          }
+        }
+      }
+      if (state.hasAnyPayments) {
+        item(key = "streak") {
+          StreakCard(
+            streak = state.streak,
+            celebrate = state.celebrate,
+            onCelebrated = { onEvent(InsightsEvent.Celebrated(it)) },
+            modifier = Modifier.animateItem().staggerIn(2),
+          )
+        }
+      }
+      if (state.cards.isNotEmpty()) {
+        item(key = "cards-title") { SectionTitle(stringResource(Res.string.insights_cards)) }
+        // One analytics row per owned card; each grows into its Card Details. No staggerIn on
+        // shared containers: it replays on return and would hide the landing target.
+        items(state.cards, key = { "card-${it.cardId}" }) { card ->
+          CardAnalyticsRow(card, onCard, Modifier.animateItem())
+        }
+      }
+      if (state.hasAnyPayments) {
+        item(key = "what-if") { WhatIfEntry(onWhatIf, Modifier.animateItem()) }
       }
     }
-    if (state.categories.isNotEmpty()) {
-      item(key = "categories-title") {
-        SectionTitle(stringResource(Res.string.insights_categories))
-      }
-      item(key = "categories") {
-        CategoryChart(state.categories, Modifier.animateItem().staggerIn(1))
-      }
-    }
-  }
-  if (state.hasAnyPayments) {
-    item(key = "streak") {
-      StreakCard(
-        streak = state.streak,
-        celebrate = state.celebrate,
-        onCelebrated = { onEvent(InsightsEvent.Celebrated(it)) },
-        modifier = Modifier.animateItem().staggerIn(2),
-      )
-    }
-    item(key = "what-if") { WhatIfEntry(onWhatIf, Modifier.animateItem()) }
   }
 }
 

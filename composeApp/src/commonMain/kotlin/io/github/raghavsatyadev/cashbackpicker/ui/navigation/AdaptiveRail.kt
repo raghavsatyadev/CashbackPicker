@@ -55,6 +55,7 @@ enum class RailTab(
   HOME(HomeRoute, Res.drawable.ic_home_outline, Res.drawable.ic_home, Res.string.nav_home),
   WALLET(WalletRoute, Res.drawable.ic_payments, Res.drawable.ic_payments_filled, Res.string.home_wallet),
   HISTORY(HistoryRoute, Res.drawable.rounded_history_24, Res.drawable.rounded_history_24, Res.string.history_title),
+  INSIGHTS(InsightsRoute, Res.drawable.ic_trending_up, Res.drawable.ic_trending_up, Res.string.insights_title),
   SETTINGS(SettingsRoute, Res.drawable.ic_settings_outline, Res.drawable.ic_settings_rounded_filled, Res.string.settings_title);
 
   @Composable
@@ -63,14 +64,9 @@ enum class RailTab(
   }
 
   companion object {
-    /** The tab a stack belongs to: the first tab root above Home (Insights/What-if/card → Wallet). */
+    /** The tab a stack belongs to: the first tab root above Home (What-if → Insights, a card → Wallet). */
     fun of(stack: List<NavKey>): RailTab =
-      stack.firstNotNullOfOrNull { key ->
-        when (key) {
-          InsightsRoute, WhatIfRoute -> WALLET
-          else -> entries.firstOrNull { it != HOME && it.route == key }
-        }
-      } ?: HOME
+      stack.firstNotNullOfOrNull { key -> entries.firstOrNull { it != HOME && it.route == key } } ?: HOME
   }
 }
 
@@ -123,5 +119,5 @@ private fun AdaptiveRailLightPreview() {
 @Preview(showBackground = true, widthDp = 260, heightDp = 560)
 @Composable
 private fun AdaptiveRailDarkExpandedPreview() {
-  PreviewHost(dark = true) { Surface { Row { AdaptiveRail(RailTab.WALLET, expanded = true, onSelect = {}) } } }
+  PreviewHost(dark = true) { Surface { Row { AdaptiveRail(RailTab.INSIGHTS, expanded = true, onSelect = {}) } } }
 }

@@ -2,30 +2,20 @@ package io.github.raghavsatyadev.cashbackpicker.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.allDrawableResources
 import org.jetbrains.compose.resources.DrawableResource
@@ -72,88 +62,24 @@ internal fun CardImage(
   bordered: Boolean = true,
   shadowElevation: Dp = 0.dp,
   decorative: Boolean = false,
-  network: String? = null,
-  overlayLabels: Boolean = false,
 ) {
   val painter = painterResource(image)
   val ready = CardImages.isLoaded(painter.intrinsicSize)
   val s = MaterialTheme.colorScheme
   Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-    Box(
-      Modifier.fillMaxWidth()
-        .aspectRatio(if (portrait) PORTRAIT_CARD_ASPECT else CARD_ASPECT)
-        .cardSurface(corner = corner, elevation = shadowElevation, hairline = bordered)
-        .then(if (!ready) Modifier.background(s.surfaceContainerHighest) else Modifier)
-        .then(if (sheen) Modifier.sheen() else Modifier)
-    ) {
-      Image(
-        painter,
-        contentDescription = if (decorative) null else name,
-        contentScale = ContentScale.Crop,
-        modifier = Modifier.matchParentSize(),
-      )
-      if (overlayLabels) {
-        Box(
-          Modifier.align(Alignment.BottomCenter)
-            .fillMaxWidth()
-            .background(
-              Brush.verticalGradient(
-                listOf(Color.Transparent, Color.Black.copy(alpha = 0.60f), Color.Black.copy(alpha = 0.84f))
-              )
-            )
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-        ) {
-          Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.SpaceBetween,
-          ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-              Text(
-                name,
-                color = Color(0xFFF5F5F7),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
-              if (!last4.isNullOrBlank()) {
-                Text(
-                  "•••• $last4",
-                  color = Color(0xFFF5F5F7).copy(alpha = 0.88f),
-                  style =
-                    MaterialTheme.typography.labelLarge.copy(
-                      fontFeatureSettings = "tnum",
-                      letterSpacing = 1.2.sp,
-                    ),
-                  fontWeight = FontWeight.SemiBold,
-                  maxLines = 1,
-                )
-              }
-            }
-            if (!network.isNullOrBlank()) {
-              Surface(
-                shape = RoundedCornerShape(6.dp),
-                color = Color.White.copy(alpha = 0.22f),
-                contentColor = Color(0xFFF5F5F7),
-                modifier = Modifier.padding(start = 8.dp),
-              ) {
-                Text(
-                  network,
-                  style = MaterialTheme.typography.labelSmall,
-                  fontWeight = FontWeight.Bold,
-                  maxLines = 1,
-                  softWrap = false,
-                  modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                )
-              }
-            }
-          }
-        }
-      }
-    }
-    // Without overlayLabels, printed art carries its own name/logos so last four sit under the card.
-    if (last4 != null && !overlayLabels) {
+    Image(
+      painter,
+      contentDescription = if (decorative) null else name,
+      contentScale = ContentScale.Crop,
+      modifier =
+        Modifier.fillMaxWidth()
+          .aspectRatio(if (portrait) PORTRAIT_CARD_ASPECT else CARD_ASPECT)
+          .cardSurface(corner = corner, elevation = shadowElevation, hairline = bordered)
+          .then(if (!ready) Modifier.background(s.surfaceContainerHighest) else Modifier)
+          .then(if (sheen) Modifier.sheen() else Modifier),
+    )
+    // The printed art carries its own name and logos, so the user's last four sit under the card.
+    if (last4 != null) {
       Text(
         "•••• $last4",
         style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),

@@ -8,8 +8,6 @@ import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
-import io.github.raghavsatyadev.cashbackpicker.insights.CardInsight
-import io.github.raghavsatyadev.cashbackpicker.insights.CardInsights
 import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
 import io.github.raghavsatyadev.cashbackpicker.rules.AppMatcher
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
@@ -51,8 +49,6 @@ data class WalletUiState(
   val facets: WalletFacets = WalletFacets(),
   /** Spend on each owned card this card year, logged plus entered. */
   val yearSpend: ImmutableMap<String, Double> = persistentMapOf(),
-  /** Live cap, milestone, and fee-waiver analytics per owned card id. */
-  val cardInsights: ImmutableMap<String, CardInsight> = persistentMapOf(),
 )
 
 sealed interface WalletEvent {
@@ -120,10 +116,6 @@ class WalletViewModel(
     payments: List<LoggedPayment>,
   ): WalletUiState {
     val ids = c?.let { AppMatcher.resolve(it, apps).keys } ?: emptySet()
-    val nowMs = Clock.System.now().toEpochMilliseconds()
-    val insights =
-      c?.let { cat -> CardInsights.of(w.cards, cat, payments, nowMs).associateBy { it.cardId } }
-        .orEmpty()
     return WalletUiState(
       catalog = c,
       wallet = w,
@@ -138,8 +130,7 @@ class WalletViewModel(
           .toImmutableList(),
       apps = c?.let { q.apps(it.apps, w, ids) }.orEmpty().toImmutableList(),
       facets = c?.let { WalletFacets.compute(it, w, ids, q) } ?: WalletFacets(),
-      yearSpend = Milestones.yearSpend(w.cards, payments, nowMs).toImmutableMap(),
-      cardInsights = insights.toImmutableMap(),
+      yearSpend = Milestones.yearSpend(w.cards, payments, Clock.System.now().toEpochMilliseconds()).toImmutableMap(),
     )
   }
 

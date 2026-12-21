@@ -173,19 +173,12 @@ fun RecommendInvalidQrScreenshot() {
   }
 }
 
-/** Wallet: unified focus deck with live card analytics and `Cards | Insights` mode toggle. */
+/** Wallet: the card deck with the focused card on top and the rest stacked below. */
 @PreviewTest
 @ScreenPreviews
 @Composable
 fun WalletScreenshot() {
-  ScreenHost {
-    WalletContent(
-      sampleWalletState(),
-      insightsState = sampleInsightsState(),
-      onBack = {},
-      onManage = {},
-    )
-  }
+  ScreenHost { WalletContent(sampleWalletState(), onBack = {}, onManage = {}) }
 }
 
 /** Card detail: art hero, progress, rules and sources. */
