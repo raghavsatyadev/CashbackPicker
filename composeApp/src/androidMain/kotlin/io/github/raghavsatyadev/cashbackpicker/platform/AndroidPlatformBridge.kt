@@ -126,25 +126,28 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
 
   override fun scanWithCamera() {
     // Auto zoom: bank BharatQR stands pack ~200 characters into a small code, too fine to read unzoomed.
-    startGmsScan(autoZoom = true)
-  }
-
-  private fun startGmsScan(autoZoom: Boolean) {
-    val builder = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE)
-    if (autoZoom) builder.enableAutoZoom()
-    GmsBarcodeScanning.getClient(context, builder.build())
+    val options =
+      GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).enableAutoZoom().build()
+    GmsBarcodeScanning.getClient(context, options)
       .startScan()
       .addOnSuccessListener { code ->
         code.rawValue?.let { _events.tryEmit(BridgeEvent.QrText(it)) }
           ?: _events.tryEmit(BridgeEvent.QrNotFound)
       }
       .addOnFailureListener { e ->
-        android.util.Log.w("CashbackPicker", "GmsBarcodeScanning failed (autoZoom=$autoZoom): ${e.message}", e)
-        if (autoZoom) {
-          startGmsScan(autoZoom = false)
-        } else {
-          _events.tryEmit(BridgeEvent.ScannerUnavailable)
+        val code = (e as? com.google.mlkit.common.MlKitException)?.errorCode
+        // Pressing Back / closing the scanner can arrive via onFailure with CODE_SCANNER_CANCELLED,
+        // CODE_SCANNER_TASK_IN_PROGRESS, or INTERNAL ("Failed to scan code.") on some Play Services
+        // builds (seen on Samsung S25 Ultra GitRelease). Only report unavailable when the scanner
+        // module itself cannot run.
+        if (
+          code == com.google.mlkit.common.MlKitException.CODE_SCANNER_CANCELLED ||
+            code == com.google.mlkit.common.MlKitException.CODE_SCANNER_TASK_IN_PROGRESS ||
+            code == com.google.mlkit.common.MlKitException.INTERNAL
+        ) {
+          return@addOnFailureListener
         }
+        _events.tryEmit(BridgeEvent.ScannerUnavailable)
       }
     // A cancelled scan reports neither; nothing to do.
   }

@@ -8,6 +8,11 @@
 # build: "Could not instantiate ...CommonComponentRegistrar"), which breaks QR-from-photo.
 -keep class com.google.mlkit.**.*Registrar { <init>(); }
 -keep class com.google.android.gms.internal.mlkit_vision_barcode.** { <init>(); }
+# Google Code Scanner (GmsBarcodeScanningDelegateActivity) returns its result via onActivityResult
+# / SafeParcelable; R8 stripping caused MlKitException(code=13, "Failed to scan code.") on Back.
+-keep class com.google.mlkit.vision.codescanner.** { *; }
+-keep class com.google.android.gms.internal.mlkit_code_scanner.** { *; }
+-keep class com.google.mlkit.vision.barcode.common.** { *; }
 
 # ML Kit GenAI Prompt (on-device AICore / Gemini Nano).
 -keep class com.google.mlkit.genai.** { *; }
