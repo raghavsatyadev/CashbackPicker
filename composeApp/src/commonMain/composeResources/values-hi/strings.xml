@@ -393,7 +393,7 @@
   <string name="lookup_none_title">इस पर कोई कार्ड इनाम नहीं देता</string>
   <string name="lookup_none_body">भुगतान का कोई और तरीका आज़माएँ।</string>
   <string name="lookup_no_reward">इस तरीके से कोई इनाम नहीं: %1$s</string>
-  <string name="lookup_cap_left">%3$s %2$s की सीमा में से %1$s बाकी</string>
+  <string name="lookup_cap_used">%3$s %2$s में से %1$s जमा</string>
   <string name="lookup_cap_month">इस महीने</string>
   <string name="lookup_cap_cycle">इस स्टेटमेंट साइकल में</string>
   <string name="lookup_cap_quarter">इस तिमाही</string>

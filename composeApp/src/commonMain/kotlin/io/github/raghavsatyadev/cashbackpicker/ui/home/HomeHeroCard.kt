@@ -65,7 +65,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.home_review_action
 import io.github.raghavsatyadev.cashbackpicker.resources.home_see_all_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.home_this_month_compact
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_cycle
-import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_left
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_used
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_month
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_quarter
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_reached
@@ -267,8 +267,9 @@ internal fun HomeBestCardHero(
       }
 
       topPick.cap?.let { cap ->
+        val used = (cap.limit - cap.remaining).coerceIn(0.0, cap.limit)
         val progress =
-          if (cap.limit > 0.0) ((cap.limit - cap.remaining) / cap.limit).toFloat().coerceIn(0f, 1f) else 1f
+          if (cap.limit > 0.0) (used / cap.limit).toFloat().coerceIn(0f, 1f) else 1f
         val window =
           stringResource(
             when (cap.window) {
@@ -281,14 +282,16 @@ internal fun HomeBestCardHero(
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
           LinearProgressIndicator(
             progress = { progress },
-            modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(999.dp)),
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)),
             color = if (cap.reached) s.error else s.tertiary,
             trackColor = s.onPrimaryContainer.copy(alpha = 0.14f),
+            gapSize = 0.dp,
+            drawStopIndicator = {},
           )
           Text(
             text =
               if (cap.reached) stringResource(Res.string.lookup_cap_reached)
-              else stringResource(Res.string.lookup_cap_left, formatRupees(cap.remaining), formatRupees(cap.limit), window),
+              else stringResource(Res.string.lookup_cap_used, formatRupees(used), formatRupees(cap.limit), window),
             style = MaterialTheme.typography.labelMedium,
             color = s.onPrimaryContainer.copy(alpha = 0.82f),
           )

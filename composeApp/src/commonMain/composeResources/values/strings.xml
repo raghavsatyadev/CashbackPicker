@@ -336,7 +336,7 @@
   <string name="lookup_none_title">No card earns here</string>
   <string name="lookup_none_body">Try another way to pay.</string>
   <string name="lookup_no_reward">No reward this way: %1$s</string>
-  <string name="lookup_cap_left">%1$s of %2$s cap left %3$s</string>
+  <string name="lookup_cap_used">%1$s of %2$s accumulated %3$s</string>
   <string name="lookup_cap_month">this month</string>
   <string name="lookup_cap_cycle">this statement cycle</string>
   <string name="lookup_cap_quarter">this quarter</string>

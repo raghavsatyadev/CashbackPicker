@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,7 +38,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.lookup_bonus_plain
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_boost
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_cycle
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_fallback
-import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_left
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_used
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_month
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_over
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_quarter
@@ -154,15 +157,18 @@ private fun CapLine(cap: CapStatus) {
         CapPeriod.CARD_YEAR -> Res.string.lookup_cap_year
       }
     )
+  val used = (cap.limit - cap.remaining).coerceIn(0.0, cap.limit)
   Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
     LinearProgressIndicator(
-      progress = { if (cap.limit > 0.0) (cap.remaining / cap.limit).toFloat().coerceIn(0f, 1f) else 0f },
-      modifier = Modifier.fillMaxWidth(),
+      progress = { if (cap.limit > 0.0) (used / cap.limit).toFloat().coerceIn(0f, 1f) else 0f },
+      modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)),
+      gapSize = 0.dp,
+      drawStopIndicator = {},
     )
     Text(
       stringResource(
-        Res.string.lookup_cap_left,
-        formatRupees(cap.remaining, paise = false),
+        Res.string.lookup_cap_used,
+        formatRupees(used, paise = false),
         formatRupees(cap.limit, paise = false),
         window,
       ),
