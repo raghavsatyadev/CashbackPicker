@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.home
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,6 +86,7 @@ internal fun CatalogDiffSheet(diff: CatalogDiff, onClose: () -> Unit) {
       skipPartiallyExpanded = true,
       confirmValueChange = { it != SheetValue.Hidden },
     )
+  val expanded = remember(diff) { mutableStateMapOf<String, Boolean>() }
   ModalBottomSheet(
     onDismissRequest = onClose,
     sheetState = sheetState,
@@ -111,13 +114,26 @@ internal fun CatalogDiffSheet(diff: CatalogDiff, onClose: () -> Unit) {
         items(diff.added, key = { "add-$it" }) { Line(stringResource(Res.string.catalog_diff_added, it)) }
         items(diff.removed, key = { "rm-$it" }) { Line(stringResource(Res.string.catalog_diff_removed, it)) }
         items(diff.changed, key = { "ch-${it.cardId}" }) { c ->
+          val hasDetails = c.details.isNotEmpty()
+          val isExpanded = expanded[c.cardId] == true
           Surface(
+            onClick = { if (hasDetails) expanded[c.cardId] = !isExpanded },
+            enabled = hasDetails,
             shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth().animateItem(),
           ) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-              Text(c.name, style = MaterialTheme.typography.titleSmall)
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+              Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(c.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                if (hasDetails) {
+                  Text(
+                    if (isExpanded) "Hide" else "Details",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                  )
+                }
+              }
               c.rates.forEach { r ->
                 Text(
                   stringResource(
@@ -129,7 +145,24 @@ internal fun CatalogDiffSheet(diff: CatalogDiff, onClose: () -> Unit) {
                   style = MaterialTheme.typography.bodyMedium,
                 )
               }
-              if (c.otherTerms) Text(stringResource(Res.string.catalog_diff_terms), style = MaterialTheme.typography.bodySmall)
+              if (c.otherTerms && !isExpanded) {
+                Text(
+                  stringResource(Res.string.catalog_diff_terms),
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+              AnimatedVisibility(visible = isExpanded && hasDetails) {
+                Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                  c.details.forEach { line ->
+                    Text(
+                      "• $line",
+                      style = MaterialTheme.typography.bodySmall,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                  }
+                }
+              }
             }
           }
         }
