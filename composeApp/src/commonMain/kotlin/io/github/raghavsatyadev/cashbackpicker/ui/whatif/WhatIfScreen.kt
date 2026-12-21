@@ -2,11 +2,13 @@ package io.github.raghavsatyadev.cashbackpicker.ui.whatif
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -245,18 +247,20 @@ private fun WhatIfRow(
       horizontalArrangement = Arrangement.spacedBy(16.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      CardArt(
-        card.name,
-        card.issuer,
-        card.network,
-        card.artColor,
-        artAccentColor = card.artAccentColor,
-        artMotif = card.artMotif,
-        portrait = card.portrait,
-        size = CardArtSize.S,
-        cardId = card.cardId,
-        modifier = Modifier.sharedCardArt(card.cardId, corner = CardArtSize.S.effectiveCorner(card.portrait)),
-      )
+      Box(Modifier.width(CardArtSize.S.width), contentAlignment = Alignment.Center) {
+        CardArt(
+          card.name,
+          card.issuer,
+          card.network,
+          card.artColor,
+          artAccentColor = card.artAccentColor,
+          artMotif = card.artMotif,
+          portrait = card.portrait,
+          size = CardArtSize.S,
+          cardId = card.cardId,
+          modifier = Modifier.sharedCardArt(card.cardId, corner = CardArtSize.S.effectiveCorner(card.portrait)),
+        )
+      }
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
           "$rank. ${card.name}",
@@ -270,7 +274,7 @@ private fun WhatIfRow(
             card.paymentsEarning.toString(),
           ),
           style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-          color = MaterialTheme.colorScheme.tertiary,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         val fee = card.annualFee
         Text(
@@ -287,6 +291,7 @@ private fun WhatIfRow(
         Text(
           stringResource(Res.string.whatif_row_net, formatRupees(card.net)),
           style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+          fontWeight = FontWeight.SemiBold,
           color =
             if (card.net >= 0.0) MaterialTheme.colorScheme.tertiary
             else MaterialTheme.colorScheme.error,

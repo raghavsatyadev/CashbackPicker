@@ -152,8 +152,8 @@ fun A2uiCardFaceContent(
       }
       .then(if (sheen) Modifier.sheen() else Modifier)
   ) {
-    if (tiny) return@Box
-    val pad = if (compact) 10.dp else 18.dp
+    if (tiny || (portrait && size == CardArtSize.S)) return@Box
+    val pad = if (size == CardArtSize.S) 6.dp else if (compact) 10.dp else 18.dp
     RenderA2uiNode(
       node = template.root,
       context = renderContext,

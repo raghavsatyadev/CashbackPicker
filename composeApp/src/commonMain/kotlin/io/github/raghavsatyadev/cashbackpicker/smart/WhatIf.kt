@@ -98,10 +98,13 @@ object WhatIf {
         noMerchantCode = verdicts.count { (_, v) -> v == Verdict.Skip(SkipReason.NO_MERCHANT_CODE) },
         markedPerson = verdicts.count { (_, v) -> v == Verdict.Skip(SkipReason.MARKED_PERSON) },
       )
+    val ownedGroups =
+      wallet.cards.mapNotNullTo(HashSet()) { owned -> catalog.card(owned.cardId)?.group }
     val cards =
       catalog.cards
         // Cards with no UPI rules (the "Other RuPay" placeholder) can never earn, so they are not a real option.
-        .filter { !wallet.ownsCard(it.id) && it.upiRules.isNotEmpty() }
+        // Skip siblings from a card group the user already holds (e.g. Swiggy Ornge when they own Swiggy BLCK).
+        .filter { !wallet.ownsCard(it.id) && (it.group == null || it.group !in ownedGroups) && it.upiRules.isNotEmpty() }
         .map { replay(it, catalog, wallet, eligible, days) }
         .sortedWith(compareByDescending<WhatIfCard> { it.net }.thenByDescending { it.wouldEarn }.thenBy { it.name })
     return WhatIfResult(
