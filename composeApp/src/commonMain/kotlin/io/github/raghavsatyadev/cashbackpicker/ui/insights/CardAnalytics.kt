@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
@@ -41,6 +42,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.cardPress
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.components.shortIssuer
 import io.github.raghavsatyadev.cashbackpicker.ui.components.text
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
@@ -78,19 +80,21 @@ fun CardAnalyticsRow(card: CardInsight, onCard: (String) -> Unit, modifier: Modi
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
       ) {
-        CardArt(
-          name = card.name,
-          issuer = card.issuer,
-          network = card.network,
-          artColor = card.artColor,
-          artAccentColor = card.artAccentColor,
-          artMotif = card.artMotif,
-          portrait = card.portrait,
-          size = CardArtSize.S,
-          sheen = true,
-          cardId = card.cardId,
-          modifier = Modifier.sharedCardArt(card.cardId, corner = CardArtSize.S.effectiveCorner(card.portrait)),
-        )
+        Box(Modifier.width(CardArtSize.S.width), contentAlignment = Alignment.Center) {
+          CardArt(
+            name = card.name,
+            issuer = card.issuer,
+            network = card.network,
+            artColor = card.artColor,
+            artAccentColor = card.artAccentColor,
+            artMotif = card.artMotif,
+            portrait = card.portrait,
+            size = CardArtSize.S,
+            sheen = true,
+            cardId = card.cardId,
+            modifier = Modifier.sharedCardArt(card.cardId, corner = CardArtSize.S.effectiveCorner(card.portrait)),
+          )
+        }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
           Text(
             card.name,
@@ -100,7 +104,7 @@ fun CardAnalyticsRow(card: CardInsight, onCard: (String) -> Unit, modifier: Modi
             overflow = TextOverflow.Ellipsis,
           )
           Text(
-            listOfNotNull(card.issuer, card.last4?.let { "•••• $it" }).joinToString(" · "),
+            listOfNotNull(shortIssuer(card.issuer), card.last4?.let { "•••• $it" }).joinToString(" · "),
             style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
             color = s.onSurfaceVariant,
             maxLines = 1,
@@ -174,12 +178,14 @@ internal fun CardStats(card: CardInsight, modifier: Modifier = Modifier) {
     }
     if (card.hasMilestones) {
       val next by animateFloatAsState(card.nextFraction, spatial, label = "next-milestone")
-      LinearWavyProgressIndicator(progress = { next }, modifier = Modifier.fillMaxWidth())
-      Text(
-        card.next?.text() ?: stringResource(Res.string.insights_all_reached),
-        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-        color = s.onSurfaceVariant,
-      )
+      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+          card.next?.text() ?: stringResource(Res.string.insights_all_reached),
+          style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+          color = s.onSurfaceVariant,
+        )
+        LinearWavyProgressIndicator(progress = { next }, modifier = Modifier.fillMaxWidth())
+      }
     }
     val w = card.feeWaiver
     Text(

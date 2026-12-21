@@ -36,7 +36,7 @@ object MerchantDonation {
   private const val MAX_NAME = 40
   private const val MIN_LETTERS = 3
 
-  /** Anything that smells of a handle, link, number, money, date or raw bank alert drops the name. */
+  /** Anything that smells of a handle, link, number, money, date, spaced PDF text or raw bank alert drops the name. */
   private val rejects =
     listOf(
       Regex("@|http|www\\.|\\.com/"),
@@ -44,10 +44,22 @@ object MerchantDonation {
       Regex("\\d{4,}"),
       Regex("[x*]{2,}\\d+"),
       Regex("(?:\\brs\\.?|\\binr|₹)\\s*\\d"),
+      // Decimals / comma-grouped amounts (e.g. "41,238.23", "200.00") leaked from PDF statements or bills.
+      Regex("\\d,\\d{2,3}|\\d\\.\\d{2}\\b"),
       Regex("\\d{1,2}[-/]\\d{1,2}[-/]\\d{2,4}"),
+      // Space-separated statement dates (e.g. "01 09 24").
+      Regex("\\b\\d{2}\\s+\\d{2}\\s+\\d{2}\\b"),
       Regex("\\d{1,2}[-/ ](?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"),
       Regex("\\d{1,2}:\\d{2}"),
-      Regex("^\\s*(?:upi[/-]|info:|a/c|(?:imps|neft|rtgs|ref|txn|p2a|p2m|vpa)(?![a-z]))"),
+      Regex("^\\s*(?:upi[/-]|info:|a/c|ach\\s+d|(?:imps|neft|rtgs|ref|txn|p2a|p2m|vpa)(?![a-z]))"),
+      // Gateway QR / truncated handle noise (e.g. "-PAYTMQR1RVKZS0L", "-AMZNLPA-").
+      Regex("paytmqr|amznlpa|okaxis|okicici|okhdfc|oksbi|ybl\\b|ibl\\b"),
+      // Spaced-out PDF text (4+ consecutive single-letter tokens like "A d d : R o a d").
+      Regex("(?:\\b[a-z]\\s+){4,}"),
+      // Policy / salary / receipt / sentence noise from non-transaction PDFs.
+      Regex("\\b(?:salary|deductible|premium|policy|insured|hospitalization|liability|depreciation|ex-showroom|prepayment|order id|roadside|ambulance|compassionate|subtotal|total|cgst|sgst|igst|stamp duty|vaccination|maternity|coverage|repayable|cheque|demand draft|download|received|thanks|membership|canceled|cancelled|threshold|multiples|lakhs|receipt|bill|please|understand|covered|reimbursement|platform fee|delivery charge|tax calculation|t axes|t otal)\\b"),
+      // First-person / legal clause sentences rather than shop names.
+      Regex("\\b(?:that|which|would|inform you|up to|upto|oater|benefit payment|battery amount)\\b"),
     )
 
   private val generic =
@@ -140,11 +152,16 @@ object MerchantDonation {
   /** The lower-case form `rules.json` names use, or null when the text isn't safely a shop name. */
   fun sanitizeName(raw: String?): String? {
     if (raw == null) return null
-    val text = raw.lowercase()
+    val text = raw.lowercase().trim()
     if (rejects.any { it.containsMatchIn(text) }) return null
-    val words = MerchantText.tokens(raw).filter { word -> word.count { it.isDigit() } < 3 }
+    val cleaned = text.replace(Regex("^upi[\\s/-]+"), "")
+    val words = MerchantText.tokens(cleaned).filter { word -> word.count { it.isDigit() } < 3 }
     if (words.all { it in generic }) return null
     val name = cut(words.joinToString(" "))
+    // Drop fragment rows that are mostly single-letter tokens or start with a bare list number ("1. ", "a. ").
+    if (Regex("^\\d+\\.?\\s").containsMatchIn(cleaned)) return null
+    if (Regex("^[a-d]\\.\\s").containsMatchIn(cleaned)) return null
+    if (words.size >= 4 && words.count { it.length == 1 } * 2 >= words.size) return null
     return name.takeIf { n -> n.count { it.isLetter() } >= MIN_LETTERS }
   }
 

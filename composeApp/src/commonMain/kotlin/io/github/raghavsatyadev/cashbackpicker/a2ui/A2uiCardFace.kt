@@ -5,9 +5,13 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -17,9 +21,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardMotif
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ArtColors
@@ -27,7 +34,9 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.CARD_ASPECT
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.PORTRAIT_CARD_ASPECT
 import io.github.raghavsatyadev.cashbackpicker.ui.components.cardSurface
+import io.github.raghavsatyadev.cashbackpicker.ui.components.compactNetworkLabel
 import io.github.raghavsatyadev.cashbackpicker.ui.components.sheen
+import io.github.raghavsatyadev.cashbackpicker.ui.components.shortIssuer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlin.math.PI
 import kotlin.math.cos
@@ -152,8 +161,37 @@ fun A2uiCardFaceContent(
       }
       .then(if (sheen) Modifier.sheen() else Modifier)
   ) {
-    if (tiny || (portrait && size == CardArtSize.S)) return@Box
-    val pad = if (size == CardArtSize.S) 6.dp else if (compact) 10.dp else 18.dp
+    if (tiny) return@Box
+    if (size == CardArtSize.S) {
+      val netBadge = remember(network, size, portrait) { compactNetworkLabel(network, size, portrait) }
+      Text(
+        shortIssuer(issuer),
+        color = A2uiInk.copy(alpha = 0.96f),
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Bold,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.align(Alignment.TopStart).padding(5.dp),
+      )
+      Surface(
+        shape = MaterialTheme.shapes.extraSmall,
+        color = A2uiInk.copy(alpha = 0.18f),
+        contentColor = A2uiInk,
+        modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
+      ) {
+        Text(
+          netBadge,
+          style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
+          fontWeight = FontWeight.Bold,
+          maxLines = 1,
+          softWrap = false,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+        )
+      }
+      return@Box
+    }
+    val pad = if (compact) 10.dp else 18.dp
     RenderA2uiNode(
       node = template.root,
       context = renderContext,
