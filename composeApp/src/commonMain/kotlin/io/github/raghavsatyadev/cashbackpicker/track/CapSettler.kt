@@ -120,10 +120,13 @@ internal object CapSettler {
     return isEstimate(p, wallet, only, earlier)
   }
 
-  /** Also true for the card rate that older versions gave payments made by UPI. */
+  /** Also true for the card rate that older versions gave payments made by UPI or before a merchant matched. */
   private fun isEstimate(p: LoggedPayment, wallet: Wallet, catalog: Catalog, earlier: List<LoggedPayment>): Boolean {
-    fun matches(ignoreUpi: Boolean) =
-      abs(Estimate.onCard(p, wallet, catalog, earlier, ignoreUpi).earned - p.earned) <= HALF_PAISA
-    return matches(ignoreUpi = false) || (p.alertSaysUpi && matches(ignoreUpi = true))
+    fun matches(row: LoggedPayment, ignoreUpi: Boolean) =
+      abs(Estimate.onCard(row, wallet, catalog, earlier, ignoreUpi).earned - p.earned) <= HALF_PAISA
+    if (matches(p, ignoreUpi = false) || (p.alertSaysUpi && matches(p, ignoreUpi = true))) return true
+    // Older catalogues couldn't match some merchants, so those rows were saved at the uncategorized base rate.
+    val bare = p.copy(category = null, mcc = null, payeeName = null, payeeVpa = "", spendContextId = null)
+    return matches(bare, ignoreUpi = false) || (p.alertSaysUpi && matches(bare, ignoreUpi = true))
   }
 }

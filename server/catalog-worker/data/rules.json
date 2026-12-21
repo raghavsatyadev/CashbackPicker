@@ -1,6 +1,6 @@
 {
-  "version": 29,
-  "updatedOn": "2026-12-20",
+  "version": 30,
+  "updatedOn": "2026-12-21",
   "cards": [
     {
       "id": "kiwi_yes_rupay",
@@ -15945,10 +15945,25 @@
       "id": "h_m",
       "category": "SHOPPING",
       "names": [
-        "h m"
+        "h m",
+        "h and m",
+        "h n m",
+        "hennes",
+        "hennes n mauritz",
+        "hennes and mauritz"
       ],
       "mcc": "5699",
-      "checkedOn": "2026-12-18"
+      "checkedOn": "2026-12-21"
+    },
+    {
+      "id": "headphone_zone",
+      "category": "ELECTRONICS",
+      "names": [
+        "headphone zone",
+        "headphonezone"
+      ],
+      "mcc": "5732",
+      "checkedOn": "2026-12-21"
     },
     {
       "id": "headout",

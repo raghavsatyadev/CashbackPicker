@@ -95,8 +95,11 @@ class GmailPdfAttachmentProcessor(
       val updates =
         reconciled.matches.associate { m ->
           m.payment.id to { p: LoggedPayment ->
+            val nextPayee =
+              if (p.payeeName.isNullOrBlank()) m.proposedPayee?.takeIf(StatementReconciler::isCleanPdfMerchant)
+              else p.payeeName
             p.copy(
-              payeeName = m.proposedPayee ?: p.payeeName,
+              payeeName = nextPayee,
               earned = m.proposedEarned ?: p.earned,
             )
           }
@@ -115,7 +118,7 @@ class GmailPdfAttachmentProcessor(
             id = "$atMs-${Random.nextInt(1_000_000)}-gpdf-$idx",
             atEpochMs = atMs,
             month = IndiaTime.monthKey(atMs),
-            payeeName = item.txn.merchant?.trim()?.takeIf { it.isNotBlank() },
+            payeeName = item.txn.merchant?.trim()?.takeIf(StatementReconciler::isCleanPdfMerchant),
             amount = item.txn.amount,
             earned = item.txn.cashback?.takeIf { it >= 0.0 } ?: 0.0,
             funding = Funding.RUPAY_CREDIT,
