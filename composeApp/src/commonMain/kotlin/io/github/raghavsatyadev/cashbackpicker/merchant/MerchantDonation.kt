@@ -154,7 +154,7 @@ object MerchantDonation {
     if (raw == null) return null
     val text = raw.lowercase().trim()
     if (rejects.any { it.containsMatchIn(text) }) return null
-    val cleaned = text.replace(Regex("^upi[\\s/-]+"), "")
+    val cleaned = text.replace(Regex("^upi[\\s/_-]+"), "")
     val words = MerchantText.tokens(cleaned).filter { word -> word.count { it.isDigit() } < 3 }
     if (words.all { it in generic }) return null
     val name = cut(words.joinToString(" "))

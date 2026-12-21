@@ -213,12 +213,20 @@ object StatementReconciler {
   private val PDF_NOISE_WORDS =
     setOf("total", "subtotal", "grandtotal", "amount", "amountdue", "premium", "hospitalization", "ambulancecover")
   private val SPACED_LETTERS_RX = Regex("""(?:^|\s)(?:[A-Za-z]\s){3,}[A-Za-z](?:\s|$)""")
+  private val PDF_GARBAGE_RX =
+    Regex(
+      """paytmqr|amznlpa|okaxis|okicici|okhdfc|oksbi|^\s*ach\s+d\b|\b\d{2}\s+\d{2}\s+\d{2}\b|\d,\d{2,3}|\d\.\d{2}\b|\b(?:salary|deductible|insured|policy|ex-showroom|depreciation|liability|prepayment|cgst|sgst|igst|stamp\s+duty|vaccination|maternity|platform\s+fee|delivery\s+charge|roadside|hospitalization|ambulance\s+cover)\b""",
+      RegexOption.IGNORE_CASE,
+    )
+  private val LEADING_LIST_RX = Regex("""^(?:\d+|[a-d])\.\s""")
 
-  /** Rejects PDF kerning artifacts ("T o t a l", "A m b u l a n c e") and invoice/insurance noise rows. */
+  /** Rejects PDF kerning artifacts ("T o t a l", "A m b u l a n c e"), bank-statement balance leaks, and policy/salary/invoice noise rows. */
   fun isCleanPdfMerchant(raw: String): Boolean {
     val s = raw.trim()
     if (s.length < 2) return false
     if (SPACED_LETTERS_RX.containsMatchIn(s)) return false
+    if (PDF_GARBAGE_RX.containsMatchIn(s)) return false
+    if (LEADING_LIST_RX.containsMatchIn(s.lowercase())) return false
     val collapsed = s.lowercase().filter { it.isLetter() }
     if (collapsed in PDF_NOISE_WORDS) return false
     if ("owndamagepremium" in collapsed || "ambulancecover" in collapsed || "hospitalization" in collapsed) return false

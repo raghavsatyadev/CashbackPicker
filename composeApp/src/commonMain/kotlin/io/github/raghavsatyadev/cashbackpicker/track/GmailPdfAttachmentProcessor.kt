@@ -74,6 +74,7 @@ class GmailPdfAttachmentProcessor(
         }
         PdfExtractResult.Empty -> Unit
         is PdfExtractResult.Text -> {
+          if (isNonStatementPdf(extracted.text)) continue
           val txns = StatementTextParser.parse(extracted.text)
           if (txns.isNotEmpty()) {
             parsedBatches.add(txns)
@@ -157,9 +158,21 @@ class GmailPdfAttachmentProcessor(
     return email.takeIf { it.isNotEmpty() }?.take(40)
   }
 
+  /** Rejects non-statement PDFs (insurance policies, salary slips, loan letters) before parsing. */
+  internal fun isNonStatementPdf(rawText: String): Boolean {
+    val sample = rawText.take(6_000).lowercase()
+    // Collapse spaced-out kerning (e.g. "S u m  I n s u r e d") before checking document markers.
+    val compact = sample.replace(Regex("""\s+"""), " ")
+    return NON_STATEMENT_DOC_RX.containsMatchIn(compact)
+  }
+
   private companion object {
     const val MAX_PDF_BYTES = 15L * 1024 * 1024
     const val MAX_SENDERS = 5
     const val MAX_LOCKED_KEYS = 200
+    val NON_STATEMENT_DOC_RX =
+      Regex(
+        """\b(?:sum\s+insured|policy\s+number|policy\s+year|own\s+damage\s+premium|third[- ]party\s+property\s+damage|compulsory\s+deductible|ambulance\s+cover|basic\s+salary|professional\s+tax|pay\s*slip|salary\s+slip|prepayment\s+of\s+your\s+loan|hospitalization\s+cover|maternity\s+cover|vaccination\s+cover)\b"""
+      )
   }
 }
