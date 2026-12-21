@@ -126,15 +126,26 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
 
   override fun scanWithCamera() {
     // Auto zoom: bank BharatQR stands pack ~200 characters into a small code, too fine to read unzoomed.
-    val options =
-      GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).enableAutoZoom().build()
-    GmsBarcodeScanning.getClient(context, options)
+    startGmsScan(autoZoom = true)
+  }
+
+  private fun startGmsScan(autoZoom: Boolean) {
+    val builder = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+    if (autoZoom) builder.enableAutoZoom()
+    GmsBarcodeScanning.getClient(context, builder.build())
       .startScan()
       .addOnSuccessListener { code ->
         code.rawValue?.let { _events.tryEmit(BridgeEvent.QrText(it)) }
           ?: _events.tryEmit(BridgeEvent.QrNotFound)
       }
-      .addOnFailureListener { _events.tryEmit(BridgeEvent.ScannerUnavailable) }
+      .addOnFailureListener { e ->
+        android.util.Log.w("CashbackPicker", "GmsBarcodeScanning failed (autoZoom=$autoZoom): ${e.message}", e)
+        if (autoZoom) {
+          startGmsScan(autoZoom = false)
+        } else {
+          _events.tryEmit(BridgeEvent.ScannerUnavailable)
+        }
+      }
     // A cancelled scan reports neither; nothing to do.
   }
 
