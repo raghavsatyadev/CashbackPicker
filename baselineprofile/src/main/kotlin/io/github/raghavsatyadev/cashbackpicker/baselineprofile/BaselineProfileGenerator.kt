@@ -8,7 +8,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Writes androidCMP/src/<variant>/generated/baselineProfiles via generateBaselineProfile.
+ * Writes androidCMP/src/main/generated/baselineProfiles via generateBaselineProfile.
  * One startup profile (cold start, intro) plus three critical user journeys. Nothing here pays or
  * needs a wallet: every journey only navigates and scrolls.
  */

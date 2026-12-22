@@ -40,10 +40,14 @@ fun MacrobenchmarkScope.swipeOnboarding(pages: Int = 4) {
   }
 }
 
-/** The first-run intro is skippable at every step; a fresh benchmark install always opens on it. */
+/**
+ * The first-run intro is skippable at every step; a fresh benchmark install always opens on it.
+ * Fails when Home never follows, so a blocked run doesn't ship a profile without the main screens.
+ */
 fun MacrobenchmarkScope.skipOnboardingIfShown() {
   if (device.wait(Until.hasObject(By.text("Skip")), 2_000)) onFresh(By.text("Skip")) { it.click() }
   device.waitForIdle()
+  check(device.wait(Until.hasObject(By.desc("Home")), 8_000)) { "Home never appeared" }
 }
 
 /**
@@ -51,9 +55,10 @@ fun MacrobenchmarkScope.skipOnboardingIfShown() {
  * description).
  */
 fun MacrobenchmarkScope.openTab(label: String) {
-  val selector =
-    if (device.wait(Until.hasObject(By.desc(label)), 3_000)) By.desc(label) else By.text(label)
-  onFresh(selector) { it.click() }
+  val tab = By.desc(label)
+  check(device.wait(Until.hasObject(tab), 8_000) && onFresh(tab) { it.click() }) {
+    "Tab not on screen: $label"
+  }
   device.waitForIdle()
 }
 

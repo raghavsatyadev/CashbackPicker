@@ -145,8 +145,8 @@ android {
   packaging { resources { excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin") } }
 }
 
-// Profile source lives in androidCMP/src/<variant>/generated/baselineProfiles and is generated on
-// demand (:androidCMP:generateBaselineProfile), never during a normal build.
+// Profile source lives in androidCMP/src/main/generated/baselineProfiles (mergeIntoMain). CI
+// regenerates and commits it (baseline-profile.yml), never during a normal build.
 baselineProfile {
   automaticGenerationDuringBuild = false
   saveInSrc = true
