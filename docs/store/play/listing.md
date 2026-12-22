@@ -70,7 +70,7 @@ YOUR OWN CARDS
 The card catalogue covers popular RuPay credit cards that work on UPI and is updated regularly. Card missing? Add it yourself with its rate, cap and exclusions.
 
 PRIVATE BY DESIGN
-No account and no sign-up. Your cards, payments and settings stay on your phone. The app downloads only the signed card catalogue (reward rates and caps). Scanning uses Google's code scanner, so CashbackPicker does not need camera permission.
+No account and no sign-up. Your cards, payments and settings stay on your phone. The app downloads only the signed card catalogue (reward rates and caps). The camera is on only while you scan a QR, and its pictures are never saved or sent.
 
 CashbackPicker recommends; it does not guarantee cashback. Card issuers set and change their own reward terms, so always check your card's terms. CashbackPicker is not affiliated with any bank, card network or UPI app.
 

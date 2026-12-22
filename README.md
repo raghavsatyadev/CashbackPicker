@@ -53,7 +53,7 @@ Tracks monthly reward caps, spend milestones, and annual fee waivers locally on 
 
 CashbackPicker has no user accounts, no analytics SDKs, and no cloud sync. Your wallet, payee memory, statement passwords, and payment history stay in local storage on your phone, and the payment history is kept in an encrypted database.
 
-- **QR scanning (no camera permission needed):** Uses the Google Play services code scanner, which reads the QR in a system sheet and hands only the decoded `upi://` text to the app.
+- **Camera (QR scanning):** On only while the scanner is open. Frames are read on the phone and never saved or sent. If you don't allow the camera, the Google Play services code scanner opens instead, or you can pick a photo of the QR.
 - **Internet:** Downloads the weekly Ed25519-signed card reward catalogue (rates and caps only). Never sends your wallet or payment history over the network.
 - **Self-update (GitHub APK only):** Asks GitHub for the latest release at most once a day, and downloads and installs it only when you tap. Android then asks you to allow installs from this app. The Play Store build has neither the check nor the install permission.
 - **SMS, Notifications, and Gmail (optional, off by default):** If you turn on automatic spend tracking in Settings, bank alert messages, app payment notifications, or read-only Gmail bank alerts and PDF statements are parsed on-device to update your monthly cap totals. Nothing leaves the phone.

@@ -16,7 +16,7 @@ collected. In v1:
   That is device-identifying data sent to the developer, processed ephemerally, for app
   functionality and fraud prevention.
 - Google's code scanner (`play-services-code-scanner`) and ML Kit barcode scanning
-  (`mlkit barcode-scanning`, used for "Scan from photo") send diagnostics to Google. Source:
+  (`mlkit barcode-scanning`, used by the in-app scanner and "Scan from photo") send diagnostics to Google. Source:
   https://developers.google.com/ml-kit/android-data-disclosure (lists data for the latest SDK only;
   check again for the versions in `gradle/libs.versions.toml`).
 - No Gmail and no SMS in v1.
@@ -54,15 +54,16 @@ Notes:
 
 - "Shared" is No for the Worker: Cloudflare is the developer's service provider, which Play does
   not count as sharing.
-- Camera frames are not collected: the code scanner runs inside Google Play services and returns
-  only the decoded text; the app has no camera permission.
+- Camera frames are not collected: the in-app scanner reads them on the phone and drops them. Without
+  the camera permission Google's code scanner runs inside Google Play services and returns only the
+  decoded text.
 - When SMS or Gmail come back in a later release, they stay on the phone too, so the answers above
   do not change, but the Gmail OAuth verification and the SMS declaration do (see
   `policy-notes.md`).
 
 ## Permissions (Play v1 build, `play` build type)
 
-`INTERNET`, `ACCESS_NETWORK_STATE` (catalogue download), `POST_NOTIFICATIONS` (cap and cycle
+`INTERNET`, `ACCESS_NETWORK_STATE` (catalogue download), `CAMERA` (in-app QR scanner, optional), `POST_NOTIFICATIONS` (cap and cycle
 alerts), `BIND_NOTIFICATION_LISTENER_SERVICE` (optional payment-notification tracking; user turns it
 on in system settings), `BIND_QUICK_SETTINGS_TILE`, app widget. `<queries>` lists only `upi://`
 VIEW and ten named UPI apps (no `QUERY_ALL_PACKAGES`). Removed from the Play build: `READ_SMS`,

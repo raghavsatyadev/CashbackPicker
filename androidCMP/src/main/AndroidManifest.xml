@@ -13,6 +13,18 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
+  <!-- In-app QR scanner: frames are read on the phone and dropped. Without it Google's scanner opens. -->
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-feature
+    android:name="android.hardware.camera"
+    android:required="false" />
+  <uses-feature
+    android:name="android.hardware.camera.any"
+    android:required="false" />
+  <uses-feature
+    android:name="android.hardware.camera.autofocus"
+    android:required="false" />
+
   <!-- Lets us find UPI apps and hand a payment to them. -->
   <queries>
     <intent>
@@ -80,6 +92,10 @@
         android:name="android.app.shortcuts"
         android:resource="@xml/shortcuts" />
     </activity>
+
+    <activity
+      android:name="io.github.raghavsatyadev.cashbackpicker.scan.ScanActivity"
+      android:exported="false" />
 
     <!-- Quick Settings tile: only System UI (BIND_QUICK_SETTINGS_TILE) can bind it. It only opens the scanner. -->
     <service

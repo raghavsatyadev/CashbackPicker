@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="wallet_statement_day">Statement day (1-28)</string>
-  <string name="scan_explain_title">Scanning uses Google's scanner</string>
-  <string name="scan_explain_body">The camera opens in Google Play services, not in this app. We only get the text of the QR code, and we never see the picture.</string>
+  <string name="scan_explain_title">Scanning needs the camera</string>
+  <string name="scan_explain_body">The camera is on only while the scanner is open. The picture is read on this phone and is never saved or sent. If you don't allow the camera, Google's scanner opens instead.</string>
   <string name="scan_explain_ok">Open scanner</string>
+  <string name="scanner_hint">Point the camera at the shop's QR. If it's small, zoom in instead of moving very close.</string>
+  <string name="scanner_light_on">Turn on the light</string>
+  <string name="scanner_light_off">Turn off the light</string>
+  <string name="scanner_zoom_level">%1$s×</string>
 
   <!-- Onboarding chrome -->
   <string name="onboard_step_of">Step %1$s of %2$s</string>

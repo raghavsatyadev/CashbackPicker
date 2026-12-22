@@ -243,7 +243,7 @@ internal fun ScannerUnavailableSheet(onDismiss: () -> Unit, onPickImage: () -> U
   }
 }
 
-/** Shown once before the first scan: the camera runs in Play services and we only get the text. */
+/** Shown once before the first scan, ahead of the system camera prompt. */
 @Composable
 internal fun ScanExplainSheet(onDismiss: () -> Unit, onOpen: () -> Unit) {
   ModalBottomSheet(onDismissRequest = onDismiss) {

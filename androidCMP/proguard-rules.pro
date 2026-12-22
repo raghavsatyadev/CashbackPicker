@@ -28,3 +28,6 @@
 -dontwarn org.bouncycastle.**
 -dontwarn javax.naming.**
 -dontwarn javax.security.**
+
+# Guava (through CameraX) names a build-time-only annotation that is not on the classpath.
+-dontwarn com.google.j2objc.annotations.ReflectionSupport*

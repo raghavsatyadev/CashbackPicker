@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="wallet_statement_day">स्टेटमेंट की तारीख (1-28)</string>
-  <string name="scan_explain_title">स्कैनिंग Google के स्कैनर से होती है</string>
-  <string name="scan_explain_body">कैमरा Google Play services में खुलता है, इस ऐप में नहीं। हमें सिर्फ़ QR कोड का टेक्स्ट मिलता है, तस्वीर हम कभी नहीं देखते।</string>
+  <string name="scan_explain_title">स्कैन करने के लिए कैमरा चाहिए</string>
+  <string name="scan_explain_body">कैमरा सिर्फ़ तब तक चालू रहता है जब तक स्कैनर खुला है। तस्वीर इसी फ़ोन पर पढ़ी जाती है, न सेव होती है न कहीं भेजी जाती है। अगर आप कैमरे की इजाज़त नहीं देते, तो Google का स्कैनर खुलेगा।</string>
   <string name="scan_explain_ok">स्कैनर खोलें</string>
+  <string name="scanner_hint">कैमरा दुकान के QR पर रखें। QR छोटा हो तो बहुत पास जाने के बजाय ज़ूम करें।</string>
+  <string name="scanner_light_on">लाइट चालू करें</string>
+  <string name="scanner_light_off">लाइट बंद करें</string>
+  <string name="scanner_zoom_level">%1$s×</string>
 
   <!-- Onboarding chrome -->
   <string name="onboard_step_of">चरण %1$s / %2$s</string>

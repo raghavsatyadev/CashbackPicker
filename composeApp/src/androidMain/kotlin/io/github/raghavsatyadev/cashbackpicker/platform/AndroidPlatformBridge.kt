@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.platform
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -8,6 +9,7 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,6 +20,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
@@ -25,6 +28,8 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.google.mlkit.vision.common.InputImage
+import io.github.raghavsatyadev.cashbackpicker.scan.ScanActivity
+import io.github.raghavsatyadev.cashbackpicker.scan.ScanOutcome
 import io.github.raghavsatyadev.cashbackpicker.upi.PaymentResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -78,6 +83,19 @@ fun rememberAndroidPlatformBridge(
   bridge.saveLauncher = rememberLauncherForActivityResult(CreateTypedDocument()) { uri -> bridge.onSaveTarget(uri) }
   bridge.openLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> bridge.onOpenTarget(uri) }
+  val scope = rememberCoroutineScope()
+  bridge.scanLauncher =
+    rememberLauncherForActivityResult(ScanActivity.Contract()) { outcome ->
+      scope.launch {
+        // The scanner may have been rotated: the recreated screen has to be listening first.
+        bridge.subscribers.first { it > 0 }
+        bridge.onScanOutcome(outcome)
+      }
+    }
+  bridge.cameraLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+      if (granted) bridge.openScanner() else bridge.scanWithGoogle()
+    }
   return bridge
 }
 
@@ -86,6 +104,10 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
   lateinit var imageLauncher: ManagedActivityResultLauncher<PickVisualMediaRequest, Uri?>
   lateinit var saveLauncher: ManagedActivityResultLauncher<Pair<String, String>, Uri?>
   lateinit var openLauncher: ManagedActivityResultLauncher<Array<String>, Uri?>
+
+  lateinit var scanLauncher: ManagedActivityResultLauncher<Unit, ScanOutcome>
+  lateinit var cameraLauncher: ManagedActivityResultLauncher<String, Boolean>
+  private var lastScanTap = -SCAN_TAP_GAP_MS
 
   /** Text waiting for the user to pick where it goes. */
   @Volatile private var pendingText: String? = null
@@ -124,7 +146,31 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
       .map { InstalledApp(it.packageName, it.loadLabel(pm).toString()) }
   }
 
+  /** Our own scanner; Google's opens instead without a camera permission or a working camera. */
   override fun scanWithCamera() {
+    val now = SystemClock.elapsedRealtime()
+    if (now - lastScanTap < SCAN_TAP_GAP_MS) return
+    lastScanTap = now
+    val camera = Manifest.permission.CAMERA
+    when {
+      !context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) -> scanWithGoogle()
+      context.checkSelfPermission(camera) == PackageManager.PERMISSION_GRANTED -> openScanner()
+      else -> cameraLauncher.launch(camera)
+    }
+  }
+
+  fun openScanner() = scanLauncher.launch(Unit)
+
+  fun onScanOutcome(outcome: ScanOutcome) {
+    when (outcome) {
+      is ScanOutcome.Text -> _events.tryEmit(BridgeEvent.QrText(outcome.text))
+      ScanOutcome.PickPhoto -> pickQrImage()
+      ScanOutcome.CameraFailed -> scanWithGoogle()
+      ScanOutcome.Cancelled -> Unit
+    }
+  }
+
+  fun scanWithGoogle() {
     // Auto zoom: bank BharatQR stands pack ~200 characters into a small code, too fine to read unzoomed.
     val options =
       GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).enableAutoZoom().build()
@@ -269,6 +315,8 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
   }
 }
 
+/** A double tap on Scan opens one scanner. */
+private const val SCAN_TAP_GAP_MS = 800L
 private const val MAX_OPEN_BYTES = 50 * 1024 * 1024
 
 /** CreateDocument whose MIME type comes with each launch: input is (suggested file name, MIME type). */

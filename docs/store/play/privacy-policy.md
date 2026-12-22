@@ -27,9 +27,10 @@ payments, and uses them only to keep your cashback cap totals up to date. Other 
 ignored. Notifications are processed on your phone and never sent anywhere. You can turn this off at
 any time in the app or in Android's notification access settings.
 
-**QR codes and links.** QR codes are read by Google's code scanner in Google Play services, or from
-a photo you pick, on your phone. The app gets only the decoded payment link. CashbackPicker does not
-have camera permission.
+**QR codes and links.** With your permission the app uses the camera to read QR codes. The camera is
+on only while the scanner is open; pictures are read on your phone and are never saved or sent. If
+you do not allow the camera, Google's code scanner in Google Play services opens instead and gives
+the app only the decoded text. You can also pick a photo of a QR code, which is read on your phone.
 
 **Payments.** CashbackPicker never takes, holds or processes payments. When you choose how to pay,
 it opens your own UPI app with the payment details filled in, and you complete the payment there.

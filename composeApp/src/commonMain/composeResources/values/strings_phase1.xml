@@ -22,5 +22,5 @@
   <string name="empty_wallet_title">Add the cards you own</string>
   <string name="empty_wallet_body">Pick your RuPay credit cards and UPI apps. No card numbers needed.</string>
   <string name="scanner_unavailable_title">The scanner isn't ready</string>
-  <string name="scanner_unavailable_body">Google's code scanner is still downloading or isn't on this phone. Pick a QR image or paste a UPI link instead.</string>
+  <string name="scanner_unavailable_body">The camera can't be used here, and Google's code scanner is still downloading or isn't on this phone. Pick a QR image or paste a UPI link instead.</string>
 </resources>
