@@ -39,8 +39,8 @@ data class PendingTxn(
    * the alert waits for review; dropped on log or dismiss, and never written to backups.
    */
   val text: String? = null,
-  /** False for a mail that failed its sender check: it never logs itself, only the user can log it. */
-  val senderVerified: Boolean = true,
+  /** Whether a mail passed its sender check, null when saved before that was kept. Without a pass only the user can log it. */
+  val senderVerified: Boolean? = null,
 )
 
 sealed interface Decision {

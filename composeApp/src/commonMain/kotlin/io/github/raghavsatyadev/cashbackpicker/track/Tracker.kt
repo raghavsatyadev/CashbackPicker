@@ -150,7 +150,7 @@ class Tracker(
       val matchingPending = findMatchingPending(parsed, candidates, waiting)
       if (matchingPending != null) {
         // Read again, the same mail says for itself; another one only vouches for it when trusted.
-        val verified = if (matchingPending.id == evidenceId) alert.senderVerified else matchingPending.senderVerified || trusted
+        val verified = if (matchingPending.id == evidenceId) alert.senderVerified else if (trusted) true else matchingPending.senderVerified
         val enrichedPending = enrichPending(matchingPending, parsed, candidates.singleOrNull()).copy(senderVerified = verified)
         if (autoCardId != null) {
           val payment = estimate(Tracking.confirm(enrichedPending, autoCardId), wallet, catalog, settleLater)
@@ -260,7 +260,7 @@ class Tracker(
     val wallet = walletStore.wallet.value
     var n = 0
     for (t in pendingStore.pending.value) {
-      if (!t.senderVerified || t.source == PaymentSource.EMAIL && (t.sender?.let(activeTemplates::mailRuleFor) == null)) continue
+      if (t.source == PaymentSource.EMAIL && (t.senderVerified != true || t.sender?.let(activeTemplates::mailRuleFor) == null)) continue
       val card = Tracking.learnedCard(t.last4, t.bank, wallet) ?: continue
       logPending(t, card.cardId)
       pendingStore.remove(t.id)
