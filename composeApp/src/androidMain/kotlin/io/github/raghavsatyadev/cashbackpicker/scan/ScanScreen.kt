@@ -21,6 +21,7 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ExperimentalCameraProviderConfiguration
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
+import androidx.compose.animation.core.Spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +58,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -111,6 +113,8 @@ internal fun ScanScreen(onOutcome: (ScanOutcome) -> Unit) {
   var controls by remember { mutableStateOf(ScanControls()) }
   var autoZoom by remember { mutableStateOf(true) }
   var streaming by remember { mutableStateOf(false) }
+  val scope = rememberCoroutineScope()
+  val zoom = remember(scope) { SmoothZoom(scope) }
 
   LaunchedEffect(owner) {
     try {
@@ -120,7 +124,7 @@ internal fun ScanScreen(onOutcome: (ScanOutcome) -> Unit) {
           provider.bindToLifecycle(owner, selector, *useCases).also { camera = it }
         },
         onRequest = { request = it },
-        onZoom = { ratio -> autoZoom && camera?.zoomTo(ratio) == true },
+        onZoom = { ratio -> autoZoom && camera?.let { zoom.moveTo(it, ratio, AUTO_ZOOM_STIFFNESS) } == true },
         onText = {
           if (hapticsOn) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
           outcome(ScanOutcome.Text(it))
@@ -156,17 +160,18 @@ internal fun ScanScreen(onOutcome: (ScanOutcome) -> Unit) {
   LaunchedEffect(streaming, controls.zoom) {
     if (!streaming) return@LaunchedEffect
     delay(AUTO_ZOOM_WAIT_MS)
-    if (autoZoom) camera?.zoomTo(if (controls.zoom > 1f) 1f else AUTO_ZOOM)
+    if (autoZoom) camera?.let { zoom.moveTo(it, if (controls.zoom > 1f) 1f else AUTO_ZOOM, AUTO_ZOOM_STIFFNESS) }
   }
 
   ScanContent(
-    controls = controls,
+    // Shows the level being moved to, so a tapped zoom button lights up at once.
+    controls = controls.copy(zoom = zoom.target ?: controls.zoom),
     onClose = { onOutcome(ScanOutcome.Cancelled) },
     onPickPhoto = { onOutcome(ScanOutcome.PickPhoto) },
     onLight = { camera?.cameraControl?.enableTorch(it) },
     onZoom = {
       autoZoom = false
-      camera?.zoomTo(it)
+      camera?.let { bound -> zoom.moveTo(bound, it, Spring.StiffnessLow) }
     },
     viewfinder = { modifier ->
       request?.let { current ->
@@ -175,7 +180,10 @@ internal fun ScanScreen(onOutcome: (ScanOutcome) -> Unit) {
           modifier = modifier,
           isTapToFocusEnabled = true,
           isPinchToZoomEnabled = true,
-          onZoomRatioChanged = { autoZoom = false },
+          onZoomRatioChanged = {
+            autoZoom = false
+            zoom.stop()
+          },
           onStreamStateChanged = { streaming = it == CameraPreview.STREAM_STATE_STREAMING },
         )
       }
@@ -245,15 +253,10 @@ private fun configureCameraX(selector: CameraSelector) {
   )
 }
 
-/** Zooms within what the camera can do. */
-private fun Camera.zoomTo(ratio: Float): Boolean {
-  val range = cameraInfo.zoomState.value ?: return false
-  cameraControl.setZoomRatio(ratio.coerceIn(range.minZoomRatio, range.maxZoomRatio))
-  return true
-}
-
 private const val AUTO_ZOOM_WAIT_MS = 2_500L
 private const val AUTO_ZOOM = 2f
+/** About a second from 1x to 2x: calm enough to keep aiming, and frames stay sharp. */
+private const val AUTO_ZOOM_STIFFNESS = Spring.StiffnessVeryLow
 private val ZoomSteps = listOf(1f, 2f, 4f)
 
 /** The scanner screen without a camera: [viewfinder] fills the picture area. */
