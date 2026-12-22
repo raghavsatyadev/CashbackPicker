@@ -51,12 +51,13 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
 
   private suspend fun list(filter: String, pageToken: String?, maxResults: Int): MailPage =
     withContext(Dispatchers.IO) {
-      val query = "-in:spam -in:trash $filter".trim()
+      // Many people delete bank mail once read; Gmail keeps it in the bin for 30 days.
+      val query = "-in:spam $filter".trim()
       val q = URLEncoder.encode(query, "UTF-8")
       val path = buildString {
         append("/gmail/v1/users/me/messages?q=")
         append(q)
-        append("&maxResults=")
+        append("&includeSpamTrash=true&maxResults=")
         append(maxResults.coerceIn(1, 500))
         if (!pageToken.isNullOrBlank()) {
           append("&pageToken=")
