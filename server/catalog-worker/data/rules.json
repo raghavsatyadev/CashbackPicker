@@ -1,6 +1,6 @@
 {
-  "version": 30,
-  "updatedOn": "2026-12-21",
+  "version": 31,
+  "updatedOn": "2026-12-23",
   "cards": [
     {
       "id": "kiwi_yes_rupay",
@@ -13835,7 +13835,8 @@
           "BOBCRD",
           "BOBCARD",
           "BOBTXN",
-          "BOBCARD.CO.IN"
+          "BOBCARD.CO.IN",
+          "BOBCARD.IN"
         ],
         "packages": [
           "com.bobcard.app"
