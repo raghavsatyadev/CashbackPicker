@@ -45,8 +45,12 @@ fun MacrobenchmarkScope.swipeOnboarding(pages: Int = 4) {
  * Fails when Home never follows, so a blocked run doesn't ship a profile without the main screens.
  */
 fun MacrobenchmarkScope.skipOnboardingIfShown() {
-  if (device.wait(Until.hasObject(By.text("Skip")), 2_000)) onFresh(By.text("Skip")) { it.click() }
-  device.waitForIdle()
+  // The intro shows on the first launch, the logs prompt on the one after it.
+  listOf("Skip", "Not now").forEach { label ->
+    val button = By.text(label)
+    if (device.wait(Until.hasObject(button), 4_000)) onFresh(button) { it.click() }
+    device.waitForIdle()
+  }
   check(device.wait(Until.hasObject(By.desc("Home")), 8_000)) { "Home never appeared" }
 }
 
