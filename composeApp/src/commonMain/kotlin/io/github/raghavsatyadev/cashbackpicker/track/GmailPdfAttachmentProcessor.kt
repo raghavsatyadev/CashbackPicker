@@ -24,14 +24,31 @@ class GmailPdfAttachmentProcessor(
   private val passwordStore: StatementPasswordStore,
   private val paymentLog: PaymentLog,
   val lockedStatements: LockedStatements,
+  private val cards: StatementCards,
 ) {
   /** Processes all PDF attachments on [mail]; returns count of updated + added transactions. */
   suspend fun process(messageId: String, mail: MailItem): Int =
     if (mail.attachments.isEmpty()) 0 else open(messageId, mail, passwordStore.candidatePasswords()).payments
 
   /** [process] with these [passwords] and their variants, for just [onlyFile] when given. */
-  suspend fun open(messageId: String, mail: MailItem, passwords: List<String>, onlyFile: String? = null): PdfOutcome {
-    val candidates = PasswordHints.withVariants(passwords, PasswordHints.cardName(mail))
+  suspend fun open(
+    messageId: String,
+    mail: MailItem,
+    passwords: List<String>,
+    onlyFile: String? = null,
+    onOpened: () -> Unit = {},
+  ): PdfOutcome {
+    val wallet = cards.current()
+    val bank = BankCodes.of(LockedStatements.bankKey(mail.from))
+    val variants = { typed: List<String> ->
+      PasswordHints.withVariants(
+        typed,
+        PasswordHints.cardName(mail),
+        allCards = wallet.flatMap { it.last4s },
+        theseCards = wallet.filter { bank in it.bankCodes }.flatMap { it.last4s },
+      )
+    }
+    val candidates = variants(passwords)
     var opened = 0
     var locked = 0
     var unreachable = 0
@@ -72,6 +89,12 @@ class GmailPdfAttachmentProcessor(
       }
       opened++
       openedFiles += att.filename
+      onOpened()
+      if (extracted is PdfExtractResult.Text && extracted.password != null) {
+        val used = extracted.password
+        val saved = used.takeIf { it in passwords } ?: passwords.firstOrNull { used in variants(listOf(it)) }
+        if (saved != null) passwordStore.noteOpened(saved, openedCards(wallet, bank, att.filename, extracted.text))
+      }
       if (extracted is PdfExtractResult.Text && CardStatementPdf.isCardStatement(extracted.text)) {
         CardStatementRows.parse(extracted.text).takeIf { it.isNotEmpty() }?.let {
           parsedBatches += it
@@ -85,6 +108,15 @@ class GmailPdfAttachmentProcessor(
     val payments = if (deduped.isEmpty()) 0 else reconcileAndPersist(deduped, knownDigits)
     openedFiles.forEach { lockedStatements.remove(messageId, it) }
     return PdfOutcome(payments, opened, locked, unreachable)
+  }
+
+  /** Whose statement this is: by the card number in the file's name, else by those on the statement. */
+  private fun openedCards(wallet: List<StatementCard>, bank: String, filename: String, text: String): List<OpenedCard> {
+    val printed = CardStatementPdf.cardEndings(text)
+    val named = LockedStatement.endingIn(filename)
+    val endings = if (named != null) printed.filter { it.endsWith(named) }.ifEmpty { listOf(named) } else printed
+    val mine = StatementCards.find(wallet, bank, endings).flatMap { it.last4s }.filter { d -> endings.any { d.endsWith(it) } }
+    return mine.ifEmpty { endings.take(1) }.map { OpenedCard(bank, it) }.ifEmpty { listOf(OpenedCard(bank)) }
   }
 
   /** A scan and an unlock can run at the same time; each must see the rows the other added. */

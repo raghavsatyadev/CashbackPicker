@@ -18,9 +18,16 @@ import io.github.raghavsatyadev.cashbackpicker.rules.ReportLink
 import io.github.raghavsatyadev.cashbackpicker.rules.VariantKind
 import io.github.raghavsatyadev.cashbackpicker.smart.FeeValue
 import io.github.raghavsatyadev.cashbackpicker.smart.FeeValues
+import io.github.raghavsatyadev.cashbackpicker.track.CardPasswordRow
+import io.github.raghavsatyadev.cashbackpicker.track.CardPasswordState
+import io.github.raghavsatyadev.cashbackpicker.track.CardPasswords
+import io.github.raghavsatyadev.cashbackpicker.track.LockedStatement
+import io.github.raghavsatyadev.cashbackpicker.track.LockedStatements
 import io.github.raghavsatyadev.cashbackpicker.track.SavedStatementPassword
+import io.github.raghavsatyadev.cashbackpicker.track.StatementCards
 import io.github.raghavsatyadev.cashbackpicker.track.StatementPasswordStore
 import io.github.raghavsatyadev.cashbackpicker.track.StatementUnlocker
+import io.github.raghavsatyadev.cashbackpicker.track.saveFor
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlinx.collections.immutable.ImmutableList
@@ -53,9 +60,13 @@ data class CardDetailUiState(
   val variantKind: VariantKind = VariantKind.ONE_OF,
   /** Spend on this card this card year, logged plus entered; 0 when not owned. */
   val yearSpend: Double = 0.0,
-  /** True when an encrypted PDF statement password is saved for this card in the device vault. */
-  val hasStatementPassword: Boolean = false,
-)
+  /** The statement password of this card; null when it isn't in the wallet. */
+  val statementPassword: CardPasswordRow? = null,
+) {
+  /** True when a saved password, its own or another card's, opens its statements. */
+  val hasStatementPassword: Boolean
+    get() = statementPassword?.state == CardPasswordState.SAVED || statementPassword?.state == CardPasswordState.SHARED
+}
 
 /** One catalogue card with its rules, where each came from, and the user's own settings for it. */
 class CardDetailViewModel(
@@ -66,21 +77,23 @@ class CardDetailViewModel(
   paymentLog: PaymentLog,
   private val passwordStore: StatementPasswordStore,
   private val unlocker: StatementUnlocker,
+  locked: LockedStatements,
 ) : ViewModel() {
   @OptIn(ExperimentalTime::class)
   val state: StateFlow<CardDetailUiState> =
-    combine(catalogs.catalogs, store.wallet, paymentLog.payments, passwordStore.entries) {
+    combine(catalogs.catalogs, store.wallet, paymentLog.payments, passwordStore.entries, locked.summary) {
         catalog,
         wallet,
         payments,
-        passwords ->
-        buildState(catalog, wallet, payments, passwords)
+        passwords,
+        waiting ->
+        buildState(catalog, wallet, payments, passwords, waiting.items)
       }
       .stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         catalogs.currentCatalog()?.let {
-          buildState(it, store.wallet.value, paymentLog.payments.value, passwordStore.entries.value)
+          buildState(it, store.wallet.value, paymentLog.payments.value, passwordStore.entries.value, locked.summary.value.items)
         } ?: CardDetailUiState(),
       )
 
@@ -90,6 +103,7 @@ class CardDetailViewModel(
     wallet: Wallet,
     payments: List<LoggedPayment>,
     passwords: List<SavedStatementPassword>,
+    waiting: List<LockedStatement>,
   ): CardDetailUiState {
     val opened = catalog.card(cardId)
     // A group is owned through whichever version the wallet holds, so the page shows that one.
@@ -99,8 +113,9 @@ class CardDetailViewModel(
     val card = owned?.let { catalog.card(it.cardId) } ?: opened
     val now = Clock.System.now().toEpochMilliseconds()
     val variants = card?.let { catalog.variantsOf(it) }.orEmpty()
-    val effectiveCardId = owned?.cardId ?: card?.id
-    val hasPw = effectiveCardId != null && passwords.any { it.cardId == effectiveCardId }
+    val passwordRow =
+      if (owned == null || card == null) null
+      else CardPasswords.row(StatementCards.of(owned, card), StatementCards.of(wallet, catalog), passwords, waiting)
     return CardDetailUiState(
       loading = false,
       card = card,
@@ -112,7 +127,7 @@ class CardDetailViewModel(
       variants = if (variants.size > 1) variants.toImmutableList() else persistentListOf(),
       variantKind = catalog.group(card?.group)?.kind ?: VariantKind.ONE_OF,
       yearSpend = if (owned != null) Milestones.yearSpend(listOf(owned), payments, now)[owned.cardId] ?: 0.0 else 0.0,
-      hasStatementPassword = hasPw,
+      statementPassword = passwordRow,
     )
   }
 
@@ -121,18 +136,13 @@ class CardDetailViewModel(
 
   /** Saves or updates the encrypted PDF statement password for this card in the on-device vault. */
   fun saveStatementPassword(password: String) {
-    val s = state.value
-    val targetId = s.owned?.cardId ?: s.card?.id ?: cardId
-    val label = s.owned?.nickname ?: s.card?.name ?: targetId
-    passwordStore.save(label = label, password = password, cardId = targetId)
+    passwordStore.saveFor(state.value.statementPassword ?: return, password)
     unlocker.retrySaved()
   }
 
   /** Clears the saved PDF statement password for this card. */
   fun clearStatementPassword() {
-    val s = state.value
-    val targetId = s.owned?.cardId ?: s.card?.id ?: cardId
-    passwordStore.removeForCard(targetId)
+    state.value.statementPassword?.entryId?.let(passwordStore::remove)
   }
 
   /** Prefilled GitHub issue for rule [ruleIndex]; carries ids and versions only. */

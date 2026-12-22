@@ -101,15 +101,14 @@ fun CardDetailScreen(
     fallbackCardId = fallbackCardId,
     snackbar = snackbar,
     onImportStatements = activeCardId?.let { { showImport = true } },
-    onManagePdfPassword = activeCardId?.let { { showPasswordDialog = true } },
+    onManagePdfPassword = state.statementPassword?.let { { showPasswordDialog = true } },
   )
   if (activeCardId != null) {
     CardStatementOverlayHost(
       cardId = activeCardId,
-      cardDisplayName = state.owned?.nickname ?: state.card?.name ?: activeCardId,
-      hasSavedPassword = state.hasStatementPassword,
+      password = state.statementPassword,
       showImport = showImport,
-      showPasswordDialog = showPasswordDialog && state.card != null,
+      showPasswordDialog = showPasswordDialog,
       importViewModel = importViewModel,
       snackbar = snackbar,
       onSavePassword = viewModel::saveStatementPassword,

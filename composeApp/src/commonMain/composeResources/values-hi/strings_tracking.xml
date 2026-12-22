@@ -112,8 +112,15 @@
   <string name="stmt_pw_mail_hint">बैंक के मेल में लिखा है:</string>
   <string name="stmt_pw_mail_silent">बैंक के मेल में पासवर्ड का तरीका नहीं लिखा है। आम तौर पर:</string>
   <string name="stmt_pw_mail_name">मेल में नाम: %1$s</string>
+  <string name="stmt_pw_card_digits">इस कार्ड के आख़िरी अंक: %1$s</string>
+  <string name="stmt_pw_saved">पासवर्ड सेव है</string>
+  <string name="stmt_pw_shared">%1$s के पासवर्ड से खुलता है</string>
+  <string name="stmt_pw_also_opens">इनके लिए भी चलता है: %1$s</string>
+  <string name="stmt_pw_opens">इनके लिए चलता है: %1$s</string>
+  <string name="stmt_pw_for_bank">%1$s का सेव पासवर्ड इसे खोल सकता है</string>
+  <string name="stmt_pw_locked">लॉक स्टेटमेंट: %1$s</string>
   <string name="stmt_locked_rest">बाकी के लिए अलग पासवर्ड चाहिए।</string>
-  <string name="stmt_locked_skip">यह बैंक छोड़ें</string>
+  <string name="stmt_locked_skip">छोड़ें</string>
   <string name="stmt_locked_done_title">सभी स्टेटमेंट खुल गए</string>
   <string name="stmt_locked_notif">%1$s के स्टेटमेंट लॉक हैं। भुगतान दर्ज करने के लिए ऐप खोलकर पासवर्ड डालें।</string>
   <string name="stmt_pw_format_hdfc">HDFC फ़ॉर्मैट: नाम के पहले 4 अक्षर (बड़े अक्षर) + कार्ड के आख़िरी 4 अंक, या + जन्मतिथि का DDMM।</string>

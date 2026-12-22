@@ -10,6 +10,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_bank_hint
+import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_card_digits
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_format_amex
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_format_axis
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_format_bob
@@ -35,6 +36,8 @@ internal fun PasswordHintText(
   modifier: Modifier = Modifier,
   fromMail: Boolean = mailHint != null,
   cardName: String? = null,
+  /** Last digits of the card, when they are part of its password. */
+  cardDigits: String? = null,
 ) {
   Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
     if (fromMail) {
@@ -52,6 +55,13 @@ internal fun PasswordHintText(
     if (cardName != null) {
       Text(
         stringResource(Res.string.stmt_pw_mail_name, cardName),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+    }
+    if (cardDigits != null) {
+      Text(
+        stringResource(Res.string.stmt_pw_card_digits, cardDigits),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurface,
       )
@@ -86,5 +96,5 @@ private fun PasswordHintFromMailPreview() {
 @Preview
 @Composable
 private fun PasswordHintUsualDarkPreview() {
-  PreviewHost(dark = true) { PasswordHintText("HDFC Bank", null, fromMail = true, cardName = "ASHA RANI PATEL") }
+  PreviewHost(dark = true) { PasswordHintText("HDFC Bank", null, fromMail = true, cardName = "ASHA RANI PATEL", cardDigits = "2222") }
 }

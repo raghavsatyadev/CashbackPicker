@@ -112,8 +112,15 @@
   <string name="stmt_pw_mail_hint">The bank's mail says:</string>
   <string name="stmt_pw_mail_silent">The bank's mail doesn't say how the password is built. Usually:</string>
   <string name="stmt_pw_mail_name">Name in the mail: %1$s</string>
+  <string name="stmt_pw_card_digits">This card ends in: %1$s</string>
+  <string name="stmt_pw_saved">Password saved</string>
+  <string name="stmt_pw_shared">Opens with the %1$s password</string>
+  <string name="stmt_pw_also_opens">Also opens: %1$s</string>
+  <string name="stmt_pw_opens">Opens: %1$s</string>
+  <string name="stmt_pw_for_bank">A saved %1$s password may open it</string>
+  <string name="stmt_pw_locked">Locked statements: %1$s</string>
   <string name="stmt_locked_rest">The ones left need a different password.</string>
-  <string name="stmt_locked_skip">Skip this bank</string>
+  <string name="stmt_locked_skip">Skip</string>
   <string name="stmt_locked_done_title">All statements opened</string>
   <string name="stmt_locked_notif">%1$s sent locked statements. Open the app and enter their password to log the payments.</string>
   <string name="stmt_pw_format_hdfc">HDFC format: first 4 letters of your name (UPPERCASE) + last 4 card digits, or + DDMM of birth.</string>

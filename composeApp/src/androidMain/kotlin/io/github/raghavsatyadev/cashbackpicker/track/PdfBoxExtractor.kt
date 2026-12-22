@@ -51,7 +51,7 @@ internal object PdfBoxExtractor {
             .replace(Regex("""\n{3,}"""), "\n\n")
             .trim()
         return if (cleaned.any { it.isLetterOrDigit() }) {
-          PdfExtractResult.Text(cleaned)
+          PdfExtractResult.Text(cleaned, candidate.ifEmpty { null })
         } else {
           PdfExtractResult.Empty
         }

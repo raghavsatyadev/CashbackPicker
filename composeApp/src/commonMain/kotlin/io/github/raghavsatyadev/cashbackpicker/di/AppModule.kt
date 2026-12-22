@@ -19,6 +19,7 @@ import io.github.raghavsatyadev.cashbackpicker.track.AlertFeedbackStore
 import io.github.raghavsatyadev.cashbackpicker.track.GmailPdfAttachmentProcessor
 import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
 import io.github.raghavsatyadev.cashbackpicker.track.LockedStatements
+import io.github.raghavsatyadev.cashbackpicker.track.StatementCards
 import io.github.raghavsatyadev.cashbackpicker.track.StatementUnlocker
 import io.github.raghavsatyadev.cashbackpicker.track.MailClient
 import io.github.raghavsatyadev.cashbackpicker.track.PendingStore
@@ -64,7 +65,8 @@ val appModule = module {
   single<StatementPasswordStore> { createStatementPasswordStore() }
   single<MailClient> { createMailClient(get(), get()) }
   single { LockedStatements(get()) }
-  single { GmailPdfAttachmentProcessor(get(), get(), get(), get()) }
+  single { StatementCards(get(), get()) }
+  single { GmailPdfAttachmentProcessor(get(), get(), get(), get(), get()) }
   single { StatementUnlocker(get(), get(), get(), get()) }
   single { GmailSync(get(), get(), get(), get(), get()) }
   single<ScanPlatformDriver> { createScanPlatformDriver() }
@@ -74,7 +76,7 @@ val appModule = module {
   viewModel { params -> RecommendViewModel(params.get(), get(), get(), get(), get()) }
   viewModel { HomeViewModel(get(), get(), get(), get(), get()) }
   viewModel { WalletViewModel(get(), get(), get()) }
-  viewModel { params -> CardDetailViewModel(params.get(), get(), get(), get(), get(), get(), get()) }
+  viewModel { params -> CardDetailViewModel(params.get(), get(), get(), get(), get(), get(), get(), get()) }
   viewModel { WhatIfViewModel(get(), get(), get()) }
   viewModel { HistoryViewModel(get(), get(), get(), get()) }
   viewModel { InsightsViewModel(get(), get(), get(), get()) }

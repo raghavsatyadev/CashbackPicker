@@ -54,6 +54,13 @@ object PasswordHints {
     if (lower.containsMatchIn(text)) add("lower")
   }
 
+  /** Banks that usually put the card number in the password; asked only when the mail doesn't say. */
+  private val cardNumberBanks = setOf("hdfc", "sbi")
+
+  /** True when the password differs for each card, as it has the last digits of the card number in it. */
+  fun usesCard(hint: String?, bank: String): Boolean =
+    if (hint == null) BankCodes.of(bank) in cardNumberBanks else "card" in parts(hint)
+
   /** False when the bank says how the password is built and the name is no part of it. */
   fun usesName(hint: String?): Boolean = hint == null || name.containsMatchIn(hint)
 
@@ -76,9 +83,15 @@ object PasswordHints {
 
   /**
    * [passwords], then the forms other banks ask for: the name in the other letter case, and the DDMM inside a
-   * name + DDMM or a DDMMYYYY password, alone and after the first letters of [cardName].
+   * name + DDMM or a DDMMYYYY password, alone and after the first letters of [cardName]. A password that ends in the
+   * number of one of [allCards] is also tried with those of [theseCards] in its place.
    */
-  fun withVariants(passwords: List<String>, cardName: String? = null): List<String> {
+  fun withVariants(
+    passwords: List<String>,
+    cardName: String? = null,
+    allCards: Collection<String> = emptyList(),
+    theseCards: Collection<String> = emptyList(),
+  ): List<String> {
     val derived =
       passwords.flatMap { p ->
         buildList {
@@ -94,7 +107,8 @@ object PasswordHints {
     val named =
       if (start == null) emptyList()
       else (passwords + derived).filter { it.length == 4 && it.all(Char::isDigit) && ddmm(it) != null }.flatMap { listOf(start + it, start.uppercase() + it) }
-    return (passwords + derived + named).distinct()
+    val otherCard = passwords.filter { it.length >= 8 && it.takeLast(4) in allCards }.flatMap { p -> theseCards.map { p.dropLast(4) + it } }
+    return (passwords + derived + named + otherCard).distinct()
   }
 
   private fun ddmm(text: String): String? = text.takeIf { it.take(2).toInt() in 1..31 && it.drop(2).toInt() in 1..12 }

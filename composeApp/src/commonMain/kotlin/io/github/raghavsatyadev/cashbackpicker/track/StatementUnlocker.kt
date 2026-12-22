@@ -101,7 +101,7 @@ class StatementUnlocker(
       if (fails >= GIVE_UP_AFTER) continue
       val outcome =
         try {
-          mailClient.get(item.messageId)?.let { processor.open(item.messageId, it, passwords, onlyFile = item.filename) }
+          mailClient.get(item.messageId)?.let { processor.open(item.messageId, it, passwords, onlyFile = item.filename) { if (result.opened == 0) onFirstOpened() } }
         } catch (e: CancellationException) {
           throw e
         } catch (e: Exception) {
@@ -114,7 +114,6 @@ class StatementUnlocker(
         continue
       }
       if (outcome.opened > 0) {
-        if (result.opened == 0) onFirstOpened()
         failsInARow[item.cardEnding] = 0
         _state.update { it.copy(opened = it.opened + outcome.opened, payments = it.payments + outcome.payments) }
       } else {

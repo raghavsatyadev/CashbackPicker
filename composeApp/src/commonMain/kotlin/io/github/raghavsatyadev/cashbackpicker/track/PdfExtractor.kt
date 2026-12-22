@@ -1,7 +1,8 @@
 package io.github.raghavsatyadev.cashbackpicker.track
 
 sealed interface PdfExtractResult {
-  data class Text(val text: String) : PdfExtractResult
+  /** [password] is the one that opened it, null when none was needed. */
+  class Text(val text: String, val password: String? = null) : PdfExtractResult
 
   data object Encrypted : PdfExtractResult
 

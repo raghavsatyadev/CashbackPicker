@@ -1,11 +1,10 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,15 +15,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,11 +26,9 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,12 +39,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,37 +48,34 @@ import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.common_cancel
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_add
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_delete
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_add_bank
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_change
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_custom_bank_label
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_delete_cd
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_dialog_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_gmail_locked
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_gmail_locked_senders
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_masked_hint
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_not_set
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_other_banks
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_save
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_set
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_sheet_body
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_wallet_banks
-import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_hide
-import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_label_placeholder
-import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_password_label
-import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_show
-import io.github.raghavsatyadev.cashbackpicker.track.GmailLockedPdfSummary
-import io.github.raghavsatyadev.cashbackpicker.track.LockedBank
-import io.github.raghavsatyadev.cashbackpicker.track.LockedStatement
+import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_for_bank
+import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_locked
+import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_opens
+import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_saved
+import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_shared
+import io.github.raghavsatyadev.cashbackpicker.track.CardPasswordRow
+import io.github.raghavsatyadev.cashbackpicker.track.CardPasswordState
+import io.github.raghavsatyadev.cashbackpicker.track.CardPasswords
 import io.github.raghavsatyadev.cashbackpicker.track.LockedStatements
-import io.github.raghavsatyadev.cashbackpicker.track.SavedStatementPassword
+import io.github.raghavsatyadev.cashbackpicker.track.OtherPasswordRow
+import io.github.raghavsatyadev.cashbackpicker.track.StatementCard
+import io.github.raghavsatyadev.cashbackpicker.track.StatementCards
 import io.github.raghavsatyadev.cashbackpicker.track.StatementPasswordStore
 import io.github.raghavsatyadev.cashbackpicker.track.StatementUnlocker
+import io.github.raghavsatyadev.cashbackpicker.track.saveFor
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -98,22 +83,8 @@ import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.window.DialogProperties
 
-/** One bank row on the dedicated Statement Passwords screen. */
-data class BankPasswordRow(
-  val bankName: String,
-  val savedEntry: SavedStatementPassword?,
-)
-
-private val COMMON_INDIAN_BANKS =
-  listOf(
-    "HDFC Bank", "ICICI Bank", "Axis Bank", "SBI Card",
-    "IDFC FIRST Bank", "Kotak Mahindra", "YES Bank", "IndusInd Bank",
-  )
-
-/** Dedicated full screen for managing per-bank encrypted PDF statement passwords. */
+/** Every credit card in the wallet with its statement password, then the passwords of other banks. */
 @Composable
 fun StatementPasswordsScreen(onBack: () -> Unit) {
   val passwordStore = koinInject<StatementPasswordStore>()
@@ -124,48 +95,45 @@ fun StatementPasswordsScreen(onBack: () -> Unit) {
   val entries by passwordStore.entries.collectAsStateWithLifecycle()
   val wallet by walletStore.wallet.collectAsStateWithLifecycle()
   val catalog by catalogRepo.catalogs.collectAsStateWithLifecycle(initialValue = catalogRepo.currentCatalog())
-  val lockedSummary by koinInject<LockedStatements>().summary.collectAsStateWithLifecycle()
+  val locked by koinInject<LockedStatements>().summary.collectAsStateWithLifecycle()
 
-  val walletBanks =
-    remember(wallet, catalog) {
-      wallet.cards
-        .mapNotNull { owned -> catalog?.card(owned.cardId)?.issuer?.trim()?.takeIf { it.isNotEmpty() } }
-        .distinctBy { normalizeBankKey(it) }
-        .sorted()
-    }
-
-  val (walletRows, otherRows) =
-    remember(walletBanks, entries, lockedSummary) {
-      buildBankPasswordRows(walletBanks, entries, lockedSummary.senders)
-    }
+  val cards = remember(wallet, catalog) { catalog?.let { StatementCards.of(wallet, it) }.orEmpty().sortedBy { it.title } }
+  val rows = remember(cards, entries, locked) { CardPasswords.rows(cards, entries, locked.items).toImmutableList() }
+  val others = remember(rows, entries, locked) { CardPasswords.others(rows, cards, entries, locked).toImmutableList() }
 
   StatementPasswordsScreenContent(
-    walletRows = walletRows.toImmutableList(),
-    otherRows = otherRows.toImmutableList(),
-    lockedSummary = lockedSummary,
+    cards = rows,
+    others = others,
+    lockedCount = locked.lockedCount,
     onBack = onBack,
-    onSaveBankPassword = { bankName, existingId, password ->
-      if (existingId != null) passwordStore.remove(existingId)
-      passwordStore.save(label = bankName.trim(), password = password)
+    onSaveCard = { row, password ->
+      passwordStore.saveFor(row, password)
       unlocker.retrySaved()
     },
-    onDeletePassword = { id -> passwordStore.remove(id) },
+    onSaveBank = { bank, existingId, password ->
+      if (existingId != null) passwordStore.remove(existingId)
+      passwordStore.save(label = bank, password = password)
+      unlocker.retrySaved()
+    },
+    onDelete = passwordStore::remove,
   )
 }
 
 @Composable
 fun StatementPasswordsScreenContent(
-  walletRows: ImmutableList<BankPasswordRow>,
-  otherRows: ImmutableList<BankPasswordRow>,
-  lockedSummary: GmailLockedPdfSummary,
+  cards: ImmutableList<CardPasswordRow>,
+  others: ImmutableList<OtherPasswordRow>,
+  lockedCount: Int,
   onBack: () -> Unit,
-  onSaveBankPassword: (bankName: String, existingId: String?, password: String) -> Unit,
-  onDeletePassword: (id: String) -> Unit,
+  onSaveCard: (row: CardPasswordRow, password: String) -> Unit,
+  onSaveBank: (bank: String, existingId: String?, password: String) -> Unit,
+  onDelete: (id: String) -> Unit,
 ) {
   val s = MaterialTheme.colorScheme
   val haptics = rememberAppHaptics()
-  var editingBank by remember { mutableStateOf<BankPasswordRow?>(null) }
-  var addingCustomBank by rememberSaveable { mutableStateOf(false) }
+  var editingCard by remember { mutableStateOf<CardPasswordRow?>(null) }
+  var editingOther by remember { mutableStateOf<OtherPasswordRow?>(null) }
+  var adding by rememberSaveable { mutableStateOf(false) }
 
   Scaffold(
     topBar = {
@@ -192,7 +160,7 @@ fun StatementPasswordsScreenContent(
         )
       }
 
-      if (lockedSummary.lockedCount > 0) {
+      if (lockedCount > 0) {
         item(key = "locked-banner") {
           Surface(
             color = s.tertiaryContainer,
@@ -206,51 +174,32 @@ fun StatementPasswordsScreenContent(
               verticalAlignment = Alignment.Top,
             ) {
               Icon(painterResource(Res.drawable.ic_info_outline), contentDescription = null, Modifier.size(20.dp))
-              val msg =
-                if (lockedSummary.senders.isNotEmpty()) {
-                  stringResource(
-                    Res.string.settings_stmt_pw_gmail_locked_senders,
-                    lockedSummary.lockedCount.toString(),
-                    lockedSummary.senders.joinToString(", "),
-                  )
-                } else {
-                  stringResource(Res.string.settings_stmt_pw_gmail_locked, lockedSummary.lockedCount.toString())
-                }
+              val msg = stringResource(Res.string.settings_stmt_pw_gmail_locked, lockedCount.toString())
               Text(msg, style = MaterialTheme.typography.bodySmall)
             }
           }
         }
       }
 
-      if (walletRows.isNotEmpty()) {
-        item(key = "wallet-header") {
-          BankGroupHeader(stringResource(Res.string.settings_stmt_pw_wallet_banks))
-        }
-        item(key = "wallet-list") {
-          BankPasswordGroupCard(
-            rows = walletRows,
-            onEdit = { haptics.tick(); editingBank = it },
-            onDelete = { haptics.tick(); onDeletePassword(it) },
-          )
+      if (cards.isNotEmpty()) {
+        item(key = "cards-header") { GroupHeader(stringResource(Res.string.settings_stmt_pw_wallet_banks)) }
+        item(key = "cards-list") {
+          RowGroup(cards) { row -> CardRow(row) { haptics.tick(); editingCard = row } }
         }
       }
 
-      if (otherRows.isNotEmpty()) {
-        item(key = "other-header") {
-          BankGroupHeader(stringResource(Res.string.settings_stmt_pw_other_banks))
-        }
+      if (others.isNotEmpty()) {
+        item(key = "other-header") { GroupHeader(stringResource(Res.string.settings_stmt_pw_other_banks)) }
         item(key = "other-list") {
-          BankPasswordGroupCard(
-            rows = otherRows,
-            onEdit = { haptics.tick(); editingBank = it },
-            onDelete = { haptics.tick(); onDeletePassword(it) },
-          )
+          RowGroup(others) { row ->
+            OtherRow(row, onEdit = { haptics.tick(); editingOther = row }, onDelete = { haptics.tick(); onDelete(it) })
+          }
         }
       }
 
       item(key = "add-another") {
         OutlinedButton(
-          onClick = { haptics.tick(); addingCustomBank = true },
+          onClick = { haptics.tick(); adding = true },
           shapes = ButtonDefaults.shapes(),
           modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
         ) {
@@ -262,83 +211,37 @@ fun StatementPasswordsScreenContent(
     }
   }
 
-  editingBank?.let { row ->
-    BankPasswordDialog(
-      bankName = row.bankName,
-      allowRename = false,
-      lockedBanks = lockedSummary.banks,
-      onDismiss = { editingBank = null },
-      onSave = { bank, password -> haptics.confirm(); onSaveBankPassword(bank, row.savedEntry?.id, password); editingBank = null },
+  editingCard?.let { row ->
+    CardPasswordDialog(
+      row = row,
+      onSave = { haptics.confirm(); onSaveCard(row, it); editingCard = null },
+      onClear = { haptics.tick(); row.entryId?.let(onDelete); editingCard = null },
+      onDismiss = { editingCard = null },
     )
   }
-
-  if (addingCustomBank) {
+  if (adding || editingOther != null) {
+    val row = editingOther
+    val close = { editingOther = null; adding = false }
     BankPasswordDialog(
-      bankName = "",
-      allowRename = true,
-      lockedBanks = lockedSummary.banks,
-      onDismiss = { addingCustomBank = false },
-      onSave = { bank, password -> haptics.confirm(); onSaveBankPassword(bank, null, password); addingCustomBank = false },
+      row = row,
+      onDismiss = close,
+      onSave = { bank, password -> haptics.confirm(); onSaveBank(bank, row?.entryId, password); close() },
     )
   }
 }
 
 @Composable
-private fun BankGroupHeader(title: String) {
+private fun GroupHeader(title: String) {
   Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
 }
 
 @Composable
-private fun BankPasswordGroupCard(
-  rows: ImmutableList<BankPasswordRow>,
-  onEdit: (BankPasswordRow) -> Unit,
-  onDelete: (id: String) -> Unit,
-) {
+private fun <T> RowGroup(rows: ImmutableList<T>, row: @Composable (T) -> Unit) {
   val s = MaterialTheme.colorScheme
-  Surface(
-    color = s.surfaceContainerLow,
-    shape = MaterialTheme.shapes.large,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
+  Surface(color = s.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
     Column(Modifier.fillMaxWidth()) {
-      rows.forEachIndexed { idx, row ->
-        val saved = row.savedEntry
-        ListItem(
-          headlineContent = {
-            Text(row.bankName, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-          },
-          supportingContent = {
-            Text(
-              stringResource(if (saved != null) Res.string.settings_stmt_pw_masked_hint else Res.string.settings_stmt_pw_not_set),
-              color = if (saved != null) s.primary else s.onSurfaceVariant,
-            )
-          },
-          trailingContent = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-              if (saved != null) {
-                TextButton(onClick = { onEdit(row) }) {
-                  Text(stringResource(Res.string.settings_stmt_pw_change))
-                }
-                IconButton(onClick = { onDelete(saved.id) }) {
-                  Icon(
-                    painterResource(Res.drawable.ic_delete),
-                    contentDescription = stringResource(Res.string.settings_stmt_pw_delete_cd, row.bankName),
-                    tint = s.onSurfaceVariant,
-                  )
-                }
-              } else {
-                FilledTonalButton(
-                  onClick = { onEdit(row) },
-                  shapes = ButtonDefaults.shapes(),
-                  contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                ) {
-                  Text(stringResource(Res.string.settings_stmt_pw_set))
-                }
-              }
-            }
-          },
-          colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
+      rows.forEachIndexed { idx, item ->
+        row(item)
         if (idx < rows.lastIndex) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = s.outlineVariant.copy(alpha = 0.5f))
       }
     }
@@ -346,106 +249,63 @@ private fun BankPasswordGroupCard(
 }
 
 @Composable
-private fun BankPasswordDialog(
-  bankName: String,
-  allowRename: Boolean,
-  lockedBanks: List<LockedBank>,
-  onDismiss: () -> Unit,
-  onSave: (bank: String, password: String) -> Unit,
-) {
-  var bank by rememberSaveable(bankName) { mutableStateOf(bankName) }
-  var password by rememberSaveable { mutableStateOf("") }
-  var passwordVisible by rememberSaveable { mutableStateOf(false) }
-  val canSave = bank.isNotBlank() && password.isNotBlank()
-
-  AlertDialog(
-      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-      properties = DialogProperties(usePlatformDefaultWidth = false),
-    onDismissRequest = onDismiss,
-    title = {
-      Text(
-        if (allowRename) {
-          stringResource(Res.string.settings_stmt_pw_add_bank)
-        } else {
-          stringResource(Res.string.settings_stmt_pw_dialog_title, bankName)
-        }
-      )
-    },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        val key = normalizeBankKey(bank)
-        val asked = lockedBanks.firstOrNull { it.hint != null && (it.key.substringBefore('|') == key || normalizeBankKey(it.name) == key) }
-        PasswordHintText(bank, asked?.hint, cardName = asked?.cardName)
-        if (allowRename) {
-          FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            COMMON_INDIAN_BANKS.forEach { preset ->
-              FilterChip(selected = bank.equals(preset, ignoreCase = true), onClick = { bank = preset }, label = { Text(preset) })
-            }
-          }
-          OutlinedTextField(
-            value = bank,
-            onValueChange = { bank = it },
-            label = { Text(stringResource(Res.string.settings_stmt_pw_custom_bank_label)) },
-            placeholder = { Text(stringResource(Res.string.stmt_pw_label_placeholder)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            modifier = Modifier.fillMaxWidth(),
-          )
-        }
-        OutlinedTextField(
-          value = password,
-          onValueChange = { password = it },
-          label = { Text(stringResource(Res.string.stmt_pw_password_label)) },
-          singleLine = true,
-          visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-          keyboardActions = KeyboardActions(onDone = { if (canSave) onSave(bank.trim(), password) }),
-          trailingIcon = {
-            TextButton(onClick = { passwordVisible = !passwordVisible }) {
-              Text(stringResource(if (passwordVisible) Res.string.stmt_pw_hide else Res.string.stmt_pw_show))
-            }
-          },
-          modifier = Modifier.fillMaxWidth(),
-        )
+private fun CardRow(row: CardPasswordRow, onEdit: () -> Unit) {
+  val s = MaterialTheme.colorScheme
+  val status =
+    when (row.state) {
+      CardPasswordState.SAVED -> stringResource(Res.string.stmt_pw_saved)
+      CardPasswordState.SHARED -> stringResource(Res.string.stmt_pw_shared, row.sharedFrom.orEmpty())
+      CardPasswordState.BANK -> stringResource(Res.string.stmt_pw_for_bank, row.card.bank)
+      CardPasswordState.NONE -> stringResource(Res.string.settings_stmt_pw_not_set)
+    }
+  val opens = row.state == CardPasswordState.SAVED || row.state == CardPasswordState.SHARED
+  ListItem(
+    headlineContent = { Text(row.card.title, fontWeight = FontWeight.Medium) },
+    supportingContent = {
+      Column {
+        Text(row.card.name)
+        Text(status, color = if (opens) s.primary else s.onSurfaceVariant)
+        if (row.locked > 0) Text(stringResource(Res.string.stmt_pw_locked, row.locked.toString()), color = s.error)
       }
     },
-    confirmButton = {
-      Button(onClick = { if (canSave) onSave(bank.trim(), password) }, enabled = canSave, shapes = ButtonDefaults.shapes()) {
-        Text(stringResource(Res.string.settings_stmt_pw_save))
-      }
+    trailingContent = {
+      if (opens) Icon(painterResource(Res.drawable.ic_edit), contentDescription = null, tint = s.onSurfaceVariant)
+      else Icon(painterResource(Res.drawable.ic_add), contentDescription = null, tint = s.primary)
     },
-    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } },
+    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    modifier = Modifier.clickable(role = Role.Button, onClick = onEdit),
   )
 }
 
-private fun buildBankPasswordRows(
-  walletBanks: List<String>,
-  entries: List<SavedStatementPassword>,
-  lockedSenders: List<String>,
-): Pair<List<BankPasswordRow>, List<BankPasswordRow>> {
-  val usedEntryIds = mutableSetOf<String>()
-  val walletRows =
-    walletBanks.map { bank ->
-      val key = normalizeBankKey(bank)
-      val matched = entries.firstOrNull { normalizeBankKey(it.label) == key && it.id !in usedEntryIds }
-      if (matched != null) usedEntryIds += matched.id
-      BankPasswordRow(bankName = bank, savedEntry = matched)
-    }
-  val walletKeys = walletBanks.map(::normalizeBankKey).toSet()
-  val remainingSaved =
-    entries.filter { it.id !in usedEntryIds }.map { BankPasswordRow(bankName = it.label, savedEntry = it) }
-  val savedKeys = remainingSaved.map { normalizeBankKey(it.bankName) }.toSet()
-  val extraLocked =
-    lockedSenders
-      .map { it.trim() }
-      .filter { it.isNotEmpty() && normalizeBankKey(it) !in walletKeys && normalizeBankKey(it) !in savedKeys }
-      .distinctBy(::normalizeBankKey)
-      .map { BankPasswordRow(bankName = it, savedEntry = null) }
-  return walletRows to (remainingSaved + extraLocked)
+@Composable
+private fun OtherRow(row: OtherPasswordRow, onEdit: () -> Unit, onDelete: (id: String) -> Unit) {
+  val s = MaterialTheme.colorScheme
+  ListItem(
+    headlineContent = { Text(row.label, fontWeight = FontWeight.Medium) },
+    supportingContent = {
+      when {
+        row.locked != null -> Text(stringResource(Res.string.stmt_pw_locked, row.locked.count.toString()), color = s.error)
+        row.opens.isNotEmpty() -> Text(stringResource(Res.string.stmt_pw_opens, row.opens.joinToString(", ")), color = s.primary)
+        else -> Text(stringResource(Res.string.stmt_pw_saved), color = s.primary)
+      }
+    },
+    trailingContent = {
+      if (row.entryId != null) {
+        IconButton(onClick = { onDelete(row.entryId) }) {
+          Icon(
+            painterResource(Res.drawable.ic_delete),
+            contentDescription = stringResource(Res.string.settings_stmt_pw_delete_cd, row.label),
+            tint = s.onSurfaceVariant,
+          )
+        }
+      } else {
+        Icon(painterResource(Res.drawable.ic_add), contentDescription = null, tint = s.primary)
+      }
+    },
+    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    modifier = Modifier.clickable(role = Role.Button, onClick = onEdit),
+  )
 }
-
-private fun normalizeBankKey(name: String): String =
-  name.lowercase().replace("bank", "").replace(Regex("cards?"), "").replace(Regex("[^a-z0-9]"), "")
 
 @Preview(showBackground = true)
 @Composable
@@ -459,18 +319,23 @@ private fun StatementPasswordsDarkPreview() = StatementPasswordsPreview(dark = t
 private fun StatementPasswordsPreview(dark: Boolean) {
   PreviewHost(dark = dark) {
     StatementPasswordsScreenContent(
-      walletRows =
+      cards =
         persistentListOf(
-          BankPasswordRow("HDFC Bank", SavedStatementPassword("1", "HDFC Bank", 1_760_000_000_000L)),
-          BankPasswordRow("Axis Bank", null),
-          BankPasswordRow("IDFC FIRST Bank", null),
+          CardPasswordRow(StatementCard("a", "HDFC Millennia", "HDFC Bank", setOf("hdfc"), listOf("1111")), CardPasswordState.SAVED, "1"),
+          CardPasswordRow(StatementCard("b", "Swiggy HDFC", "HDFC Bank", setOf("hdfc"), listOf("2222")), locked = if (dark) 0 else 3),
+          CardPasswordRow(
+            StatementCard("c", "ICICI Sapphiro", "ICICI Bank", setOf("icici"), listOf("3333", "4444")),
+            CardPasswordState.SHARED,
+            sharedFrom = "YES Bank via Kiwi ••4821",
+          ),
+          CardPasswordRow(StatementCard("d", "Axis SuperMoney", "Axis Bank", setOf("axis"))),
         ),
-      otherRows =
-        persistentListOf(BankPasswordRow("ICICI Bank", SavedStatementPassword("2", "ICICI Bank", 1_760_100_000_000L))),
-      lockedSummary = if (dark) GmailLockedPdfSummary() else GmailLockedPdfSummary(listOf(LockedStatement("1", "a.pdf", "Axis Bank", "axis", 1))),
+      others = persistentListOf(OtherPasswordRow("HDFC Bank Cards 2", "2", listOf("••91"))),
+      lockedCount = if (dark) 0 else 3,
       onBack = {},
-      onSaveBankPassword = { _, _, _ -> },
-      onDeletePassword = {},
+      onSaveCard = { _, _ -> },
+      onSaveBank = { _, _, _ -> },
+      onDelete = {},
     )
   }
 }

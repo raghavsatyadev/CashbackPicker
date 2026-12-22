@@ -19,15 +19,22 @@ data class LockedStatement(
   val hint: String? = null,
   /** The card holder's name in the mail, when the password may start with it. */
   val cardName: String? = null,
+  /** Last digits of the card in the mail, for files that are not named after it. */
+  val mailCardEnding: String? = null,
 ) {
   /** Statements with the same key most likely open with the same password; a bank can change its format. */
-  val groupKey: String get() = "$bankKey|${PasswordHints.format(hint)}|${cardName?.let(PasswordHints::nameStart).orEmpty()}"
+  val groupKey: String get() = "$bankKey|${PasswordHints.format(hint)}|${cardName?.let(PasswordHints::nameStart).orEmpty()}" +
+    if (needsCardDigits) "|${cardEnding.orEmpty()}" else ""
+
+  val needsCardDigits: Boolean get() = PasswordHints.usesCard(hint, bankKey)
 
   /** "14" for `4341XXXXXXXXXX14_20-12-2026.pdf`. */
-  val cardEnding: String? get() = maskedCard.find(filename)?.groupValues?.get(1)
+  val cardEnding: String? get() = endingIn(filename) ?: mailCardEnding
 
-  private companion object {
-    val maskedCard = Regex("""^\d{4,6}[Xx*]+(\d{2,4})(?!\d)""")
+  companion object {
+    private val maskedCard = Regex("""^\d{4,6}[Xx*]+(\d{2,4})(?!\d)""")
+
+    fun endingIn(filename: String): String? = maskedCard.find(filename)?.groupValues?.get(1)
   }
 }
 
@@ -40,7 +47,15 @@ data class LockedBank(
   val hint: String? = null,
   val cardEndings: List<String> = emptyList(),
   val cardName: String? = null,
-)
+  /** The password has the last digits of the card in it, so it opens this card only. */
+  val needsCardDigits: Boolean = false,
+) {
+  /** "HDFC Bank ••96", with the digits when all the statements are for one card. */
+  val title: String get() = name + cardEndings.singleOrNull()?.let { " ••$it" }.orEmpty()
+
+  /** The digits to show with the hint, when the password has them in it. */
+  val cardDigits: String? get() = cardEndings.singleOrNull()?.takeIf { needsCardDigits }
+}
 
 /** Card statements in Gmail waiting for a password, newest first. */
 @Immutable
@@ -55,7 +70,7 @@ data class GmailLockedPdfSummary(
 
   val banks: List<LockedBank>
     get() = items.groupBy { it.groupKey }.map { (key, list) ->
-        LockedBank(key, list.first().sender, list.size, list.first().hint, list.mapNotNull { it.cardEnding }.distinct(), list.first().cardName)
+        LockedBank(key, list.first().sender, list.size, list.first().hint, list.mapNotNull { it.cardEnding }.distinct(), list.first().cardName, list.first().needsCardDigits)
       }
 
   val senders: List<String> get() = banks.map { it.name }.distinct()
@@ -72,9 +87,10 @@ class LockedStatements(settings: Settings) {
 
   fun add(messageId: String, mail: MailItem, filename: String) =
     slot.update { cur ->
-      val hint = PasswordHints.fromMail(mail.statementText ?: mail.body)
+      val text = mail.statementText ?: mail.body
+      val hint = PasswordHints.fromMail(text)
       val cardName = if (PasswordHints.usesName(hint)) PasswordHints.cardName(mail) else null
-      val item = LockedStatement(messageId, filename, senderName(mail.from), bankKey(mail.from), mail.atEpochMs, hint, cardName)
+      val item = LockedStatement(messageId, filename, senderName(mail.from), bankKey(mail.from), mail.atEpochMs, hint, cardName, CardStatementPdf.cardEndings(text).singleOrNull())
       if (item in cur.items) return@update cur
       val others = cur.items.filterNot { it.messageId == messageId && it.filename == filename }
       cur.copy(items = (others + item).sortedByDescending { it.atEpochMs }.take(MAX_ITEMS))

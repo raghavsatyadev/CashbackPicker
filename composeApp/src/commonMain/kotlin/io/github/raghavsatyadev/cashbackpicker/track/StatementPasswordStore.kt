@@ -11,6 +11,8 @@ data class SavedStatementPassword(
   val label: String,
   val addedAtEpochMs: Long,
   val cardId: String? = null,
+  /** Cards whose statements it has opened. */
+  val opens: List<OpenedCard> = emptyList(),
 )
 
 /**
@@ -32,11 +34,11 @@ interface StatementPasswordStore {
    */
   fun save(label: String, password: String, cardId: String? = null)
 
+  /** Remembers that the saved [password] opened statements of [cards]. Does nothing for a password that is not saved. */
+  fun noteOpened(password: String, cards: Collection<OpenedCard>)
+
   /** Removes a saved password entry by [id]. */
   fun remove(id: String)
-
-  /** Removes any saved password bound to [cardId]. */
-  fun removeForCard(cardId: String)
 
   /** Clears all saved statement passwords. */
   fun clear()

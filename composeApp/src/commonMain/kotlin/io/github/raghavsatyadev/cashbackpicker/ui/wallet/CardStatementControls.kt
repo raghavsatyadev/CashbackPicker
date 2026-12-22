@@ -1,7 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -10,70 +9,47 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.common_cancel
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_import_statements
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_pdf_password
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_pdf_password_saved
-import io.github.raghavsatyadev.cashbackpicker.resources.detail_pdf_pw_clear
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_pdf_pw_cleared_toast
-import io.github.raghavsatyadev.cashbackpicker.resources.detail_pdf_pw_dialog_title
-import io.github.raghavsatyadev.cashbackpicker.resources.detail_pdf_pw_empty_body
-import io.github.raghavsatyadev.cashbackpicker.resources.detail_pdf_pw_saved_body
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_pdf_pw_saved_toast
-import io.github.raghavsatyadev.cashbackpicker.resources.detail_pdf_pw_update
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_check_circle_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_upload
 import io.github.raghavsatyadev.cashbackpicker.resources.import_applied
 import io.github.raghavsatyadev.cashbackpicker.resources.import_applied_added
 import io.github.raghavsatyadev.cashbackpicker.resources.import_applied_both
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_save
-import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_bank_hint
-import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_hide
-import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_password_label
-import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_show
+import io.github.raghavsatyadev.cashbackpicker.track.CardPasswordRow
 import io.github.raghavsatyadev.cashbackpicker.track.rememberStatementPicker
 import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryEvent
 import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.history.StatementImportSheet
+import io.github.raghavsatyadev.cashbackpicker.ui.settings.CardPasswordDialog
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.window.DialogProperties
 
 /**
  * Per-card manual statement controls: upload PDF/CSV statements pre-selected to this card, or
@@ -143,111 +119,10 @@ internal fun CardStatementActionsRow(
   }
 }
 
-/**
- * Compact M3 dialog to manually set, update, or clear the encrypted PDF statement password for one
- * specific owned card. Never displays any stored plaintext password.
- */
-@Composable
-internal fun CardPdfPasswordDialog(
-  cardName: String,
-  hasSavedPassword: Boolean,
-  onSave: (String) -> Unit,
-  onClear: () -> Unit,
-  onDismiss: () -> Unit,
-) {
-  var password by rememberSaveable { mutableStateOf("") }
-  var passwordVisible by rememberSaveable { mutableStateOf(false) }
-  val haptics = rememberAppHaptics()
-
-  val submit = {
-    if (password.isNotBlank()) {
-      haptics.confirm()
-      onSave(password)
-    }
-  }
-
-  AlertDialog(
-      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-      properties = DialogProperties(usePlatformDefaultWidth = false),
-    onDismissRequest = onDismiss,
-    title = { Text(stringResource(Res.string.detail_pdf_pw_dialog_title)) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-          stringResource(
-            if (hasSavedPassword) Res.string.detail_pdf_pw_saved_body
-            else Res.string.detail_pdf_pw_empty_body,
-            cardName,
-          ),
-          style = MaterialTheme.typography.bodyMedium,
-        )
-        Text(
-          stringResource(Res.string.stmt_pw_bank_hint),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        OutlinedTextField(
-          value = password,
-          onValueChange = { password = it },
-          label = { Text(stringResource(Res.string.stmt_pw_password_label)) },
-          singleLine = true,
-          visualTransformation =
-            if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-          keyboardOptions =
-            KeyboardOptions(
-              keyboardType = KeyboardType.Password,
-              imeAction = ImeAction.Done,
-            ),
-          keyboardActions = KeyboardActions(onDone = { submit() }),
-          trailingIcon = {
-            TextButton(onClick = { passwordVisible = !passwordVisible }) {
-              Text(stringResource(if (passwordVisible) Res.string.stmt_pw_hide else Res.string.stmt_pw_show))
-            }
-          },
-          modifier = Modifier.fillMaxWidth(),
-        )
-        if (hasSavedPassword) {
-          TextButton(
-            onClick = {
-              haptics.tick()
-              onClear()
-            },
-            shapes = ButtonDefaults.shapes(),
-          ) {
-            Text(
-              stringResource(Res.string.detail_pdf_pw_clear),
-              color = MaterialTheme.colorScheme.error,
-            )
-          }
-        }
-      }
-    },
-    confirmButton = {
-      Button(
-        onClick = submit,
-        enabled = password.isNotBlank(),
-        shapes = ButtonDefaults.shapes(),
-      ) {
-        Text(
-          stringResource(
-            if (hasSavedPassword) Res.string.detail_pdf_pw_update else Res.string.settings_stmt_pw_save
-          )
-        )
-      }
-    },
-    dismissButton = {
-      TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-        Text(stringResource(Res.string.common_cancel))
-      }
-    },
-  )
-}
-
 @Composable
 internal fun CardStatementOverlayHost(
   cardId: String,
-  cardDisplayName: String,
-  hasSavedPassword: Boolean,
+  password: CardPasswordRow?,
   showImport: Boolean,
   showPasswordDialog: Boolean,
   importViewModel: HistoryViewModel,
@@ -259,6 +134,7 @@ internal fun CardStatementOverlayHost(
 ) {
   val importState by importViewModel.importState.collectAsStateWithLifecycle()
   val scope = rememberCoroutineScope()
+  val haptics = rememberAppHaptics()
   val picker =
     rememberStatementPicker(
       preferredCardId = importState.selectedCardId ?: cardId,
@@ -312,11 +188,11 @@ internal fun CardStatementOverlayHost(
       },
     )
   }
-  if (showPasswordDialog) {
-    CardPdfPasswordDialog(
-      cardName = cardDisplayName,
-      hasSavedPassword = hasSavedPassword,
+  if (showPasswordDialog && password != null) {
+    CardPasswordDialog(
+      row = password,
       onSave = { pw ->
+        haptics.confirm()
         onSavePassword(pw)
         onDismissPassword()
         scope.launch {
@@ -325,6 +201,7 @@ internal fun CardStatementOverlayHost(
         }
       },
       onClear = {
+        haptics.tick()
         onClearPassword()
         onDismissPassword()
         scope.launch {
@@ -362,19 +239,5 @@ private fun CardStatementActionsSavedDarkPreview() {
         onManagePdfPassword = {},
       )
     }
-  }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun CardPdfPasswordDialogSavedPreview() {
-  PreviewHost(dark = false) {
-    CardPdfPasswordDialog(
-      cardName = "Tata Neu Infinity HDFC",
-      hasSavedPassword = true,
-      onSave = {},
-      onClear = {},
-      onDismiss = {},
-    )
   }
 }

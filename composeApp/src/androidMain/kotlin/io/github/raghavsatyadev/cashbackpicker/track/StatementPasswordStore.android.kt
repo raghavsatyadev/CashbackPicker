@@ -55,9 +55,20 @@ internal class AndroidStatementPasswordStore(context: Context) : StatementPasswo
     val cleanLabel = label.trim().ifEmpty { DEFAULT_LABEL }.take(MAX_LABEL_LEN)
     val nowMs = System.currentTimeMillis()
     synchronized(lock) {
+      val opens = records.filter { it.password == cleanPassword }.flatMap { it.opens }.distinct()
       val updated =
         if (cardId != null) {
-          records.filterNot { it.cardId == cardId }.toMutableList()
+          records
+            .filterNot { it.password == cleanPassword && it.cardId == null }
+            .mapNotNull { r ->
+              when {
+                r.cardId != cardId -> r
+                // Kept for the other cards it opens.
+                r.password != cleanPassword && r.opens.size > 1 -> r.copy(cardId = null)
+                else -> null
+              }
+            }
+            .toMutableList()
         } else {
           records
             .filterNot {
@@ -74,8 +85,20 @@ internal class AndroidStatementPasswordStore(context: Context) : StatementPasswo
           password = cleanPassword,
           addedAtEpochMs = nowMs,
           cardId = cardId,
+          opens = opens,
         ),
       )
+      writeRecordsLocked(updated)
+      records = updated
+      _entries.value = updated.toPublicEntries()
+    }
+  }
+
+  override fun noteOpened(password: String, cards: Collection<OpenedCard>) {
+    synchronized(lock) {
+      val updated =
+        records.map { r -> if (r.password == password) r.copy(opens = (r.opens + cards).distinct()) else r }
+      if (updated == records) return
       writeRecordsLocked(updated)
       records = updated
       _entries.value = updated.toPublicEntries()
@@ -85,16 +108,6 @@ internal class AndroidStatementPasswordStore(context: Context) : StatementPasswo
   override fun remove(id: String) {
     synchronized(lock) {
       val updated = records.filterNot { it.id == id }
-      if (updated.size == records.size) return
-      writeRecordsLocked(updated)
-      records = updated
-      _entries.value = updated.toPublicEntries()
-    }
-  }
-
-  override fun removeForCard(cardId: String) {
-    synchronized(lock) {
-      val updated = records.filterNot { it.cardId == cardId }
       if (updated.size == records.size) return
       writeRecordsLocked(updated)
       records = updated
@@ -172,6 +185,7 @@ internal class AndroidStatementPasswordStore(context: Context) : StatementPasswo
         label = it.label,
         addedAtEpochMs = it.addedAtEpochMs,
         cardId = it.cardId,
+        opens = it.opens,
       )
     }
 
@@ -182,6 +196,7 @@ internal class AndroidStatementPasswordStore(context: Context) : StatementPasswo
     val password: String,
     val addedAtEpochMs: Long,
     val cardId: String? = null,
+    val opens: List<OpenedCard> = emptyList(),
   )
 
   private companion object {
