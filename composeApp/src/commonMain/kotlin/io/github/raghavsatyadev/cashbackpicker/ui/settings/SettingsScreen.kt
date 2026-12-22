@@ -204,10 +204,11 @@ fun Header(text: String) {
 }
 
 @Composable
-fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+fun SwitchRow(title: String, body: String, checked: Boolean, error: Boolean = false, onChange: (Boolean) -> Unit) {
+  val color = if (error) MaterialTheme.colorScheme.error else Color.Unspecified
   ListItem(
-    headlineContent = { Text(title) },
-    supportingContent = { Text(body) },
+    headlineContent = { Text(title, color = color) },
+    supportingContent = { Text(body, color = color) },
     // One TalkBack node for the row: the row toggles, the Switch only draws.
     trailingContent = { Switch(checked = checked, onCheckedChange = null) },
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),

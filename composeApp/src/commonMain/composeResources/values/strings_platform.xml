@@ -13,7 +13,7 @@
   <string name="restricted_later">You can skip this and do it later from Settings.</string>
   <string name="backup_header">Your data</string>
   <string name="backup_export">Back up to a file</string>
-  <string name="backup_export_body">Includes your wallet (%1$s cards, %2$s apps), %3$s logged payments, and %4$s scan checkpoints as a JSON file. Nothing is uploaded.</string>
+  <string name="backup_export_body">Includes your wallet (%1$s cards, %2$s apps), %3$s logged payments, %4$s scan checkpoints and what the app learned from alerts you rejected (may include some message wording) as a JSON file. Nothing is uploaded.</string>
   <string name="backup_restore">Restore from a file</string>
   <string name="backup_restore_body">Replaces your wallet, all payments, alert evidence, scan checkpoints and settings with a backup file.</string>
   <string name="backup_restore_confirm">Replace your data?</string>

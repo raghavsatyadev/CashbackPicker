@@ -1,30 +1,21 @@
 package io.github.raghavsatyadev.cashbackpicker.track
 
-import androidx.compose.runtime.Immutable
-import com.russhwolf.settings.Settings
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
-import io.github.raghavsatyadev.cashbackpicker.data.JsonSlot
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.serialization.Serializable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
-/** Summary of encrypted Gmail statement PDFs that could not be unlocked with saved passwords. */
-@Immutable
-@Serializable
-data class GmailLockedPdfSummary(
-  val lockedCount: Int = 0,
-  val senders: List<String> = emptyList(),
-  val seenKeys: List<String> = emptyList(),
-)
+/** What came of the PDFs on one mail: how many opened, stayed locked or could not be downloaded, and the payments logged. */
+data class PdfOutcome(val payments: Int = 0, val opened: Int = 0, val locked: Int = 0, val unreachable: Int = 0)
 
 /**
- * Fetches PDF statement attachments from Gmail messages on-device, unlocks them using saved
- * passwords from [StatementPasswordStore], parses transactions with [StatementTextParser], and
+ * Fetches credit card statement PDFs from Gmail messages on-device, unlocks them using saved
+ * passwords from [StatementPasswordStore] (the rest wait in [LockedStatements]), reads the purchases with [CardStatementRows], and
  * reconciles/deduplicates them into [PaymentLog] via [StatementReconciler].
  * Never throws out of [process] for bad or encrypted PDFs so Gmail sync stays resilient.
  */
@@ -32,24 +23,22 @@ class GmailPdfAttachmentProcessor(
   private val mailClient: MailClient,
   private val passwordStore: StatementPasswordStore,
   private val paymentLog: PaymentLog,
-  settings: Settings,
+  val lockedStatements: LockedStatements,
 ) {
-  private val lockedSlot =
-    JsonSlot(settings, "gmail.locked_pdfs.v1", GmailLockedPdfSummary.serializer(), GmailLockedPdfSummary())
-
-  val lockedSummary: StateFlow<GmailLockedPdfSummary> = lockedSlot.flow
-
-  fun clearLockedSummary() {
-    lockedSlot.update { GmailLockedPdfSummary() }
-  }
-
   /** Processes all PDF attachments on [mail]; returns count of updated + added transactions. */
-  suspend fun process(messageId: String, mail: MailItem): Int {
-    if (mail.attachments.isEmpty()) return 0
-    val savedPasswords = passwordStore.candidatePasswords()
+  suspend fun process(messageId: String, mail: MailItem): Int =
+    if (mail.attachments.isEmpty()) 0 else open(messageId, mail, passwordStore.candidatePasswords()).payments
+
+  /** [process] with these [passwords] and their variants, for just [onlyFile] when given. */
+  suspend fun open(messageId: String, mail: MailItem, passwords: List<String>, onlyFile: String? = null): PdfOutcome {
+    val candidates = PasswordHints.withVariants(passwords, PasswordHints.cardName(mail))
+    var opened = 0
+    var locked = 0
+    var unreachable = 0
     val parsedBatches = mutableListOf<List<ImportedTxn>>()
+    val openedFiles = mutableListOf<String>()
     for (att in mail.attachments) {
-      if (att.sizeBytes > MAX_PDF_BYTES) continue
+      if (att.sizeBytes > MAX_PDF_BYTES || (onlyFile != null && att.filename != onlyFile)) continue
       val bytes =
         try {
           mailClient.getAttachment(messageId, att.attachmentId)
@@ -57,39 +46,47 @@ class GmailPdfAttachmentProcessor(
           throw e
         } catch (_: Exception) {
           null
-        } ?: continue
+        }
+      if (bytes == null) {
+        unreachable++
+        continue
+      }
 
       val extracted =
         try {
-          extractPdfText(bytes, savedPasswords)
+          extractPdfText(bytes, candidates)
         } catch (e: CancellationException) {
           throw e
         } catch (_: Exception) {
           PdfExtractResult.Empty
         }
 
-      when (extracted) {
-        PdfExtractResult.Encrypted -> {
-          recordLocked(messageId, att.attachmentId, mail.from)
+      if (extracted == PdfExtractResult.Encrypted) {
+        locked++
+        // Its text can't be checked yet, so the mail has to say what it is before the user is asked for a password.
+        if (CardStatementPdf.looksLikeCardStatement(mail.from, mail.subject, att.filename)) {
+          lockedStatements.add(messageId, mail, att.filename)
         }
-        PdfExtractResult.Empty -> Unit
-        is PdfExtractResult.Text -> {
-          if (isNonStatementPdf(extracted.text)) continue
-          val txns = StatementTextParser.parse(extracted.text)
-          if (txns.isNotEmpty()) {
-            parsedBatches.add(txns)
-          }
-        }
+        continue
+      }
+      opened++
+      openedFiles += att.filename
+      if (extracted is PdfExtractResult.Text && CardStatementPdf.isCardStatement(extracted.text)) {
+        CardStatementRows.parse(extracted.text).takeIf { it.isNotEmpty() }?.let(parsedBatches::add)
       }
     }
-    if (parsedBatches.isEmpty()) return 0
-    val deduped = StatementReconciler.deduplicateBatches(parsedBatches)
-    return if (deduped.isEmpty()) 0 else reconcileAndPersist(deduped)
+    val deduped = if (parsedBatches.isEmpty()) emptyList() else StatementReconciler.deduplicateBatches(parsedBatches)
+    val payments = if (deduped.isEmpty()) 0 else reconcileAndPersist(deduped)
+    openedFiles.forEach { lockedStatements.remove(messageId, it) }
+    return PdfOutcome(payments, opened, locked, unreachable)
   }
 
-  private suspend fun reconcileAndPersist(txns: List<ImportedTxn>): Int {
+  /** A scan and an unlock can run at the same time; each must see the rows the other added. */
+  private val persistMutex = Mutex()
+
+  private suspend fun reconcileAndPersist(txns: List<ImportedTxn>): Int = persistMutex.withLock {
     val existing = paymentLog.getAllFromDb()
-    val reconciled = StatementReconciler.reconcileBatch(existing, txns, selectedCardId = null)
+    val reconciled = StatementReconciler.reconcileBatch(existing, txns, selectedCardId = null, fromMail = true)
 
     var updated = 0
     if (reconciled.matches.isNotEmpty()) {
@@ -110,13 +107,17 @@ class GmailPdfAttachmentProcessor(
 
     var added = 0
     // A row without a date can't be placed in a month; adding it as today's would inflate this month.
-    val dated = reconciled.unmatched.filter { it.txn.dateEpochMs != null }
+    // Every card purchase names its shop, so a nameless row is a summary or fee-table line.
+    val dated =
+      reconciled.unmatched.filter {
+        it.txn.dateEpochMs != null && it.txn.merchant?.let(StatementReconciler::isCleanPdfMerchant) == true
+      }
     if (dated.isNotEmpty()) {
       val entries =
         dated.mapIndexed { idx, item ->
           val atMs = item.txn.dateEpochMs!!
           LoggedPayment(
-            id = "$atMs-${Random.nextInt(1_000_000)}-gpdf-$idx",
+            id = "$atMs-${Random.nextInt(1_000_000)}${CardStatementPdf.ROW_MARK}$idx",
             atEpochMs = atMs,
             month = IndiaTime.monthKey(atMs),
             payeeName = item.txn.merchant?.trim()?.takeIf(StatementReconciler::isCleanPdfMerchant),
@@ -130,49 +131,10 @@ class GmailPdfAttachmentProcessor(
         }
       added = paymentLog.addAllSuspend(entries)
     }
-    return updated + added
-  }
-
-  private fun recordLocked(messageId: String, attachmentId: String, rawFrom: String) {
-    val dedupeKey = "$messageId:$attachmentId"
-    val senderLabel = cleanSender(rawFrom)
-    lockedSlot.update { cur ->
-      if (dedupeKey in cur.seenKeys) return@update cur
-      val nextSenders =
-        if (senderLabel != null && senderLabel !in cur.senders) {
-          (cur.senders + senderLabel).take(MAX_SENDERS)
-        } else {
-          cur.senders
-        }
-      val nextKeys = (cur.seenKeys + dedupeKey).takeLast(MAX_LOCKED_KEYS)
-      cur.copy(lockedCount = cur.lockedCount + 1, senders = nextSenders, seenKeys = nextKeys)
-    }
-  }
-
-  private fun cleanSender(from: String): String? {
-    val trimmed = from.trim()
-    if (trimmed.isEmpty()) return null
-    val display = trimmed.substringBefore('<').trim().trim('"')
-    if (display.isNotEmpty()) return display.take(40)
-    val email = trimmed.substringAfter('<', trimmed).substringBefore('>').trim()
-    return email.takeIf { it.isNotEmpty() }?.take(40)
-  }
-
-  /** Rejects non-statement PDFs (insurance policies, salary slips, loan letters) before parsing. */
-  internal fun isNonStatementPdf(rawText: String): Boolean {
-    val sample = rawText.take(6_000).lowercase()
-    // Collapse spaced-out kerning (e.g. "S u m  I n s u r e d") before checking document markers.
-    val compact = sample.replace(Regex("""\s+"""), " ")
-    return NON_STATEMENT_DOC_RX.containsMatchIn(compact)
+    updated + added
   }
 
   private companion object {
     const val MAX_PDF_BYTES = 15L * 1024 * 1024
-    const val MAX_SENDERS = 5
-    const val MAX_LOCKED_KEYS = 200
-    val NON_STATEMENT_DOC_RX =
-      Regex(
-        """\b(?:sum\s+insured|policy\s+number|policy\s+year|own\s+damage\s+premium|third[- ]party\s+property\s+damage|compulsory\s+deductible|ambulance\s+cover|basic\s+salary|professional\s+tax|pay\s*slip|salary\s+slip|prepayment\s+of\s+your\s+loan|hospitalization\s+cover|maternity\s+cover|vaccination\s+cover)\b"""
-      )
   }
 }

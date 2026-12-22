@@ -80,15 +80,17 @@ import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_set
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_sheet_body
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_wallet_banks
-import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_bank_hint
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_hide
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_label_placeholder
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_password_label
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_show
 import io.github.raghavsatyadev.cashbackpicker.track.GmailLockedPdfSummary
-import io.github.raghavsatyadev.cashbackpicker.track.GmailPdfAttachmentProcessor
+import io.github.raghavsatyadev.cashbackpicker.track.LockedBank
+import io.github.raghavsatyadev.cashbackpicker.track.LockedStatement
+import io.github.raghavsatyadev.cashbackpicker.track.LockedStatements
 import io.github.raghavsatyadev.cashbackpicker.track.SavedStatementPassword
 import io.github.raghavsatyadev.cashbackpicker.track.StatementPasswordStore
+import io.github.raghavsatyadev.cashbackpicker.track.StatementUnlocker
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -117,12 +119,12 @@ fun StatementPasswordsScreen(onBack: () -> Unit) {
   val passwordStore = koinInject<StatementPasswordStore>()
   val walletStore = koinInject<WalletStore>()
   val catalogRepo = koinInject<CatalogRepository>()
-  val pdfProcessor = koinInject<GmailPdfAttachmentProcessor>()
+  val unlocker = koinInject<StatementUnlocker>()
 
   val entries by passwordStore.entries.collectAsStateWithLifecycle()
   val wallet by walletStore.wallet.collectAsStateWithLifecycle()
   val catalog by catalogRepo.catalogs.collectAsStateWithLifecycle(initialValue = catalogRepo.currentCatalog())
-  val lockedSummary by pdfProcessor.lockedSummary.collectAsStateWithLifecycle()
+  val lockedSummary by koinInject<LockedStatements>().summary.collectAsStateWithLifecycle()
 
   val walletBanks =
     remember(wallet, catalog) {
@@ -145,6 +147,7 @@ fun StatementPasswordsScreen(onBack: () -> Unit) {
     onSaveBankPassword = { bankName, existingId, password ->
       if (existingId != null) passwordStore.remove(existingId)
       passwordStore.save(label = bankName.trim(), password = password)
+      unlocker.retrySaved()
     },
     onDeletePassword = { id -> passwordStore.remove(id) },
   )
@@ -263,6 +266,7 @@ fun StatementPasswordsScreenContent(
     BankPasswordDialog(
       bankName = row.bankName,
       allowRename = false,
+      lockedBanks = lockedSummary.banks,
       onDismiss = { editingBank = null },
       onSave = { bank, password -> haptics.confirm(); onSaveBankPassword(bank, row.savedEntry?.id, password); editingBank = null },
     )
@@ -272,6 +276,7 @@ fun StatementPasswordsScreenContent(
     BankPasswordDialog(
       bankName = "",
       allowRename = true,
+      lockedBanks = lockedSummary.banks,
       onDismiss = { addingCustomBank = false },
       onSave = { bank, password -> haptics.confirm(); onSaveBankPassword(bank, null, password); addingCustomBank = false },
     )
@@ -344,6 +349,7 @@ private fun BankPasswordGroupCard(
 private fun BankPasswordDialog(
   bankName: String,
   allowRename: Boolean,
+  lockedBanks: List<LockedBank>,
   onDismiss: () -> Unit,
   onSave: (bank: String, password: String) -> Unit,
 ) {
@@ -367,11 +373,9 @@ private fun BankPasswordDialog(
     },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-          bankFormatHint(bank) ?: stringResource(Res.string.stmt_pw_bank_hint),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        val key = normalizeBankKey(bank)
+        val asked = lockedBanks.firstOrNull { it.hint != null && (it.key.substringBefore('|') == key || normalizeBankKey(it.name) == key) }
+        PasswordHintText(bank, asked?.hint, cardName = asked?.cardName)
         if (allowRename) {
           FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             COMMON_INDIAN_BANKS.forEach { preset ->
@@ -441,23 +445,7 @@ private fun buildBankPasswordRows(
 }
 
 private fun normalizeBankKey(name: String): String =
-  name.lowercase().replace("bank", "").replace("card", "").replace(Regex("[^a-z0-9]"), "")
-
-private fun bankFormatHint(bank: String): String? {
-  val k = bank.lowercase()
-  return when {
-    "hdfc" in k -> "HDFC format: first 4 letters of your name (UPPERCASE) + DDMM of birth (or last 4 card digits)."
-    "icici" in k -> "ICICI format: first 4 letters of your name (lowercase) + DDMM of birth."
-    "sbi" in k -> "SBI Card format: DDMMYYYY of birth + last 4 digits of card (or first 4 letters + DDMM)."
-    "axis" in k -> "Axis format: first 4 letters of your name (UPPERCASE) + DDMM of birth."
-    "idfc" in k -> "IDFC FIRST format: DDMM of birth (4 digits)."
-    "kotak" in k -> "Kotak format: first 4 letters of your name (lowercase) + DDMM of birth."
-    "yes" in k -> "YES Bank format: first 4 letters of your name (UPPERCASE) + DDMM of birth."
-    "indusind" in k -> "IndusInd format: first 4 letters of your name + DDMM of birth."
-    "amex" in k || "american" in k -> "Amex format: check your statement email for your custom passphrase."
-    else -> null
-  }
-}
+  name.lowercase().replace("bank", "").replace(Regex("cards?"), "").replace(Regex("[^a-z0-9]"), "")
 
 @Preview(showBackground = true)
 @Composable
@@ -479,7 +467,7 @@ private fun StatementPasswordsPreview(dark: Boolean) {
         ),
       otherRows =
         persistentListOf(BankPasswordRow("ICICI Bank", SavedStatementPassword("2", "ICICI Bank", 1_760_100_000_000L))),
-      lockedSummary = if (dark) GmailLockedPdfSummary() else GmailLockedPdfSummary(1, listOf("Axis Bank")),
+      lockedSummary = if (dark) GmailLockedPdfSummary() else GmailLockedPdfSummary(listOf(LockedStatement("1", "a.pdf", "Axis Bank", "axis", 1))),
       onBack = {},
       onSaveBankPassword = { _, _, _ -> },
       onDeletePassword = {},

@@ -8,6 +8,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.smart.CategoryMemory
+import io.github.raghavsatyadev.cashbackpicker.track.CardStatementPdf
 import kotlinx.serialization.Serializable
 
 /** The only thing that ever leaves the phone when donating: no amounts, dates, cards or UPI IDs. */
@@ -64,9 +65,17 @@ object MerchantDonation {
 
   private val generic =
     ("upi pay payment payments transfer txn ref pos merchant debit credit card bank neft imps " +
-        "to at by for from via info online")
+        "to at by for from via info online " +
+        // A bank on its own is the alert's sender, not a shop.
+        "axis icici hdfc sbi kotak hsbc idfc rbl yes indusind federal")
       .split(' ')
       .toSet()
+
+  /** Banks cut names at a fixed width: "... private limited" ends as "p", "pr", "priva", "limit". */
+  private val cutLegal = Regex("p|pv|pr|pri|priv|priva|privat|privatet|lim|limi|limit|limite")
+  private val dangling = setOf("and", "of", "the", "n", "for", "in")
+  /** The shortest width a bank cuts at; a shorter name's last letter is really its own. */
+  private const val CUT_WIDTH = 18
 
   private val fourDigits = Regex("\\d{4}")
 
@@ -127,7 +136,8 @@ object MerchantDonation {
         match?.confidence == Confidence.GUESS
     // Small shops are often registered under the owner's name; UPI on a credit card is shop-only.
     val weak =
-      p.funding == Funding.RUPAY_CREDIT && p.cardId?.let { catalog.card(it) }?.kind == CardKind.CREDIT
+      p.funding == Funding.RUPAY_CREDIT && p.cardId?.let { catalog.card(it) }?.kind == CardKind.CREDIT ||
+        CardStatementPdf.isStatementRow(p)
     if (!strong && !weak) return null
 
     return Sighting(name, mcc, userCategory, MccCategories.of(mcc) ?: match?.category, strong, correction)
@@ -157,12 +167,20 @@ object MerchantDonation {
     val cleaned = text.replace(Regex("^upi[\\s/_-]+"), "")
     val words = MerchantText.tokens(cleaned).filter { word -> word.count { it.isDigit() } < 3 }
     if (words.all { it in generic }) return null
-    val name = cut(words.joinToString(" "))
+    val kept = dropCutEnd(words, cleaned.length)
+    if (kept.all { it in generic }) return null
+    val name = cut(kept.joinToString(" "))
     // Drop fragment rows that are mostly single-letter tokens or start with a bare list number ("1. ", "a. ").
     if (Regex("^\\d+\\.?\\s").containsMatchIn(cleaned)) return null
     if (Regex("^[a-d]\\.\\s").containsMatchIn(cleaned)) return null
     if (words.size >= 4 && words.count { it.length == 1 } * 2 >= words.size) return null
     return name.takeIf { n -> n.count { it.isLetter() } >= MIN_LETTERS }
+  }
+
+  private fun dropCutEnd(words: List<String>, rawLength: Int): List<String> {
+    val whole = words.dropLastWhile { cutLegal.matches(it) }
+    if (rawLength < CUT_WIDTH || whole.lastOrNull()?.length != 1) return whole.ifEmpty { words }
+    return whole.dropLast(1).dropLastWhile { it in dangling }.ifEmpty { words }
   }
 
   private fun cut(name: String): String {

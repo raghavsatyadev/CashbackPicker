@@ -32,9 +32,13 @@ object GoogleGmailAuth {
   private var launcher: ActivityResultLauncher<IntentSenderRequest>? = null
   private var pending: CompletableDeferred<Intent?>? = null
 
+  /** Call from `Application.onCreate`: background scans run in a process that may never open an activity. */
+  fun init(context: Context) {
+    appContext = context.applicationContext
+  }
+
   /** Call from `Activity.onCreate`, before the activity starts. */
   fun attach(activity: ComponentActivity) {
-    appContext = activity.applicationContext
     launcher =
       activity.registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         pending?.complete(result.data.takeIf { result.resultCode == Activity.RESULT_OK })

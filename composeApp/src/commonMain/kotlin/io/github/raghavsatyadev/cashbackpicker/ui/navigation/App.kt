@@ -10,7 +10,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,6 +66,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsTabHost
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.StatementPasswordsScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.rememberUpdateStrings
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
+import io.github.raghavsatyadev.cashbackpicker.ui.settings.GmailBannerHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.CashbackTheme
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.appkit.theme.ThemeRevealHost
@@ -228,7 +228,9 @@ fun App(
               content,
             )
           }
-          Column(
+          // Never in onboarding, which does not introduce Gmail.
+          GmailBannerHost(
+            enabled = !onboarding,
             Modifier.fillMaxSize()
               .appShortcuts(
                 enabled = !onboarding,

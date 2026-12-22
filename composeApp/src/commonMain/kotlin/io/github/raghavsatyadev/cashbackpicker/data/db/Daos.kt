@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -40,8 +41,14 @@ interface PaymentDao {
   @Query("SELECT DISTINCT payeeName FROM payments WHERE payeeName IS NOT NULL")
   suspend fun distinctPayeeNames(): List<String>
 
-  @Query("UPDATE payments SET payeeName = NULL WHERE payeeName = :badName")
-  suspend fun clearPayeeName(badName: String)
+  /** Names read from mail or its statements, never ones scanned or typed in the app. */
+  @Query(
+    "SELECT DISTINCT payeeName FROM payments WHERE payeeName IS NOT NULL AND source = 'EMAIL' AND payeeName NOT IN (SELECT payeeName FROM payments WHERE payeeName IS NOT NULL AND source != 'EMAIL')"
+  )
+  suspend fun mailPayeeNames(): List<String>
+
+  @Query("UPDATE payments SET payeeName = :newName WHERE payeeName = :oldName")
+  suspend fun renamePayee(oldName: String, newName: String?)
 
   @Insert(onConflict = OnConflictStrategy.IGNORE)
   suspend fun insertIgnore(entity: PaymentEntity): Long
@@ -57,6 +64,24 @@ interface PaymentDao {
 
   @Query("DELETE FROM payments WHERE id = :id")
   suspend fun deleteById(id: String)
+
+  /** Payments an older version read out of any PDF. A row the user edited or an alert confirmed stays. */
+  @Query(
+    "DELETE FROM payments WHERE id LIKE '%-gpdf-%' AND cardId IS NULL AND category IS NULL AND id NOT IN (SELECT matchedPaymentId FROM alert_evidence WHERE matchedPaymentId IS NOT NULL)"
+  )
+  suspend fun deleteOldPdfRows(): Int
+
+  /** Leaves the Gmail scan as paused at the very start, so the next one reads the whole mailbox again. */
+  @Query(
+    "UPDATE scan_checkpoints SET status = 'PAUSED', lastItemId = NULL, lastItemEpochMs = NULL, nextPageToken = NULL, scannedCount = 0, matchedCount = 0, estimatedTotal = 0, lastError = NULL WHERE source = 'GMAIL'"
+  )
+  suspend fun restartGmailScan()
+
+  /** One transaction, so rows are never gone without the rescan that brings the real ones back. */
+  @Transaction
+  suspend fun replaceOldPdfRows() {
+    if (deleteOldPdfRows() > 0) restartGmailScan()
+  }
 
   @Query("DELETE FROM payments")
   suspend fun deleteAll()

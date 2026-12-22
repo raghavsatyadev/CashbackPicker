@@ -3,6 +3,9 @@ package io.github.raghavsatyadev.cashbackpicker.track
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Where Gmail API calls go. Blank [baseUrl] means the build has no Gmail access (release without a
@@ -32,6 +35,10 @@ data class MailItem(
   val authResults: String? = null,
   /** PDF attachments (<= 15 MB) present on the message. */
   val attachments: List<MailAttachment> = emptyList(),
+  /** Everything a mail with PDFs says, HTML included; [body] is only the short plain part. */
+  val statementText: String? = null,
+  /** The `To` header. Some banks write the card holder's name there and nowhere else. */
+  val to: String = "",
 )
 
 /** One page of Gmail message IDs from `users.messages.list`. */
@@ -45,6 +52,9 @@ data class MailPage(
 interface MailClient {
   suspend fun signIn(): Boolean
 
+  /** False when only a new [signIn] would give access. Shows no UI; throws when it cannot tell (offline). */
+  suspend fun signedIn(): Boolean = true
+
   /** Forgets the sign-in on this device. */
   fun signOut() {}
 
@@ -56,6 +66,11 @@ interface MailClient {
 
   /** Downloads raw bytes for a Gmail message attachment, or null if unavailable or over the size cap. */
   suspend fun getAttachment(messageId: String, attachmentId: String): ByteArray? = null
+
+  companion object {
+    /** Error message of a read that needs [signIn] first; also what a scan checkpoint keeps as its last error. */
+    const val NOT_SIGNED_IN = "not signed in"
+  }
 }
 
 /**
@@ -74,11 +89,27 @@ class GmailSync(
   /** True when connecting goes through real Google sign-in rather than the local mock. */
   val usesGoogle: Boolean get() = config.googleSignIn
 
+  private val _signInNeeded = MutableStateFlow<Boolean?>(null)
+
+  /** True when Gmail is switched on but its sign-in has gone, so scans cannot read any mail. Null until known. */
+  val signInNeeded: StateFlow<Boolean?> = _signInNeeded.asStateFlow()
+
   /** Signs in and turns the source on. False when sign-in fails. */
   suspend fun connect(): Boolean {
     if (!available || safe { client.signIn() } != true) return false
     settings.setTracking { it.copy(gmail = true) }
+    _signInNeeded.value = false
     return true
+  }
+
+  /** Updates [signInNeeded] without any UI; keeps the last answer when it cannot tell (offline). */
+  suspend fun checkSignIn() {
+    if (!available || !settings.settings.value.tracking.gmail) {
+      _signInNeeded.value = false
+      return
+    }
+    val signedIn = safe { client.signedIn() } ?: return
+    _signInNeeded.value = !signedIn && settings.settings.value.tracking.gmail
   }
 
   /**
@@ -87,9 +118,10 @@ class GmailSync(
    */
   suspend fun disconnect() {
     settings.setTracking { it.copy(gmail = false) }
+    _signInNeeded.value = false
     safe { client.signOut() }
     tracker.forgetPending(PaymentSource.EMAIL)
-    pdfProcessor?.clearLockedSummary()
+    pdfProcessor?.lockedStatements?.clear()
   }
 
   /** Reads mail since the last sync (first time: [firstSinceMs]); returns how many payments it added (logged or to review). */

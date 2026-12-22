@@ -11,6 +11,8 @@ import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanStatus
 import io.github.raghavsatyadev.cashbackpicker.data.db.toDomain
 import io.github.raghavsatyadev.cashbackpicker.data.db.toEntity
+import io.github.raghavsatyadev.cashbackpicker.reminders.GmailSignInNotifier
+import io.github.raghavsatyadev.cashbackpicker.reminders.StatementPasswordNotifier
 import io.github.raghavsatyadev.cashbackpicker.reminders.TransactionAlertNotifier
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
@@ -30,7 +32,7 @@ internal class GmailChunkScanner(
   private val context: Context? = null,
 ) {
   suspend fun run(
-    fullScan: Boolean,
+    fullScanRequested: Boolean,
     pauseRequested: AtomicBoolean,
     onProgress: suspend (ScanCheckpoint) -> Unit,
   ) {
@@ -47,12 +49,14 @@ internal class GmailChunkScanner(
       return
     }
 
+    // An unfinished full scan is still owed: a catch-up (e.g. on reconnect) would mark it completed.
+    val fullScan = fullScanRequested || (previous != null && previous.status != ScanStatus.COMPLETED)
     val resuming =
       fullScan &&
         previous != null &&
         (previous.status == ScanStatus.PAUSED || previous.status == ScanStatus.FAILED)
     if (fullScan && !resuming) {
-      pdfProcessor?.clearLockedSummary()
+      pdfProcessor?.lockedStatements?.clearItems()
     }
     val sinceMs =
       if (fullScan) null
@@ -94,6 +98,7 @@ internal class GmailChunkScanner(
         }
 
         val page = mailClient.listPage(sinceMs = sinceMs, pageToken = pageToken, maxResults = CHUNK_SIZE)
+        context?.let(GmailSignInNotifier::cancel)
         estimatedTotal = maxOf(estimatedTotal, page.resultSizeEstimate, scannedTotal + page.ids.size)
         if (checkpoint.estimatedTotal != estimatedTotal) {
           checkpoint = checkpoint.copy(estimatedTotal = estimatedTotal, updatedAtMs = System.currentTimeMillis())
@@ -188,6 +193,10 @@ internal class GmailChunkScanner(
           if (!fullScan && appCtx != null && (freshPending.isNotEmpty() || freshLogged.isNotEmpty())) {
             runCatching { TransactionAlertNotifier.onCatchupBatch(appCtx, PaymentSource.EMAIL, freshPending, freshLogged) }
           }
+          val locked = pdfProcessor?.lockedStatements
+          if (appCtx != null && locked != null) {
+            runCatching { StatementPasswordNotifier.postIfNew(appCtx, locked) }
+          }
           return
         }
       }
@@ -203,6 +212,10 @@ internal class GmailChunkScanner(
           lastError = e.message?.take(160) ?: "Gmail scan failed",
         )
       checkpointDao.upsert(failed.toEntity())
+      // Once per lost sign-in, not on every retry.
+      if (e.message == MailClient.NOT_SIGNED_IN && previous?.lastError != MailClient.NOT_SIGNED_IN) {
+        context?.let { runCatching { GmailSignInNotifier.post(it) } }
+      }
     }
   }
 

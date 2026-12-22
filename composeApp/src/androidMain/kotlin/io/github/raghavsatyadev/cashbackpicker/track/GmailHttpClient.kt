@@ -35,6 +35,10 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
     }
   }
 
+  override suspend fun signedIn(): Boolean =
+    if (config.googleSignIn) GoogleGmailAuth.token(interactive = false) != null
+    else settings.getStringOrNull(TOKEN_KEY) != null
+
   override fun signOut() {
     if (config.googleSignIn) settings.getStringOrNull(TOKEN_KEY)?.let(GoogleGmailAuth::clear)
     settings.remove(TOKEN_KEY)
@@ -70,7 +74,7 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
     withContext(Dispatchers.IO) {
       val m = appJson.decodeFromString(Message.serializer(), authed("/gmail/v1/users/me/messages/$id?format=full"))
       val header = { name: String -> m.payload.headers.firstOrNull { it.name.equals(name, true) }?.value.orEmpty() }
-      val body = plainText(m.payload) ?: m.snippet
+      val body = decoded(m.payload, "text/plain") ?: m.snippet
       val auth =
         m.payload.headers.firstOrNull { it.name.equals("Authentication-Results", true) }?.value
           ?: m.payload.headers.firstOrNull { it.name.equals("ARC-Authentication-Results", true) }?.value
@@ -83,6 +87,8 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
         atEpochMs = m.internalDate.toLongOrNull() ?: return@withContext null,
         authResults = auth,
         attachments = attachments,
+        statementText = if (attachments.isEmpty()) null else decoded(m.payload, "text/html")?.let(PasswordHints::htmlToText),
+        to = header("To"),
       )
     }
 
@@ -116,15 +122,16 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
     p.parts.forEach { collectPdfAttachments(it, out) }
   }
 
-  private fun plainText(p: Part): String? {
-    if (p.mimeType == "text/plain" && p.body?.data != null) {
+  private fun decoded(p: Part, mimeType: String): String? {
+    if (p.mimeType == mimeType && p.body?.data != null) {
       return runCatching { String(Base64.getUrlDecoder().decode(p.body.data)) }.getOrNull()
     }
-    return p.parts.firstNotNullOfOrNull(::plainText)
+    return p.parts.firstNotNullOfOrNull { decoded(it, mimeType) }
   }
 
   private suspend fun authed(path: String): String {
     var attempt = 0
+    var tokenRenewed = false
     while (true) {
       val token = accessToken()
       val res = request("GET", path, token, null)
@@ -134,7 +141,13 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
           (res.body.contains("rateLimitExceeded", ignoreCase = true) ||
             res.body.contains("userRateLimitExceeded", ignoreCase = true) ||
             res.body.contains("quotaExceeded", ignoreCase = true))
-      val retryable = res.code == 429 || isGmailRateLimit403 || res.code in 500..599
+      if (res.code == 401) {
+        // Play services can hand out a cached token Google no longer accepts: drop it and ask once more.
+        if (!config.googleSignIn || tokenRenewed) error(MailClient.NOT_SIGNED_IN)
+        tokenRenewed = true
+        GoogleGmailAuth.clear(token)
+      }
+      val retryable = res.code == 401 || res.code == 429 || isGmailRateLimit403 || res.code in 500..599
       if (!retryable || attempt >= MAX_RETRIES) {
         error("gmail http-${res.code}")
       }
@@ -149,11 +162,11 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
   /** Google access tokens last about an hour, so each call asks Play services for a current one (no UI). */
   private suspend fun accessToken(): String {
     if (config.googleSignIn) {
-      val fresh = GoogleGmailAuth.token(interactive = false) ?: error("not signed in")
+      val fresh = GoogleGmailAuth.token(interactive = false) ?: error(MailClient.NOT_SIGNED_IN)
       settings.putString(TOKEN_KEY, fresh)
       return fresh
     }
-    return settings.getStringOrNull(TOKEN_KEY) ?: error("not signed in")
+    return settings.getStringOrNull(TOKEN_KEY) ?: error(MailClient.NOT_SIGNED_IN)
   }
 
   private fun request(method: String, path: String, token: String?, body: ByteArray?): HttpResponse {

@@ -238,9 +238,8 @@ internal object StatementTextParser {
     if (rawAmt.endsWith("cr", ignoreCase = true)) return null
     val amount = parseNumber(rawAmt.replace(Regex("""[₹+\s]|rs\.?|inr|dr|cr""", RegexOption.IGNORE_CASE), "")) ?: return null
     if (amount <= 0.0) return null
-    val rawDateMs = cols.date.takeIf { it >= 0 }?.let { cells.getOrNull(it) }?.let { extractDate(it, nowMs)?.epochMs }
-    if (rawDateMs != null && rawDateMs > nowMs + DAY_MS) return null
-    val dateMs = rawDateMs
+    val dateMs = cols.date.takeIf { it >= 0 }?.let { cells.getOrNull(it) }?.let { extractDate(it, nowMs)?.epochMs }
+    if (dateMs != null && dateMs > nowMs + DAY_MS) return null
     val merchant =
       cols.merchant
         .takeIf { it >= 0 }
@@ -346,6 +345,10 @@ internal object StatementTextParser {
     val epoch = validEpoch(currentYear, month, day) ?: return null
     return if (epoch > nowMs + 7 * DAY_MS) validEpoch(currentYear - 1, month, day) ?: epoch else epoch
   }
+
+  /** [month] as a number or a name. */
+  fun dateOf(day: String, month: String, year: String): Long? =
+    validEpoch(normalizeYear(year.toIntOrNull()), month.toIntOrNull() ?: months[month.lowercase()], day.toIntOrNull())
 
   private fun normalizeYear(raw: Int?): Int? =
     when {
@@ -470,11 +473,7 @@ internal object StatementTextParser {
 
   private fun cleanMerchant(text: String, excluded: List<IntRange>): String? {
     val chars = text.toCharArray()
-    for (r in excluded) {
-      for (idx in r.first..r.last) {
-        if (idx in chars.indices) chars[idx] = ' '
-      }
-    }
+    for (idx in excluded.flatten()) if (idx in chars.indices) chars[idx] = ' '
     var cleaned =
       String(chars)
         .replace(dateOrRefTokenRx, " ")
@@ -484,8 +483,7 @@ internal object StatementTextParser {
         .replace(Regex("""\s+"""), " ")
         .trim(' ', '-', '_', ':', ';', ',', '.')
     cleaned = noisePrefixRx.replace(cleaned, "").trim()
-    if (cleaned.length < 2) return null
-    if (cleaned.all { !it.isLetter() }) return null
+    if (cleaned.length < 2 || cleaned.none { it.isLetter() }) return null
     return cleaned.take(60)
   }
 

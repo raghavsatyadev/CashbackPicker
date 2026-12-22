@@ -123,7 +123,7 @@ class AlertScanForegroundService : Service() {
                   applicationContext,
                 )
                 .run(
-                  fullScan = fullScan,
+                  fullScanRequested = fullScan,
                   pauseRequested = pauseFlag,
                   onProgress = onProgress,
                 )

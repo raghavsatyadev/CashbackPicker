@@ -167,6 +167,13 @@ class AlertFeedbackStore(settings: Settings) {
     }
   }
 
+  /** Rules for a backup file. The shop name is only needed to match alerts that had no text. */
+  fun exportRules(): List<AlertSuppressionRule> =
+    state.value.rules.map { if (it.skeleton.isBlank()) it else it.copy(merchant = null) }
+
+  /** Restore: swaps the learned rules; this phone's own dismissal records stay. */
+  fun replaceRules(rules: List<AlertSuppressionRule>) = slot.update { it.copy(rules = rules.take(MAX_RULES)) }
+
   /**
    * One-time idempotent repair: reclassifies previously dismissed HP Pay / Happy Coin feedback
    * records (e.g. ones earlier tagged Duplicate) into [DismissTag.FALSE_APP_REWARDS] and ensures a

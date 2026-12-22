@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.track
 
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpoint
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpointDao
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
@@ -33,6 +34,7 @@ expect fun Scope.createScanPlatformDriver(): ScanPlatformDriver
 class ScanCoordinator(
   private val checkpointDao: ScanCheckpointDao,
   private val driver: ScanPlatformDriver,
+  private val payments: PaymentLog,
 ) {
   private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -46,6 +48,8 @@ class ScanCoordinator(
 
   init {
     ioScope.launch {
+      // Its start-up clean-up may restart the Gmail checkpoint; an earlier copy must not overwrite that.
+      payments.awaitReady()
       // Any scan left in RUNNING after a process death or reboot transitions cleanly to PAUSED.
       ScanSource.entries.forEach { source ->
         val current = checkpointDao.get(source.name)

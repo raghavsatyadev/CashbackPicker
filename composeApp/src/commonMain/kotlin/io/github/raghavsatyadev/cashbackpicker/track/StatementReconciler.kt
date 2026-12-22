@@ -97,6 +97,7 @@ object StatementReconciler {
     imported: List<ImportedTxn>,
     selectedCardId: String?,
     relatedCardIds: Set<String> = emptySet(),
+    fromMail: Boolean = false,
   ): ReconcileResult {
     if (imported.isEmpty()) return ReconcileResult(emptyList(), emptyList())
 
@@ -133,7 +134,8 @@ object StatementReconciler {
         eligible.filter { p ->
           p.id !in usedPaymentIds &&
             abs(p.amount - txn.amount) <= AMOUNT_TOLERANCE &&
-            abs(StatementTextParser.istDay(p.atEpochMs) - txnDay) <= 2L
+            abs(StatementTextParser.istDay(p.atEpochMs) - txnDay) <= 2L &&
+            (!fromMail || mayBeSamePurchase(p, txn, txnDay))
         }
       val best =
         candidates.minWithOrNull(
@@ -219,6 +221,20 @@ object StatementReconciler {
       RegexOption.IGNORE_CASE,
     )
   private val LEADING_LIST_RX = Regex("""^(?:\d+|[a-d])\.\s""")
+
+  /**
+   * An alert can be a day or two off its statement row and name the shop differently. Two mailed statement rows can't:
+   * the same amount on another day or at another shop is a second purchase, often on another card.
+   */
+  private fun mayBeSamePurchase(p: LoggedPayment, txn: ImportedTxn, txnDay: Long): Boolean {
+    if (CardStatementPdf.ROW_MARK !in p.id) return true
+    if (StatementTextParser.istDay(p.atEpochMs) != txnDay) return false
+    val known = shopKey(p.payeeName)
+    val read = shopKey(txn.merchant)
+    return known.isEmpty() || read.isEmpty() || known == read
+  }
+
+  private fun shopKey(name: String?) = name.orEmpty().lowercase().filter { it.isLetterOrDigit() }.take(6)
 
   /** Rejects PDF kerning artifacts ("T o t a l", "A m b u l a n c e"), bank-statement balance leaks, and policy/salary/invoice noise rows. */
   fun isCleanPdfMerchant(raw: String): Boolean {

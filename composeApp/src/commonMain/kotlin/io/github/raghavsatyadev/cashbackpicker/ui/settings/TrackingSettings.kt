@@ -46,6 +46,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_c
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
+import io.github.raghavsatyadev.cashbackpicker.resources.gmail_signin_needed
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
@@ -84,7 +85,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_sms
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_sms_body
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_tracking
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_tracking_body
-import io.github.raghavsatyadev.cashbackpicker.track.GmailPdfAttachmentProcessor
+import io.github.raghavsatyadev.cashbackpicker.track.LockedStatements
 import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
 import io.github.raghavsatyadev.cashbackpicker.track.ScanCoordinator
 import io.github.raghavsatyadev.cashbackpicker.track.StatementPasswordStore
@@ -123,8 +124,8 @@ fun TrackingSettings(
   val gmailSync = koinInject<GmailSync>()
   val passwordStore = koinInject<StatementPasswordStore>()
   val savedPasswords by passwordStore.entries.collectAsStateWithLifecycle()
-  val pdfProcessor = koinInject<GmailPdfAttachmentProcessor>()
-  val lockedPdfs by pdfProcessor.lockedSummary.collectAsStateWithLifecycle()
+  val lockedPdfs by koinInject<LockedStatements>().summary.collectAsStateWithLifecycle()
+  val gmailSignInNeeded by gmailSync.signInNeeded.collectAsStateWithLifecycle()
   var gmailSignInFailed by remember { mutableStateOf(false) }
   var gmailConnecting by remember { mutableStateOf(false) }
 
@@ -184,12 +185,26 @@ fun TrackingSettings(
     }
   }
 
+  // Always signs in first: Google shows its sheet only when the earlier sign-in has gone.
+  fun connectGmailAndScan(fullScan: Boolean?) {
+    if (gmailConnecting) return
+    gmailConnecting = true
+    scope.launch {
+      try {
+        gmailSignInFailed = !gmailSync.connectAndScan(scanCoordinator, fullScan)
+      } finally {
+        gmailConnecting = false
+      }
+    }
+  }
+
   val gmail =
     if (!gmailSync.available) null
     else
       GmailRow(
         on = tracking.gmail,
-        signInFailed = gmailSignInFailed,
+        signInFailed = gmailSignInFailed && (gmailSignInNeeded == true || !tracking.gmail),
+        needsSignIn = gmailSignInNeeded == true,
         google = gmailSync.usesGoogle,
         onChange = { on ->
           haptics.tick()
@@ -197,41 +212,13 @@ fun TrackingSettings(
             scanCoordinator.pause(ScanSource.GMAIL)
             scope.launch { gmailSync.disconnect() }
             gmailSignInFailed = false
-          } else if (!gmailConnecting) {
-            gmailConnecting = true
-            scope.launch {
-              try {
-                val ok = gmailSync.connect()
-                gmailSignInFailed = !ok
-                if (ok) {
-                  scanCoordinator.scheduleAutoScan()
-                  scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = false)
-                }
-              } finally {
-                gmailConnecting = false
-              }
-            }
+          } else {
+            connectGmailAndScan(fullScan = false)
           }
         },
         onFullScan = {
           haptics.tick()
-          if (tracking.gmail) {
-            scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = true)
-          } else if (!gmailConnecting) {
-            gmailConnecting = true
-            scope.launch {
-              try {
-                val ok = gmailSync.connect()
-                gmailSignInFailed = !ok
-                if (ok) {
-                  scanCoordinator.scheduleAutoScan()
-                  scanCoordinator.startOrResume(ScanSource.GMAIL, fullScan = true)
-                }
-              } finally {
-                gmailConnecting = false
-              }
-            }
-          }
+          connectGmailAndScan(fullScan = if (gmailSignInNeeded == true) null else true)
         },
       )
 
@@ -326,7 +313,7 @@ private fun LazyListScope.trackingRows(
         stringResource(Res.string.settings_track_sms),
         stringResource(if (sms && !status.smsGranted) Res.string.settings_track_needs_access else Res.string.settings_track_sms_body),
         smsOn,
-        onSms,
+        onChange = onSms,
       )
       ScanProgressRow(
         checkpoint = smsCheckpoint,
@@ -349,6 +336,8 @@ private fun LazyListScope.trackingRows(
         val body =
           if (gmail.signInFailed) {
             stringResource(if (gmail.google) Res.string.settings_track_gmail_signin_failed else Res.string.settings_track_gmail_failed)
+          } else if (gmail.needsSignIn) {
+            stringResource(Res.string.gmail_signin_needed)
           } else {
             stringResource(if (gmail.google) Res.string.settings_track_gmail_body else Res.string.settings_track_gmail_local_body)
           }
@@ -356,10 +345,12 @@ private fun LazyListScope.trackingRows(
           stringResource(if (gmail.google) Res.string.settings_track_gmail else Res.string.settings_track_gmail_local),
           body,
           gmail.on,
-          gmail.onChange,
+          error = gmail.needsSignIn || gmail.signInFailed,
+          onChange = gmail.onChange,
         )
         ScanProgressRow(
           checkpoint = gmailCheckpoint,
+          needsSignIn = gmail.needsSignIn,
           onStartOrResume = gmail.onFullScan,
           onPause = onGmailPause,
         )
@@ -384,6 +375,7 @@ private fun LazyListScope.trackingRows(
 private class GmailRow(
   val on: Boolean,
   val signInFailed: Boolean,
+  val needsSignIn: Boolean,
   val google: Boolean,
   val onChange: (Boolean) -> Unit,
   val onFullScan: () -> Unit,

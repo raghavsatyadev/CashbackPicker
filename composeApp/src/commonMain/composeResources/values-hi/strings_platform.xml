@@ -13,7 +13,7 @@
   <string name="restricted_later">इसे अभी छोड़कर बाद में सेटिंग से कर सकते हैं।</string>
   <string name="backup_header">आपका डेटा</string>
   <string name="backup_export">फ़ाइल में बैकअप लें</string>
-  <string name="backup_export_body">आपके वॉलेट (%1$s कार्ड, %2$s ऐप), %3$s दर्ज भुगतान और %4$s स्कैन चेकपॉइंट को JSON फ़ाइल में सहेजता है। कुछ भी अपलोड नहीं होता।</string>
+  <string name="backup_export_body">आपके वॉलेट (%1$s कार्ड, %2$s ऐप), %3$s दर्ज भुगतान, %4$s स्कैन चेकपॉइंट और आपके हटाए अलर्ट से ऐप ने जो सीखा (इसमें संदेश के कुछ शब्द हो सकते हैं) को JSON फ़ाइल में सहेजता है। कुछ भी अपलोड नहीं होता।</string>
   <string name="backup_restore">फ़ाइल से वापस लाएँ</string>
   <string name="backup_restore_body">आपके वॉलेट, सभी भुगतान, अलर्ट साक्ष्य, स्कैन चेकपॉइंट और सेटिंग को बैकअप फ़ाइल से बदल देता है।</string>
   <string name="backup_restore_confirm">अपना डेटा बदलें?</string>

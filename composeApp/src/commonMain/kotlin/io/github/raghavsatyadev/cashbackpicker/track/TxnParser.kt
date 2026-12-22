@@ -89,6 +89,9 @@ object TxnParser {
   private val sentenceActionTailRx =
     Regex("""(?:[.,;!?]\s*|^)\b(?:call|report)\b.*$""", RegexOption.IGNORE_CASE)
   private val notMerchant = Regex("""^(your|you|a/c|ac|card|the|xx)\b""", RegexOption.IGNORE_CASE)
+  /** "THE MITHAI COMPANY" and "The Body Shop" are shops, "the merchant" is not. */
+  private val shopWithThe =
+    Regex("""^(?:THE|The) (?!(?i:merchant|bank|card|account|customer|user|transaction|amount)\b)[A-Z0-9][A-Za-z0-9]""")
   private val phoneOrDigitsRx = Regex("""^\d{5,}""")
   private val fraudKeywordRx =
     Regex(
@@ -115,7 +118,7 @@ object TxnParser {
           .map { it.groupValues[1].trim() }
           .firstOrNull { isValidMerchant(it) && !bankOrDateRx.containsMatchIn(it) }
       } else {
-        merchantRx.findAll(merchantText).map { it.groupValues[1].trim() }.firstOrNull(::isValidMerchant)
+        merchantRx.findAll(merchantText).map { it.groupValues[1].trim().removePrefix("UPI_") }.firstOrNull(::isValidMerchant)
       }
     var confidence = 0.5
     if (templates.ruleFor(alert.sender) != null) confidence += 0.2
@@ -174,7 +177,7 @@ object TxnParser {
   fun isValidMerchant(candidate: String): Boolean {
     val trimmed = candidate.trim()
     if (trimmed.isEmpty()) return false
-    if (notMerchant.containsMatchIn(trimmed)) return false
+    if (notMerchant.containsMatchIn(trimmed) && !shopWithThe.containsMatchIn(trimmed)) return false
     if (phoneOrDigitsRx.containsMatchIn(trimmed)) return false
     if (fraudKeywordRx.containsMatchIn(trimmed)) return false
     val digits = trimmed.count { it.isDigit() }

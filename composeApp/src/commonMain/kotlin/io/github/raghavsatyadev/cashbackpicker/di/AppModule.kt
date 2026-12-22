@@ -18,6 +18,8 @@ import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderLog
 import io.github.raghavsatyadev.cashbackpicker.track.AlertFeedbackStore
 import io.github.raghavsatyadev.cashbackpicker.track.GmailPdfAttachmentProcessor
 import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
+import io.github.raghavsatyadev.cashbackpicker.track.LockedStatements
+import io.github.raghavsatyadev.cashbackpicker.track.StatementUnlocker
 import io.github.raghavsatyadev.cashbackpicker.track.MailClient
 import io.github.raghavsatyadev.cashbackpicker.track.PendingStore
 import io.github.raghavsatyadev.cashbackpicker.track.ScanCoordinator
@@ -61,16 +63,18 @@ val appModule = module {
   single { Tracker(get(), get(), get(), get(), get(), get(), get()) }
   single<StatementPasswordStore> { createStatementPasswordStore() }
   single<MailClient> { createMailClient(get(), get()) }
+  single { LockedStatements(get()) }
   single { GmailPdfAttachmentProcessor(get(), get(), get(), get()) }
+  single { StatementUnlocker(get(), get(), get(), get()) }
   single { GmailSync(get(), get(), get(), get(), get()) }
   single<ScanPlatformDriver> { createScanPlatformDriver() }
-  single { ScanCoordinator(get(), get()) }
-  single { BackupService(get(), get(), get(), get(), get(), get()) }
+  single { ScanCoordinator(get(), get(), get()) }
+  single { BackupService(get(), get(), get(), get(), get(), get(), get()) }
   single { SettingsTransfer(get(), get()) }
   viewModel { params -> RecommendViewModel(params.get(), get(), get(), get(), get()) }
   viewModel { HomeViewModel(get(), get(), get(), get(), get()) }
   viewModel { WalletViewModel(get(), get(), get()) }
-  viewModel { params -> CardDetailViewModel(params.get(), get(), get(), get(), get(), get()) }
+  viewModel { params -> CardDetailViewModel(params.get(), get(), get(), get(), get(), get(), get()) }
   viewModel { WhatIfViewModel(get(), get(), get()) }
   viewModel { HistoryViewModel(get(), get(), get(), get()) }
   viewModel { InsightsViewModel(get(), get(), get(), get()) }

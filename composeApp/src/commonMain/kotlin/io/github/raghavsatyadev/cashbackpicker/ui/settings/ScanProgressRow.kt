@@ -25,6 +25,8 @@ import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpoint
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanStatus
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.gmail_signin_action
+import io.github.raghavsatyadev.cashbackpicker.resources.gmail_signin_body
 import io.github.raghavsatyadev.cashbackpicker.resources.scan_full_pause
 import io.github.raghavsatyadev.cashbackpicker.resources.scan_full_rescan
 import io.github.raghavsatyadev.cashbackpicker.resources.scan_full_resume
@@ -36,6 +38,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_paused
 import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_paused_unknown
 import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_running
 import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_running_unknown
+import io.github.raghavsatyadev.cashbackpicker.track.MailClient
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 
@@ -44,17 +47,24 @@ import org.jetbrains.compose.resources.stringResource
 fun ScanProgressRow(
   checkpoint: ScanCheckpoint?,
   enabled: Boolean = true,
+  /** The source needs a new sign-in: explains why and offers that instead of a scan. */
+  needsSignIn: Boolean = false,
   onStartOrResume: () -> Unit,
   onPause: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val status = checkpoint?.status ?: ScanStatus.IDLE
+  // A scan stopped by a lost sign-in is only paused once the sign-in is back.
+  val status =
+    if (checkpoint?.status == ScanStatus.FAILED && checkpoint.lastError == MailClient.NOT_SIGNED_IN) ScanStatus.PAUSED
+    else checkpoint?.status ?: ScanStatus.IDLE
+  val askSignIn = needsSignIn && status != ScanStatus.RUNNING
   val scanned = checkpoint?.scannedCount ?: 0
   val total = checkpoint?.estimatedTotal ?: 0
   val matched = checkpoint?.matchedCount ?: 0
 
   val statusText =
-    when (status) {
+    if (askSignIn) stringResource(Res.string.gmail_signin_body)
+    else when (status) {
       ScanStatus.IDLE -> stringResource(Res.string.scan_status_idle)
       ScanStatus.RUNNING ->
         if (total > 0) stringResource(Res.string.scan_status_running, scanned.toString(), total.toString(), matched.toString())
@@ -81,12 +91,12 @@ fun ScanProgressRow(
         text = statusText,
         style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
         color =
-          if (status == ScanStatus.FAILED) MaterialTheme.colorScheme.error
+          if (status == ScanStatus.FAILED && !askSignIn) MaterialTheme.colorScheme.error
           else MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth(),
       )
 
-      if (status == ScanStatus.RUNNING || status == ScanStatus.PAUSED) {
+      if (status == ScanStatus.RUNNING || (status == ScanStatus.PAUSED && !askSignIn)) {
         if (total > 0) {
           val progress = (scanned.toFloat() / total.toFloat()).coerceIn(0f, 1f)
           LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
@@ -110,7 +120,8 @@ fun ScanProgressRow(
           }
         } else {
           val actionLabel =
-            when (status) {
+            if (askSignIn) stringResource(Res.string.gmail_signin_action)
+            else when (status) {
               ScanStatus.PAUSED,
               ScanStatus.FAILED -> stringResource(Res.string.scan_full_resume)
               ScanStatus.COMPLETED -> stringResource(Res.string.scan_full_rescan)
@@ -188,6 +199,17 @@ private fun ScanProgressRowDarkPreview() {
             status = ScanStatus.FAILED,
             lastError = "gmail http-429",
           ),
+        onStartOrResume = {},
+        onPause = {},
+      )
+      ScanProgressRow(
+        checkpoint =
+          ScanCheckpoint(
+            source = ScanSource.GMAIL,
+            status = ScanStatus.FAILED,
+            lastError = MailClient.NOT_SIGNED_IN,
+          ),
+        needsSignIn = true,
         onStartOrResume = {},
         onPause = {},
       )

@@ -4,6 +4,7 @@ import com.russhwolf.settings.Settings
 import io.github.raghavsatyadev.cashbackpicker.data.db.PaymentDao
 import io.github.raghavsatyadev.cashbackpicker.data.db.toDomain
 import io.github.raghavsatyadev.cashbackpicker.data.db.toEntity
+import io.github.raghavsatyadev.cashbackpicker.track.CardStatementRows
 import io.github.raghavsatyadev.cashbackpicker.track.TxnParser
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +42,7 @@ class PaymentLog(
       try {
         writeMutex.withLock {
           migrateLegacySettings()
+          dao.replaceOldPdfRows()
           scrubInvalidPayeesInDb()
         }
       } finally {
@@ -198,16 +200,20 @@ class PaymentLog(
     settings.putBoolean(MIGRATED_KEY, true)
   }
 
-  /** Clears helpline/phone-number payees persisted by older parser versions. */
+  /** Clears helpline numbers and statement text that older versions stored as payees, and trims rows to the shop name. */
   private suspend fun scrubInvalidPayeesInDb() {
-    val badNames = dao.distinctPayeeNames().filterNot(TxnParser::isValidMerchant)
-    badNames.forEach { dao.clearPayeeName(it) }
+    val fromMail = dao.mailPayeeNames().toSet()
+    dao.distinctPayeeNames().forEach { name ->
+      val repaired = repairedPayee(name, fromMail = name in fromMail)
+      if (repaired != name) dao.renamePayee(name, repaired)
+    }
   }
 
   private fun scrubList(list: List<LoggedPayment>): List<LoggedPayment> =
-    list.map { p ->
-      if (p.payeeName != null && !TxnParser.isValidMerchant(p.payeeName)) p.copy(payeeName = null) else p
-    }
+    list.map { p -> if (p.payeeName == null) p else p.copy(payeeName = repairedPayee(p.payeeName, p.source == PaymentSource.EMAIL)) }
+
+  private fun repairedPayee(name: String, fromMail: Boolean): String? =
+    (if (fromMail) CardStatementRows.repairedPayee(name) else name)?.takeIf(TxnParser::isValidMerchant)
 
   private companion object {
     const val LEGACY_KEY = "payments.v1"

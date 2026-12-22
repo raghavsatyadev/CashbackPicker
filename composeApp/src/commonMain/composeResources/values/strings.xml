@@ -365,7 +365,7 @@
   <string name="stmt_pw_locked_more">%1$s +%2$s more</string>
   <string name="stmt_pw_bank_hint">Indian bank PDFs usually use the first 4 letters of your name + DDMM/DOB or card last 4 digits.</string>
   <string name="stmt_pw_password_label">PDF password</string>
-  <string name="stmt_pw_wrong_error">That password didn\'t unlock the PDF. Check the bank format and try again.</string>
+  <string name="stmt_pw_wrong_error">That password didn't unlock the PDF. Check the bank format and try again.</string>
   <string name="stmt_pw_show">Show</string>
   <string name="stmt_pw_hide">Hide</string>
   <string name="stmt_pw_save_checkbox">Save encrypted on this device for future statements</string>
@@ -376,15 +376,15 @@
   <string name="settings_stmt_pw_title">Statement passwords</string>
   <string name="settings_stmt_pw_body_empty">Save PDF passwords encrypted on this device for manual &amp; Gmail imports</string>
   <string name="settings_stmt_pw_body_count">%1$s saved · encrypted on this device</string>
-  <string name="settings_stmt_pw_body_locked">%1$s Gmail PDF(s) need a password — add it here and re-sync</string>
+  <string name="settings_stmt_pw_body_locked">%1$s Gmail statement(s) need a password</string>
   <string name="settings_stmt_pw_sheet_body">Saved passwords are encrypted with Android Keystore and never leave this phone. Used automatically for PDF uploads and Gmail statement attachments.</string>
   <string name="settings_stmt_pw_empty">No saved statement passwords yet.</string>
   <string name="settings_stmt_pw_masked_hint">Saved encrypted on this device</string>
   <string name="settings_stmt_pw_add">Add password</string>
   <string name="settings_stmt_pw_save">Save encrypted</string>
   <string name="settings_stmt_pw_delete_cd">Delete %1$s password</string>
-  <string name="settings_stmt_pw_gmail_locked">%1$s encrypted Gmail PDF(s) couldn\'t be unlocked during sync. Add the bank\'s statement password below and re-sync Gmail.</string>
-  <string name="settings_stmt_pw_gmail_locked_senders">%1$s encrypted Gmail PDF(s) from %2$s couldn\'t be unlocked. Add the password below and re-sync Gmail.</string>
+  <string name="settings_stmt_pw_gmail_locked">%1$s locked card statement(s) found in Gmail. Add the bank's password below to open them.</string>
+  <string name="settings_stmt_pw_gmail_locked_senders">%1$s locked card statement(s) from %2$s found in Gmail. Add the password below to open them.</string>
   <string name="settings_stmt_pw_wallet_banks">Your wallet banks</string>
   <string name="settings_stmt_pw_other_banks">Other banks</string>
   <string name="settings_stmt_pw_not_set">Not set</string>

@@ -20,6 +20,7 @@ import io.github.raghavsatyadev.cashbackpicker.smart.FeeValue
 import io.github.raghavsatyadev.cashbackpicker.smart.FeeValues
 import io.github.raghavsatyadev.cashbackpicker.track.SavedStatementPassword
 import io.github.raghavsatyadev.cashbackpicker.track.StatementPasswordStore
+import io.github.raghavsatyadev.cashbackpicker.track.StatementUnlocker
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlinx.collections.immutable.ImmutableList
@@ -64,6 +65,7 @@ class CardDetailViewModel(
   private val config: CatalogConfig,
   paymentLog: PaymentLog,
   private val passwordStore: StatementPasswordStore,
+  private val unlocker: StatementUnlocker,
 ) : ViewModel() {
   @OptIn(ExperimentalTime::class)
   val state: StateFlow<CardDetailUiState> =
@@ -123,6 +125,7 @@ class CardDetailViewModel(
     val targetId = s.owned?.cardId ?: s.card?.id ?: cardId
     val label = s.owned?.nickname ?: s.card?.name ?: targetId
     passwordStore.save(label = label, password = password, cardId = targetId)
+    unlocker.retrySaved()
   }
 
   /** Clears the saved PDF statement password for this card. */

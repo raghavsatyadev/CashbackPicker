@@ -9,6 +9,7 @@ import io.github.raghavsatyadev.cashbackpicker.di.appModule
 import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderNotifier
 import io.github.raghavsatyadev.cashbackpicker.reminders.ReminderWorker
 import io.github.raghavsatyadev.cashbackpicker.track.AlertScanWorker
+import io.github.raghavsatyadev.cashbackpicker.track.GoogleGmailAuth
 import io.github.raghavsatyadev.cashbackpicker.widget.WidgetRefresher
 import io.github.raghavsatyadev.appkit.diagnostics.AndroidDiagnosticsPlatform
 import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsConfig
@@ -48,6 +49,7 @@ class CashbackApp : Application() {
       androidContext(this@CashbackApp)
       modules(appModule, buildModule)
     }
+    GoogleGmailAuth.init(this)
     val transfer = GlobalContext.get().get<SettingsTransfer>()
     registerActivityLifecycleCallbacks(
       AgentSettingsDrop(this, MainScope(), { transfer.exportJson() }, { transfer.importJson(it) })

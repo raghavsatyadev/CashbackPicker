@@ -4,10 +4,14 @@ import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidence
 import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidenceDao
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpoint
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpointDao
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanStatus
 import io.github.raghavsatyadev.cashbackpicker.data.db.toBackup
 import io.github.raghavsatyadev.cashbackpicker.data.db.toDomain
 import io.github.raghavsatyadev.cashbackpicker.data.db.toEntity
+import io.github.raghavsatyadev.cashbackpicker.track.AlertFeedbackStore
+import io.github.raghavsatyadev.cashbackpicker.track.AlertSuppressionRule
+import io.github.raghavsatyadev.cashbackpicker.track.CardStatementPdf
 import io.github.raghavsatyadev.cashbackpicker.track.PendingStore
 import io.github.raghavsatyadev.cashbackpicker.track.PendingTxn
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +36,11 @@ data class Backup(
   /** Parsed-only alert evidence from Room (never raw SMS/email body text). */
   val alertEvidence: List<AlertEvidence> = emptyList(),
   val scanCheckpoints: List<ScanCheckpoint> = emptyList(),
+  /**
+   * What the app learned from rejected alerts: message templates with amounts, dates and numbers
+   * masked. Null in files from before this was saved.
+   */
+  val alertRules: List<AlertSuppressionRule>? = null,
 ) {
   companion object {
     const val FORMAT = "cashbackpicker-backup"
@@ -81,6 +90,7 @@ class BackupService(
   private val pending: PendingStore,
   private val evidenceDao: AlertEvidenceDao,
   private val checkpointDao: ScanCheckpointDao,
+  private val feedback: AlertFeedbackStore,
 ) {
   suspend fun export(nowMs: Long): String =
     withContext(Dispatchers.IO) {
@@ -99,6 +109,7 @@ class BackupService(
           pending = pending.pending.value.map { it.copy(text = null) },
           alertEvidence = evidence,
           scanCheckpoints = checkpoints,
+          alertRules = feedback.exportRules(),
         )
       )
     }
@@ -111,15 +122,26 @@ class BackupService(
     withContext(Dispatchers.IO) {
       BackupCodec.decode(text).onSuccess { b ->
         wallet.replaceAll(b.wallet)
-        payments.replaceAllSuspend(b.payments)
+        // Files from older versions carry rows read from the wrong PDFs; drop them and scan Gmail afresh.
+        // One that an alert confirmed is real and stays, as in `PaymentDao.deleteOldPdfRows`.
+        val confirmed = b.alertEvidence.mapNotNullTo(HashSet()) { it.matchedPaymentId }
+        val (oldPdfRows, kept) = b.payments.partition { CardStatementPdf.isOldRow(it) && it.id !in confirmed }
+        payments.replaceAllSuspend(kept)
         pending.replaceAll(b.pending)
-        settings.replaceAll(b.settings.copy(onboardingDone = true, tracking = TrackingPrefs()))
+        val tracking = TrackingPrefs(nonCardLast4s = b.settings.tracking.nonCardLast4s)
+        settings.replaceAll(b.settings.copy(onboardingDone = true, tracking = tracking))
+        b.alertRules?.let(feedback::replaceRules)
         evidenceDao.deleteAll()
         b.alertEvidence.map { it.toEntity() }.chunked(BATCH_SIZE).forEach { evidenceDao.upsertAll(it) }
         checkpointDao.deleteAll()
         val normalizedCheckpoints =
           b.scanCheckpoints.map { cp ->
-            (if (cp.status == ScanStatus.RUNNING) cp.copy(status = ScanStatus.PAUSED) else cp).toEntity()
+            when {
+              cp.source == ScanSource.GMAIL && oldPdfRows.isNotEmpty() ->
+                ScanCheckpoint(ScanSource.GMAIL, ScanStatus.PAUSED, updatedAtMs = cp.updatedAtMs)
+              cp.status == ScanStatus.RUNNING -> cp.copy(status = ScanStatus.PAUSED)
+              else -> cp
+            }.toEntity()
           }
         normalizedCheckpoints.chunked(BATCH_SIZE).forEach { checkpointDao.upsertAll(it) }
       }

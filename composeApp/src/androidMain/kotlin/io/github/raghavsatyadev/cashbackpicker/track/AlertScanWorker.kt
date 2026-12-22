@@ -13,6 +13,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidenceDao
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpointDao
@@ -42,9 +43,12 @@ class AlertScanWorker(context: Context, params: WorkerParameters) : CoroutineWor
   private val evidenceDao: AlertEvidenceDao by inject()
   private val mailConfig: MailConfig by inject()
   private val mailClient: MailClient by inject()
+  private val paymentLog: PaymentLog by inject()
   private val pdfProcessor: GmailPdfAttachmentProcessor by inject()
 
   override suspend fun doWork(): Result {
+    // Its start-up clean-up may ask for a full Gmail rescan.
+    paymentLog.awaitReady()
     val prefs = settingsStore.settings.value.tracking
     val smsGranted =
       applicationContext.checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
