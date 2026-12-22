@@ -87,10 +87,7 @@ class LockedStatements(settings: Settings) {
 
   fun add(messageId: String, mail: MailItem, filename: String) =
     slot.update { cur ->
-      val text = mail.statementText ?: mail.body
-      val hint = PasswordHints.fromMail(text)
-      val cardName = if (PasswordHints.usesName(hint)) PasswordHints.cardName(mail) else null
-      val item = LockedStatement(messageId, filename, senderName(mail.from), bankKey(mail.from), mail.atEpochMs, hint, cardName, CardStatementPdf.cardEndings(text).singleOrNull())
+      val item = describe(messageId, mail, filename)
       if (item in cur.items) return@update cur
       val others = cur.items.filterNot { it.messageId == messageId && it.filename == filename }
       cur.copy(items = (others + item).sortedByDescending { it.atEpochMs }.take(MAX_ITEMS))
@@ -122,6 +119,13 @@ class LockedStatements(settings: Settings) {
     private const val MAX_NAME = 40
     /** Domain endings, with RBI's `.bank.in`, which every bank shares. */
     private val domainEndings = setOf("com", "net", "org", "co", "in", "bank")
+
+    fun describe(messageId: String, mail: MailItem, filename: String): LockedStatement {
+      val text = mail.statementText ?: mail.body
+      val hint = PasswordHints.fromMail(text)
+      val cardName = if (PasswordHints.usesName(hint)) PasswordHints.cardName(mail) else null
+      return LockedStatement(messageId, filename, senderName(mail.from), bankKey(mail.from), mail.atEpochMs, hint, cardName, CardStatementPdf.cardEndings(text).singleOrNull())
+    }
 
     fun senderName(from: String): String {
       val display = from.substringBefore('<').trim().trim('"').trim()

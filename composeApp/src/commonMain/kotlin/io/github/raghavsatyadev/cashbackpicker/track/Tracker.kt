@@ -20,23 +20,6 @@ import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** What one ingest did, for logs and tests. */
-enum class IngestResult {
-  LOGGED,
-  REVIEW,
-  DUPLICATE,
-  IGNORED,
-  SOURCE_OFF,
-  NOT_A_PAYMENT,
-}
-
-/** Rich outcome from [Tracker.ingestDetailed] so alert notifiers know what was added. */
-data class IngestOutcome(
-  val result: IngestResult,
-  val pending: PendingTxn? = null,
-  val logged: LoggedPayment? = null,
-)
-
 /**
  * Takes alerts from SMS, notifications and mail, parses them on the device, records parsed-only
  * evidence in Room, and performs deferred cross-source reconciliation. Nothing touches the network.
@@ -73,7 +56,7 @@ class Tracker(
       val sourceItemId = AlertReconciler.stableSourceItemId(alert, parsed)
       val existingEvidence = evidenceDao.findBySourceItem(alert.source.name, sourceItemId)
       if (existingEvidence?.matchedPaymentId != null && !isMergedRepeat(existingEvidence, alert.sentAtEpochMs)) {
-        return@withLock IngestOutcome(IngestResult.DUPLICATE)
+        return@withLock IngestOutcome(IngestResult.DUPLICATE, existingId = existingEvidence.matchedPaymentId)
       }
 
       val nowMs = Clock.System.now().toEpochMilliseconds()
@@ -161,7 +144,7 @@ class Tracker(
           }
         if (enriched != matchedPayment) paymentLog.updateSuspend(enriched)
         evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, enriched.id, nowMs))
-        return@withLock IngestOutcome(IngestResult.DUPLICATE)
+        return@withLock IngestOutcome(IngestResult.DUPLICATE, existingId = enriched.id)
       }
 
       val matchingPending = findMatchingPending(parsed, candidates, waiting)
@@ -177,7 +160,7 @@ class Tracker(
         }
         if (enrichedPending != matchingPending) pendingStore.update(enrichedPending.id) { enrichedPending }
         evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))
-        return@withLock IngestOutcome(IngestResult.DUPLICATE)
+        return@withLock IngestOutcome(IngestResult.DUPLICATE, existingId = matchingPending.id)
       }
 
       val decided = Tracking.decide(parsed, wallet, catalog, nearPayments, waiting, activeTemplates)
@@ -208,7 +191,7 @@ class Tracker(
             } else {
               null
             }
-          IngestOutcome(IngestResult.REVIEW, pending = added)
+          IngestOutcome(IngestResult.REVIEW, pending = added, existingId = pendingId.takeIf { added == null })
         }
         Decision.Duplicate -> {
           evidenceDao.upsert(AlertReconciler.toEvidenceEntity(evidenceId, sourceItemId, parsed, null, nowMs))

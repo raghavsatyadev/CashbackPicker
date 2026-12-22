@@ -12,6 +12,8 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import io.github.raghavsatyadev.cashbackpicker.compose.R
+import com.russhwolf.settings.Settings
+import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidenceDao
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpoint
@@ -49,6 +51,9 @@ class AlertScanForegroundService : Service() {
   private val evidenceDao: AlertEvidenceDao by inject()
   private val mailConfig: MailConfig by inject()
   private val mailClient: MailClient by inject()
+  private val paymentLog: PaymentLog by inject()
+  private val pendingStore: PendingStore by inject()
+  private val settings: Settings by inject()
   private val pdfProcessor: GmailPdfAttachmentProcessor by inject()
 
   private val jobs = ConcurrentHashMap<ScanSource, Job>()
@@ -106,7 +111,7 @@ class AlertScanForegroundService : Service() {
           }
           when (source) {
             ScanSource.SMS ->
-              SmsChunkScanner(applicationContext, tracker, settingsStore, checkpointDao).run(
+              SmsChunkScanner(applicationContext, tracker, settingsStore, checkpointDao, ScanTally(settings, source, paymentLog, pendingStore)).run(
                 fullScan = fullScan,
                 pauseRequested = pauseFlag,
                 onProgress = onProgress,
@@ -119,6 +124,7 @@ class AlertScanForegroundService : Service() {
                   settingsStore,
                   checkpointDao,
                   evidenceDao,
+                  ScanTally(settings, source, paymentLog, pendingStore),
                   pdfProcessor,
                   applicationContext,
                 )

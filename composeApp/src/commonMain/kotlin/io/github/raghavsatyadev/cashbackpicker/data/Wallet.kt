@@ -24,6 +24,9 @@ data class OwnedCard(
   val statementDay: Int? = null,
   /** Day of month (1-28) the bill is due, for reminders. */
   val dueDay: Int? = null,
+  /** Date of the statement that filled in [statementDay] or [dueDay]. Null once the user typed the day; then statements leave it alone. */
+  val statementDayFrom: Long? = null,
+  val dueDayFrom: Long? = null,
   /** Credit limit in rupees, as the user entered it. Needed for caps set as a share of the limit (Kiwi 1%). */
   val creditLimit: Double? = null,
   /** The user's own rupee value per reward point, over the catalogue's. */

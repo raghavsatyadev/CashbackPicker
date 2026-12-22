@@ -47,6 +47,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.action_done
 import io.github.raghavsatyadev.cashbackpicker.resources.common_cancel
@@ -65,6 +66,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_label_placehold
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_password_label
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_left
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_none_waiting
+import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_not_for
+import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_tested_on
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_offline
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_signed_out
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_untested
@@ -247,10 +250,14 @@ private fun PasswordResultContent(savedFor: String, result: PasswordResult) {
           PasswordCheck.OFFLINE -> stringResource(Res.string.stmt_pw_result_offline)
           PasswordCheck.SIGNED_OUT -> stringResource(Res.string.stmt_pw_result_signed_out)
           PasswordCheck.UNTESTED -> stringResource(Res.string.stmt_pw_result_none_waiting)
+          PasswordCheck.WORKS if result.testedAtMs != null -> stringResource(Res.string.stmt_pw_result_tested_on, IndiaTime.dayLabel(result.testedAtMs))
           else -> stringResource(Res.string.stmt_locked_opened, result.opened.toString(), result.payments.toString())
         },
         style = MaterialTheme.typography.bodyMedium,
       )
+      if (result.failedCards.isNotEmpty()) {
+        Text(stringResource(Res.string.stmt_pw_result_not_for, result.failedCards.joinToString(", ") { "••$it" }), style = MaterialTheme.typography.bodyMedium)
+      }
       if (works && result.left > 0) Text(stringResource(Res.string.stmt_pw_result_left, result.left.toString()), style = MaterialTheme.typography.bodyMedium)
     }
   }
@@ -322,6 +329,7 @@ private fun PasswordResultPreview(dark: Boolean) {
   PreviewHost(dark = dark) {
     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
       PasswordResultContent("HDFC Bank ••2222", PasswordResult(PasswordCheck.WORKS, opened = 3, payments = 41, left = 1))
+      PasswordResultContent("ICICI Bank ••3333 / 4444", PasswordResult(PasswordCheck.WORKS, testedAtMs = 1_764_000_000_000, failedCards = listOf("4444")))
       PasswordResultContent("HDFC Bank ••2222", PasswordResult(PasswordCheck.UNTESTED))
       PasswordResultContent("HDFC Bank ••2222", PasswordResult(PasswordCheck.OFFLINE))
       StatementPasswordField("ASHA0101", {}, {}, error = stringResource(Res.string.stmt_pw_result_wrong))

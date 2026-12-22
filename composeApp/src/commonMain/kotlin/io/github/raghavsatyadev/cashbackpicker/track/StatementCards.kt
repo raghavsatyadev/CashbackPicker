@@ -33,6 +33,16 @@ data class OpenedCard(val bank: String, val ending: String? = null)
 class StatementCards(private val wallet: WalletStore, private val catalogs: CatalogRepository) {
   fun current(): List<StatementCard> = catalogs.currentCatalog()?.let { of(wallet.wallet.value, it) }.orEmpty()
 
+  /** The same, but reads the catalogue first: a background scan can start before anything else has. */
+  suspend fun loaded(): List<StatementCard> = of(wallet.wallet.value, catalogs.catalog())
+
+  /** Fills in the statement and due day of the card that this statement [text] of [bankCode] is for. */
+  suspend fun fillDays(bankCode: String, endings: Collection<String>, text: String) {
+    val dates = CardStatementDates.find(text) ?: return
+    val card = find(loaded(), bankCode, endings).singleOrNull() ?: return
+    wallet.fillStatementDays(card.cardId, dates.statementAt, dates.dueAt)
+  }
+
   companion object {
     fun of(wallet: Wallet, catalog: Catalog): List<StatementCard> =
       wallet.cards.mapNotNull { owned ->

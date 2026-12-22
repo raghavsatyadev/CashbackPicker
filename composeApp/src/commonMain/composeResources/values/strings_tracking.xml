@@ -84,11 +84,12 @@
   <string name="scan_full_rescan">Rescan all</string>
   <string name="scan_full_pause">Pause</string>
   <string name="scan_status_idle">Full history scan hasn't run yet.</string>
-  <string name="scan_status_running">%1$s / %2$s scanned · %3$s found</string>
-  <string name="scan_status_running_unknown">%1$s scanned · %2$s found</string>
-  <string name="scan_status_paused">Paused at %1$s / %2$s · %3$s found</string>
-  <string name="scan_status_paused_unknown">Paused at %1$s scanned · %2$s found</string>
-  <string name="scan_status_completed">Completed · %1$s scanned · %2$s found</string>
+  <string name="scan_status_running">%1$s / %2$s scanned · %3$s new</string>
+  <string name="scan_status_running_unknown">%1$s scanned · %2$s new</string>
+  <string name="scan_status_paused">Paused at %1$s / %2$s · %3$s new</string>
+  <string name="scan_status_paused_unknown">Paused at %1$s scanned · %2$s new</string>
+  <string name="scan_status_completed">Completed · %1$s scanned · %2$s new</string>
+  <string name="scan_status_with_saved">%1$s · %2$s already saved</string>
   <string name="scan_status_failed">Scan paused on error: %1$s</string>
   <string name="scan_notif_channel">Alert history scan</string>
   <string name="scan_notif_channel_body">Shows progress while scanning SMS or Gmail alerts on this phone.</string>
@@ -134,12 +135,14 @@
   <string name="stmt_pw_format_indusind">IndusInd format: first 4 letters of your name + DDMM of birth.</string>
   <string name="stmt_pw_format_amex">Amex format: check your statement email for your custom passphrase.</string>
   <string name="stmt_locked_signed_out">Gmail sign-in has expired. Sign in again to open your statements.</string>
-  <string name="stmt_pw_testing">Testing the password on the locked statements…</string>
+  <string name="stmt_pw_testing">Testing the password on your statements in Gmail…</string>
   <string name="stmt_pw_result_works">Password works</string>
-  <string name="stmt_pw_result_wrong">Wrong password: it didn't open the locked statements. Not saved.</string>
+  <string name="stmt_pw_result_wrong">Wrong password: it didn't open your statement. Not saved.</string>
   <string name="stmt_pw_result_untested">Saved, not tested yet</string>
-  <string name="stmt_pw_result_none_waiting">No locked statement is waiting. It will be tried on the next one.</string>
-  <string name="stmt_pw_result_offline">Couldn't read the statements from Gmail. It will be tried on the next scan.</string>
+  <string name="stmt_pw_result_none_waiting">Found no statement in Gmail that is surely for this card. It will be tried on the next one.</string>
+  <string name="stmt_pw_result_offline">Couldn't read the statements from Gmail. It will be tried when a statement is read next.</string>
   <string name="stmt_pw_result_signed_out">Gmail sign-in has expired. Sign in again to test it.</string>
+  <string name="stmt_pw_result_tested_on">Tested on your statement mail from %1$s.</string>
+  <string name="stmt_pw_result_not_for">It didn't open the statement for %1$s.</string>
   <string name="stmt_pw_result_left">Still locked: %1$s. They need a different password.</string>
 </resources>

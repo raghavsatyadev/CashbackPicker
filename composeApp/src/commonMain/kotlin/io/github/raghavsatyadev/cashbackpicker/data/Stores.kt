@@ -142,11 +142,26 @@ class WalletStore(settings: Settings) {
   }
 
   fun setStatementDay(cardId: String, day: Int?) = slot.update { w ->
-    w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(statementDay = day?.coerceIn(1, 28)) else it })
+    w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(statementDay = day?.coerceIn(1, 28), statementDayFrom = null) else it })
   }
 
   fun setDueDay(cardId: String, day: Int?) = slot.update { w ->
-    w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(dueDay = day?.coerceIn(1, 28)) else it })
+    w.copy(cards = w.cards.map { if (it.cardId == cardId) it.copy(dueDay = day?.coerceIn(1, 28), dueDayFrom = null) else it })
+  }
+
+  /**
+   * Fills in the days of the month from a statement made at [statementAt]. Days the user typed stay; those of an older
+   * statement are replaced, as a due date moves with the length of the month.
+   */
+  fun fillStatementDays(cardId: String, statementAt: Long, dueAt: Long?) {
+    fun day(at: Long) = IndiaTime.date(at).third.coerceIn(1, 28)
+    fun isOpen(value: Int?, from: Long?) = value == null || (from != null && statementAt > from)
+    fun filled(c: OwnedCard): OwnedCard {
+      val made = if (isOpen(c.statementDay, c.statementDayFrom)) c.copy(statementDay = day(statementAt), statementDayFrom = statementAt) else c
+      return if (dueAt != null && isOpen(c.dueDay, c.dueDayFrom)) made.copy(dueDay = day(dueAt), dueDayFrom = statementAt) else made
+    }
+    if (wallet.value.cards.none { it.cardId == cardId && filled(it) != it }) return
+    slot.update { w -> w.copy(cards = w.cards.map { if (it.cardId == cardId) filled(it) else it }) }
   }
 
   /** The networks the user holds on a card that offers a choice. */

@@ -73,7 +73,7 @@ interface PaymentDao {
 
   /** Leaves the Gmail scan as paused at the very start, so the next one reads the whole mailbox again. */
   @Query(
-    "UPDATE scan_checkpoints SET status = 'PAUSED', lastItemId = NULL, lastItemEpochMs = NULL, nextPageToken = NULL, scannedCount = 0, matchedCount = 0, estimatedTotal = 0, lastError = NULL WHERE source = 'GMAIL'"
+    "UPDATE scan_checkpoints SET status = 'PAUSED', lastItemId = NULL, lastItemEpochMs = NULL, nextPageToken = NULL, scannedCount = 0, matchedCount = 0, savedCount = 0, estimatedTotal = 0, lastError = NULL WHERE source = 'GMAIL'"
   )
   suspend fun restartGmailScan()
 

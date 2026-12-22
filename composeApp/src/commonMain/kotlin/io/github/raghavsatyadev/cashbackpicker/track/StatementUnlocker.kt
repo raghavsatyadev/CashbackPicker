@@ -29,9 +29,9 @@ data class UnlockState(
 enum class PasswordCheck {
   /** It opened a statement and is saved. */
   WORKS,
-  /** It opened none of the waiting statements, so it is not saved. */
+  /** It opened none of the statements it was tried on, so it is not saved. */
   WRONG,
-  /** Saved, with no locked statement waiting to test it on. */
+  /** Saved, with no statement to test it on. */
   UNTESTED,
   /** Saved, but Gmail could not be read to test it. */
   OFFLINE,
@@ -40,7 +40,16 @@ enum class PasswordCheck {
 
 /** [left] statements of the same card or bank are still locked. */
 @Immutable
-data class PasswordResult(val check: PasswordCheck, val opened: Int = 0, val payments: Int = 0, val left: Int = 0)
+data class PasswordResult(
+  val check: PasswordCheck,
+  val opened: Int = 0,
+  val payments: Int = 0,
+  val left: Int = 0,
+  /** Mail time of the already read statement it was tested on, when none was locked. */
+  val testedAtMs: Long? = null,
+  /** Last digits of the cards whose statement it did not open in that test. */
+  val failedCards: List<String> = emptyList(),
+)
 
 /** Opens the statements in [LockedStatements] with a new password and logs their payments. Outlives the screen that asked. */
 class StatementUnlocker(
@@ -49,6 +58,7 @@ class StatementUnlocker(
   private val locked: LockedStatements,
   private val passwordStore: StatementPasswordStore,
   private val cards: StatementCards,
+  private val tester: PasswordTester,
 ) {
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
   private val mutex = Mutex()
@@ -82,8 +92,8 @@ class StatementUnlocker(
 
   /** Tests [password] on the waiting statements of [row]'s card and saves it unless it is wrong. Goes on when the caller is cancelled. */
   suspend fun saveForCard(row: CardPasswordRow, password: String): PasswordResult {
-    val wallet = cards.current()
-    return check(password.trim(), { row.card in CardPasswords.cardsOf(it, wallet) }) { passwordStore.saveFor(row, it) }
+    val wallet = cards.loaded()
+    return check(password.trim(), row.card.bank, { row.card in CardPasswords.cardsOf(it, wallet) }) { passwordStore.saveFor(row, it) }
   }
 
   /** The same for a bank without a card in the wallet; [row] is its old entry or its waiting statements. */
@@ -91,13 +101,23 @@ class StatementUnlocker(
     val codes = BankCodes.all(bank)
     val group = row?.locked?.key
     val isFor = { item: LockedStatement -> if (group != null) item.groupKey == group else BankCodes.of(item.bankKey) in codes }
-    return check(password.trim(), isFor) {
+    // Statements of wallet cards have their own passwords, so they say nothing about this one.
+    val wallet = cards.loaded()
+    val isSample = { item: LockedStatement -> isFor(item) && CardPasswords.cardsOf(item, wallet).isEmpty() }
+    return check(password.trim(), bank, isFor, isSample) {
       if (row?.entryId != null) passwordStore.remove(row.entryId)
       passwordStore.save(label = bank, password = it)
     }
   }
 
-  private suspend fun check(password: String, isFor: (LockedStatement) -> Boolean, save: (String) -> Unit): PasswordResult =
+  /** Tries the locked statements that [isFor] accepts; when there are none, those of [isSample] that were read before. */
+  private suspend fun check(
+    password: String,
+    bank: String,
+    isFor: (LockedStatement) -> Boolean,
+    isSample: (LockedStatement) -> Boolean = isFor,
+    save: (String) -> Unit,
+  ): PasswordResult =
     scope
       .async {
         val result =
@@ -106,6 +126,17 @@ class StatementUnlocker(
             try {
               val payments = _state.value.payments
               val tried = openAll(isFor, listOf(password)) { save(password) }
+              if (tried.opened + tried.locked + tried.unreachable == 0) {
+                var saved = false
+                val tested =
+                  tester.test(password, bank, isSample) { opened ->
+                    if (!saved) save(password)
+                    saved = true
+                    passwordStore.noteOpened(password, opened)
+                  }
+                if (!saved && tested.check != PasswordCheck.WRONG) save(password)
+                return@withLock tested
+              }
               val check =
                 when {
                   tried.opened > 0 -> PasswordCheck.WORKS

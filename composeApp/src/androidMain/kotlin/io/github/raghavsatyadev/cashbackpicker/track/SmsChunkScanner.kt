@@ -26,6 +26,7 @@ internal class SmsChunkScanner(
   private val tracker: Tracker,
   private val settingsStore: SettingsStore,
   private val checkpointDao: ScanCheckpointDao,
+  private val tally: ScanTally,
 ) {
   suspend fun run(
     fullScan: Boolean,
@@ -54,7 +55,8 @@ internal class SmsChunkScanner(
 
     var resumeId = if (resuming) previous.lastItemId?.toLongOrNull() else null
     var scannedTotal = if (resuming) previous.scannedCount else 0
-    var matchedTotal = if (resuming) previous.matchedCount else 0
+    val matchedBefore = if (resuming) previous.matchedCount else 0
+    tally.start(if (resuming) previous else null)
     var newestEpochMs = previous?.lastItemEpochMs
     var estimatedTotal =
       if (resuming && previous.estimatedTotal > 0) previous.estimatedTotal
@@ -67,7 +69,8 @@ internal class SmsChunkScanner(
         lastItemId = resumeId?.toString(),
         lastItemEpochMs = newestEpochMs,
         scannedCount = scannedTotal,
-        matchedCount = matchedTotal,
+        matchedCount = matchedBefore,
+        savedCount = if (resuming) previous.savedCount else 0,
         estimatedTotal = estimatedTotal,
         updatedAtMs = nowMs,
         lastError = null,
@@ -77,6 +80,12 @@ internal class SmsChunkScanner(
 
     val freshPending = mutableListOf<PendingTxn>()
     val freshLogged = mutableListOf<LoggedPayment>()
+
+    // The page a scan stops on is read again, but the payments it already added are not added again.
+    fun ScanCheckpoint.counted(): ScanCheckpoint {
+      tally.keep()
+      return copy(matchedCount = matchedBefore + tally.added, savedCount = tally.saved)
+    }
 
     try {
       val templates = AlertIngest.templates()
@@ -105,7 +114,6 @@ internal class SmsChunkScanner(
           )
 
         var rowsInChunk = 0
-        var chunkMatched = 0
         var lastIdInChunk = resumeId
         var pausedMidChunk = false
 
@@ -139,7 +147,7 @@ internal class SmsChunkScanner(
                     force = true,
                     settleLater = true,
                   )
-                if (outcome.result == IngestResult.LOGGED || outcome.result == IngestResult.REVIEW) chunkMatched++
+                tally.add(outcome)
                 if (!fullScan && TransactionAlertNotifier.isFresh(dateMs)) {
                   outcome.pending?.let(freshPending::add)
                   outcome.logged?.let(freshLogged::add)
@@ -151,7 +159,6 @@ internal class SmsChunkScanner(
 
         resumeId = lastIdInChunk
         scannedTotal += rowsInChunk
-        matchedTotal += chunkMatched
         estimatedTotal = maxOf(estimatedTotal, scannedTotal)
         val chunkDone = !pausedMidChunk && (rowsInChunk < CHUNK_SIZE || lastIdInChunk == null)
         val nextStatus =
@@ -168,11 +175,13 @@ internal class SmsChunkScanner(
             lastItemId = lastIdInChunk?.toString(),
             lastItemEpochMs = newestEpochMs,
             scannedCount = scannedTotal,
-            matchedCount = matchedTotal,
+            matchedCount = matchedBefore + tally.added,
+            savedCount = tally.saved,
             estimatedTotal = estimatedTotal,
             updatedAtMs = ts,
             lastError = null,
           )
+        if (nextStatus == ScanStatus.COMPLETED) tally.finish() else tally.keep()
         checkpointDao.upsert(checkpoint.toEntity())
         onProgress(checkpoint)
 
@@ -187,12 +196,12 @@ internal class SmsChunkScanner(
         if (nextStatus == ScanStatus.PAUSED) return
       }
     } catch (e: CancellationException) {
-      val paused = checkpoint.copy(status = ScanStatus.PAUSED, updatedAtMs = System.currentTimeMillis())
+      val paused = checkpoint.counted().copy(status = ScanStatus.PAUSED, updatedAtMs = System.currentTimeMillis())
       checkpointDao.upsert(paused.toEntity())
       throw e
     } catch (e: Exception) {
       val failed =
-        checkpoint.copy(
+        checkpoint.counted().copy(
           status = ScanStatus.FAILED,
           updatedAtMs = System.currentTimeMillis(),
           lastError = e.message?.take(160) ?: "SMS scan failed",

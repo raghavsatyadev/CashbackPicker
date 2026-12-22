@@ -64,12 +64,17 @@ interface MailClient {
 
   suspend fun get(id: String): MailItem?
 
+  /** Ids of the newest [max] mails for a Gmail search. */
+  suspend fun search(query: String, max: Int): List<String> = emptyList()
+
   /** Downloads raw bytes for a Gmail message attachment, or null if unavailable or over the size cap. */
   suspend fun getAttachment(messageId: String, attachmentId: String): ByteArray? = null
 
   companion object {
     /** Error message of a read that needs [signIn] first; also what a scan checkpoint keeps as its last error. */
     const val NOT_SIGNED_IN = "not signed in"
+    /** Error message of a read of a mail that was deleted. */
+    const val NOT_FOUND = "gmail http-404"
   }
 }
 
@@ -122,6 +127,7 @@ class GmailSync(
     safe { client.signOut() }
     tracker.forgetPending(PaymentSource.EMAIL)
     pdfProcessor?.lockedStatements?.clear()
+    pdfProcessor?.samples?.clear()
   }
 
   /** Reads mail since the last sync (first time: [firstSinceMs]); returns how many payments it added (logged or to review). */
@@ -155,7 +161,7 @@ class GmailSync(
       val r = tracker.ingest(alert)
       if (r == IngestResult.LOGGED || r == IngestResult.REVIEW) found++
       if (mail.attachments.isNotEmpty() && pdfProcessor != null) {
-        found += safe { pdfProcessor.process(id, mail) } ?: 0
+        found += safe { pdfProcessor.process(id, mail) }?.payments ?: 0
       }
     }
     // Only advance watermark if pagination completed (not truncated at MAX_SYNC_PAGES).

@@ -22,6 +22,8 @@ import io.github.raghavsatyadev.cashbackpicker.track.LockedStatements
 import io.github.raghavsatyadev.cashbackpicker.track.StatementCards
 import io.github.raghavsatyadev.cashbackpicker.track.StatementUnlocker
 import io.github.raghavsatyadev.cashbackpicker.track.MailClient
+import io.github.raghavsatyadev.cashbackpicker.track.PasswordTester
+import io.github.raghavsatyadev.cashbackpicker.track.StatementSamples
 import io.github.raghavsatyadev.cashbackpicker.track.PendingStore
 import io.github.raghavsatyadev.cashbackpicker.track.ScanCoordinator
 import io.github.raghavsatyadev.cashbackpicker.track.ScanPlatformDriver
@@ -66,8 +68,10 @@ val appModule = module {
   single<MailClient> { createMailClient(get(), get()) }
   single { LockedStatements(get()) }
   single { StatementCards(get(), get()) }
-  single { GmailPdfAttachmentProcessor(get(), get(), get(), get(), get()) }
-  single { StatementUnlocker(get(), get(), get(), get(), get()) }
+  single { StatementSamples(get()) }
+  single { GmailPdfAttachmentProcessor(get(), get(), get(), get(), get(), get()) }
+  single { PasswordTester(get(), get(), get()) }
+  single { StatementUnlocker(get(), get(), get(), get(), get(), get()) }
   single { GmailSync(get(), get(), get(), get(), get()) }
   single<ScanPlatformDriver> { createScanPlatformDriver() }
   single { ScanCoordinator(get(), get(), get()) }

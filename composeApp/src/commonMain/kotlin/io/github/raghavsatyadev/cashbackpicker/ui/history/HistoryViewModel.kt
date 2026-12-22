@@ -19,6 +19,7 @@ import io.github.raghavsatyadev.cashbackpicker.track.StatementReadProgress
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReadResult
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReconciler
 import io.github.raghavsatyadev.cashbackpicker.track.Tracker
+import io.github.raghavsatyadev.cashbackpicker.track.fillDaysFrom
 import io.github.raghavsatyadev.cashbackpicker.ui.components.paymentNames
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.HistoryQuery
 import kotlinx.collections.immutable.ImmutableList
@@ -165,6 +166,7 @@ class HistoryViewModel(
       }
     }
     tracker.settleCaps()
+    lastRawItems.forEach { walletStore.fillDaysFrom(it.content, current.selectedCardId) }
     lastRawItems = emptyList()
     lastParsedTxns = emptyList()
     _importState.value = StatementImportUiState()
@@ -285,6 +287,7 @@ class HistoryViewModel(
       }
       is StatementReadResult.Batch -> {
         lastRawItems = result.items
+        result.items.forEach { walletStore.fillDaysFrom(it.content) }
         val fileNames = result.items.mapNotNull { it.displayName }.toImmutableList()
         val cardId = _importState.value.selectedCardId
         reparseAndReconcile(

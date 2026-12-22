@@ -38,6 +38,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_paused
 import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_paused_unknown
 import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_running
 import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_running_unknown
+import io.github.raghavsatyadev.cashbackpicker.resources.scan_status_with_saved
 import io.github.raghavsatyadev.cashbackpicker.track.MailClient
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
@@ -61,8 +62,9 @@ fun ScanProgressRow(
   val scanned = checkpoint?.scannedCount ?: 0
   val total = checkpoint?.estimatedTotal ?: 0
   val matched = checkpoint?.matchedCount ?: 0
+  val saved = checkpoint?.savedCount ?: 0
 
-  val statusText =
+  val baseText =
     if (askSignIn) stringResource(Res.string.gmail_signin_body)
     else when (status) {
       ScanStatus.IDLE -> stringResource(Res.string.scan_status_idle)
@@ -76,6 +78,13 @@ fun ScanProgressRow(
         stringResource(Res.string.scan_status_completed, scanned.toString(), matched.toString())
       ScanStatus.FAILED ->
         stringResource(Res.string.scan_status_failed, checkpoint?.lastError ?: "")
+    }
+  // Left out at 0: a scan from an older version never counted them.
+  val statusText =
+    if (saved > 0 && !askSignIn && status != ScanStatus.IDLE && status != ScanStatus.FAILED) {
+      stringResource(Res.string.scan_status_with_saved, baseText, saved.toString())
+    } else {
+      baseText
     }
 
   Surface(
@@ -165,7 +174,8 @@ private fun ScanProgressRowLightPreview() {
             source = ScanSource.GMAIL,
             status = ScanStatus.PAUSED,
             scannedCount = 1_250,
-            matchedCount = 41,
+            matchedCount = 0,
+            savedCount = 41,
             estimatedTotal = 6_000,
           ),
         onStartOrResume = {},
@@ -186,7 +196,8 @@ private fun ScanProgressRowDarkPreview() {
             source = ScanSource.SMS,
             status = ScanStatus.COMPLETED,
             scannedCount = 104_000,
-            matchedCount = 412,
+            matchedCount = 12,
+            savedCount = 400,
             estimatedTotal = 104_000,
           ),
         onStartOrResume = {},

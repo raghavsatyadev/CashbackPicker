@@ -45,11 +45,13 @@ internal class GmailHttpClient(private val config: MailConfig, private val setti
   }
 
   override suspend fun listPage(sinceMs: Long?, pageToken: String?, maxResults: Int): MailPage =
+    list(if (sinceMs != null) "after:${sinceMs / 1000}" else "", pageToken, maxResults)
+
+  override suspend fun search(query: String, max: Int): List<String> = list(query, null, max).ids
+
+  private suspend fun list(filter: String, pageToken: String?, maxResults: Int): MailPage =
     withContext(Dispatchers.IO) {
-      val query = buildString {
-        append("-in:spam -in:trash")
-        if (sinceMs != null) append(" after:${sinceMs / 1000}")
-      }
+      val query = "-in:spam -in:trash $filter".trim()
       val q = URLEncoder.encode(query, "UTF-8")
       val path = buildString {
         append("/gmail/v1/users/me/messages?q=")

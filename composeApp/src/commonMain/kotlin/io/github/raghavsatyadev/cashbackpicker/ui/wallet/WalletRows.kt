@@ -22,13 +22,16 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -336,6 +339,9 @@ internal fun AmountField(
   onAmount: (Double?) -> Unit,
 ) {
   var text by rememberSaveable { mutableStateOf(amount?.toLong()?.toString().orEmpty()) }
+  var focused by remember { mutableStateOf(false) }
+  // A statement read meanwhile can fill it in. Not while typing, when the text may not be a valid amount yet.
+  LaunchedEffect(amount) { if (!focused && amount != null) text = amount.toLong().toString() }
   OutlinedTextField(
     value = text,
     onValueChange = { raw ->
@@ -349,6 +355,6 @@ internal fun AmountField(
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
     shape = MaterialTheme.shapes.medium,
     supportingText = if (supporting == null) null else ({ Text(stringResource(supporting)) }),
-    modifier = modifier,
+    modifier = modifier.onFocusChanged { focused = it.isFocused },
   )
 }

@@ -28,6 +28,7 @@ internal class GmailChunkScanner(
   private val settingsStore: SettingsStore,
   private val checkpointDao: ScanCheckpointDao,
   private val evidenceDao: AlertEvidenceDao,
+  private val tally: ScanTally,
   private val pdfProcessor: GmailPdfAttachmentProcessor? = null,
   private val context: Context? = null,
 ) {
@@ -64,7 +65,8 @@ internal class GmailChunkScanner(
 
     var pageToken = if (resuming) previous.nextPageToken else null
     var scannedTotal = if (resuming) previous.scannedCount else 0
-    var matchedTotal = if (resuming) previous.matchedCount else 0
+    val matchedBefore = if (resuming) previous.matchedCount else 0
+    tally.start(if (resuming) previous else null)
     var estimatedTotal = if (resuming) previous.estimatedTotal else 0
     var newestEpochMs = previous?.lastItemEpochMs
     var lastItemId = if (resuming) previous.lastItemId else null
@@ -77,7 +79,8 @@ internal class GmailChunkScanner(
         lastItemEpochMs = newestEpochMs,
         nextPageToken = pageToken,
         scannedCount = scannedTotal,
-        matchedCount = matchedTotal,
+        matchedCount = matchedBefore,
+        savedCount = if (resuming) previous.savedCount else 0,
         estimatedTotal = estimatedTotal,
         updatedAtMs = nowMs,
         lastError = null,
@@ -87,6 +90,12 @@ internal class GmailChunkScanner(
 
     val freshPending = mutableListOf<PendingTxn>()
     val freshLogged = mutableListOf<LoggedPayment>()
+
+    // The page a scan stops on is read again, but the payments it already added are not added again.
+    fun ScanCheckpoint.counted(): ScanCheckpoint {
+      tally.keep()
+      return copy(matchedCount = matchedBefore + tally.added, savedCount = tally.saved)
+    }
 
     try {
       while (true) {
@@ -107,7 +116,6 @@ internal class GmailChunkScanner(
         }
 
         var chunkScanned = 0
-        var chunkMatched = 0
         var pausedMidPage = false
 
         for (msgId in page.ids) {
@@ -118,7 +126,9 @@ internal class GmailChunkScanner(
           val sourceItemId = "gmail:$msgId"
           val known = evidenceDao.findBySourceItem(PaymentSource.EMAIL.name, sourceItemId)
           val alreadyMatched = known?.matchedPaymentId != null && !tracker.isMergedRepeat(known)
-          if (!alreadyMatched) {
+          if (alreadyMatched) {
+            known.matchedPaymentId?.let { tally.seen(it) }
+          } else {
             val mail = mailClient.get(msgId)
             if (mail != null) {
               newestEpochMs = maxOf(newestEpochMs ?: 0L, mail.atEpochMs)
@@ -132,13 +142,13 @@ internal class GmailChunkScanner(
                   sourceItemId = sourceItemId,
                 )
               val outcome = tracker.ingestDetailed(alert, force = true, settleLater = true)
-              if (outcome.result == IngestResult.LOGGED || outcome.result == IngestResult.REVIEW) chunkMatched++
+              tally.add(outcome)
               if (!fullScan && TransactionAlertNotifier.isFresh(mail.atEpochMs)) {
                 outcome.pending?.let(freshPending::add)
                 outcome.logged?.let(freshLogged::add)
               }
               if (mail.attachments.isNotEmpty() && pdfProcessor != null) {
-                chunkMatched += pdfProcessor.process(msgId, mail)
+                tally.add(pdfProcessor.process(msgId, mail))
               }
             }
           }
@@ -149,13 +159,12 @@ internal class GmailChunkScanner(
         if (pausedMidPage || pauseRequested.get()) {
           // Keep current pageToken so resuming does not skip unprocessed IDs on this page.
           val paused =
-            checkpoint.copy(
+            checkpoint.counted().copy(
               status = ScanStatus.PAUSED,
               lastItemId = lastItemId,
               lastItemEpochMs = newestEpochMs,
               nextPageToken = pageToken,
               scannedCount = scannedTotal + chunkScanned,
-              matchedCount = matchedTotal + chunkMatched,
               estimatedTotal = maxOf(estimatedTotal, scannedTotal + chunkScanned),
               updatedAtMs = System.currentTimeMillis(),
               lastError = null,
@@ -166,7 +175,6 @@ internal class GmailChunkScanner(
         }
 
         scannedTotal += chunkScanned
-        matchedTotal += chunkMatched
         pageToken = page.nextPageToken
         val done = pageToken == null
         val ts = System.currentTimeMillis()
@@ -178,11 +186,13 @@ internal class GmailChunkScanner(
             lastItemEpochMs = newestEpochMs,
             nextPageToken = pageToken,
             scannedCount = scannedTotal,
-            matchedCount = matchedTotal,
+            matchedCount = matchedBefore + tally.added,
+            savedCount = tally.saved,
             estimatedTotal = maxOf(estimatedTotal, scannedTotal),
             updatedAtMs = ts,
             lastError = null,
           )
+        if (done) tally.finish() else tally.keep()
         checkpointDao.upsert(checkpoint.toEntity())
         onProgress(checkpoint)
 
@@ -201,12 +211,12 @@ internal class GmailChunkScanner(
         }
       }
     } catch (e: CancellationException) {
-      val paused = checkpoint.copy(status = ScanStatus.PAUSED, updatedAtMs = System.currentTimeMillis())
+      val paused = checkpoint.counted().copy(status = ScanStatus.PAUSED, updatedAtMs = System.currentTimeMillis())
       checkpointDao.upsert(paused.toEntity())
       throw e
     } catch (e: Exception) {
       val failed =
-        checkpoint.copy(
+        checkpoint.counted().copy(
           status = ScanStatus.FAILED,
           updatedAtMs = System.currentTimeMillis(),
           lastError = e.message?.take(160) ?: "Gmail scan failed",

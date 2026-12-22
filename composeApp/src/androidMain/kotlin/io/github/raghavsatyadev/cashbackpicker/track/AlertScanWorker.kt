@@ -13,6 +13,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.russhwolf.settings.Settings
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidenceDao
@@ -44,6 +45,8 @@ class AlertScanWorker(context: Context, params: WorkerParameters) : CoroutineWor
   private val mailConfig: MailConfig by inject()
   private val mailClient: MailClient by inject()
   private val paymentLog: PaymentLog by inject()
+  private val pendingStore: PendingStore by inject()
+  private val settings: Settings by inject()
   private val pdfProcessor: GmailPdfAttachmentProcessor by inject()
 
   override suspend fun doWork(): Result {
@@ -91,7 +94,7 @@ class AlertScanWorker(context: Context, params: WorkerParameters) : CoroutineWor
       pauseOnStop(pauseFlag) {
         when (source) {
           ScanSource.SMS ->
-            SmsChunkScanner(applicationContext, tracker, settingsStore, checkpointDao).run(fullScan, pauseFlag) {}
+            SmsChunkScanner(applicationContext, tracker, settingsStore, checkpointDao, ScanTally(settings, source, paymentLog, pendingStore)).run(fullScan, pauseFlag) {}
           ScanSource.GMAIL ->
             GmailChunkScanner(
                 mailConfig,
@@ -100,6 +103,7 @@ class AlertScanWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 settingsStore,
                 checkpointDao,
                 evidenceDao,
+                ScanTally(settings, source, paymentLog, pendingStore),
                 pdfProcessor,
                 applicationContext,
               )

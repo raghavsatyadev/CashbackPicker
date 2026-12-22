@@ -11,7 +11,14 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /** What came of the PDFs on one mail: how many opened, stayed locked or could not be downloaded, and the payments logged. */
-data class PdfOutcome(val payments: Int = 0, val opened: Int = 0, val locked: Int = 0, val unreachable: Int = 0)
+data class PdfOutcome(
+  val payments: Int = 0,
+  val opened: Int = 0,
+  val locked: Int = 0,
+  val unreachable: Int = 0,
+  val addedIds: Set<String> = emptySet(),
+  val matchedIds: Set<String> = emptySet(),
+)
 
 /**
  * Fetches credit card statement PDFs from Gmail messages on-device, unlocks them using saved
@@ -25,10 +32,11 @@ class GmailPdfAttachmentProcessor(
   private val paymentLog: PaymentLog,
   val lockedStatements: LockedStatements,
   private val cards: StatementCards,
+  val samples: StatementSamples,
 ) {
-  /** Processes all PDF attachments on [mail]; returns count of updated + added transactions. */
-  suspend fun process(messageId: String, mail: MailItem): Int =
-    if (mail.attachments.isEmpty()) 0 else open(messageId, mail, passwordStore.candidatePasswords()).payments
+  /** Processes all PDF attachments on [mail]. */
+  suspend fun process(messageId: String, mail: MailItem): PdfOutcome =
+    if (mail.attachments.isEmpty()) PdfOutcome() else open(messageId, mail, passwordStore.candidatePasswords())
 
   /** [process] with these [passwords] and their variants, for just [onlyFile] when given. */
   suspend fun open(
@@ -38,16 +46,9 @@ class GmailPdfAttachmentProcessor(
     onlyFile: String? = null,
     onOpened: () -> Unit = {},
   ): PdfOutcome {
-    val wallet = cards.current()
+    val wallet = cards.loaded()
     val bank = BankCodes.of(LockedStatements.bankKey(mail.from))
-    val variants = { typed: List<String> ->
-      PasswordHints.withVariants(
-        typed,
-        PasswordHints.cardName(mail),
-        allCards = wallet.flatMap { it.last4s },
-        theseCards = wallet.filter { bank in it.bankCodes }.flatMap { it.last4s },
-      )
-    }
+    val variants = { typed: List<String> -> variants(typed, mail, wallet, bank) }
     val candidates = variants(passwords)
     var opened = 0
     var locked = 0
@@ -93,9 +94,12 @@ class GmailPdfAttachmentProcessor(
       if (extracted is PdfExtractResult.Text && extracted.password != null) {
         val used = extracted.password
         val saved = used.takeIf { it in passwords } ?: passwords.firstOrNull { used in variants(listOf(it)) }
-        if (saved != null) passwordStore.noteOpened(saved, openedCards(wallet, bank, att.filename, extracted.text))
+        val openedCards = openedCards(wallet, bank, att.filename, extracted.text)
+        if (saved != null) passwordStore.noteOpened(saved, openedCards)
+        rememberSample(LockedStatements.describe(messageId, mail, att.filename), mail, openedCards, extracted.text)
       }
       if (extracted is PdfExtractResult.Text && CardStatementPdf.isCardStatement(extracted.text)) {
+        cards.fillDays(bank, endings(att.filename, extracted.text), extracted.text)
         CardStatementRows.parse(extracted.text).takeIf { it.isNotEmpty() }?.let {
           parsedBatches += it
           digits += CardStatementPdf.digitGroups(extracted.text)
@@ -105,24 +109,64 @@ class GmailPdfAttachmentProcessor(
     val deduped = if (parsedBatches.isEmpty()) emptyList() else StatementReconciler.deduplicateBatches(parsedBatches)
     // One statement without a readable card number leaves the mail's cards unknown.
     val knownDigits = if (digits.any { it.isEmpty() }) emptySet() else digits.flatten().toSet()
-    val payments = if (deduped.isEmpty()) 0 else reconcileAndPersist(deduped, knownDigits)
+    val persisted = if (deduped.isEmpty()) PdfOutcome() else reconcileAndPersist(deduped, knownDigits)
     openedFiles.forEach { lockedStatements.remove(messageId, it) }
-    return PdfOutcome(payments, opened, locked, unreachable)
+    return persisted.copy(opened = opened, locked = locked, unreachable = unreachable)
+  }
+
+  /** Tries only [password] on the statement [item] in [mail]. Imports nothing and leaves the locked statements as they are. */
+  suspend fun probe(item: LockedStatement, mail: MailItem, password: String): PdfProbe {
+    val att = mail.attachments.firstOrNull { it.filename == item.filename && it.sizeBytes <= MAX_PDF_BYTES } ?: return PdfProbe.NoProof
+    val bytes = mailClient.getAttachment(item.messageId, att.attachmentId) ?: return PdfProbe.Unreachable
+    val wallet = cards.loaded()
+    val bank = BankCodes.of(item.bankKey)
+    val extracted =
+      try {
+        extractPdfText(bytes, variants(listOf(password), mail, wallet, bank))
+      } catch (e: CancellationException) {
+        throw e
+      } catch (_: Exception) {
+        PdfExtractResult.Empty
+      }
+    if (extracted == PdfExtractResult.Encrypted) return PdfProbe.Locked
+    if (extracted !is PdfExtractResult.Text || extracted.password == null) return PdfProbe.NoProof
+    val opened = openedCards(wallet, bank, att.filename, extracted.text)
+    rememberSample(item, mail, opened, extracted.text)
+    if (CardStatementPdf.isCardStatement(extracted.text)) cards.fillDays(bank, endings(att.filename, extracted.text), extracted.text)
+    return PdfProbe.Opened(opened)
+  }
+
+  private fun variants(typed: List<String>, mail: MailItem, wallet: List<StatementCard>, bank: String): List<String> =
+    PasswordHints.withVariants(
+      typed,
+      PasswordHints.cardName(mail),
+      allCards = wallet.flatMap { it.last4s },
+      theseCards = wallet.filter { bank in it.bankCodes }.flatMap { it.last4s },
+    )
+
+  /** Loan letters pass [CardStatementPdf.isCardStatement] too, so the mail must also call it a statement. */
+  private fun rememberSample(item: LockedStatement, mail: MailItem, opened: List<OpenedCard>, text: String) {
+    if (!CardStatementPdf.isCardStatement(text) || !CardStatementPdf.looksLikeCardStatement(mail.from, mail.subject, item.filename)) return
+    samples.remember(item.copy(mailCardEnding = opened.firstNotNullOfOrNull { it.ending } ?: item.mailCardEnding))
   }
 
   /** Whose statement this is: by the card number in the file's name, else by those on the statement. */
   private fun openedCards(wallet: List<StatementCard>, bank: String, filename: String, text: String): List<OpenedCard> {
-    val printed = CardStatementPdf.cardEndings(text)
-    val named = LockedStatement.endingIn(filename)
-    val endings = if (named != null) printed.filter { it.endsWith(named) }.ifEmpty { listOf(named) } else printed
+    val endings = endings(filename, text)
     val mine = StatementCards.find(wallet, bank, endings).flatMap { it.last4s }.filter { d -> endings.any { d.endsWith(it) } }
     return mine.ifEmpty { endings.take(1) }.map { OpenedCard(bank, it) }.ifEmpty { listOf(OpenedCard(bank)) }
+  }
+
+  private fun endings(filename: String, text: String): Collection<String> {
+    val printed = CardStatementPdf.cardEndings(text)
+    val named = LockedStatement.endingIn(filename) ?: return printed
+    return printed.filter { it.endsWith(named) }.ifEmpty { listOf(named) }
   }
 
   /** A scan and an unlock can run at the same time; each must see the rows the other added. */
   private val persistMutex = Mutex()
 
-  private suspend fun reconcileAndPersist(txns: List<ImportedTxn>, digits: Set<String>): Int = persistMutex.withLock {
+  private suspend fun reconcileAndPersist(txns: List<ImportedTxn>, digits: Set<String>): PdfOutcome = persistMutex.withLock {
     val existing = paymentLog.getAllFromDb()
     val reconciled =
       StatementReconciler.reconcileBatch(existing, txns, selectedCardId = null, fromMail = true, statementDigits = digits)
@@ -144,6 +188,7 @@ class GmailPdfAttachmentProcessor(
       updated = paymentLog.updateAllSuspend(updates)
     }
 
+    var addedIds = emptySet<String>()
     var added = 0
     // A row without a date can't be placed in a month; adding it as today's would inflate this month.
     // Every card purchase names its shop, so a nameless row is a summary or fee-table line.
@@ -169,8 +214,11 @@ class GmailPdfAttachmentProcessor(
           )
         }
       added = paymentLog.addAllSuspend(entries)
+      addedIds =
+        if (added == entries.size) entries.mapTo(HashSet()) { it.id }
+        else entries.map { it.id }.filterTo(HashSet()) { paymentLog.getById(it) != null }
     }
-    updated + added
+    PdfOutcome(payments = updated + added, addedIds = addedIds, matchedIds = reconciled.matchedPaymentIds)
   }
 
   private companion object {

@@ -28,6 +28,8 @@ data class NewImportedTxn(
 data class ReconcileResult(
   val matches: List<ReconcileMatch>,
   val unmatched: List<NewImportedTxn>,
+  /** Every payment a dated row belongs to, also when the row had nothing to add to it. */
+  val matchedPaymentIds: Set<String> = emptySet(),
 )
 
 /**
@@ -149,6 +151,8 @@ object StatementReconciler {
       buildMatch(best, txn, selectedCardId)?.let(matches::add)
     }
 
+    // An undated row matches on its amount alone, too weak to say the payment was seen.
+    val matchedPaymentIds = usedPaymentIds.toSet()
     for ((idx, txn) in dateless) {
       val candidates =
         eligible.filter { p ->
@@ -169,7 +173,7 @@ object StatementReconciler {
       keyed.filterIndexed { idx, item ->
         idx !in matchedIndices && item.dedupeKey !in existingKeys
       }
-    return ReconcileResult(matches = matches, unmatched = unmatched)
+    return ReconcileResult(matches = matches, unmatched = unmatched, matchedPaymentIds = matchedPaymentIds)
   }
 
   private fun assignDedupeKeys(imported: List<ImportedTxn>, cardId: String?): List<NewImportedTxn> {

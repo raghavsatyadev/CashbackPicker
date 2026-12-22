@@ -203,6 +203,13 @@ private val MIGRATION_10_11 =
     }
   }
 
+private val MIGRATION_11_12 =
+  object : Migration(11, 12) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+      connection.execSQL("ALTER TABLE `scan_checkpoints` ADD COLUMN `savedCount` INTEGER NOT NULL DEFAULT 0")
+    }
+  }
+
 actual fun Scope.createCashbackDatabase(): CashbackDatabase {
   val appContext = androidContext().applicationContext
   val dbFile = appContext.getDatabasePath(ENCRYPTED_DATABASE_NAME)
@@ -221,6 +228,7 @@ actual fun Scope.createCashbackDatabase(): CashbackDatabase {
       MIGRATION_8_9,
       MIGRATION_9_10,
       MIGRATION_10_11,
+      MIGRATION_11_12,
     )
     // The copy keeps the old schema version, so the migrations above still run on it.
     .setDriver(
