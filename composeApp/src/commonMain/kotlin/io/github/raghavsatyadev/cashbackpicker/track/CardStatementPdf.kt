@@ -40,6 +40,13 @@ object CardStatementPdf {
       !otherCard.containsMatchIn(document)
   }
 
+  private val maskedCard = Regex("""[xX*•]{2,}[\s-]*\d{4}(?!\d)""")
+  private val fourDigits = Regex("""(?<!\d)\d{4}(?!\d)""")
+
+  /** Every four-digit group on the statement, its card's last four among them. Empty when it prints no masked card number. */
+  fun digitGroups(text: String): Set<String> =
+    if (maskedCard.containsMatchIn(text)) fourDigits.findAll(text).map { it.value }.toSet() else emptySet()
+
   fun isStatementRow(p: LoggedPayment): Boolean = p.source == PaymentSource.EMAIL && ROW_MARK in p.id
 
   /** Same rule as `PaymentDao.deleteOldPdfRows`, for backup files. Rows the user gave a card or category stay. */

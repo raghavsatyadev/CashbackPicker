@@ -131,6 +131,11 @@ object Tracking {
   fun dedupeKey(p: ParsedTxn): String =
     "${(p.amount * 100).toLong()}|${p.last4 ?: "-"}|${p.atEpochMs / WINDOW_MS}"
 
+  private val alertKey = Regex("""\d+\|(\d{4})\|\d+""")
+
+  /** The card digits in a [dedupeKey], or null for a key made elsewhere or an alert without them. */
+  fun last4InKey(key: String): String? = alertKey.matchEntire(key)?.groupValues?.get(1)
+
   fun nonCardKey(bank: String?, last4: String): String = "${bank.orEmpty().uppercase()}:$last4"
 
   fun toPayment(p: ParsedTxn, cardId: String, id: String): LoggedPayment =

@@ -98,6 +98,7 @@ object StatementReconciler {
     selectedCardId: String?,
     relatedCardIds: Set<String> = emptySet(),
     fromMail: Boolean = false,
+    statementDigits: Set<String> = emptySet(),
   ): ReconcileResult {
     if (imported.isEmpty()) return ReconcileResult(emptyList(), emptyList())
 
@@ -135,7 +136,7 @@ object StatementReconciler {
           p.id !in usedPaymentIds &&
             abs(p.amount - txn.amount) <= AMOUNT_TOLERANCE &&
             abs(StatementTextParser.istDay(p.atEpochMs) - txnDay) <= 2L &&
-            (!fromMail || mayBeSamePurchase(p, txn, txnDay))
+            (!fromMail || mayBeSamePurchase(p, txn, txnDay, statementDigits))
         }
       val best =
         candidates.minWithOrNull(
@@ -225,9 +226,13 @@ object StatementReconciler {
   /**
    * An alert can be a day or two off its statement row and name the shop differently. Two mailed statement rows can't:
    * the same amount on another day or at another shop is a second purchase, often on another card.
+   * An alert for a card whose last four digits aren't among [statementDigits] is another card's purchase too.
    */
-  private fun mayBeSamePurchase(p: LoggedPayment, txn: ImportedTxn, txnDay: Long): Boolean {
-    if (CardStatementPdf.ROW_MARK !in p.id) return true
+  private fun mayBeSamePurchase(p: LoggedPayment, txn: ImportedTxn, txnDay: Long, statementDigits: Set<String>): Boolean {
+    if (CardStatementPdf.ROW_MARK !in p.id) {
+      val last4 = p.dedupeKey?.let(Tracking::last4InKey)
+      return last4 == null || statementDigits.isEmpty() || last4 in statementDigits
+    }
     if (StatementTextParser.istDay(p.atEpochMs) != txnDay) return false
     val known = shopKey(p.payeeName)
     val read = shopKey(txn.merchant)

@@ -36,6 +36,7 @@ class GmailPdfAttachmentProcessor(
     var locked = 0
     var unreachable = 0
     val parsedBatches = mutableListOf<List<ImportedTxn>>()
+    val digits = mutableListOf<Set<String>>()
     val openedFiles = mutableListOf<String>()
     for (att in mail.attachments) {
       if (att.sizeBytes > MAX_PDF_BYTES || (onlyFile != null && att.filename != onlyFile)) continue
@@ -72,11 +73,16 @@ class GmailPdfAttachmentProcessor(
       opened++
       openedFiles += att.filename
       if (extracted is PdfExtractResult.Text && CardStatementPdf.isCardStatement(extracted.text)) {
-        CardStatementRows.parse(extracted.text).takeIf { it.isNotEmpty() }?.let(parsedBatches::add)
+        CardStatementRows.parse(extracted.text).takeIf { it.isNotEmpty() }?.let {
+          parsedBatches += it
+          digits += CardStatementPdf.digitGroups(extracted.text)
+        }
       }
     }
     val deduped = if (parsedBatches.isEmpty()) emptyList() else StatementReconciler.deduplicateBatches(parsedBatches)
-    val payments = if (deduped.isEmpty()) 0 else reconcileAndPersist(deduped)
+    // One statement without a readable card number leaves the mail's cards unknown.
+    val knownDigits = if (digits.any { it.isEmpty() }) emptySet() else digits.flatten().toSet()
+    val payments = if (deduped.isEmpty()) 0 else reconcileAndPersist(deduped, knownDigits)
     openedFiles.forEach { lockedStatements.remove(messageId, it) }
     return PdfOutcome(payments, opened, locked, unreachable)
   }
@@ -84,9 +90,10 @@ class GmailPdfAttachmentProcessor(
   /** A scan and an unlock can run at the same time; each must see the rows the other added. */
   private val persistMutex = Mutex()
 
-  private suspend fun reconcileAndPersist(txns: List<ImportedTxn>): Int = persistMutex.withLock {
+  private suspend fun reconcileAndPersist(txns: List<ImportedTxn>, digits: Set<String>): Int = persistMutex.withLock {
     val existing = paymentLog.getAllFromDb()
-    val reconciled = StatementReconciler.reconcileBatch(existing, txns, selectedCardId = null, fromMail = true)
+    val reconciled =
+      StatementReconciler.reconcileBatch(existing, txns, selectedCardId = null, fromMail = true, statementDigits = digits)
 
     var updated = 0
     if (reconciled.matches.isNotEmpty()) {
