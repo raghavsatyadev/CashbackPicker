@@ -134,4 +134,12 @@
   <string name="stmt_pw_format_indusind">IndusInd format: first 4 letters of your name + DDMM of birth.</string>
   <string name="stmt_pw_format_amex">Amex format: check your statement email for your custom passphrase.</string>
   <string name="stmt_locked_signed_out">Gmail sign-in has expired. Sign in again to open your statements.</string>
+  <string name="stmt_pw_testing">Testing the password on the locked statements…</string>
+  <string name="stmt_pw_result_works">Password works</string>
+  <string name="stmt_pw_result_wrong">Wrong password: it didn't open the locked statements. Not saved.</string>
+  <string name="stmt_pw_result_untested">Saved, not tested yet</string>
+  <string name="stmt_pw_result_none_waiting">No locked statement is waiting. It will be tried on the next one.</string>
+  <string name="stmt_pw_result_offline">Couldn't read the statements from Gmail. It will be tried on the next scan.</string>
+  <string name="stmt_pw_result_signed_out">Gmail sign-in has expired. Sign in again to test it.</string>
+  <string name="stmt_pw_result_left">Still locked: %1$s. They need a different password.</string>
 </resources>

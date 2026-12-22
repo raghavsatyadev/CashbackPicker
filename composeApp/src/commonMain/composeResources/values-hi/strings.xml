@@ -354,7 +354,6 @@
   <string name="detail_pdf_pw_dialog_title">स्टेटमेंट पासवर्ड</string>
   <string name="detail_pdf_pw_clear">हटाएँ</string>
   <string name="detail_pdf_pw_update">अपडेट करें</string>
-  <string name="detail_pdf_pw_saved_toast">स्टेटमेंट पासवर्ड सेव हो गया</string>
   <string name="detail_pdf_pw_cleared_toast">स्टेटमेंट पासवर्ड हटा दिया गया</string>
   <string name="import_ai_cashback_badge">ऑन-डिवाइस AI · %1$s का कैशबैक मिला</string>
   <string name="home_hero_prompt">अभी किस कार्ड से भुगतान करूँ?</string>

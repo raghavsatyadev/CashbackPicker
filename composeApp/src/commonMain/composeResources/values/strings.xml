@@ -395,7 +395,6 @@
   <string name="detail_pdf_pw_dialog_title">Statement password</string>
   <string name="detail_pdf_pw_clear">Clear</string>
   <string name="detail_pdf_pw_update">Update</string>
-  <string name="detail_pdf_pw_saved_toast">Statement password saved</string>
   <string name="detail_pdf_pw_cleared_toast">Statement password cleared</string>
   <string name="import_ai_cashback_badge">On-device AI · Cashback extracted for %1$s</string>
   <string name="payment_refunded_full">Refunded</string>

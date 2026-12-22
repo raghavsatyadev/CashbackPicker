@@ -134,4 +134,12 @@
   <string name="stmt_pw_format_indusind">IndusInd फ़ॉर्मैट: नाम के पहले 4 अक्षर + जन्मतिथि का DDMM।</string>
   <string name="stmt_pw_format_amex">Amex फ़ॉर्मैट: अपना पासफ़्रेज़ स्टेटमेंट वाले ईमेल में देखें।</string>
   <string name="stmt_locked_signed_out">Gmail साइन-इन ख़त्म हो गया है। स्टेटमेंट खोलने के लिए फिर से साइन इन करें।</string>
+  <string name="stmt_pw_testing">लॉक स्टेटमेंट पर पासवर्ड जाँचा जा रहा है…</string>
+  <string name="stmt_pw_result_works">पासवर्ड सही है</string>
+  <string name="stmt_pw_result_wrong">ग़लत पासवर्ड: इससे लॉक स्टेटमेंट नहीं खुले। सेव नहीं किया गया।</string>
+  <string name="stmt_pw_result_untested">सेव हो गया, अभी जाँचा नहीं गया</string>
+  <string name="stmt_pw_result_none_waiting">अभी कोई लॉक स्टेटमेंट नहीं है। अगले स्टेटमेंट पर यही आज़माया जाएगा।</string>
+  <string name="stmt_pw_result_offline">Gmail से स्टेटमेंट नहीं पढ़े जा सके। अगले स्कैन में यही आज़माया जाएगा।</string>
+  <string name="stmt_pw_result_signed_out">Gmail साइन-इन ख़त्म हो गया है। जाँचने के लिए फिर से साइन इन करें।</string>
+  <string name="stmt_pw_result_left">अभी भी लॉक: %1$s. इनके लिए अलग पासवर्ड चाहिए।</string>
 </resources>

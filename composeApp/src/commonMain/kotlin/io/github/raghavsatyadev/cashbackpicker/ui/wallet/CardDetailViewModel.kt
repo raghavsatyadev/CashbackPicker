@@ -23,11 +23,11 @@ import io.github.raghavsatyadev.cashbackpicker.track.CardPasswordState
 import io.github.raghavsatyadev.cashbackpicker.track.CardPasswords
 import io.github.raghavsatyadev.cashbackpicker.track.LockedStatement
 import io.github.raghavsatyadev.cashbackpicker.track.LockedStatements
+import io.github.raghavsatyadev.cashbackpicker.track.PasswordResult
 import io.github.raghavsatyadev.cashbackpicker.track.SavedStatementPassword
 import io.github.raghavsatyadev.cashbackpicker.track.StatementCards
 import io.github.raghavsatyadev.cashbackpicker.track.StatementPasswordStore
 import io.github.raghavsatyadev.cashbackpicker.track.StatementUnlocker
-import io.github.raghavsatyadev.cashbackpicker.track.saveFor
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlinx.collections.immutable.ImmutableList
@@ -134,11 +134,8 @@ class CardDetailViewModel(
   /** Edits to the owned card: point value, lifetime free, days, limit, rate, versions, removal. */
   fun onEvent(event: WalletEvent) = store.apply(event)
 
-  /** Saves or updates the encrypted PDF statement password for this card in the on-device vault. */
-  fun saveStatementPassword(password: String) {
-    passwordStore.saveFor(state.value.statementPassword ?: return, password)
-    unlocker.retrySaved()
-  }
+  /** Tests [password] on the waiting statements of this card and saves it in the on-device vault unless it is wrong. */
+  suspend fun saveStatementPassword(row: CardPasswordRow, password: String): PasswordResult = unlocker.saveForCard(row, password)
 
   /** Clears the saved PDF statement password for this card. */
   fun clearStatementPassword() {

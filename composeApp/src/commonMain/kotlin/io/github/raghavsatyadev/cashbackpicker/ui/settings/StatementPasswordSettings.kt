@@ -71,11 +71,12 @@ import io.github.raghavsatyadev.cashbackpicker.track.CardPasswordState
 import io.github.raghavsatyadev.cashbackpicker.track.CardPasswords
 import io.github.raghavsatyadev.cashbackpicker.track.LockedStatements
 import io.github.raghavsatyadev.cashbackpicker.track.OtherPasswordRow
+import io.github.raghavsatyadev.cashbackpicker.track.PasswordCheck
+import io.github.raghavsatyadev.cashbackpicker.track.PasswordResult
 import io.github.raghavsatyadev.cashbackpicker.track.StatementCard
 import io.github.raghavsatyadev.cashbackpicker.track.StatementCards
 import io.github.raghavsatyadev.cashbackpicker.track.StatementPasswordStore
 import io.github.raghavsatyadev.cashbackpicker.track.StatementUnlocker
-import io.github.raghavsatyadev.cashbackpicker.track.saveFor
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -106,15 +107,8 @@ fun StatementPasswordsScreen(onBack: () -> Unit) {
     others = others,
     lockedCount = locked.lockedCount,
     onBack = onBack,
-    onSaveCard = { row, password ->
-      passwordStore.saveFor(row, password)
-      unlocker.retrySaved()
-    },
-    onSaveBank = { bank, existingId, password ->
-      if (existingId != null) passwordStore.remove(existingId)
-      passwordStore.save(label = bank, password = password)
-      unlocker.retrySaved()
-    },
+    onSaveCard = unlocker::saveForCard,
+    onSaveBank = unlocker::saveForBank,
     onDelete = passwordStore::remove,
   )
 }
@@ -125,8 +119,8 @@ fun StatementPasswordsScreenContent(
   others: ImmutableList<OtherPasswordRow>,
   lockedCount: Int,
   onBack: () -> Unit,
-  onSaveCard: (row: CardPasswordRow, password: String) -> Unit,
-  onSaveBank: (bank: String, existingId: String?, password: String) -> Unit,
+  onSaveCard: suspend (row: CardPasswordRow, password: String) -> PasswordResult,
+  onSaveBank: suspend (bank: String, row: OtherPasswordRow?, password: String) -> PasswordResult,
   onDelete: (id: String) -> Unit,
 ) {
   val s = MaterialTheme.colorScheme
@@ -214,7 +208,7 @@ fun StatementPasswordsScreenContent(
   editingCard?.let { row ->
     CardPasswordDialog(
       row = row,
-      onSave = { haptics.confirm(); onSaveCard(row, it); editingCard = null },
+      onSave = { onSaveCard(row, it) },
       onClear = { haptics.tick(); row.entryId?.let(onDelete); editingCard = null },
       onDismiss = { editingCard = null },
     )
@@ -225,7 +219,7 @@ fun StatementPasswordsScreenContent(
     BankPasswordDialog(
       row = row,
       onDismiss = close,
-      onSave = { bank, password -> haptics.confirm(); onSaveBank(bank, row?.entryId, password); close() },
+      onSave = { bank, password -> onSaveBank(bank, row, password) },
     )
   }
 }
@@ -333,8 +327,8 @@ private fun StatementPasswordsPreview(dark: Boolean) {
       others = persistentListOf(OtherPasswordRow("HDFC Bank Cards 2", "2", listOf("••91"))),
       lockedCount = if (dark) 0 else 3,
       onBack = {},
-      onSaveCard = { _, _ -> },
-      onSaveBank = { _, _, _ -> },
+      onSaveCard = { _, _ -> PasswordResult(PasswordCheck.WORKS) },
+      onSaveBank = { _, _, _ -> PasswordResult(PasswordCheck.WORKS) },
       onDelete = {},
     )
   }

@@ -56,7 +56,7 @@ object CardPasswords {
     entries: List<SavedStatementPassword>,
     locked: List<LockedStatement>,
   ): CardPasswordRow {
-    val waiting = locked.filter { card in it.cards(cards) }
+    val waiting = locked.filter { card in cardsOf(it, cards) }
     val base =
       CardPasswordRow(
         card,
@@ -88,7 +88,7 @@ object CardPasswords {
     val shown = rows.mapNotNull { it.entryId }.toSet()
     val saved =
       entries.filter { it.id !in shown }.map { e -> OtherPasswordRow(e.label, e.id, e.opens.map { title(e.label, it, cards) }.distinct()) }
-    val unknown = GmailLockedPdfSummary(locked.items.filter { it.cards(cards).isEmpty() }).banks
+    val unknown = GmailLockedPdfSummary(locked.items.filter { cardsOf(it, cards).isEmpty() }).banks
     return saved + unknown.map { bank -> OtherPasswordRow(bank.title, locked = bank) }
   }
 
@@ -106,8 +106,9 @@ object CardPasswords {
   private fun SavedStatementPassword.openedCards(cards: List<StatementCard>): List<StatementCard> =
     opens.flatMap { StatementCards.find(cards, it.bank, listOfNotNull(it.ending)) }.distinct()
 
-  private fun LockedStatement.cards(cards: List<StatementCard>) =
-    StatementCards.find(cards, BankCodes.of(bankKey), listOfNotNull(cardEnding))
+  /** The cards [item] can be a statement of. */
+  fun cardsOf(item: LockedStatement, cards: List<StatementCard>): List<StatementCard> =
+    StatementCards.find(cards, BankCodes.of(item.bankKey), listOfNotNull(item.cardEnding))
 
   private fun title(label: String, opened: OpenedCard, cards: List<StatementCard>): String =
     StatementCards.find(cards, opened.bank, listOfNotNull(opened.ending)).firstOrNull()?.title

@@ -67,7 +67,7 @@ val appModule = module {
   single { LockedStatements(get()) }
   single { StatementCards(get(), get()) }
   single { GmailPdfAttachmentProcessor(get(), get(), get(), get(), get()) }
-  single { StatementUnlocker(get(), get(), get(), get()) }
+  single { StatementUnlocker(get(), get(), get(), get(), get()) }
   single { GmailSync(get(), get(), get(), get(), get()) }
   single<ScanPlatformDriver> { createScanPlatformDriver() }
   single { ScanCoordinator(get(), get(), get()) }

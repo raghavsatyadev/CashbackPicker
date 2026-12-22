@@ -33,13 +33,13 @@ import io.github.raghavsatyadev.cashbackpicker.resources.detail_import_statement
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_pdf_password
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_pdf_password_saved
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_pdf_pw_cleared_toast
-import io.github.raghavsatyadev.cashbackpicker.resources.detail_pdf_pw_saved_toast
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_check_circle_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_upload
 import io.github.raghavsatyadev.cashbackpicker.resources.import_applied
 import io.github.raghavsatyadev.cashbackpicker.resources.import_applied_added
 import io.github.raghavsatyadev.cashbackpicker.resources.import_applied_both
 import io.github.raghavsatyadev.cashbackpicker.track.CardPasswordRow
+import io.github.raghavsatyadev.cashbackpicker.track.PasswordResult
 import io.github.raghavsatyadev.cashbackpicker.track.rememberStatementPicker
 import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryEvent
 import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryViewModel
@@ -127,7 +127,7 @@ internal fun CardStatementOverlayHost(
   showPasswordDialog: Boolean,
   importViewModel: HistoryViewModel,
   snackbar: SnackbarHostState,
-  onSavePassword: (String) -> Unit,
+  onSavePassword: suspend (CardPasswordRow, String) -> PasswordResult,
   onClearPassword: () -> Unit,
   onDismissImport: () -> Unit,
   onDismissPassword: () -> Unit,
@@ -191,15 +191,7 @@ internal fun CardStatementOverlayHost(
   if (showPasswordDialog && password != null) {
     CardPasswordDialog(
       row = password,
-      onSave = { pw ->
-        haptics.confirm()
-        onSavePassword(pw)
-        onDismissPassword()
-        scope.launch {
-          snackbar.currentSnackbarData?.dismiss()
-          snackbar.showSnackbar(getString(Res.string.detail_pdf_pw_saved_toast))
-        }
-      },
+      onSave = { onSavePassword(password, it) },
       onClear = {
         haptics.tick()
         onClearPassword()
