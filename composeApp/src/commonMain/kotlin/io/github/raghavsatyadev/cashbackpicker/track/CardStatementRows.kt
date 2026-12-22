@@ -65,7 +65,7 @@ internal object CardStatementRows {
   private val spaces = Regex("""\s+""")
 
   fun parse(text: String, nowMs: Long = Clock.System.now().toEpochMilliseconds()): List<ImportedTxn> {
-    val lines = text.lines().map { it.replace(spaces, " ").trim() }.filter { it.isNotEmpty() }
+    val lines = text.lines().map { MaskedAmounts.reveal(it.replace(spaces, " ").trim()) }.filter { it.isNotEmpty() }
     return lines.mapIndexedNotNull { i, line -> purchase(line, lines.getOrNull(i - 1), nowMs) }
   }
 
