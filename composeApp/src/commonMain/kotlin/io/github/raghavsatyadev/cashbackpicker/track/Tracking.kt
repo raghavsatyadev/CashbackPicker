@@ -39,6 +39,8 @@ data class PendingTxn(
    * the alert waits for review; dropped on log or dismiss, and never written to backups.
    */
   val text: String? = null,
+  /** False for a mail that failed its sender check: it never logs itself, only the user can log it. */
+  val senderVerified: Boolean = true,
 )
 
 sealed interface Decision {
@@ -152,11 +154,12 @@ object Tracking {
       dedupeKey = dedupeKey(p),
     )
 
-  fun toPending(p: ParsedTxn, suggested: String?, id: String, sender: String? = null, text: String? = null): PendingTxn =
+  fun toPending(p: ParsedTxn, suggested: String?, id: String, sender: String? = null, text: String? = null, verified: Boolean = true): PendingTxn =
     PendingTxn(
       id, p.atEpochMs, p.amount, p.last4, p.bank, p.merchant, p.vpa, p.source, p.confidence, suggested,
       sender = sender,
       text = text?.trim()?.take(MAX_TEXT),
+      senderVerified = verified,
     )
 
   /**

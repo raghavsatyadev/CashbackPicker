@@ -5,6 +5,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.db.PaymentDao
 import io.github.raghavsatyadev.cashbackpicker.data.db.toDomain
 import io.github.raghavsatyadev.cashbackpicker.data.db.toEntity
 import io.github.raghavsatyadev.cashbackpicker.track.CardStatementRows
+import io.github.raghavsatyadev.cashbackpicker.track.StatementReconciler
 import io.github.raghavsatyadev.cashbackpicker.track.TxnParser
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -212,8 +213,10 @@ class PaymentLog(
   private fun scrubList(list: List<LoggedPayment>): List<LoggedPayment> =
     list.map { p -> if (p.payeeName == null) p else p.copy(payeeName = repairedPayee(p.payeeName, p.source == PaymentSource.EMAIL)) }
 
+  /** Statement text also reached SMS payments, as the name they lacked. Only policy clauses are sure not to be a real name there. */
   private fun repairedPayee(name: String, fromMail: Boolean): String? =
-    (if (fromMail) CardStatementRows.repairedPayee(name) else name)?.takeIf(TxnParser::isValidMerchant)
+    (if (fromMail) CardStatementRows.repairedPayee(name) else name.takeUnless(StatementReconciler::isPolicyText))
+      ?.takeIf(TxnParser::isValidMerchant)
 
   private companion object {
     const val LEGACY_KEY = "payments.v1"

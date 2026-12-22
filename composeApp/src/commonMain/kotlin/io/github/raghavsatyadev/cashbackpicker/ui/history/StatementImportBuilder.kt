@@ -9,6 +9,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.track.Estimate
 import io.github.raghavsatyadev.cashbackpicker.track.NewImportedTxn
 import io.github.raghavsatyadev.cashbackpicker.track.ReconcileMatch
+import io.github.raghavsatyadev.cashbackpicker.track.StatementReconciler
 import kotlin.random.Random
 import kotlin.time.Clock
 
@@ -98,7 +99,7 @@ internal class StatementImportBuilder(private val catalog: Catalog?, private val
         id = "$atMs-${Random.nextInt(1_000_000)}-$index",
         atEpochMs = atMs,
         month = IndiaTime.monthKey(atMs),
-        payeeName = item.txn.merchant?.trim()?.takeIf { it.isNotBlank() },
+        payeeName = item.txn.merchant?.trim()?.takeIf { it.isNotBlank() && !StatementReconciler.isPolicyText(it) },
         amount = item.txn.amount,
         earned = item.displayEarned,
         funding = funding,

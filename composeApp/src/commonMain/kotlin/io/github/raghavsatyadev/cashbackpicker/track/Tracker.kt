@@ -149,7 +149,9 @@ class Tracker(
 
       val matchingPending = findMatchingPending(parsed, candidates, waiting)
       if (matchingPending != null) {
-        val enrichedPending = enrichPending(matchingPending, parsed, candidates.singleOrNull())
+        // Read again, the same mail says for itself; another one only vouches for it when trusted.
+        val verified = if (matchingPending.id == evidenceId) alert.senderVerified else matchingPending.senderVerified || trusted
+        val enrichedPending = enrichPending(matchingPending, parsed, candidates.singleOrNull()).copy(senderVerified = verified)
         if (autoCardId != null) {
           val payment = estimate(Tracking.confirm(enrichedPending, autoCardId), wallet, catalog, settleLater)
           insert(payment)
@@ -183,7 +185,7 @@ class Tracker(
         is Decision.Review -> {
           val pendingId = existingEvidence?.id ?: newId(parsed.atEpochMs)
           evidenceDao.upsert(AlertReconciler.toEvidenceEntity(pendingId, sourceItemId, parsed, null, nowMs))
-          val pendingItem = Tracking.toPending(parsed, decision.suggestedCardId, pendingId, alert.sender, alert.text)
+          val pendingItem = Tracking.toPending(parsed, decision.suggestedCardId, pendingId, alert.sender, alert.text, alert.senderVerified)
           val added =
             if (pendingStore.pending.value.none { it.id == pendingId }) {
               pendingStore.add(pendingItem)
@@ -258,7 +260,7 @@ class Tracker(
     val wallet = walletStore.wallet.value
     var n = 0
     for (t in pendingStore.pending.value) {
-      if (t.source == PaymentSource.EMAIL && (t.sender?.let(activeTemplates::mailRuleFor) == null)) continue
+      if (!t.senderVerified || t.source == PaymentSource.EMAIL && (t.sender?.let(activeTemplates::mailRuleFor) == null)) continue
       val card = Tracking.learnedCard(t.last4, t.bank, wallet) ?: continue
       logPending(t, card.cardId)
       pendingStore.remove(t.id)

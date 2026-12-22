@@ -245,12 +245,21 @@ object StatementReconciler {
 
   private fun shopKey(name: String?) = name.orEmpty().lowercase().filter { it.isLetterOrDigit() }.take(6)
 
+  /** Clauses of an insurance policy or a fee table: "maximum Up to Lakhs (Over and above base Sum". No shop is called that. */
+  private val POLICY_TEXT_RX =
+    Regex(
+      """\b(?:over and above|up ?to (?:(?:rs\.?|inr|₹)? ?[\d.,]+ ?)?(?:lakhs?|crores?)|(?:base|basic) sum\b|sum (?:insured|assured))\b""",
+      RegexOption.IGNORE_CASE,
+    )
+
+  fun isPolicyText(name: String): Boolean = POLICY_TEXT_RX.containsMatchIn(name)
+
   /** Rejects PDF kerning artifacts ("T o t a l", "A m b u l a n c e"), bank-statement balance leaks, and policy/salary/invoice noise rows. */
   fun isCleanPdfMerchant(raw: String): Boolean {
     val s = raw.trim()
     if (s.length < 2) return false
     if (SPACED_LETTERS_RX.containsMatchIn(s)) return false
-    if (PDF_GARBAGE_RX.containsMatchIn(s)) return false
+    if (PDF_GARBAGE_RX.containsMatchIn(s) || isPolicyText(s)) return false
     if (LEADING_LIST_RX.containsMatchIn(s.lowercase())) return false
     val collapsed = s.lowercase().filter { it.isLetter() }
     if (collapsed in PDF_NOISE_WORDS) return false
