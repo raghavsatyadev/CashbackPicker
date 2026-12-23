@@ -15,6 +15,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.unit.IntOffset
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
@@ -41,8 +42,9 @@ typealias PredictiveNavSpec =
  * other curve (a linear one, say) makes a system back look different from the in-app back arrow.
  *
  * Switching tabs (Home or a tab root to another tab root) is not a push: it plays the M3
- * fade-through instead, so the bar and rail feel like peers rather than a stack. Back motion is
- * left alone, so a back from a tab root still matches the back arrow.
+ * fade-through instead, so the bar and rail feel like peers rather than a stack. Tapping Home pops
+ * the other tab, so [rememberNavMotion] asks `isTabTap` to tell that apart from a back, which keeps
+ * the slide and still matches the back arrow.
  */
 class NavMotion(
   val push: NavSpec,
@@ -88,10 +90,14 @@ private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
  * without shared bounds would play as a cut, so those changes slide like any other push or pop.
  */
 @Composable
-fun rememberNavMotion(containerTransforms: Boolean = true): NavMotion {
+fun rememberNavMotion(
+  containerTransforms: Boolean = true,
+  isTabTap: () -> Boolean = { false },
+): NavMotion {
   val animationsEnabled = LocalAnimationsEnabled.current
+  val tabTap = rememberUpdatedState(isTabTap)
   return remember(animationsEnabled, containerTransforms) {
-    if (animationsEnabled) slideMotion(containerTransforms) else noMotion()
+    if (animationsEnabled) slideMotion(containerTransforms) { tabTap.value() } else noMotion()
   }
 }
 
@@ -100,7 +106,7 @@ private fun noMotion(): NavMotion {
   return NavMotion(none, none) { ContentTransform(EnterTransition.None, ExitTransition.None) }
 }
 
-private fun slideMotion(containerTransforms: Boolean): NavMotion {
+private fun slideMotion(containerTransforms: Boolean, isTabTap: () -> Boolean): NavMotion {
   val slide = tween<IntOffset>(DURATION, easing = Emphasized)
   // Top screen slides off to the right, the one below drifts back from -1/4.
   fun reverse(spec: FiniteAnimationSpec<IntOffset>): ContentTransform =
@@ -117,7 +123,10 @@ private fun slideMotion(containerTransforms: Boolean): NavMotion {
           slideInHorizontally(slide) { it } togetherWith slideOutHorizontally(slide) { -it / 4 }
       }
     },
-    pop = popTransform,
+    pop = {
+      if (isTabTap() && initialState.isTabRoot() && targetState.isTabRoot()) fadeThrough()
+      else popTransform()
+    },
     predictivePop = { popTransform() },
   )
 }

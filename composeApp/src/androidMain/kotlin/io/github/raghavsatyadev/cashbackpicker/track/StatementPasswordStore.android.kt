@@ -32,6 +32,7 @@ actual fun Scope.createStatementPasswordStore(): StatementPasswordStore {
 internal class AndroidStatementPasswordStore(context: Context) : StatementPasswordStore {
   private val lock = Any()
   private val vaultFile = File(context.noBackupFilesDir, VAULT_FILE_NAME)
+  private var readFailed = false
   private var records: List<VaultRecord> = readRecordsLocked()
   private val _entries = MutableStateFlow(records.toPublicEntries())
   override val entries: StateFlow<List<SavedStatementPassword>> = _entries.asStateFlow()
@@ -49,12 +50,13 @@ internal class AndroidStatementPasswordStore(context: Context) : StatementPasswo
       ordered.map { it.password }.distinct()
     }
 
-  override fun save(label: String, password: String, cardId: String?) {
+  override fun save(label: String, password: String, cardId: String?): Boolean {
     val cleanPassword = password.trim()
-    if (cleanPassword.isEmpty()) return
+    if (cleanPassword.isEmpty()) return false
     val cleanLabel = label.trim().ifEmpty { DEFAULT_LABEL }.take(MAX_LABEL_LEN)
     val nowMs = System.currentTimeMillis()
     synchronized(lock) {
+      retryReadLocked()
       val opens = records.filter { it.password == cleanPassword }.flatMap { it.opens }.distinct()
       val updated =
         if (cardId != null) {
@@ -88,61 +90,102 @@ internal class AndroidStatementPasswordStore(context: Context) : StatementPasswo
           opens = opens,
         ),
       )
-      writeRecordsLocked(updated)
-      records = updated
-      _entries.value = updated.toPublicEntries()
+      return commitLocked(updated)
     }
   }
 
   override fun noteOpened(password: String, cards: Collection<OpenedCard>) {
     synchronized(lock) {
+      retryReadLocked()
       val updated =
         records.map { r -> if (r.password == password) r.copy(opens = (r.opens + cards).distinct()) else r }
       if (updated == records) return
-      writeRecordsLocked(updated)
-      records = updated
-      _entries.value = updated.toPublicEntries()
+      commitLocked(updated)
     }
   }
 
-  override fun remove(id: String) {
+  override fun remove(id: String): Boolean {
     synchronized(lock) {
+      retryReadLocked()
       val updated = records.filterNot { it.id == id }
-      if (updated.size == records.size) return
-      writeRecordsLocked(updated)
-      records = updated
-      _entries.value = updated.toPublicEntries()
+      if (updated.size == records.size) return !readFailed
+      return commitLocked(updated)
     }
   }
 
   override fun clear() {
     synchronized(lock) {
+      readFailed = false
       records = emptyList()
       _entries.value = emptyList()
       runCatching { if (vaultFile.exists()) vaultFile.delete() }
     }
   }
 
+  /** A failed read may have been a passing Keystore error, so try once more before changing anything. */
+  private fun retryReadLocked() {
+    if (!readFailed) return
+    val retried = readRecordsLocked()
+    if (readFailed) return
+    records = retried
+    _entries.value = retried.toPublicEntries()
+  }
+
+  /**
+   * Writes and publishes [updated]. A vault that still can't be read is moved aside first, never
+   * overwritten, and moved back if the write fails.
+   */
+  private fun commitLocked(updated: List<VaultRecord>): Boolean {
+    var movedTo: File? = null
+    if (readFailed && vaultFile.exists()) {
+      val baseCorrupt = File(vaultFile.parentFile, "$VAULT_FILE_NAME.corrupt")
+      val target =
+        if (!baseCorrupt.exists()) baseCorrupt
+        else File(vaultFile.parentFile, "$VAULT_FILE_NAME.${System.currentTimeMillis()}.corrupt")
+      if (!vaultFile.renameTo(target)) return false
+      movedTo = target
+    }
+    if (!writeRecordsLocked(updated)) {
+      movedTo?.renameTo(vaultFile)
+      return false
+    }
+    readFailed = false
+    records = updated
+    _entries.value = updated.toPublicEntries()
+    return true
+  }
+
   private fun readRecordsLocked(): List<VaultRecord> {
-    if (!vaultFile.exists()) return emptyList()
-    return runCatching {
+    if (!vaultFile.exists()) {
+      readFailed = false
+      return emptyList()
+    }
+    return try {
       val raw = vaultFile.readBytes()
-      if (raw.size <= GCM_IV_BYTES + 16) return emptyList()
+      if (raw.size <= GCM_IV_BYTES + 16) {
+        readFailed = true
+        return emptyList()
+      }
       val iv = raw.copyOfRange(0, GCM_IV_BYTES)
       val cipherBytes = raw.copyOfRange(GCM_IV_BYTES, raw.size)
       val cipher = Cipher.getInstance(TRANSFORMATION)
       cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(GCM_TAG_BITS, iv))
       val plain = cipher.doFinal(cipherBytes).decodeToString()
-      appJson.decodeFromString(ListSerializer(VaultRecord.serializer()), plain)
-    }.getOrElse { emptyList() }
+      val parsed = appJson.decodeFromString(ListSerializer(VaultRecord.serializer()), plain)
+      readFailed = false
+      parsed
+    } catch (_: Throwable) {
+      readFailed = true
+      emptyList()
+    }
   }
 
-  private fun writeRecordsLocked(list: List<VaultRecord>) {
+  private fun writeRecordsLocked(list: List<VaultRecord>): Boolean {
     if (list.isEmpty()) {
-      runCatching { if (vaultFile.exists()) vaultFile.delete() }
-      return
+      return runCatching { !vaultFile.exists() || vaultFile.delete() }.getOrDefault(false)
     }
-    runCatching {
+    val tmp = File(vaultFile.parentFile, "$VAULT_FILE_NAME.tmp")
+    return try {
       val plainBytes = appJson.encodeToString(ListSerializer(VaultRecord.serializer()), list).encodeToByteArray()
       val cipher = Cipher.getInstance(TRANSFORMATION)
       cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
@@ -151,12 +194,19 @@ internal class AndroidStatementPasswordStore(context: Context) : StatementPasswo
       val combined = ByteArray(iv.size + encrypted.size)
       System.arraycopy(iv, 0, combined, 0, iv.size)
       System.arraycopy(encrypted, 0, combined, iv.size, encrypted.size)
-      val tmp = File(vaultFile.parentFile, "$VAULT_FILE_NAME.tmp")
-      tmp.writeBytes(combined)
-      if (!tmp.renameTo(vaultFile)) {
-        vaultFile.writeBytes(combined)
-        tmp.delete()
+      tmp.outputStream().use { out ->
+        out.write(combined)
+        out.fd.sync()
       }
+      if (!tmp.renameTo(vaultFile)) {
+        runCatching { tmp.delete() }
+        false
+      } else {
+        true
+      }
+    } catch (_: Throwable) {
+      runCatching { tmp.delete() }
+      false
     }
   }
 

@@ -25,9 +25,14 @@
   <string name="whatif_title">What if</string>
   <string name="whatif_entry_title">What would other cards earn?</string>
   <string name="whatif_entry_body">Replays your last 90 days of shop payments through cards you don't have.</string>
-  <string name="whatif_header">Cards you don't have would have earned up to %1$s on your last %2$s days</string>
+  <string name="whatif_header">Cards you don't have would have earned up to %1$s net (after fees) on your last %2$s days</string>
+  <string name="whatif_header_no_gain">No card you don't have would have come out ahead after fees on your last %1$s days</string>
+  <string name="whatif_loading">Calculating card estimates</string>
   <string name="whatif_actual">You earned %1$s on %2$s shop payments (%3$s spent).</string>
-  <string name="whatif_row_earned">%1$s back on %2$s payments</string>
+  <plurals name="whatif_row_earned">
+    <item quantity="one">%1$s back on %2$s payment</item>
+    <item quantity="other">%1$s back on %2$s payments</item>
+  </plurals>
   <string name="whatif_row_fee">Fee share %1$s of %2$s a year (incl. 18% GST)</string>
   <string name="whatif_row_free">Lifetime free</string>
   <string name="whatif_row_net">Net %1$s</string>

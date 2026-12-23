@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_chevron_left
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_chevron_right
@@ -124,7 +125,9 @@ internal fun MonthSwitcher(
               text,
               style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
               fontWeight = FontWeight.SemiBold,
-              maxLines = 1,
+              textAlign = TextAlign.Center,
+              // Large text puts the year on its own line.
+              maxLines = 2,
             )
           }
         }

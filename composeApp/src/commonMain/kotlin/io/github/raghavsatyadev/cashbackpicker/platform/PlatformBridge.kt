@@ -20,11 +20,17 @@ sealed interface BridgeEvent {
 
   data class PaymentReturned(val result: PaymentResult) : BridgeEvent
 
-  /** A [PlatformBridge.saveText] finished; false when the write failed. Cancelling sends nothing. */
+  /** A [PlatformBridge.saveText] finished; false when the write failed. */
   data class TextSaved(val ok: Boolean) : BridgeEvent
 
-  /** A [PlatformBridge.openText] finished; null when the file couldn't be read or is over 50 MB. Cancelling sends nothing. */
+  /** The user cancelled the save-file picker. */
+  data object TextSaveCancelled : BridgeEvent
+
+  /** A [PlatformBridge.openText] finished; null when the file couldn't be read or is over 50 MB. */
   data class TextOpened(val text: String?) : BridgeEvent
+
+  /** The user cancelled the open-file picker. */
+  data object TextOpenCancelled : BridgeEvent
 
   /** A reminder notification was tapped: open this card's detail. */
   data class OpenCard(val cardId: String) : BridgeEvent
@@ -39,6 +45,12 @@ sealed interface BridgeEvent {
   data class Entry(val action: io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction) : BridgeEvent
 }
 
+/** The screen that asked for a file, so a late result goes back to it and not to another screen. */
+enum class FileOwner {
+  BACKUP,
+  INSIGHTS,
+}
+
 /** What the shared UI needs from the phone. */
 interface PlatformBridge {
   val isDebug: Boolean
@@ -50,6 +62,12 @@ interface PlatformBridge {
   fun installedUpiApps(): List<InstalledApp>
 
   val events: Flow<BridgeEvent>
+
+  /** Buffered payment results delivered to RecommendScreen even across Activity recreation. */
+  val paymentResults: Flow<PaymentResult>
+
+  /** Results of [saveText] and [openText] for [owner]. Each is delivered once and waits for a collector. */
+  fun fileResults(owner: FileOwner): Flow<BridgeEvent>
 
   fun scanWithCamera()
 
@@ -64,10 +82,10 @@ interface PlatformBridge {
   fun openUrl(url: String)
 
   /** Asks the user where to save [text] (no storage permission), then writes it there. */
-  fun saveText(fileName: String, mimeType: String, text: String)
+  fun saveText(owner: FileOwner, fileName: String, mimeType: String, text: String)
 
   /** Asks the user to pick a file of one of [mimeTypes] (no storage permission), then reads it as text. */
-  fun openText(mimeTypes: List<String>)
+  fun openText(owner: FileOwner, mimeTypes: List<String>)
 
   /** Puts [text] on the clipboard; [label] describes it to the system. */
   fun copyText(label: String, text: String)

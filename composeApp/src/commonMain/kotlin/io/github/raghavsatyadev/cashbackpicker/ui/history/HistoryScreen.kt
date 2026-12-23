@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.history
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
@@ -76,6 +78,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -172,7 +175,8 @@ fun HistoryContent(
   onImportStatement: (() -> Unit)? = null,
 ) {
   val q = state.query
-  var editing by remember { mutableStateOf<LoggedPayment?>(null) }
+  var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+  val editing = remember(editingId, state.payments) { editingId?.let { id -> state.payments.firstOrNull { it.id == id } } }
   val days =
     remember(state.payments, q.sort) {
       if (q.sort.groupsByDay()) paymentDays(state.payments) else emptyList()
@@ -263,7 +267,7 @@ fun HistoryContent(
                 placementSpec = itemPlace,
                 fadeOutSpec = itemFade,
               ),
-              onClick = { editing = it },
+              onClick = { editingId = it.id },
             )
           }
         }
@@ -278,7 +282,7 @@ fun HistoryContent(
               placementSpec = itemPlace,
               fadeOutSpec = itemFade,
             ),
-            onClick = { editing = it },
+            onClick = { editingId = it.id },
           )
         }
       }
@@ -291,13 +295,13 @@ fun HistoryContent(
       cards = state.cards,
       onSave = { updated ->
         onUpdate(updated)
-        editing = null
+        editingId = null
       },
       onDelete = {
         onDelete(target)
-        editing = null
+        editingId = null
       },
-      onDismiss = { editing = null },
+      onDismiss = { editingId = null },
     )
   }
 }
@@ -354,20 +358,25 @@ private fun Summary(state: HistoryUiState) {
     shape = MaterialTheme.shapes.extraLarge,
     modifier = Modifier.fillMaxWidth(),
   ) {
-    Row(
+    val largeText = LocalDensity.current.fontScale >= 1.5f
+    // Side by side the amount leaves too little width for "payments" once the text is large.
+    FlowRow(
       modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
       horizontalArrangement = Arrangement.spacedBy(12.dp),
-      verticalAlignment = Alignment.CenterVertically,
+      verticalArrangement = Arrangement.spacedBy(4.dp),
+      itemVerticalAlignment = Alignment.CenterVertically,
+      maxItemsInEachRow = if (largeText) 1 else 2,
     ) {
       Text(
-        stringResource(
-          Res.string.history_summary,
+        pluralStringResource(
+          Res.plurals.history_summary,
+          state.payments.size,
           state.payments.size.toString(),
           formatRupees(animatedSpent.toDouble(), paise = false),
         ),
         style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
         color = MaterialTheme.colorScheme.onPrimaryContainer,
-        maxLines = 2,
+        maxLines = if (largeText) 3 else 2,
         modifier = Modifier.weight(1f),
       )
       Text(

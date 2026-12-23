@@ -27,7 +27,10 @@
   <string name="home_no_reward_category">None of your cards earn rewards for %1$s yet.</string>
   <string name="home_this_month_compact">This month: %1$s</string>
   <string name="home_log_spend">Log spend</string>
-  <string name="home_pending_compact">%1$s bank alerts to review</string>
+  <plurals name="home_pending_compact">
+    <item quantity="one">%1$s bank alert to review</item>
+    <item quantity="other">%1$s bank alerts to review</item>
+  </plurals>
   <string name="home_review_action">Review</string>
 
   <!-- Recommend -->
@@ -184,7 +187,10 @@
   <string name="filter_button_count">Filters (%1$d)</string>
   <string name="filter_sheet_title">Filters &amp; sort</string>
   <string name="filter_clear_all">Clear all</string>
-  <string name="filter_show_results">Show %1$d results</string>
+  <plurals name="filter_show_results">
+    <item quantity="one">Show %1$s result</item>
+    <item quantity="other">Show %1$s results</item>
+  </plurals>
   <string name="filter_tab_sort">Sort by</string>
   <string name="filter_tab_type">Type</string>
   <string name="filter_tab_form">Card form</string>
@@ -211,7 +217,10 @@
   <string name="sort_amount">Amount</string>
   <string name="history_title">Payments</string>
   <string name="history_empty">No payments logged yet</string>
-  <string name="history_summary">%1$s payments · %2$s spent</string>
+  <plurals name="history_summary">
+    <item quantity="one">%1$s payment · %2$s spent</item>
+    <item quantity="other">%1$s payments · %2$s spent</item>
+  </plurals>
   <string name="history_delete">Delete payment</string>
   <string name="history_deleted">Payment deleted</string>
   <string name="history_undo">Undo</string>

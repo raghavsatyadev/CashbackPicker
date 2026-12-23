@@ -8,9 +8,12 @@ import android.content.pm.ApplicationInfo
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.util.Log
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.reminders.TransactionAlertNotifier
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,7 +22,15 @@ import org.koin.core.context.GlobalContext
 
 /** Hands alerts to the shared [Tracker]. Text is parsed in memory and never stored. */
 internal object AlertIngest {
-  val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+  private const val TAG = "AlertIngest"
+  private val errorHandler = CoroutineExceptionHandler { _, t ->
+    Log.w(TAG, "Unhandled ${t::class.simpleName}")
+  }
+  val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + errorHandler)
+
+  fun logFailure(where: String, t: Throwable) {
+    Log.w(TAG, "$where failed (${t::class.simpleName})")
+  }
 
   /** Debug builds also take `adb shell cmd notification post` (com.android.shell) and any SMS sender. */
   private const val SHELL = "com.android.shell"
@@ -57,9 +68,15 @@ class AlertListenerService : NotificationListenerService() {
     val alert = RawAlert(PaymentSource.NOTIFICATION, sbn.packageName, text, sbn.postTime)
     val context = applicationContext
     AlertIngest.scope.launch {
-      if (AlertIngest.wantsPackage(context, sbn.packageName)) {
-        val outcome = AlertIngest.tracker().ingestDetailed(alert)
-        runCatching { TransactionAlertNotifier.onRealTimeIngest(context, outcome) }
+      try {
+        if (AlertIngest.wantsPackage(context, sbn.packageName)) {
+          val outcome = AlertIngest.tracker().ingestDetailed(alert)
+          runCatching { TransactionAlertNotifier.onRealTimeIngest(context, outcome) }
+        }
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Throwable) {
+        AlertIngest.logFailure("notification ingest", e)
       }
     }
   }
@@ -86,9 +103,19 @@ class SmsReceiver : BroadcastReceiver() {
         alerts
           .filter { AlertIngest.wantsSender(context, it.sender, templates) }
           .forEach {
-            val outcome = AlertIngest.tracker().ingestDetailed(it)
-            runCatching { TransactionAlertNotifier.onRealTimeIngest(appContext, outcome) }
+            try {
+              val outcome = AlertIngest.tracker().ingestDetailed(it)
+              runCatching { TransactionAlertNotifier.onRealTimeIngest(appContext, outcome) }
+            } catch (e: CancellationException) {
+              throw e
+            } catch (e: Throwable) {
+              AlertIngest.logFailure("sms ingest", e)
+            }
           }
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Throwable) {
+        AlertIngest.logFailure("sms receiver", e)
       } finally {
         pending.finish()
       }
@@ -125,17 +152,24 @@ internal object SmsBackfill {
         val sender = c.getString(1).orEmpty()
         if (!AlertIngest.wantsSender(context, sender, templates)) continue
         val result =
-          tracker.ingest(
-            RawAlert(
-              source = PaymentSource.SMS,
-              sender = sender,
-              text = c.getString(2).orEmpty(),
-              atEpochMs = c.getLong(3),
-              sourceItemId = "sms:$smsId",
-              sentAtEpochMs = c.getLong(4).takeIf { it > 0L },
-            ),
-            force = true,
-          )
+          try {
+            tracker.ingest(
+              RawAlert(
+                source = PaymentSource.SMS,
+                sender = sender,
+                text = c.getString(2).orEmpty(),
+                atEpochMs = c.getLong(3),
+                sourceItemId = "sms:$smsId",
+                sentAtEpochMs = c.getLong(4).takeIf { it > 0L },
+              ),
+              force = true,
+            )
+          } catch (e: CancellationException) {
+            throw e
+          } catch (e: Throwable) {
+            AlertIngest.logFailure("sms backfill", e)
+            IngestResult.NOT_A_PAYMENT
+          }
         if (result != IngestResult.NOT_A_PAYMENT) found++
       }
     }

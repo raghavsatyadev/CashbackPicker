@@ -138,6 +138,7 @@
   <string name="stmt_pw_testing">Gmail में आपके स्टेटमेंट पर पासवर्ड जाँचा जा रहा है…</string>
   <string name="stmt_pw_result_works">पासवर्ड सही है</string>
   <string name="stmt_pw_result_wrong">ग़लत पासवर्ड: इससे आपका स्टेटमेंट नहीं खुला। सेव नहीं किया गया।</string>
+  <string name="stmt_pw_result_save_failed">पासवर्ड सेव नहीं हो सका। फिर से कोशिश करें।</string>
   <string name="stmt_pw_result_untested">सेव हो गया, अभी जाँचा नहीं गया</string>
   <string name="stmt_pw_result_none_waiting">Gmail में ऐसा कोई स्टेटमेंट नहीं मिला जो पक्का इसी कार्ड का हो। अगले स्टेटमेंट पर यही आज़माया जाएगा।</string>
   <string name="stmt_pw_result_offline">Gmail से स्टेटमेंट नहीं पढ़े जा सके। अगली बार स्टेटमेंट पढ़ते समय यही आज़माया जाएगा।</string>

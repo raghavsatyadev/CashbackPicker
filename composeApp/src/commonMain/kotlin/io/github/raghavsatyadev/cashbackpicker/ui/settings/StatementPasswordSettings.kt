@@ -49,7 +49,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_add
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
+import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_delete
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
@@ -133,11 +133,7 @@ fun StatementPasswordsScreenContent(
     topBar = {
       TopAppBar(
         title = { Text(stringResource(Res.string.settings_stmt_pw_title)) },
-        navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(painterResource(Res.drawable.ic_arrow_back_filled), contentDescription = null)
-          }
-        },
+        navigationIcon = { BackArrow(onBack) },
       )
     },
   ) { innerPadding ->

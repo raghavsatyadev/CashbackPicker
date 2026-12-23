@@ -20,7 +20,10 @@
   <string name="wallet_add_cards">Add cards</string>
   <string name="wallet_view_details">View details</string>
   <string name="wallet_all_cards">ALL (%1$d)</string>
-  <string name="wallet_all_cards_label">Show all %1$d cards</string>
+  <plurals name="wallet_all_cards_label">
+    <item quantity="one">Show %1$s card</item>
+    <item quantity="other">Show all %1$s cards</item>
+  </plurals>
   <string name="wallet_quick_actions">Quick actions</string>
   <string name="wallet_action_details">Card details</string>
   <string name="wallet_action_edit">Edit card</string>

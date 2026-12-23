@@ -6,22 +6,31 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
@@ -34,6 +43,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.whatif_assumptions
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_empty_body
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_empty_title
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_header
+import io.github.raghavsatyadev.cashbackpicker.resources.whatif_header_no_gain
+import io.github.raghavsatyadev.cashbackpicker.resources.whatif_loading
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_neutral
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_row_earned
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_row_fee
@@ -62,6 +73,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
+import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -83,6 +96,32 @@ fun WhatIfContent(state: WhatIfUiState, onBack: () -> Unit, onCard: (String) -> 
     },
   ) { padding ->
     val result = state.result
+    val isLoading = state.loading || result == null
+    var showSpinner by remember { mutableStateOf(false) }
+    LaunchedEffect(isLoading) {
+      if (isLoading) {
+        delay(LOADING_INDICATOR_DELAY_MS)
+        showSpinner = true
+      } else {
+        showSpinner = false
+      }
+    }
+    if (isLoading) {
+      val loadingLabel = stringResource(Res.string.whatif_loading)
+      Box(
+        Modifier
+          .fillMaxSize()
+          .padding(padding)
+          .semantics {
+            contentDescription = loadingLabel
+            liveRegion = LiveRegionMode.Polite
+          },
+        contentAlignment = Alignment.Center,
+      ) {
+        if (showSpinner) LoadingIndicator()
+      }
+      return@Scaffold
+    }
     LazyColumn(
       contentPadding =
         PaddingValues(
@@ -94,7 +133,6 @@ fun WhatIfContent(state: WhatIfUiState, onBack: () -> Unit, onCard: (String) -> 
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       when {
-        state.loading || result == null -> Unit
         state.allOwned ->
           item(key = "all-owned") {
             EmptyState(
@@ -193,7 +231,13 @@ private fun LazyListScope.skipNotes(skipped: WhatIfSkips) {
 
 @Composable
 private fun WhatIfHeader(result: WhatIfResult, modifier: Modifier = Modifier) {
-  val best = result.cards.firstOrNull()?.wouldEarn ?: 0.0
+  val bestNet = result.cards.firstOrNull()?.net ?: 0.0
+  val headline =
+    if (bestNet > 0.0) {
+      stringResource(Res.string.whatif_header, formatRupees(bestNet), result.days.toString())
+    } else {
+      stringResource(Res.string.whatif_header_no_gain, result.days.toString())
+    }
   Surface(
     shape = MaterialTheme.shapes.extraLarge,
     color = MaterialTheme.colorScheme.primaryContainer,
@@ -202,7 +246,7 @@ private fun WhatIfHeader(result: WhatIfResult, modifier: Modifier = Modifier) {
   ) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(
-        stringResource(Res.string.whatif_header, formatRupees(best), result.days.toString()),
+        headline,
         style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.SemiBold,
       )
@@ -268,8 +312,9 @@ private fun WhatIfRow(
           fontWeight = FontWeight.SemiBold,
         )
         Text(
-          stringResource(
-            Res.string.whatif_row_earned,
+          pluralStringResource(
+            Res.plurals.whatif_row_earned,
+            card.paymentsEarning,
             formatRupees(card.wouldEarn),
             card.paymentsEarning.toString(),
           ),
@@ -310,3 +355,5 @@ private fun Note(text: String) {
     modifier = Modifier.padding(horizontal = 4.dp),
   )
 }
+
+private const val LOADING_INDICATOR_DELAY_MS = 150L

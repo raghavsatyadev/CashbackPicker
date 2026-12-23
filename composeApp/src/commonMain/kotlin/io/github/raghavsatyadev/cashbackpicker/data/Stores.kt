@@ -28,8 +28,15 @@ internal class JsonSlot<T>(
 ) {
   private val state =
     MutableStateFlow(
-      settings.getStringOrNull(key)?.let { runCatching { appJson.decodeFromString(serializer, it) }.getOrNull() }
-        ?: default
+      settings.getStringOrNull(key)?.let { raw ->
+        runCatching { appJson.decodeFromString(serializer, raw) }.getOrElse {
+          val corruptKey = "$key.corrupt"
+          if (settings.getStringOrNull(corruptKey) == null) {
+            settings.putString(corruptKey, raw)
+          }
+          null
+        }
+      } ?: default
     )
   val flow: StateFlow<T> = state.asStateFlow()
 

@@ -30,15 +30,15 @@ interface StatementPasswordStore {
 
   /**
    * Encrypts and persists [password] under a user-friendly [label] (e.g. "HDFC", "SBI", "General"),
-   * optionally bound to a specific [cardId].
+   * optionally bound to a specific [cardId]. Returns false if persisting to the vault failed.
    */
-  fun save(label: String, password: String, cardId: String? = null)
+  fun save(label: String, password: String, cardId: String? = null): Boolean
 
   /** Remembers that the saved [password] opened statements of [cards]. Does nothing for a password that is not saved. */
   fun noteOpened(password: String, cards: Collection<OpenedCard>)
 
-  /** Removes a saved password entry by [id]. */
-  fun remove(id: String)
+  /** Removes a saved password entry by [id]. Returns false if persisting to the vault failed. */
+  fun remove(id: String): Boolean
 
   /** Clears all saved statement passwords. */
   fun clear()

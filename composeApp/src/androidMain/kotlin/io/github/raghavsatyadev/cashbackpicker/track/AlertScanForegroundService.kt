@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.track
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -81,14 +82,38 @@ class AlertScanForegroundService : Service() {
     val fullScan = intent?.getBooleanExtra(EXTRA_FULL_SCAN, true) ?: true
 
     val initialNotif = buildFallbackNotification(source)
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      startForeground(NOTIF_ID, initialNotif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-    } else {
-      startForeground(NOTIF_ID, initialNotif)
+    val started =
+      try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+          startForeground(NOTIF_ID, initialNotif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+          startForeground(NOTIF_ID, initialNotif)
+        }
+        true
+      } catch (e: Exception) {
+        if (
+          (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && e is ForegroundServiceStartNotAllowedException) ||
+            e is SecurityException
+        ) {
+          false
+        } else {
+          throw e
+        }
+      }
+    if (!started) {
+      AlertScanWorker.scheduleSoon(this)
+      if (jobs.isEmpty()) stopSelf(startId)
+      return START_NOT_STICKY
     }
 
     startSourceJob(source, fullScan)
     return START_NOT_STICKY
+  }
+
+  override fun onTimeout(startId: Int, fgsType: Int) {
+    ScanExecutionState.requestPause(null)
+    AlertScanWorker.scheduleSoon(this)
+    stopForegroundAndSelf()
   }
 
   private fun startSourceJob(source: ScanSource, fullScan: Boolean) {
@@ -112,7 +137,7 @@ class AlertScanForegroundService : Service() {
           when (source) {
             ScanSource.SMS ->
               SmsChunkScanner(applicationContext, tracker, settingsStore, checkpointDao, ScanTally(settings, source, paymentLog, pendingStore)).run(
-                fullScan = fullScan,
+                fullScanRequested = fullScan,
                 pauseRequested = pauseFlag,
                 onProgress = onProgress,
               )

@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -75,7 +76,7 @@ fun HomeScreen(
   onWallet: () -> Unit,
   onHistory: () -> Unit,
   onInsights: () -> Unit,
-  onLookup: () -> Unit,
+  onLookup: (Category?) -> Unit,
   onCard: (String) -> Unit = {},
   onSettings: () -> Unit = {},
   entry: EntryAction? = null,
@@ -84,11 +85,11 @@ fun HomeScreen(
   onReviewOpened: () -> Unit = {},
 ) {
   val bridge = LocalPlatformBridge.current
-  var scannerDown by remember { mutableStateOf(false) }
-  var explainScan by remember { mutableStateOf(false) }
-  var reviewing by remember { mutableStateOf(false) }
-  var addingManual by remember { mutableStateOf(false) }
-  var seeingDiff by remember { mutableStateOf(false) }
+  var scannerDown by rememberSaveable { mutableStateOf(false) }
+  var explainScan by rememberSaveable { mutableStateOf(false) }
+  var reviewing by rememberSaveable { mutableStateOf(false) }
+  var addingManual by rememberSaveable { mutableStateOf(false) }
+  var seeingDiff by rememberSaveable { mutableStateOf(false) }
   LaunchedEffect(openReview) {
     if (openReview) {
       reviewing = true
@@ -232,8 +233,8 @@ fun HomeContent(
   onDiff: () -> Unit = {},
   themeMode: AppThemeMode = AppThemeMode.DARK,
   onThemeMode: (AppThemeMode) -> Unit = {},
-  /** Opens merchant search; the bar is hidden when null. */
-  onLookup: (() -> Unit)? = null,
+  /** Opens merchant search, already on a kind of spend if given; the bar is hidden when null. */
+  onLookup: ((Category?) -> Unit)? = null,
   onCategory: (Category) -> Unit = {},
   onCard: (String) -> Unit = {},
   onSettings: () -> Unit = {},
@@ -281,7 +282,7 @@ fun HomeContent(
         )
       }
       if (onLookup != null) {
-        item(key = "lookup") { LookupBar(onLookup) }
+        item(key = "lookup") { LookupBar(onClick = { onLookup(null) }) }
       }
       item(key = "actions") { ScanActions(onScan, onPickImage, onPaste) }
       if (state.walletEmpty) {
@@ -298,7 +299,7 @@ fun HomeContent(
             topPick = state.topPick,
             runnerUpCount = state.runnerUpCount,
             onCard = onCard,
-            onCompareAll = { onLookup?.invoke() ?: onWallet() },
+            onCompareAll = { onLookup?.invoke(state.selectedCategory) ?: onWallet() },
           )
         }
       }

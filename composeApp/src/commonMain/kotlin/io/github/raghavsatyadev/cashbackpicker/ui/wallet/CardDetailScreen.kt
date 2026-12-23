@@ -171,7 +171,7 @@ fun CardDetailContent(
               modifier = contentFade,
             )
           },
-          navigationIcon = { BackArrow(onBack) },
+          navigationIcon = { Box(contentFade) { BackArrow(onBack) } },
           // Painted while drawing, so the exit fade of the band never recomposes the top bar.
           colors =
             TopAppBarDefaults.topAppBarColors(

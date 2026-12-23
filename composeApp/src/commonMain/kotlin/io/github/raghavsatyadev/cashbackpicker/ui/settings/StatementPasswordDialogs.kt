@@ -69,6 +69,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_none_wai
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_not_for
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_tested_on
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_offline
+import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_save_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_signed_out
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_untested
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_works
@@ -185,7 +186,7 @@ private fun PasswordDialog(
       }
     }
   }
-  val done = result?.takeIf { it.check != PasswordCheck.WRONG }
+  val done = result?.takeIf { it.check != PasswordCheck.WRONG && it.check != PasswordCheck.SAVE_FAILED }
   AlertDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -205,7 +206,12 @@ private fun PasswordDialog(
             },
             onDone = { submit() },
             enabled = !busy,
-            error = if (result != null) stringResource(Res.string.stmt_pw_result_wrong) else null,
+            error =
+              when (result?.check) {
+                PasswordCheck.WRONG -> stringResource(Res.string.stmt_pw_result_wrong)
+                PasswordCheck.SAVE_FAILED -> stringResource(Res.string.stmt_pw_result_save_failed)
+                else -> null
+              },
           )
           if (busy) {
             LinearProgressIndicator(Modifier.fillMaxWidth())

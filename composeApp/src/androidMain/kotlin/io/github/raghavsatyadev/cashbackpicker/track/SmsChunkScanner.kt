@@ -16,6 +16,8 @@ import io.github.raghavsatyadev.cashbackpicker.data.db.toEntity
 import io.github.raghavsatyadev.cashbackpicker.reminders.TransactionAlertNotifier
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /**
  * Reads SMS inbox in chunks of 500 ordered by `_id DESC` (newest first), filtering DLT/bank
@@ -29,7 +31,7 @@ internal class SmsChunkScanner(
   private val tally: ScanTally,
 ) {
   suspend fun run(
-    fullScan: Boolean,
+    fullScanRequested: Boolean,
     pauseRequested: AtomicBoolean,
     onProgress: suspend (ScanCheckpoint) -> Unit,
   ) {
@@ -38,7 +40,8 @@ internal class SmsChunkScanner(
     if (context.checkSelfPermission(Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
       val failed =
         (previous ?: ScanCheckpoint(ScanSource.SMS)).copy(
-          status = ScanStatus.FAILED,
+          // A finished scan stays finished, or the next run would resume below its oldest message.
+          status = if (previous?.status == ScanStatus.COMPLETED) ScanStatus.COMPLETED else ScanStatus.FAILED,
           updatedAtMs = nowMs,
           lastError = "SMS permission not granted",
         )
@@ -46,10 +49,12 @@ internal class SmsChunkScanner(
       return
     }
 
+    // An unfinished full scan is still owed: a catch-up (e.g. toggling SMS off/on) would mark it completed.
+    val fullScan = fullScanRequested || (previous != null && previous.status != ScanStatus.COMPLETED)
     val resuming =
       fullScan &&
         previous != null &&
-        (previous.status == ScanStatus.PAUSED || previous.status == ScanStatus.FAILED) &&
+        previous.status != ScanStatus.COMPLETED &&
         previous.lastItemId != null
     val sinceMs = if (fullScan) null else (previous?.lastItemEpochMs ?: (nowMs - CATCHUP_WINDOW_MS))
 
@@ -75,7 +80,7 @@ internal class SmsChunkScanner(
         updatedAtMs = nowMs,
         lastError = null,
       )
-    checkpointDao.upsert(checkpoint.toEntity())
+    if (fullScan) checkpointDao.upsert(checkpoint.toEntity())
     onProgress(checkpoint)
 
     val freshPending = mutableListOf<PendingTxn>()
@@ -92,7 +97,7 @@ internal class SmsChunkScanner(
       while (true) {
         if (pauseRequested.get()) {
           checkpoint = checkpoint.copy(status = ScanStatus.PAUSED, updatedAtMs = System.currentTimeMillis())
-          checkpointDao.upsert(checkpoint.toEntity())
+          if (fullScan) checkpointDao.upsert(checkpoint.toEntity())
           onProgress(checkpoint)
           return
         }
@@ -111,47 +116,45 @@ internal class SmsChunkScanner(
             selection,
             args,
             "${Telephony.Sms._ID} DESC",
-          )
+          ) ?: throw IllegalStateException("SMS provider unavailable")
 
         var rowsInChunk = 0
         var lastIdInChunk = resumeId
         var pausedMidChunk = false
 
-        if (cursor != null) {
-          cursor.use { c ->
-            while (rowsInChunk < CHUNK_SIZE && c.moveToNext()) {
-              if (pauseRequested.get()) {
-                pausedMidChunk = true
-                break
-              }
-              val smsId = c.getLong(0)
-              val sender = c.getString(1).orEmpty()
-              val body = c.getString(2).orEmpty()
-              val dateMs = c.getLong(3)
+        cursor.use { c ->
+          while (rowsInChunk < CHUNK_SIZE && c.moveToNext()) {
+            if (pauseRequested.get()) {
+              pausedMidChunk = true
+              break
+            }
+            val smsId = c.getLong(0)
+            val sender = c.getString(1).orEmpty()
+            val body = c.getString(2).orEmpty()
+            val dateMs = c.getLong(3)
 
-              lastIdInChunk = smsId
-              newestEpochMs = maxOf(newestEpochMs ?: 0L, dateMs)
-              rowsInChunk++
+            lastIdInChunk = smsId
+            newestEpochMs = maxOf(newestEpochMs ?: 0L, dateMs)
+            rowsInChunk++
 
-              if (AlertIngest.wantsSender(context, sender, templates)) {
-                val outcome =
-                  tracker.ingestDetailed(
-                    RawAlert(
-                      source = PaymentSource.SMS,
-                      sender = sender,
-                      text = body,
-                      atEpochMs = dateMs,
-                      sourceItemId = "sms:$smsId",
-                      sentAtEpochMs = c.getLong(4).takeIf { it > 0L },
-                    ),
-                    force = true,
-                    settleLater = true,
-                  )
-                tally.add(outcome)
-                if (!fullScan && TransactionAlertNotifier.isFresh(dateMs)) {
-                  outcome.pending?.let(freshPending::add)
-                  outcome.logged?.let(freshLogged::add)
-                }
+            if (AlertIngest.wantsSender(context, sender, templates)) {
+              val outcome =
+                tracker.ingestDetailed(
+                  RawAlert(
+                    source = PaymentSource.SMS,
+                    sender = sender,
+                    text = body,
+                    atEpochMs = dateMs,
+                    sourceItemId = "sms:$smsId",
+                    sentAtEpochMs = c.getLong(4).takeIf { it > 0L },
+                  ),
+                  force = true,
+                  settleLater = true,
+                )
+              tally.add(outcome)
+              if (!fullScan && TransactionAlertNotifier.isFresh(dateMs)) {
+                outcome.pending?.let(freshPending::add)
+                outcome.logged?.let(freshLogged::add)
               }
             }
           }
@@ -182,7 +185,8 @@ internal class SmsChunkScanner(
             lastError = null,
           )
         if (nextStatus == ScanStatus.COMPLETED) tally.finish() else tally.keep()
-        checkpointDao.upsert(checkpoint.toEntity())
+        // Never overwrite a COMPLETED checkpoint with RUNNING/PAUSED during a catch-up, or a kill/pause triggers a full rescan.
+        if (fullScan || nextStatus == ScanStatus.COMPLETED) checkpointDao.upsert(checkpoint.toEntity())
         onProgress(checkpoint)
 
         if (nextStatus == ScanStatus.COMPLETED) {
@@ -196,17 +200,28 @@ internal class SmsChunkScanner(
         if (nextStatus == ScanStatus.PAUSED) return
       }
     } catch (e: CancellationException) {
-      val paused = checkpoint.counted().copy(status = ScanStatus.PAUSED, updatedAtMs = System.currentTimeMillis())
-      checkpointDao.upsert(paused.toEntity())
+      if (fullScan) {
+        val paused = checkpoint.counted().copy(status = ScanStatus.PAUSED, updatedAtMs = System.currentTimeMillis())
+        // The scope is already cancelled here, so a plain suspend call would never save the place.
+        withContext(NonCancellable) { checkpointDao.upsert(paused.toEntity()) }
+      }
       throw e
     } catch (e: Exception) {
+      val errorMsg = e.message?.take(160) ?: "SMS scan failed"
       val failed =
-        checkpoint.counted().copy(
-          status = ScanStatus.FAILED,
-          updatedAtMs = System.currentTimeMillis(),
-          lastError = e.message?.take(160) ?: "SMS scan failed",
-        )
-      checkpointDao.upsert(failed.toEntity())
+        if (fullScan) {
+          checkpoint.counted().copy(
+            status = ScanStatus.FAILED,
+            updatedAtMs = System.currentTimeMillis(),
+            lastError = errorMsg,
+          )
+        } else {
+          // Preserve COMPLETED and its old lastItemEpochMs so the next catch-up does not become a full rescan.
+          previous
+            ?.takeIf { it.status == ScanStatus.COMPLETED }
+            ?.copy(updatedAtMs = System.currentTimeMillis(), lastError = errorMsg)
+        }
+      if (failed != null) checkpointDao.upsert(failed.toEntity())
     }
   }
 

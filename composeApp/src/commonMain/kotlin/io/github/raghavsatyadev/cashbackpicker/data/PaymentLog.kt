@@ -1,18 +1,23 @@
 package io.github.raghavsatyadev.cashbackpicker.data
 
 import com.russhwolf.settings.Settings
+import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidenceEntity
 import io.github.raghavsatyadev.cashbackpicker.data.db.PaymentDao
+import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpointEntity
 import io.github.raghavsatyadev.cashbackpicker.data.db.toDomain
 import io.github.raghavsatyadev.cashbackpicker.data.db.toEntity
 import io.github.raghavsatyadev.cashbackpicker.track.CardStatementRows
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReconciler
 import io.github.raghavsatyadev.cashbackpicker.track.TxnParser
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -28,7 +33,10 @@ class PaymentLog(
   private val dao: PaymentDao,
   private val settings: Settings,
 ) {
-  private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+  private val errorHandler = CoroutineExceptionHandler { _, t ->
+    println("PaymentLog: unhandled ${t::class.simpleName}")
+  }
+  private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + errorHandler)
   private val writeMutex = Mutex()
   private val ready = CompletableDeferred<Unit>()
 
@@ -42,9 +50,9 @@ class PaymentLog(
     ioScope.launch {
       try {
         writeMutex.withLock {
-          migrateLegacySettings()
-          dao.replaceOldPdfRows()
-          scrubInvalidPayeesInDb()
+          runStartupStep { migrateLegacySettings() }
+          runStartupStep { dao.replaceOldPdfRows() }
+          runStartupStep { scrubInvalidPayeesInDb() }
         }
       } finally {
         ready.complete(Unit)
@@ -52,7 +60,22 @@ class PaymentLog(
     }
   }
 
+  private suspend fun runStartupStep(block: suspend () -> Unit) {
+    try {
+      block()
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Throwable) {
+      println("PaymentLog: startup step failed (${e::class.simpleName})")
+    }
+  }
+
   suspend fun awaitReady() = ready.await()
+
+  /** Waits until [payments] holds what the database has. */
+  suspend fun awaitLoaded() {
+    if (getAllFromDb().isNotEmpty()) payments.first { it.isNotEmpty() }
+  }
 
   suspend fun getAllFromDb(): List<LoggedPayment> {
     ready.await()
@@ -169,13 +192,33 @@ class PaymentLog(
     writeMutex.withLock {
       dao.deleteAll()
       if (list.isEmpty()) return@withLock
-      val seenKeys = HashSet<String>()
-      val sanitized =
-        list.sortedByDescending { it.atEpochMs }.map { p ->
-          val key = p.dedupeKey
-          if (key != null && !seenKeys.add(key)) p.copy(dedupeKey = null) else p
-        }
+      val sanitized = sanitizeForReplace(list)
       sanitized.chunked(BATCH_SIZE).forEach { chunk -> dao.upsertAll(chunk.map { it.toEntity() }) }
+    }
+  }
+
+  internal suspend fun replaceBackupDataSuspend(
+    payments: List<LoggedPayment>,
+    evidence: List<AlertEvidenceEntity>,
+    checkpoints: List<ScanCheckpointEntity>,
+  ) {
+    ready.await()
+    writeMutex.withLock {
+      val sanitized = sanitizeForReplace(payments).map { it.toEntity() }
+      dao.replaceBackupData(
+        payments = sanitized,
+        evidence = evidence,
+        checkpoints = checkpoints,
+        batchSize = BATCH_SIZE,
+      )
+    }
+  }
+
+  private fun sanitizeForReplace(list: List<LoggedPayment>): List<LoggedPayment> {
+    val seenKeys = HashSet<String>()
+    return list.sortedByDescending { it.atEpochMs }.map { p ->
+      val key = p.dedupeKey
+      if (key != null && !seenKeys.add(key)) p.copy(dedupeKey = null) else p
     }
   }
 
@@ -183,9 +226,17 @@ class PaymentLog(
     if (settings.getBoolean(MIGRATED_KEY, false)) return
     val legacy = settings.getStringOrNull(LEGACY_KEY)
     if (!legacy.isNullOrBlank()) {
-      val parsed =
-        runCatching { appJson.decodeFromString(ListSerializer(LoggedPayment.serializer()), legacy) }
-          .getOrDefault(emptyList())
+      val decoded = runCatching { appJson.decodeFromString(ListSerializer(LoggedPayment.serializer()), legacy) }
+      if (decoded.isFailure) {
+        val corruptKey = "$LEGACY_KEY.corrupt"
+        if (settings.getStringOrNull(corruptKey) == null) {
+          settings.putString(corruptKey, legacy)
+        }
+        settings.remove(LEGACY_KEY)
+        settings.putBoolean(MIGRATED_KEY, true)
+        return
+      }
+      val parsed = decoded.getOrThrow()
       if (parsed.isNotEmpty()) {
         val scrubbed = scrubList(parsed)
         val seenKeys = HashSet<String>()

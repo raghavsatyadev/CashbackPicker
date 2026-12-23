@@ -2,6 +2,8 @@ package io.github.raghavsatyadev.cashbackpicker.di
 
 import com.russhwolf.settings.Settings
 import io.github.raghavsatyadev.cashbackpicker.data.BackupService
+import io.github.raghavsatyadev.cashbackpicker.data.ExportRunner
+import io.github.raghavsatyadev.cashbackpicker.data.RestoreRunner
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogClient
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
@@ -76,8 +78,10 @@ val appModule = module {
   single<ScanPlatformDriver> { createScanPlatformDriver() }
   single { ScanCoordinator(get(), get(), get()) }
   single { BackupService(get(), get(), get(), get(), get(), get(), get()) }
+  single { ExportRunner(get()) }
+  single { RestoreRunner(get()) }
   single { SettingsTransfer(get(), get()) }
-  viewModel { params -> RecommendViewModel(params.get(), get(), get(), get(), get()) }
+  viewModel { params -> RecommendViewModel(params.get(), get(), get(), get(), get(), get()) }
   viewModel { HomeViewModel(get(), get(), get(), get(), get()) }
   viewModel { WalletViewModel(get(), get(), get()) }
   viewModel { params -> CardDetailViewModel(params.get(), get(), get(), get(), get(), get(), get(), get()) }
@@ -85,6 +89,6 @@ val appModule = module {
   viewModel { HistoryViewModel(get(), get(), get(), get()) }
   viewModel { InsightsViewModel(get(), get(), get(), get()) }
   viewModel { SettingsViewModel(get()) }
-  viewModel { LookupViewModel(get(), get(), get()) }
+  viewModel { params -> LookupViewModel(get(), get(), get(), params.getOrNull()) }
   viewModel { OnboardingViewModel(get(), get(), get()) }
 }

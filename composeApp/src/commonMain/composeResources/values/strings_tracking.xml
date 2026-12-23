@@ -138,6 +138,7 @@
   <string name="stmt_pw_testing">Testing the password on your statements in Gmail…</string>
   <string name="stmt_pw_result_works">Password works</string>
   <string name="stmt_pw_result_wrong">Wrong password: it didn't open your statement. Not saved.</string>
+  <string name="stmt_pw_result_save_failed">Couldn't save the password. Try again.</string>
   <string name="stmt_pw_result_untested">Saved, not tested yet</string>
   <string name="stmt_pw_result_none_waiting">Found no statement in Gmail that is surely for this card. It will be tried on the next one.</string>
   <string name="stmt_pw_result_offline">Couldn't read the statements from Gmail. It will be tried when a statement is read next.</string>

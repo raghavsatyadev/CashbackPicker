@@ -85,6 +85,33 @@ interface PaymentDao {
 
   @Query("DELETE FROM payments")
   suspend fun deleteAll()
+
+  @Upsert
+  suspend fun upsertEvidenceAll(entities: List<AlertEvidenceEntity>)
+
+  @Query("DELETE FROM alert_evidence")
+  suspend fun deleteAllEvidence()
+
+  @Upsert
+  suspend fun upsertCheckpointsAll(entities: List<ScanCheckpointEntity>)
+
+  @Query("DELETE FROM scan_checkpoints")
+  suspend fun deleteAllCheckpoints()
+
+  @Transaction
+  suspend fun replaceBackupData(
+    payments: List<PaymentEntity>,
+    evidence: List<AlertEvidenceEntity>,
+    checkpoints: List<ScanCheckpointEntity>,
+    batchSize: Int = 500,
+  ) {
+    deleteAll()
+    payments.chunked(batchSize).forEach { upsertAll(it) }
+    deleteAllEvidence()
+    evidence.chunked(batchSize).forEach { upsertEvidenceAll(it) }
+    deleteAllCheckpoints()
+    checkpoints.chunked(batchSize).forEach { upsertCheckpointsAll(it) }
+  }
 }
 
 @Dao

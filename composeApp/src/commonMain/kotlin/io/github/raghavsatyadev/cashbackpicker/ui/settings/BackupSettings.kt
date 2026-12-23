@@ -8,12 +8,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.raghavsatyadev.cashbackpicker.data.BackupService
+import io.github.raghavsatyadev.cashbackpicker.data.ExportRunner
+import io.github.raghavsatyadev.cashbackpicker.data.RestoreRunner
+import io.github.raghavsatyadev.cashbackpicker.platform.FileOwner
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.RestoreError
 import io.github.raghavsatyadev.cashbackpicker.data.RestoreException
@@ -45,7 +46,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -56,6 +56,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
+/** What the result dialog says; an enum so it survives a rotation. */
+private enum class BackupResult(val message: StringResource) {
+  SAVED(Res.string.backup_result_saved),
+  SAVE_FAILED(Res.string.backup_result_save_failed),
+  UNREADABLE(Res.string.backup_result_unreadable),
+  RESTORED(Res.string.backup_result_restored),
+  WRONG_FILE(Res.string.backup_result_wrong_file),
+  TOO_NEW(Res.string.backup_result_too_new),
+}
+
 /**
  * Always-available Full Export / Import section ("Your data"), showing wallet, payment count, and
  * scan checkpoints with confirmation before restore.
@@ -64,7 +74,12 @@ import androidx.compose.ui.window.DialogProperties
 @Composable
 fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   val bridge = LocalPlatformBridge.current
-  val service = koinInject<BackupService>()
+  val exportRunner = koinInject<ExportRunner>()
+  val exporting by exportRunner.running.collectAsStateWithLifecycle()
+  val exported by exportRunner.finished.collectAsStateWithLifecycle()
+  val restoreRunner = koinInject<RestoreRunner>()
+  val restoring by restoreRunner.running.collectAsStateWithLifecycle()
+  val restored by restoreRunner.finished.collectAsStateWithLifecycle()
   val walletStore = koinInject<WalletStore>()
   val paymentLog = koinInject<PaymentLog>()
   val scanCoordinator = koinInject<ScanCoordinator>()
@@ -72,36 +87,58 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   val payments by paymentLog.payments.collectAsStateWithLifecycle()
   val checkpoints by scanCoordinator.checkpoints.collectAsStateWithLifecycle()
 
-  val scope = rememberCoroutineScope()
   val haptics = rememberAppHaptics()
-  var confirmRestore by remember { mutableStateOf(false) }
-  var result by remember { mutableStateOf<StringResource?>(null) }
-  // Only react to the bridge's file events that this section started.
-  var waiting by remember { mutableStateOf(false) }
+  var confirmRestore by rememberSaveable { mutableStateOf(false) }
+  var result by rememberSaveable { mutableStateOf<BackupResult?>(null) }
+  // The file picker is open, or its file is being read or written.
+  var waiting by rememberSaveable { mutableStateOf(false) }
+  val busy = waiting || exporting || restoring
 
   LaunchedEffect(bridge) {
-    bridge.events.collect { e ->
-      if (!waiting) return@collect
+    bridge.fileResults(FileOwner.BACKUP).collect { e ->
       when (e) {
         is BridgeEvent.TextSaved -> {
           waiting = false
-          result = if (e.ok) Res.string.backup_result_saved else Res.string.backup_result_save_failed
+          result = if (e.ok) BackupResult.SAVED else BackupResult.SAVE_FAILED
+        }
+        BridgeEvent.TextSaveCancelled,
+        BridgeEvent.TextOpenCancelled -> {
+          waiting = false
         }
         is BridgeEvent.TextOpened -> {
+          // A file read after the user left this screen must not replace their data later.
+          if (!waiting) return@collect
           waiting = false
-          val restored = e.text?.let { service.restore(it) }
-          result =
-            when ((restored?.exceptionOrNull() as? RestoreException)?.error) {
-              null -> if (restored == null) Res.string.backup_result_unreadable else Res.string.backup_result_restored
-              RestoreError.NOT_A_BACKUP -> Res.string.backup_result_wrong_file
-              RestoreError.TOO_NEW -> Res.string.backup_result_too_new
-              RestoreError.UNREADABLE -> Res.string.backup_result_unreadable
-            }
-          if (restored?.isSuccess == true) haptics.confirm()
+          val text = e.text
+          if (text == null) result = BackupResult.UNREADABLE else restoreRunner.start(text)
         }
         else -> Unit
       }
     }
+  }
+  LaunchedEffect(exported) {
+    val outcome = exported ?: return@LaunchedEffect
+    exportRunner.consume()
+    val prepared = outcome.getOrNull()
+    if (prepared == null) {
+      result = BackupResult.SAVE_FAILED
+    } else {
+      waiting = true
+      bridge.saveText(FileOwner.BACKUP, prepared.fileName, "application/json", prepared.payload)
+    }
+  }
+  LaunchedEffect(restored) {
+    val outcome = restored ?: return@LaunchedEffect
+    result =
+      if (outcome.isSuccess) BackupResult.RESTORED
+      else
+        when ((outcome.exceptionOrNull() as? RestoreException)?.error) {
+          RestoreError.NOT_A_BACKUP -> BackupResult.WRONG_FILE
+          RestoreError.TOO_NEW -> BackupResult.TOO_NEW
+          RestoreError.UNREADABLE,
+          null -> BackupResult.UNREADABLE
+        }
+    if (outcome.isSuccess) haptics.confirm()
   }
 
   val header = stringResource(Res.string.backup_header)
@@ -122,23 +159,13 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   content {
     item(key = "cat-backup") {
       SettingsCategoryCard(title = header) {
-        LinkRow(exportTitle, exportBody, actionLabel = backupAction, actionEnabled = !waiting) {
-          if (waiting) return@LinkRow
+        LinkRow(exportTitle, exportBody, actionLabel = backupAction, actionEnabled = !busy) {
+          if (busy) return@LinkRow
           haptics.tick()
-          waiting = true
-          scope.launch {
-            val now = Clock.System.now().toEpochMilliseconds()
-            val payload = runCatching { service.export(now) }.getOrNull()
-            if (payload == null) {
-              waiting = false
-              result = Res.string.backup_result_save_failed
-            } else {
-              bridge.saveText(service.fileName(now), "application/json", payload)
-            }
-          }
+          exportRunner.start(Clock.System.now().toEpochMilliseconds())
         }
-        LinkRow(restoreTitle, restoreBody, actionLabel = restoreAction, actionEnabled = !waiting) {
-          if (waiting) return@LinkRow
+        LinkRow(restoreTitle, restoreBody, actionLabel = restoreAction, actionEnabled = !busy) {
+          if (busy) return@LinkRow
           haptics.tick()
           confirmRestore = true
         }
@@ -152,12 +179,16 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
         confirmRestore = false
         waiting = true
         // Some file managers label .json as octet-stream or plain text.
-        bridge.openText(listOf("application/json", "text/plain", "application/octet-stream"))
+        bridge.openText(FileOwner.BACKUP, listOf("application/json", "text/plain", "application/octet-stream"))
       },
       onDismiss = { confirmRestore = false },
     )
   }
-  result?.let { BackupResultDialog(stringResource(it)) { result = null } }
+  result?.let { BackupResultDialog(stringResource(it.message)) {
+      result = null
+      restoreRunner.consume()
+    }
+  }
 }
 
 @Composable

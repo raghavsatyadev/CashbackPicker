@@ -71,12 +71,13 @@ class LookupViewModel(
   catalogs: CatalogRepository,
   walletStore: WalletStore,
   paymentLog: PaymentLog,
+  startCategory: Category? = null,
 ) : ViewModel() {
   private var catalog: Catalog? = catalogs.currentCatalog()
   private var wallet: Wallet = walletStore.wallet.value
   private var payments: List<LoggedPayment> = paymentLog.payments.value
   private var installed: List<InstalledApp> = emptyList()
-  private var picked: MerchantSuggestion? = null
+  private var picked: MerchantSuggestion? = startCategory?.let { MerchantSuggestion(null, "", it) }
   private var modeOverride: LookupMode? = null
   private var contextOverride: String? = null
 

@@ -51,6 +51,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 
@@ -124,7 +125,7 @@ private fun AllCardsChip(count: Int, selected: Boolean, onClick: () -> Unit) {
       if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
       AppMotion.effects(fast = true),
     )
-  val label = stringResource(Res.string.wallet_all_cards_label, count)
+  val label = pluralStringResource(Res.plurals.wallet_all_cards_label, count, count.toString())
   Surface(
     onClick = onClick,
     modifier =

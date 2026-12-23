@@ -8,12 +8,12 @@ nameSpace = "io.github.raghavsatyadev.cashbackpicker"
 appIdProd = "io.github.raghavsatyadev.cashbackpicker"
 sharedAndroidId = "io.github.raghavsatyadev.cashbackpicker.compose"
 
-# SDK versions (SDK 37 needs the 37.1 platform for Compose 1.13 alphas, hence compileSdkMinor)
+# SDK versions (SDK 37 needs the 37.2 platform for Compose 1.13 alphas, hence compileSdkMinor)
 targetSdk = "37"
 minSdk = "26"
 compileSdk = "37"
 compileSdkMinor = "2"
-buildTools = "36.1.0"
+buildTools = "37.0.0"
 
 # App version
 versionCode = "10"

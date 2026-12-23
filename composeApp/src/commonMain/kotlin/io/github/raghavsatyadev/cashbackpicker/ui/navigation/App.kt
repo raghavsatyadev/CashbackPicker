@@ -9,6 +9,11 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -145,59 +151,40 @@ fun App(
           backStack.removeAll { it is RecommendRoute }
           backStack.add(RecommendRoute(raw, fromImage))
         }
-        fun openWallet() {
-          if (backStack.lastOrNull() != WalletRoute) backStack.add(WalletRoute)
-        }
-        fun openManage() {
-          if (backStack.lastOrNull() != ManageWalletRoute) backStack.add(ManageWalletRoute)
-        }
-        fun openHistory() {
-          if (backStack.lastOrNull() != HistoryRoute) backStack.add(HistoryRoute)
-        }
-        fun openInsights() {
-          if (backStack.lastOrNull() != InsightsRoute) backStack.add(InsightsRoute)
-        }
+        fun openWallet() = backStack.openSingleTop(WalletRoute)
+        fun openManage() = backStack.openSingleTop(ManageWalletRoute)
+        fun openHistory() = backStack.openSingleTop(HistoryRoute)
+        fun openInsights() = backStack.openSingleTop(InsightsRoute)
         // Another card replaces the one on top, so a list-detail pair stays a pair.
         fun openCard(id: String) {
           if (backStack.lastOrNull() is CardDetailRoute) backStack.removeAt(backStack.lastIndex)
           backStack.add(CardDetailRoute(id))
         }
+        // True after a tab tap, false after a back: tapping Home fades, going back to it slides.
+        val tabTap = remember { booleanArrayOf(false) }
         // A rail tab sits straight on Home, so switching tabs never piles routes up.
         fun selectTab(tab: RailTab) {
           if (RailTab.of(backStack) == tab && backStack.last() == tab.route) return
+          tabTap[0] = true
           backStack.removeAll { it != HomeRoute }
           if (tab != RailTab.HOME) backStack.add(tab.route)
         }
         fun back() {
+          tabTap[0] = false
           if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
         }
         // A shortcut, tile or widget tap waits here until Home is on screen to run it.
-        var entry by remember { mutableStateOf<EntryAction?>(null) }
-        var openReview by remember { mutableStateOf(false) }
-        LaunchedEffect(bridge) {
-          bridge.events.collect {
-            when (it) {
-              is BridgeEvent.QrText -> {
-                settingsStore.update { s -> s.copy(scanCount = s.scanCount + 1) }
-                open(it.text, it.fromImage)
-              }
-              is BridgeEvent.Entry -> {
-                backStack.removeAll { r -> r != HomeRoute && r != OnboardingRoute }
-                entry = it.action
-              }
-              is BridgeEvent.OpenCard -> {
-                backStack.removeAll { r -> r is CardDetailRoute }
-                backStack.add(CardDetailRoute(it.cardId))
-              }
-              BridgeEvent.OpenReview -> {
-                backStack.removeAll { r -> r != HomeRoute && r != OnboardingRoute }
-                openReview = true
-              }
-              BridgeEvent.OpenWallet -> openWallet()
-              else -> Unit
-            }
-          }
-        }
+        var entry by rememberSaveable { mutableStateOf<EntryAction?>(null) }
+        var openReview by rememberSaveable { mutableStateOf(false) }
+        AppBridgeEventEffect(
+          bridge = bridge,
+          backStack = backStack,
+          settingsStore = settingsStore,
+          onOpenQr = ::open,
+          onOpenWallet = ::openWallet,
+          onEntry = { entry = it },
+          onOpenReview = { openReview = true },
+        )
         LaunchedEffect(Unit) {
           withFrameNanos {}
           onFirstContentLoaded()
@@ -213,7 +200,7 @@ fun App(
           val twoPane = width >= 840.dp
           val strategies = remember(twoPane) { listOf(ListDetailStrategy(twoPane)) }
           // Two-pane drops the shared scope, so container transforms fall back to plain slides.
-          val motion = rememberNavMotion(containerTransforms = !twoPane)
+          val motion = rememberNavMotion(!twoPane) { tabTap[0] }
           // A top-level tab root has no back arrow: the rail or bottom bar switches tabs directly.
           @Composable
           fun RailRoot(route: NavKey, content: @Composable () -> Unit) {
@@ -257,6 +244,8 @@ fun App(
                   FloatingToolbarExitDirection.Bottom
                 )
               val tabNow = RailTab.of(backStack)
+              val cardSharing = remember { TabCardSharing() }
+              cardSharing.onTop(backStack.lastOrNull())
               LaunchedEffect(tabNow, bottomBar) { tabBarScroll.state.offset = 0f }
               // Themed backdrop: during a tab fade-through the window background would show
               // through.
@@ -269,7 +258,15 @@ fun App(
                   .clipToBounds()
                   .background(MaterialTheme.colorScheme.background)
               val contentModifier =
-                if (phoneChrome) backdrop.nestedScroll(tabBarScroll) else backdrop
+                when {
+                  phoneChrome -> backdrop.nestedScroll(tabBarScroll)
+                  // The rail already pads the start edge (camera cutout), so top bars must not add it.
+                  rail ->
+                    backdrop.consumeWindowInsets(
+                      WindowInsets.safeDrawing.only(WindowInsetsSides.Start)
+                    )
+                  else -> backdrop
+                }
               val startScan: () -> Unit = {
                 selectTab(RailTab.HOME)
                 entry = EntryAction.SCAN
@@ -294,24 +291,35 @@ fun App(
                           ),
                         entryProvider =
                           entryProvider<NavKey> {
-                            entry<HomeRoute>(metadata = tabRoot) {
-                              HomeScreen(
-                                koinViewModel(),
-                                onQrText = { open(it) },
-                                onWallet = ::openManage,
-                                onHistory = ::openHistory,
-                                onInsights = ::openInsights,
-                                onLookup = { if (backStack.lastOrNull() != LookupRoute) backStack.add(LookupRoute) },
-                                onCard = ::openCard,
-                                onSettings = { selectTab(RailTab.SETTINGS) },
-                                entry = entry,
-                                onEntryHandled = { entry = null },
-                                openReview = openReview,
-                                onReviewOpened = { openReview = false },
-                              )
+                            entry<HomeRoute>(metadata = tabRoot + cardHost) {
+                              CompositionLocalProvider(
+                                LocalEntryVisibilityScope provides cardSharing.scopeFor(HomeRoute)
+                              ) {
+                                HomeScreen(
+                                  koinViewModel(),
+                                  onQrText = { open(it) },
+                                  onWallet = ::openManage,
+                                  onHistory = ::openHistory,
+                                  onInsights = ::openInsights,
+                                  onLookup = { category ->
+                                    if (backStack.lastOrNull() !is LookupRoute) backStack.add(LookupRoute(category))
+                                  },
+                                  onCard = ::openCard,
+                                  onSettings = { selectTab(RailTab.SETTINGS) },
+                                  entry = entry,
+                                  onEntryHandled = { entry = null },
+                                  openReview = openReview,
+                                  onReviewOpened = { openReview = false },
+                                )
+                              }
                             }
                             entry<LookupRoute> { key ->
-                              LookupScreen({ backStack.remove(key) }, onCard = ::openCard, onWallet = ::openManage)
+                              LookupScreen(
+                                { backStack.remove(key) },
+                                onCard = ::openCard,
+                                onWallet = ::openManage,
+                                category = key.category,
+                              )
                             }
                             entry<RecommendRoute> { route ->
                               RecommendScreen(
@@ -350,10 +358,12 @@ fun App(
                                 )
                               }
                             }
-                            entry<CardDetailRoute>(metadata = detailPane + growsFromCard) { route ->
+                            entry<CardDetailRoute>(
+                              metadata = { if (it.fromTile) detailPane + growsFromCard else detailPane }
+                            ) { route ->
                               CompositionLocalProvider(
                                 LocalEntryVisibilityScope provides
-                                  LocalNavAnimatedContentScope.current
+                                  LocalNavAnimatedContentScope.current.takeIf { route.fromTile }
                               ) {
                                 CardDetailScreen(
                                   viewModel =
@@ -377,8 +387,7 @@ fun App(
                             entry<InsightsRoute>(metadata = tabRoot + cardHost + whatIfHost) {
                               RailRoot(InsightsRoute) {
                                 CompositionLocalProvider(
-                                  LocalEntryVisibilityScope provides
-                                    LocalNavAnimatedContentScope.current
+                                  LocalEntryVisibilityScope provides cardSharing.scopeFor(InsightsRoute)
                                 ) {
                                   InsightsScreen(
                                     koinViewModel(),

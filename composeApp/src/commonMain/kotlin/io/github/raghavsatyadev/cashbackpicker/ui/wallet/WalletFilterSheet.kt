@@ -15,8 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -63,6 +66,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletSort
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.label
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -121,15 +125,15 @@ fun WalletFilterSheetContent(
     }
     HorizontalDivider(color = s.outlineVariant.copy(alpha = 0.5f))
 
-    Row(Modifier.fillMaxWidth().height(420.dp)) {
-      Column(Modifier.width(134.dp).fillMaxHeight()) {
+    Row(Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 420.dp)) {
+      Column(Modifier.width(134.dp).fillMaxHeight().verticalScroll(rememberScrollState()).selectableGroup()) {
         FilterTab.entries.forEach { t ->
           val selected = tab == t
           val activeInTab = query.activeCountFor(t)
           Surface(
             color = if (selected) s.secondaryContainer else s.surfaceContainerLow,
             contentColor = if (selected) s.onSecondaryContainer else s.onSurfaceVariant,
-            modifier = Modifier.fillMaxWidth().clickable { tab = t },
+            modifier = Modifier.fillMaxWidth().selectable(selected = selected, role = Role.Tab, onClick = { tab = t }),
           ) {
             Row(
               Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
@@ -286,7 +290,11 @@ fun WalletFilterSheetContent(
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
       ) {
         Text(
-          stringResource(Res.string.filter_show_results, facets.totalMatching),
+          pluralStringResource(
+            Res.plurals.filter_show_results,
+            facets.totalMatching,
+            facets.totalMatching.toString(),
+          ),
           style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
           fontWeight = FontWeight.SemiBold,
         )
@@ -385,6 +393,21 @@ private fun WalletFilterSheetDarkPreview() {
     WalletFilterSheetContent(
       initialTab = FilterTab.BANK,
       query = state.query.copy(networks = setOf("Visa")),
+      facets = state.facets,
+      onQuery = {},
+      onApply = {},
+    )
+  }
+}
+
+@Preview(showBackground = true, widthDp = 800, heightDp = 360)
+@Composable
+private fun WalletFilterSheetLandscapePreview() {
+  PreviewHost(dark = false) {
+    val state = sampleWalletState()
+    WalletFilterSheetContent(
+      initialTab = FilterTab.BANK,
+      query = state.query,
       facets = state.facets,
       onQuery = {},
       onApply = {},

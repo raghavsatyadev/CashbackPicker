@@ -77,7 +77,11 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.RateBadge
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Frequent everyday spend categories surfaced directly on Home for 1-tap best-card checks. */
@@ -182,7 +186,7 @@ internal fun HomeBestCardHero(
       color = s.primaryContainer,
       border = BorderStroke(1.5.dp, s.tertiary.copy(alpha = 0.45f)),
       modifier =
-        Modifier.fillMaxWidth().drawWithContent {
+        Modifier.fillMaxWidth().sharedContainer(cardContainerKey(card.id), corner = 28.dp).drawWithContent {
           drawContent()
           val x = size.width * shimmerPhase
           val radius = CornerRadius(28.dp.toPx(), 28.dp.toPx())
@@ -220,7 +224,7 @@ internal fun HomeBestCardHero(
           text = stringResource(Res.string.home_best_for, categoryName),
           style = MaterialTheme.typography.labelLarge,
           color = s.onPrimaryContainer.copy(alpha = 0.85f),
-          maxLines = 1,
+          maxLines = 2,
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.weight(1f),
         )
@@ -245,6 +249,8 @@ internal fun HomeBestCardHero(
           cardId = card.id,
           a2uiFace = topPick.face,
           decorative = true,
+          modifier =
+            Modifier.sharedCardArt(card.id, corner = CardArtSize.M.effectiveCorner(card.portrait)),
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
           Text(
@@ -389,7 +395,7 @@ internal fun HomePendingBanner(
       horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Text(
-        text = stringResource(Res.string.home_pending_compact, pendingCount.toString()),
+        text = pluralStringResource(Res.plurals.home_pending_compact, pendingCount, pendingCount.toString()),
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Medium,
         modifier = Modifier.weight(1f),

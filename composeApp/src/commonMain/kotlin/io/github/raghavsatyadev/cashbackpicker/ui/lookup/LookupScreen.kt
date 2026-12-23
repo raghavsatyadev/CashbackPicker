@@ -78,6 +78,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import io.github.raghavsatyadev.cashbackpicker.ui.components.SpendContextRow
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /** Ranks the wallet for a shop or brand typed by name, before there is any QR to scan. */
 @Composable
@@ -85,7 +86,9 @@ fun LookupScreen(
   onBack: () -> Unit,
   onCard: (String) -> Unit,
   onWallet: () -> Unit,
-  viewModel: LookupViewModel = koinViewModel(),
+  category: Category? = null,
+  viewModel: LookupViewModel =
+    koinViewModel { if (category == null) parametersOf() else parametersOf(category) },
 ) {
   val bridge = LocalPlatformBridge.current
   val syncTrigger = koinInject<CatalogSyncTrigger>()
@@ -104,9 +107,10 @@ fun LookupScreen(
     syncStatus,
     syncTrigger::triggerSyncNow,
   )
-  // Once per visit: coming back from a card must not pop the keyboard again.
+  // Once per visit: coming back from a card must not pop the keyboard again. A kind of spend that
+  // was already chosen shows its cards straight away, so nothing needs typing.
   LaunchedEffect(Unit) {
-    if (!focused) {
+    if (!focused && category == null) {
       focused = true
       focus.requestFocus()
     }

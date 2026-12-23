@@ -130,7 +130,10 @@
   <string name="wallet_add_cards">कार्ड जोड़ें</string>
   <string name="wallet_view_details">विवरण देखें</string>
   <string name="wallet_all_cards">सभी (%1$d)</string>
-  <string name="wallet_all_cards_label">सभी %1$d कार्ड दिखाएँ</string>
+  <plurals name="wallet_all_cards_label">
+    <item quantity="one">%1$s कार्ड दिखाएँ</item>
+    <item quantity="other">सभी %1$s कार्ड दिखाएँ</item>
+  </plurals>
   <string name="wallet_quick_actions">त्वरित कार्य</string>
   <string name="wallet_action_details">कार्ड विवरण</string>
   <string name="wallet_action_edit">कार्ड बदलें</string>
@@ -188,7 +191,10 @@
   <string name="filter_button_count">फ़िल्टर (%1$d)</string>
   <string name="filter_sheet_title">फ़िल्टर और क्रम</string>
   <string name="filter_clear_all">सब हटाएँ</string>
-  <string name="filter_show_results">%1$d परिणाम दिखाएँ</string>
+  <plurals name="filter_show_results">
+    <item quantity="one">%1$s परिणाम दिखाएँ</item>
+    <item quantity="other">%1$s परिणाम दिखाएँ</item>
+  </plurals>
   <string name="filter_tab_sort">क्रम</string>
   <string name="filter_tab_type">प्रकार</string>
   <string name="filter_tab_form">कार्ड रूप</string>
@@ -215,7 +221,10 @@
   <string name="sort_amount">राशि</string>
   <string name="history_title">भुगतान</string>
   <string name="history_empty">अभी तक कोई भुगतान दर्ज नहीं</string>
-  <string name="history_summary">%1$s भुगतान · %2$s खर्च</string>
+  <plurals name="history_summary">
+    <item quantity="one">%1$s भुगतान · %2$s खर्च</item>
+    <item quantity="other">%1$s भुगतान · %2$s खर्च</item>
+  </plurals>
   <string name="history_delete">भुगतान हटाएँ</string>
   <string name="history_deleted">भुगतान हटाया गया</string>
   <string name="history_undo">वापस लाएँ</string>
@@ -363,7 +372,10 @@
   <string name="home_no_reward_category">आपका कोई कार्ड अभी %1$s पर इनाम नहीं देता।</string>
   <string name="home_this_month_compact">इस महीने: %1$s</string>
   <string name="home_log_spend">खर्च दर्ज करें</string>
-  <string name="home_pending_compact">%1$s बैंक अलर्ट जाँचने बाकी</string>
+  <plurals name="home_pending_compact">
+    <item quantity="one">%1$s बैंक अलर्ट जाँचना बाकी</item>
+    <item quantity="other">%1$s बैंक अलर्ट जाँचने बाकी</item>
+  </plurals>
   <string name="home_review_action">जाँचें</string>
   <string name="wallet_network">नेटवर्क</string>
   <string name="wallet_networks_pick">नेटवर्क (%1$s तक चुनें)</string>

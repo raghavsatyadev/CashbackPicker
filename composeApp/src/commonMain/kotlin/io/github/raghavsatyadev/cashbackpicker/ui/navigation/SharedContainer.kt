@@ -16,7 +16,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +32,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 
 /** The [SharedTransitionScope] around the nav host, or null outside it (previews, two-pane). */
@@ -41,6 +46,35 @@ val LocalSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?
 /** The visibility scope of the nav entry this content is in, or null outside the nav host. */
 @Suppress("CompositionLocalAllowlist")
 val LocalEntryVisibilityScope = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
+
+/**
+ * Remembers the screen on the other side of the current move, so tab roots share cards with the
+ * screens they open but not with each other: the same card sits on several tabs, and matching it
+ * there would tear it out of its panel during a tab change.
+ */
+@Stable
+class TabCardSharing {
+  private var top by mutableStateOf<NavKey?>(null)
+  private var previous: NavKey? = null
+
+  fun onTop(key: NavKey?) {
+    if (key == top) return
+    previous = top
+    top = key
+  }
+
+  /** [LocalNavAnimatedContentScope] for tab [root], or null while it moves to or from another tab. */
+  @Composable
+  fun scopeFor(root: NavKey): AnimatedVisibilityScope? {
+    val scope = LocalNavAnimatedContentScope.current
+    val other = if (top == root) previous else top
+    val settled = top == root && !scope.transition.isRunning
+    return scope.takeIf { settled || !other.isTabRoot() }
+  }
+}
+
+private fun NavKey?.isTabRoot() =
+  this == HomeRoute || this == WalletRoute || this == HistoryRoute || this == InsightsRoute || this == SettingsRoute
 
 private const val GROWS = "cashback.containerTransform"
 private const val CARD_HOST = "cashback.cardHost"
@@ -109,9 +143,13 @@ private val ContainerBoundsTransform = BoundsTransform { _, _ ->
   tween(CONTAINER_DURATION_MS, easing = Emphasized)
 }
 private val FullScreenEnter = fadeIn(tween(120))
-private val FullScreenExit = fadeOut(tween(90, delayMillis = 140))
-private val CardEnter = fadeIn(tween(90, delayMillis = 140))
+// The screen hands over to the card while it is still shrinking; a later start leaves an empty tile.
+private val FullScreenExit = fadeOut(tween(90, delayMillis = 60))
+private val CardEnter = fadeIn(tween(90, delayMillis = 60))
 private val CardExit = fadeOut(tween(80))
+// Keep one opaque copy of card art throughout the shared bounds flight so dark surfaces never bleed through.
+private val CardArtEnter = fadeIn(tween(CONTAINER_DURATION_MS / 2, easing = Emphasized))
+private val CardArtExit = fadeOut(tween(1, delayMillis = CONTAINER_DURATION_MS - 1))
 
 /**
  * A container transform: the wallet card and the detail screen mark their containers with the same
@@ -226,6 +264,8 @@ fun Modifier.sharedCardArt(cardId: String, corner: Dp = 12.dp): Modifier {
     this@sharedCardArt.sharedBounds(
       sharedContentState = rememberSeekableSharedContentState(key = cardArtKey(cardId)),
       animatedVisibilityScope = visibility,
+      enter = CardArtEnter,
+      exit = CardArtExit,
       boundsTransform = ContainerBoundsTransform,
       resizeMode =
         SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.Fit, Alignment.Center),
@@ -257,22 +297,32 @@ fun Modifier.renderAboveSharedCards(zIndexInOverlay: Float = 2f): Modifier {
 
 /**
  * Shared reward-rate pill flying as a single [sharedElement] on top of [sharedContainer] between a
- * Wallet card and the Card Details hero.
+ * Wallet card and the Card Details hero. With [fadeWhenAlone] it fades like the other content when
+ * the other screen has no matching pill (the Home card), instead of staying behind on its own.
  */
 @Composable
-fun Modifier.sharedCardBadge(cardId: String): Modifier {
+fun Modifier.sharedCardBadge(cardId: String, fadeWhenAlone: Boolean = false): Modifier {
   val transition = LocalSharedTransitionScope.current ?: return this
   val visibility = LocalEntryVisibilityScope.current ?: return this
   if (!LocalAnimationsEnabled.current) return this
+  val state = with(transition) { rememberSeekableSharedContentState(key = cardBadgeKey(cardId)) }
+  val alone =
+    visibility.transition.animateFloat(
+      transitionSpec = { tween(CONTENT_FADE_MS) },
+      label = "badge-alone-fade",
+    ) {
+      if (it == EnterExitState.Visible) 1f else 0f
+    }
   return with(transition) {
     this@sharedCardBadge.sharedElement(
-        sharedContentState = rememberSeekableSharedContentState(key = cardBadgeKey(cardId)),
+        sharedContentState = state,
         animatedVisibilityScope = visibility,
         boundsTransform = ContainerBoundsTransform,
         zIndexInOverlay = 1f,
         clipInOverlayDuringTransition = NoClip,
       )
       .skipToLookaheadSize()
+      .graphicsLayer { alpha = if (fadeWhenAlone && !state.isMatchFound) alone.value else 1f }
   }
 }
 

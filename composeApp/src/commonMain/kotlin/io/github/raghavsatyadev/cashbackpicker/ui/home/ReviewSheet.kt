@@ -43,6 +43,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -321,7 +322,7 @@ private fun DismissTagPicker(
   onBack: () -> Unit,
   onPickTag: (DismissTag) -> Unit,
 ) {
-  var search by remember { mutableStateOf("") }
+  var search by rememberSaveable { mutableStateOf("") }
   val labeled = DismissTag.entries.map { it to stringResource(it.label()) }
   val q = search.trim()
   val filtered =

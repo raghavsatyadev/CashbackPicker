@@ -16,6 +16,8 @@ import io.github.raghavsatyadev.cashbackpicker.reminders.StatementPasswordNotifi
 import io.github.raghavsatyadev.cashbackpicker.reminders.TransactionAlertNotifier
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /**
  * Pages through Gmail via [MailClient.listPage] in chunks of 50 messages, persisting
@@ -55,7 +57,10 @@ internal class GmailChunkScanner(
     val resuming =
       fullScan &&
         previous != null &&
-        (previous.status == ScanStatus.PAUSED || previous.status == ScanStatus.FAILED)
+        (previous.status == ScanStatus.PAUSED ||
+          previous.status == ScanStatus.FAILED ||
+          // The process died mid-scan; the last saved chunk is still good.
+          (previous.status == ScanStatus.RUNNING && previous.nextPageToken != null))
     if (fullScan && !resuming) {
       pdfProcessor?.lockedStatements?.clearItems()
     }
@@ -212,7 +217,8 @@ internal class GmailChunkScanner(
       }
     } catch (e: CancellationException) {
       val paused = checkpoint.counted().copy(status = ScanStatus.PAUSED, updatedAtMs = System.currentTimeMillis())
-      checkpointDao.upsert(paused.toEntity())
+      // The scope is already cancelled here, so a plain suspend call would never save the place.
+      withContext(NonCancellable) { checkpointDao.upsert(paused.toEntity()) }
       throw e
     } catch (e: Exception) {
       val failed =

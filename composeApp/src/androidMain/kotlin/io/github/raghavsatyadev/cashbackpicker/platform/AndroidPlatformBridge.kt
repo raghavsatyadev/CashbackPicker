@@ -10,6 +10,8 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.SystemClock
+import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import android.provider.Settings
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,8 +21,12 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
@@ -31,14 +37,19 @@ import com.google.mlkit.vision.common.InputImage
 import io.github.raghavsatyadev.cashbackpicker.scan.ScanActivity
 import io.github.raghavsatyadev.cashbackpicker.scan.ScanOutcome
 import io.github.raghavsatyadev.cashbackpicker.upi.PaymentResult
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.withContext
 
 /**
  * The Android side of [PlatformBridge]. A SharedFlow (not a Channel) so Home, Recommend and the
@@ -52,7 +63,15 @@ fun rememberAndroidPlatformBridge(
   sharedImages: Flow<Uri> = emptyFlow(),
 ): PlatformBridge {
   val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  var pendingSavePath by rememberSaveable { mutableStateOf<String?>(null) }
+  var fileOwner by rememberSaveable { mutableStateOf(FileOwner.BACKUP) }
   val bridge = remember(context) { AndroidPlatformBridge(context) }
+  bridge.getFileOwner = { fileOwner }
+  bridge.setFileOwner = { fileOwner = it }
+  bridge.getPendingSavePath = { pendingSavePath }
+  bridge.setPendingSavePath = { pendingSavePath = it }
+  LaunchedEffect(bridge) { bridge.sweepAbandonedSaves(System.currentTimeMillis()) }
   LaunchedEffect(bridge, sharedText) {
     sharedText.collect { text ->
       // The root collector may not be listening yet on a cold start; a SharedFlow would drop it.
@@ -83,7 +102,6 @@ fun rememberAndroidPlatformBridge(
   bridge.saveLauncher = rememberLauncherForActivityResult(CreateTypedDocument()) { uri -> bridge.onSaveTarget(uri) }
   bridge.openLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> bridge.onOpenTarget(uri) }
-  val scope = rememberCoroutineScope()
   bridge.scanLauncher =
     rememberLauncherForActivityResult(ScanActivity.Contract()) { outcome ->
       scope.launch {
@@ -109,12 +127,16 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
   lateinit var cameraLauncher: ManagedActivityResultLauncher<String, Boolean>
   private var lastScanTap = -SCAN_TAP_GAP_MS
 
-  /** Text waiting for the user to pick where it goes. */
-  @Volatile private var pendingText: String? = null
+  var getPendingSavePath: () -> String? = { null }
+  var setPendingSavePath: (String?) -> Unit = {}
+  var getFileOwner: () -> FileOwner = { FileOwner.BACKUP }
+  var setFileOwner: (FileOwner) -> Unit = {}
   private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
   private val _events = MutableSharedFlow<BridgeEvent>(extraBufferCapacity = 8)
   override val events: Flow<BridgeEvent> = _events
+  override fun fileResults(owner: FileOwner): Flow<BridgeEvent> = FileResultBus.channel(owner).receiveAsFlow()
+  override val paymentResults: Flow<PaymentResult> = PaymentResultBus.channel.receiveAsFlow()
   val subscribers = _events.subscriptionCount
 
   fun emit(event: BridgeEvent) = _events.tryEmit(event)
@@ -221,10 +243,12 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
   }
 
   override fun pay(uri: String, packageName: String?) {
+    // Discard any unconsumed result from an earlier abandoned payment.
+    PaymentResultBus.channel.tryReceive()
     val view = Intent(Intent.ACTION_VIEW, Uri.parse(uri))
     // A chooser with nothing to choose never throws; it only shows "No apps can perform this action".
     if (packageName == null && context.packageManager.resolveActivity(view, 0) == null) {
-      _events.tryEmit(BridgeEvent.PaymentReturned(PaymentResult.CouldNotOpen))
+      PaymentResultBus.channel.trySend(PaymentResult.CouldNotOpen)
       return
     }
     val intent =
@@ -232,14 +256,14 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
     try {
       payLauncher.launch(intent)
     } catch (_: ActivityNotFoundException) {
-      _events.tryEmit(BridgeEvent.PaymentReturned(PaymentResult.CouldNotOpen))
+      PaymentResultBus.channel.trySend(PaymentResult.CouldNotOpen)
     }
   }
 
   /** UPI apps return `response=txnId=…&Status=SUCCESS…`; some return nothing at all. */
   fun onPaymentResult(result: ActivityResult) {
     val response = result.data?.getStringExtra("response")
-    _events.tryEmit(BridgeEvent.PaymentReturned(PaymentResult.parse(response)))
+    PaymentResultBus.channel.trySend(PaymentResult.parse(response))
   }
 
   override fun openApp(packageName: String): Boolean {
@@ -253,36 +277,86 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
     }
   }
 
-  override fun saveText(fileName: String, mimeType: String, text: String) {
-    pendingText = text
-    runCatching { saveLauncher.launch(fileName to mimeType) }.onFailure {
-      pendingText = null
-      _events.tryEmit(BridgeEvent.TextSaved(false))
+  override fun saveText(owner: FileOwner, fileName: String, mimeType: String, text: String) {
+    setFileOwner(owner)
+    val results = FileResultBus.channel(owner)
+    val previous = getPendingSavePath()
+    setPendingSavePath(null)
+    io.launch {
+      if (previous != null) runCatching { File(previous).delete() }
+      val tempFile =
+        runCatching {
+            File.createTempFile(SAVE_PREFIX, ".tmp", context.cacheDir).apply {
+              writeText(text, Charsets.UTF_8)
+            }
+          }
+          .getOrNull()
+      withContext(Dispatchers.Main) {
+        if (tempFile == null) {
+          results.trySend(BridgeEvent.TextSaved(false))
+          return@withContext
+        }
+        setPendingSavePath(tempFile.absolutePath)
+        runCatching { saveLauncher.launch(fileName to mimeType) }.onFailure {
+          setPendingSavePath(null)
+          io.launch { runCatching { tempFile.delete() } }
+          results.trySend(BridgeEvent.TextSaved(false))
+        }
+      }
     }
   }
 
   fun onSaveTarget(uri: Uri?) {
-    val text = pendingText ?: return
-    pendingText = null
-    if (uri == null) return
+    val results = FileResultBus.channel(getFileOwner())
+    val path = getPendingSavePath()
+    // The start-up sweep may run right after this callback; it must not take the file being copied.
+    if (path != null) copyingSaves += path
+    setPendingSavePath(null)
+    if (uri == null) {
+      if (path != null) io.launch { runCatching { File(path).delete() } }
+      results.trySend(BridgeEvent.TextSaveCancelled)
+      return
+    }
     io.launch {
+      // The picker also lets the user replace an existing file, and that one is never ours to delete.
+      val createdNow = documentSize(uri) == 0L
+      val file = path?.let(::File)
+      if (file == null || !file.isFile) {
+        if (createdNow) runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
+        results.trySend(BridgeEvent.TextSaved(false))
+        return@launch
+      }
       val ok =
-        runCatching {
-            context.contentResolver.openOutputStream(uri, "wt")!!.bufferedWriter(Charsets.UTF_8).use {
-              it.write(text)
+        try {
+          runCatching {
+              context.contentResolver.openOutputStream(uri, "wt")!!.use { out ->
+                file.inputStream().use { input -> input.copyTo(out) }
+              }
             }
-          }
-          .isSuccess
-      _events.tryEmit(BridgeEvent.TextSaved(ok))
+            .isSuccess
+        } finally {
+          runCatching { file.delete() }
+          copyingSaves -= file.absolutePath
+        }
+      if (!ok && createdNow) runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
+      results.trySend(BridgeEvent.TextSaved(ok))
     }
   }
 
-  override fun openText(mimeTypes: List<String>) {
-    runCatching { openLauncher.launch(mimeTypes.toTypedArray()) }.onFailure { _events.tryEmit(BridgeEvent.TextOpened(null)) }
+  override fun openText(owner: FileOwner, mimeTypes: List<String>) {
+    setFileOwner(owner)
+    val results = FileResultBus.channel(owner)
+    runCatching { openLauncher.launch(mimeTypes.toTypedArray()) }.onFailure {
+      results.trySend(BridgeEvent.TextOpened(null))
+    }
   }
 
   fun onOpenTarget(uri: Uri?) {
-    if (uri == null) return
+    val results = FileResultBus.channel(getFileOwner())
+    if (uri == null) {
+      results.trySend(BridgeEvent.TextOpenCancelled)
+      return
+    }
     io.launch {
       val text =
         runCatching {
@@ -299,9 +373,28 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
             }
           }
           .getOrNull()
-      _events.tryEmit(BridgeEvent.TextOpened(text))
+      results.trySend(BridgeEvent.TextOpened(text))
     }
   }
+
+  /** Size of the picked document, or null when the provider does not say. */
+  private fun documentSize(uri: Uri): Long? =
+    runCatching {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
+          if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
+        }
+      }
+      .getOrNull()
+
+  /** Exports abandoned when the app was killed inside the file picker; they hold the full backup. */
+  suspend fun sweepAbandonedSaves(startedAtMs: Long) =
+    withContext(Dispatchers.IO) {
+      val keep = getPendingSavePath()
+      context.cacheDir
+        .listFiles { f -> f.name.startsWith(SAVE_PREFIX) && f.lastModified() < startedAtMs }
+        ?.filter { it.absolutePath != keep && it.absolutePath !in copyingSaves }
+        ?.forEach { runCatching { it.delete() } }
+    }
 
   override fun copyText(label: String, text: String) {
     runCatching {
@@ -315,8 +408,25 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
   }
 }
 
+/** Process-scoped payment result queue so Activity recreation inside a UPI app never drops a result. */
+private object PaymentResultBus {
+  val channel = Channel<PaymentResult>(Channel.CONFLATED)
+}
+
+/** Process-scoped file picker results: they wait here while the activity is being recreated. */
+private object FileResultBus {
+  private val channels = FileOwner.entries.associateWith { Channel<BridgeEvent>(Channel.BUFFERED) }
+
+  fun channel(owner: FileOwner): Channel<BridgeEvent> = channels.getValue(owner)
+}
+
+/** Temp files being copied to the place the user picked. */
+private val copyingSaves: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
 /** A double tap on Scan opens one scanner. */
 private const val SCAN_TAP_GAP_MS = 800L
+/** Temp file names of exports waiting for the user to pick a place. */
+private const val SAVE_PREFIX = "pending_save_"
 private const val MAX_OPEN_BYTES = 50 * 1024 * 1024
 
 /** CreateDocument whose MIME type comes with each launch: input is (suggested file name, MIME type). */

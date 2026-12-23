@@ -127,9 +127,9 @@ fun RecommendScreen(
       }
     }
   }
-  LaunchedEffect(Unit) {
-    bridge.events.collect { event ->
-      if (event is BridgeEvent.PaymentReturned) viewModel.onEvent(RecommendEvent.Returned(event.result))
+  LaunchedEffect(bridge) {
+    bridge.paymentResults.collect { result ->
+      viewModel.onEvent(RecommendEvent.Returned(result))
     }
   }
   RecommendContent(

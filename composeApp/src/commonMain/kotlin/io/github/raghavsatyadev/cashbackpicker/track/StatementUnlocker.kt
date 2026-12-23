@@ -36,6 +36,8 @@ enum class PasswordCheck {
   /** Saved, but Gmail could not be read to test it. */
   OFFLINE,
   SIGNED_OUT,
+  /** Could not persist the password to the on-device vault. */
+  SAVE_FAILED,
 }
 
 /** [left] statements of the same card or bank are still locked. */
@@ -105,8 +107,9 @@ class StatementUnlocker(
     val wallet = cards.loaded()
     val isSample = { item: LockedStatement -> isFor(item) && CardPasswords.cardsOf(item, wallet).isEmpty() }
     return check(password.trim(), bank, isFor, isSample) {
-      if (row?.entryId != null) passwordStore.remove(row.entryId)
-      passwordStore.save(label = bank, password = it)
+      val saved = passwordStore.save(label = bank, password = it)
+      if (saved && row?.entryId != null) passwordStore.remove(row.entryId)
+      saved
     }
   }
 
@@ -116,7 +119,7 @@ class StatementUnlocker(
     bank: String,
     isFor: (LockedStatement) -> Boolean,
     isSample: (LockedStatement) -> Boolean = isFor,
-    save: (String) -> Unit,
+    save: (String) -> Boolean,
   ): PasswordResult =
     scope
       .async {
@@ -124,18 +127,20 @@ class StatementUnlocker(
           mutex.withLock {
             _state.update { it.copy(busy = true, error = null) }
             try {
+              var saveOk = true
+              val persist: (String) -> Unit = { pw -> if (!save(pw)) saveOk = false }
               val payments = _state.value.payments
-              val tried = openAll(isFor, listOf(password)) { save(password) }
+              val tried = openAll(isFor, listOf(password)) { persist(password) }
               if (tried.opened + tried.locked + tried.unreachable == 0) {
                 var saved = false
                 val tested =
                   tester.test(password, bank, isSample) { opened ->
-                    if (!saved) save(password)
+                    if (!saved) persist(password)
                     saved = true
-                    passwordStore.noteOpened(password, opened)
+                    if (saveOk) passwordStore.noteOpened(password, opened)
                   }
-                if (!saved && tested.check != PasswordCheck.WRONG) save(password)
-                return@withLock tested
+                if (!saved && tested.check != PasswordCheck.WRONG) persist(password)
+                return@withLock if (!saveOk) PasswordResult(PasswordCheck.SAVE_FAILED) else tested
               }
               val check =
                 when {
@@ -145,8 +150,12 @@ class StatementUnlocker(
                   tried.unreachable > 0 -> PasswordCheck.OFFLINE
                   else -> PasswordCheck.UNTESTED
                 }
-              if (check != PasswordCheck.WORKS && check != PasswordCheck.WRONG) save(password)
-              PasswordResult(check, tried.opened, _state.value.payments - payments, locked.summary.value.items.count(isFor))
+              if (check != PasswordCheck.WORKS && check != PasswordCheck.WRONG) persist(password)
+              if (!saveOk) {
+                PasswordResult(PasswordCheck.SAVE_FAILED)
+              } else {
+                PasswordResult(check, tried.opened, _state.value.payments - payments, locked.summary.value.items.count(isFor))
+              }
             } finally {
               _state.update { it.copy(busy = false) }
             }

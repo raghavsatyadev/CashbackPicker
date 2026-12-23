@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
+import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -17,7 +18,11 @@ import kotlinx.serialization.modules.subclass
 /** Add or remove cards, custom cards and UPI apps; the Wallet tab itself shows only the cards. */
 @Serializable data object ManageWalletRoute : NavKey
 
-@Serializable data class CardDetailRoute(val cardId: String) : NavKey
+@Serializable data class CardDetailRoute(
+  val cardId: String,
+  /** False when a notification opened it: there is no tile to grow from or shrink into. */
+  val fromTile: Boolean = true,
+) : NavKey
 
 @Serializable data object HistoryRoute : NavKey
 
@@ -33,7 +38,7 @@ import kotlinx.serialization.modules.subclass
 @Serializable data object OnboardingRoute : NavKey
 
 /** Search a shop or brand and rank the wallet for it. */
-@Serializable data object LookupRoute : NavKey
+@Serializable data class LookupRoute(val category: Category? = null) : NavKey
 
 val navConfig = SavedStateConfiguration {
   serializersModule = SerializersModule {

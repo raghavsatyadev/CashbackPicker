@@ -25,9 +25,14 @@
   <string name="whatif_title">अगर ऐसा होता</string>
   <string name="whatif_entry_title">दूसरे कार्ड कितना कमाते?</string>
   <string name="whatif_entry_body">आपके पिछले 90 दिनों के दुकान भुगतानों को उन कार्ड से दोहराता है जो आपके पास नहीं हैं।</string>
-  <string name="whatif_header">जो कार्ड आपके पास नहीं हैं, वे पिछले %2$s दिनों में %1$s तक कमा सकते थे</string>
+  <string name="whatif_header">जो कार्ड आपके पास नहीं हैं, वे पिछले %2$s दिनों में फ़ीस के बाद %1$s तक शुद्ध कमा सकते थे</string>
+  <string name="whatif_header_no_gain">जो कार्ड आपके पास नहीं हैं, उनमें से कोई भी पिछले %1$s दिनों में फ़ीस के बाद फ़ायदे में नहीं रहता</string>
+  <string name="whatif_loading">कार्ड अनुमान निकाले जा रहे हैं</string>
   <string name="whatif_actual">आपने %2$s दुकान भुगतानों पर %1$s कमाए (%3$s खर्च)।</string>
-  <string name="whatif_row_earned">%2$s भुगतानों पर %1$s वापस</string>
+  <plurals name="whatif_row_earned">
+    <item quantity="one">%2$s भुगतान पर %1$s वापस</item>
+    <item quantity="other">%2$s भुगतानों पर %1$s वापस</item>
+  </plurals>
   <string name="whatif_row_fee">फ़ीस का हिस्सा %1$s, सालाना %2$s में से (18% GST सहित)</string>
   <string name="whatif_row_free">लाइफ़टाइम फ़्री</string>
   <string name="whatif_row_net">शुद्ध %1$s</string>

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
+import io.github.raghavsatyadev.cashbackpicker.platform.FileOwner
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.empty_history_body
@@ -62,7 +63,7 @@ fun InsightsScreen(
   val state by viewModel.state.collectAsStateWithLifecycle()
   val snackbar = remember { SnackbarHostState() }
   LaunchedEffect(Unit) {
-    bridge.events.collect { event ->
+    bridge.fileResults(FileOwner.INSIGHTS).collect { event ->
       if (event is BridgeEvent.TextSaved) {
         snackbar.showSnackbar(
           getString(
@@ -76,7 +77,7 @@ fun InsightsScreen(
     state = state,
     snackbar = snackbar,
     onEvent = viewModel::onEvent,
-    onExport = { bridge.saveText(viewModel.csvFileName(), "text/csv", viewModel.csv()) },
+    onExport = { bridge.saveText(FileOwner.INSIGHTS, viewModel.csvFileName(), "text/csv", viewModel.csv()) },
     onBack = onBack,
     onWhatIf = onWhatIf,
     onCard = onCard,

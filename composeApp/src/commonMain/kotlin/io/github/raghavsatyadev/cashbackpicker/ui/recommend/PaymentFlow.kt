@@ -40,6 +40,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 
 /**
  * The pinned panel for a payment in progress: waiting for the app, asking "did it go through?",
@@ -65,11 +68,13 @@ fun PaymentPanel(
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
       val app = pending.option.appLabel()
       when (pending.stage) {
-        PayStage.WAITING ->
+        PayStage.WAITING -> {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LoadingIndicator(Modifier.size(40.dp))
             Text(stringResource(Res.string.pay_waiting, app), style = MaterialTheme.typography.titleMedium)
           }
+          ConfirmButtons(onEvent)
+        }
         PayStage.ASK -> {
           val prompt =
             when {
@@ -79,24 +84,7 @@ fun PaymentPanel(
               else -> stringResource(Res.string.pay_did_it_go)
             }
           IconLine(Res.drawable.ic_help_outline, prompt)
-          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-              onClick = { onEvent(RecommendEvent.ConfirmPaid) },
-              shapes = ButtonDefaults.shapes(),
-              modifier = Modifier.weight(1f),
-            ) {
-              Text(stringResource(Res.string.pay_i_paid))
-            }
-            OutlinedButton(
-              onClick = { onEvent(RecommendEvent.NotPaid) },
-              shapes = ButtonDefaults.shapes(),
-              colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalContentColor.current),
-              border = BorderStroke(1.dp, LocalContentColor.current),
-              modifier = Modifier.weight(1f),
-            ) {
-              Text(stringResource(Res.string.pay_not_paid))
-            }
-          }
+          ConfirmButtons(onEvent)
         }
         PayStage.FAILED,
         PayStage.COULD_NOT_OPEN -> {
@@ -130,3 +118,51 @@ private fun IconLine(icon: org.jetbrains.compose.resources.DrawableResource, tex
 /** Text buttons take the panel's content colour so they stay readable on the error container. */
 @Composable
 private fun onPanel() = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current)
+
+@Composable
+private fun ConfirmButtons(onEvent: (RecommendEvent) -> Unit) {
+  Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Button(
+      onClick = { onEvent(RecommendEvent.ConfirmPaid) },
+      shapes = ButtonDefaults.shapes(),
+      modifier = Modifier.weight(1f),
+    ) {
+      Text(stringResource(Res.string.pay_i_paid))
+    }
+    OutlinedButton(
+      onClick = { onEvent(RecommendEvent.NotPaid) },
+      shapes = ButtonDefaults.shapes(),
+      colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalContentColor.current),
+      border = BorderStroke(1.dp, LocalContentColor.current),
+      modifier = Modifier.weight(1f),
+    ) {
+      Text(stringResource(Res.string.pay_not_paid))
+    }
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PaymentPanelWaitingLightPreview() {
+  PreviewHost(dark = false) {
+    PaymentPanel(
+      pending = PendingPayment(PreviewFixtures.sampleRecommendation.options.first(), PayStage.WAITING),
+      isDebug = false,
+      onEvent = {},
+      modifier = Modifier.padding(16.dp),
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PaymentPanelWaitingDarkPreview() {
+  PreviewHost(dark = true) {
+    PaymentPanel(
+      pending = PendingPayment(PreviewFixtures.sampleRecommendation.options.first(), PayStage.WAITING),
+      isDebug = false,
+      onEvent = {},
+      modifier = Modifier.padding(16.dp),
+    )
+  }
+}

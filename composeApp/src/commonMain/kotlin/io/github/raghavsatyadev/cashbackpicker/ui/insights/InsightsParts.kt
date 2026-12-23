@@ -108,6 +108,7 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
           if (summary.hitRate != null) "${(animatedHitRate * 100f).roundToInt().coerceIn(0, 100)}%"
           else stringResource(Res.string.insights_no_rating),
           Modifier.weight(1f),
+          isNumber = summary.hitRate != null,
         )
       }
     }
@@ -138,7 +139,7 @@ internal fun MissingAppsCard(extra: Double, apps: List<String>, modifier: Modifi
 }
 
 @Composable
-private fun Stat(label: String, value: String, modifier: Modifier) {
+private fun Stat(label: String, value: String, modifier: Modifier, isNumber: Boolean = true) {
   val s = MaterialTheme.colorScheme
   Surface(
     color = s.surfaceContainerLowest.copy(alpha = 0.72f),
@@ -150,10 +151,12 @@ private fun Stat(label: String, value: String, modifier: Modifier) {
       Text(label, style = MaterialTheme.typography.labelMedium, color = s.onSurfaceVariant)
       Text(
         value,
-        style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+        style =
+          if (isNumber) MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum")
+          else MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.SemiBold,
         color = s.onSurface,
-        maxLines = 1,
+        maxLines = if (isNumber) 1 else 2,
       )
     }
   }

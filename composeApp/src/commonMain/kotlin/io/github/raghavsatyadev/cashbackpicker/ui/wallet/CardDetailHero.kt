@@ -17,6 +17,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -41,6 +43,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.ArtColors
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.entryContentFade
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardBadge
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
@@ -57,6 +60,9 @@ private val SheetCorner = 28.dp
  * Space under the card inside the hero band; the sheet's rounded cap starts [SheetTuck] above it.
  */
 private val HeroBottom = 24.dp
+
+/** Room above the sheet strip for its shadow. */
+private val SheetShadowRoom = 24.dp
 
 /** The band behind the hero card, washed with the card's own colour. */
 @Composable
@@ -100,6 +106,12 @@ internal fun CardDetailHeroArt(
       Modifier.align(Alignment.BottomCenter)
         .fillMaxWidth()
         .height(HeroBottom + SheetTuck)
+        // Same colour as the leaving band, so fading it only removes the shadow line.
+        .entryContentFade()
+        // The sheet goes on below this strip, so no shadow may fall under it.
+        .drawWithContent {
+          clipRect(top = -SheetShadowRoom.toPx()) { this@drawWithContent.drawContent() }
+        }
         .shadow(
           6.dp,
           RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner),
@@ -152,7 +164,7 @@ internal fun CardDetailSheetHeader(
     verticalArrangement = Arrangement.spacedBy(10.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    if (headline != null) RatePill(headline, Modifier.sharedCardBadge(card.id))
+    if (headline != null) RatePill(headline, Modifier.sharedCardBadge(card.id, fadeWhenAlone = true))
     val formLabel =
       when {
         card.kind == CardKind.BANK_ACCOUNT -> stringResource(Res.string.badge_bank_account)

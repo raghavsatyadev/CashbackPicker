@@ -117,7 +117,8 @@ object CardPasswords {
 }
 
 /** Saves [password] for the card of [row], in place of its old one unless that opens other cards too. */
-fun StatementPasswordStore.saveFor(row: CardPasswordRow, password: String) {
-  if (row.entryId != null && row.alsoOpens.isEmpty()) remove(row.entryId)
-  save(label = row.card.title, password = password, cardId = row.card.cardId)
+fun StatementPasswordStore.saveFor(row: CardPasswordRow, password: String): Boolean {
+  val saved = save(label = row.card.title, password = password, cardId = row.card.cardId)
+  if (saved && row.entryId != null && row.alsoOpens.isEmpty()) remove(row.entryId)
+  return saved
 }

@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.russhwolf.settings.Settings
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
@@ -115,66 +116,17 @@ data class RecommendUiState(
     get() = amountText.toDoubleOrNull()?.takeIf { it > 0 }
 }
 
-sealed interface RecommendEvent {
-  data class InstalledApps(val apps: List<InstalledApp>) : RecommendEvent
-
-  data class AmountChanged(val text: String) : RecommendEvent
-
-  data class SetKind(val kind: PayeeKind, val noCredit: Boolean = false) : RecommendEvent
-
-  data class Pay(val option: PayOption) : RecommendEvent
-
-  /** Pays in the preferred app with no reward. */
-  data object PayPlain : RecommendEvent
-
-  /** Remembers the preferred payment app and, with [payNow], opens it. */
-  data class PickPayApp(val packageName: String, val payNow: Boolean) : RecommendEvent
-
-  data class Returned(val result: PaymentResult) : RecommendEvent
-
-  data object ConfirmPaid : RecommendEvent
-
-  data object NotPaid : RecommendEvent
-
-  data object SimulateSuccess : RecommendEvent
-
-  data object DismissCelebration : RecommendEvent
-
-  data class Query(val query: OptionQuery) : RecommendEvent
-
-  data class Preset(val amount: Double) : RecommendEvent
-
-  data class PickCategory(val category: Category) : RecommendEvent
-
-  data class PickContext(val contextId: String) : RecommendEvent
-
-  data object DismissAsk : RecommendEvent
-
-  data class SetChannel(val channel: SpendChannel) : RecommendEvent
-
-  /** User scanned a QR but chose to swipe any owned card at POS: log directly with QR details. */
-  data class LogCardSwipe(val cardId: String, val amount: Double) : RecommendEvent
-}
-
-sealed interface RecommendEffect {
-  data class OpenPayment(val uri: String, val packageName: String?) : RecommendEffect
-
-  data class OpenApp(val packageName: String) : RecommendEffect
-
-  /** The store page of an app this phone doesn't have. */
-  data class OpenStore(val url: String) : RecommendEffect
-
-  /** Logged with nothing earned: said quietly, without the celebration. */
-  data object SavedNoReward : RecommendEffect
-}
-
 class RecommendViewModel(
-  raw: String,
+  private val raw: String,
   private val catalogs: CatalogRepository,
   private val walletStore: WalletStore,
   private val paymentLog: PaymentLog,
   private val settingsStore: SettingsStore,
+  settings: Settings,
 ) : ViewModel() {
+  private val draftStore = PendingPaymentDraftStore(settings)
+  private var pendingRestore: PendingPaymentDraft? = null
+  private var deferredResult: PaymentResult? = null
   private val _state = MutableStateFlow(RecommendUiState())
   val state: StateFlow<RecommendUiState> = _state.asStateFlow()
 
@@ -188,13 +140,20 @@ class RecommendViewModel(
   private val channel = MutableStateFlow(SpendChannel.IN_STORE)
   private var liveCatalog: Catalog? = null
 
+  @OptIn(ExperimentalTime::class)
+  private fun nowMs(): Long = Clock.System.now().toEpochMilliseconds()
+
   init {
     when (val parsed = UpiQrParser.parse(raw)) {
       is ParseResult.Ok -> {
         val qr = parsed.qr
-        val text = qr.amount?.let(Handoff::formatAmount).orEmpty()
-        _state.update { it.copy(qr = qr, amountText = text) }
-        amount.value = qr.amount
+        val saved = draftStore.load(raw, nowMs())
+        val text = qr.amount?.let(Handoff::formatAmount) ?: saved?.amountText.orEmpty()
+        val savedChannel = saved?.channel ?: SpendChannel.IN_STORE
+        channel.value = savedChannel
+        _state.update { it.copy(qr = qr, amountText = text, channel = savedChannel) }
+        amount.value = qr.amount ?: text.toDoubleOrNull()?.takeIf { it > 0 }
+        pendingRestore = saved
         observe(qr)
       }
       ParseResult.NotUpi -> _state.update { it.copy(problem = ParseProblem.NOT_UPI) }
@@ -205,6 +164,8 @@ class RecommendViewModel(
   @OptIn(ExperimentalTime::class)
   private fun observe(qr: UpiQr) {
     viewModelScope.launch {
+      // A restored payment can be logged at once, so the reward caps need the history first.
+      if (pendingRestore != null) paymentLog.awaitLoaded()
       val openedAt = Clock.System.now().toEpochMilliseconds()
       // Live, so a card list that arrives while this screen is open ranks the options at once.
       val liveList =
@@ -238,6 +199,17 @@ class RecommendViewModel(
           )
         }
         .collect { d ->
+          val draft = pendingRestore
+          val restoredPending =
+            if (draft != null) {
+              pendingRestore = null
+              val option = draftStore.resolveOption(draft, d, liveCatalog)
+              if (option != null) PendingPayment(option, PayStage.ASK)
+              else {
+                draftStore.clear()
+                null
+              }
+            } else null
           _state.update {
             it.copy(
               recommendation = d.rec,
@@ -250,7 +222,13 @@ class RecommendViewModel(
               availableContexts = d.availableContexts,
               selectedContextId = d.selectedContextId,
               plainPay = d.plainPay,
+              pending = restoredPending ?: it.pending,
             )
+          }
+          if (draft != null) {
+            val pendingResult = deferredResult
+            deferredResult = null
+            if (pendingResult != null && restoredPending != null) onResult(pendingResult)
           }
         }
     }
@@ -279,7 +257,10 @@ class RecommendViewModel(
       is RecommendEvent.Returned -> onResult(event.result)
       RecommendEvent.ConfirmPaid -> confirm(txnId = null)
       RecommendEvent.SimulateSuccess -> confirm(txnId = "SIMULATED")
-      RecommendEvent.NotPaid -> _state.update { it.copy(pending = null) }
+      RecommendEvent.NotPaid -> {
+        draftStore.clear()
+        _state.update { it.copy(pending = null) }
+      }
       RecommendEvent.DismissCelebration -> _state.update { it.copy(celebration = null) }
       is RecommendEvent.Query -> _state.update { it.copy(query = event.query) }
       is RecommendEvent.Preset -> onEvent(RecommendEvent.AmountChanged(event.amount.toLong().toString()))
@@ -314,33 +295,55 @@ class RecommendViewModel(
       OptionWarning.NOT_INSTALLED in option.warnings ->
         _effects.trySend(RecommendEffect.OpenStore(storeUrl(liveCatalog?.app(option.appId.orEmpty()), option.appName)))
       option.mode == PayMode.HANDOFF -> {
-        _state.update { it.copy(pending = PendingPayment(option, PayStage.WAITING)) }
+        setPending(option, PayStage.WAITING)
         _effects.trySend(RecommendEffect.OpenPayment(Handoff.uri(qr, s.amount), pkg))
       }
       option.mode.isCard -> {
-        _state.update { it.copy(pending = PendingPayment(option, PayStage.ASK)) }
+        setPending(option, PayStage.ASK)
         if (pkg != null) _effects.trySend(RecommendEffect.OpenApp(pkg))
       }
       pkg != null -> {
-        _state.update { it.copy(pending = PendingPayment(option, PayStage.ASK)) }
+        setPending(option, PayStage.ASK)
         _effects.trySend(RecommendEffect.OpenApp(pkg))
       }
       else -> _state.update { it.copy(pending = PendingPayment(option, PayStage.COULD_NOT_OPEN)) }
     }
   }
 
+  private fun setPending(option: PayOption, stage: PayStage) {
+    _state.update { it.copy(pending = PendingPayment(option, stage)) }
+    draftStore.save(
+      PendingPaymentDraft(
+        raw = raw,
+        amountText = _state.value.amountText,
+        optionKey = option.key,
+        plainAppPackage = option.appPackage,
+        channel = _state.value.channel,
+        stage = stage,
+        savedAtEpochMs = nowMs(),
+      )
+    )
+  }
+
   /** Only a clear SUCCESS logs on its own; anything unclear asks the user first. */
   private fun onResult(result: PaymentResult) {
-    val pending = _state.value.pending ?: return
+    val pending = _state.value.pending
+    if (pending == null) {
+      if (pendingRestore != null) deferredResult = result
+      return
+    }
     when (result) {
       is PaymentResult.Success -> confirm(result.txnId)
       is PaymentResult.Submitted,
-      PaymentResult.NoResponse ->
-        _state.update { it.copy(pending = pending.copy(stage = PayStage.ASK)) }
-      is PaymentResult.Failed ->
+      PaymentResult.NoResponse -> setPending(pending.option, PayStage.ASK)
+      is PaymentResult.Failed -> {
+        draftStore.clear()
         _state.update { it.copy(pending = pending.copy(stage = PayStage.FAILED)) }
-      PaymentResult.CouldNotOpen ->
+      }
+      PaymentResult.CouldNotOpen -> {
+        draftStore.clear()
         _state.update { it.copy(pending = pending.copy(stage = PayStage.COULD_NOT_OPEN)) }
+      }
     }
   }
 
@@ -457,6 +460,7 @@ class RecommendViewModel(
   }
 
   private fun finish(earned: Double, via: String) {
+    draftStore.clear()
     _state.update { it.copy(pending = null, celebration = if (earned > 0.0) Celebration(earned, via) else null) }
     if (earned <= 0.0) _effects.trySend(RecommendEffect.SavedNoReward)
   }
