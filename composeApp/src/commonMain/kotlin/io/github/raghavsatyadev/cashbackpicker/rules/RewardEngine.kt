@@ -34,6 +34,8 @@ data class EngineInput(
   val noCreditOnUpi: Boolean = false,
   /** The app paid with isn't known, so only rules that need no partner app count. */
   val anyAppOnly: Boolean = false,
+  /** Scanner / UPI link payment: only UPI ways (RuPay credit cards and bank-account UPI) apply. */
+  val upiOnly: Boolean = false,
 )
 
 /**
@@ -52,7 +54,9 @@ object RewardEngine {
     val skipped =
       if (isShop && input.category != null) {
         input.wallet.cards
-          .mapNotNull { input.catalog.card(it.cardId) }
+          .mapNotNull { owned ->
+            input.catalog.card(owned.cardId)?.takeIf { !input.upiOnly || it.supportsUpiFor(owned) }
+          }
           .filter { it.excludesShop(input.category, input.mcc) }
           .map { CardSkip(it.name, input.category) }
       } else {
@@ -115,7 +119,7 @@ object RewardEngine {
           if (best != null) add(best)
         }
       }
-      if (!isShop || card.kind == CardKind.BANK_ACCOUNT) continue
+      if (input.upiOnly || !isShop || card.kind == CardKind.BANK_ACCOUNT) continue
       val cardMode =
         when (input.channel) {
           SpendChannel.IN_STORE -> if (card.virtualOnly) null else PayMode.CARD_POS

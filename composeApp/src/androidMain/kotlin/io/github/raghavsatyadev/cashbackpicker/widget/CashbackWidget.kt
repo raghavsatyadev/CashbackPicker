@@ -110,7 +110,11 @@ private fun EarnedRow(summary: WidgetSummary, scanButton: Boolean) {
         formatRupees(summary.earnedThisMonth),
         maxLines = 1,
         style =
-          TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 20.sp, fontWeight = FontWeight.Bold),
+          TextStyle(
+            color = if (summary.earnedThisMonth > 0.0) GlanceTheme.colors.primary else GlanceTheme.colors.onSurface,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+          ),
       )
     }
     if (scanButton) {
@@ -118,6 +122,8 @@ private fun EarnedRow(summary: WidgetSummary, scanButton: Boolean) {
         imageProvider = ImageProvider(R.drawable.ic_surface_scan),
         contentDescription = context.getString(R.string.widget_scan),
         onClick = actionStartActivity(EntryIntents.intent(context, EntryAction.SCAN)),
+        backgroundColor = GlanceTheme.colors.primary,
+        contentColor = GlanceTheme.colors.onPrimary,
       )
     }
   }
@@ -154,8 +160,8 @@ private fun LargeContent(summary: WidgetSummary) {
       imageProvider = ImageProvider(R.drawable.ic_surface_paste),
       contentDescription = context.getString(R.string.widget_paste),
       onClick = actionStartActivity(EntryIntents.intent(context, EntryAction.PASTE)),
-      backgroundColor = GlanceTheme.colors.secondaryContainer,
-      contentColor = GlanceTheme.colors.onSecondaryContainer,
+      backgroundColor = GlanceTheme.colors.tertiaryContainer,
+      contentColor = GlanceTheme.colors.onTertiaryContainer,
     )
   }
 }

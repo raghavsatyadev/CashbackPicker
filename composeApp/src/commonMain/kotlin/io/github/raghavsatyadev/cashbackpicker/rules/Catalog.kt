@@ -244,23 +244,31 @@ data class CardProduct(
    */
   fun effectiveNetworks(owned: OwnedCard?): List<String> {
     if (availableNetworks.isEmpty()) return listOf(network)
-    return owned
-      ?.selectedNetworks
-      ?.filter { n -> availableNetworks.any { it.equals(n, ignoreCase = true) } }
-      ?.take(maxNetworks)
-      ?.takeIf { it.isNotEmpty() }
-      ?: network.split("+").map { it.trim() }.filter { it.isNotEmpty() }.take(maxNetworks)
-        .ifEmpty { listOf(availableNetworks.first()) }
+    val picked =
+      owned
+        ?.selectedNetworks
+        ?.mapNotNull { sel -> availableNetworks.firstOrNull { it.equals(sel, ignoreCase = true) } }
+        ?.distinct()
+        ?.take(maxNetworks)
+        ?.takeIf { it.isNotEmpty() }
+    if (picked != null) return picked
+    val defaults =
+      network
+        .split(Regex("[+/]"))
+        .map { it.trim() }
+        .mapNotNull { def -> availableNetworks.firstOrNull { it.equals(def, ignoreCase = true) } }
+        .distinct()
+        .take(maxNetworks)
+    return defaults.ifEmpty { availableNetworks.take(1) }
   }
 
   /** The network wordmark for [owned]'s card face, e.g. "Mastercard + Amex". */
   fun displayNetwork(owned: OwnedCard?): String = effectiveNetworks(owned).joinToString(" + ")
 
-  /** True when [owned]'s card or account can pay a UPI QR; a credit card needs RuPay among its picks. */
+  /** True when [owned]'s card or account can pay a UPI QR; a credit card strictly requires RuPay. */
   fun supportsUpiFor(owned: OwnedCard?): Boolean =
     kind == CardKind.BANK_ACCOUNT ||
-      (kind == CardKind.CREDIT && effectiveNetworks(owned).any { it.contains("RuPay", ignoreCase = true) }) ||
-      (availableNetworks.isEmpty() && upiRules.any { r -> r.modes.any { it.isUpi } })
+      (kind == CardKind.CREDIT && effectiveNetworks(owned).any { it.contains("RuPay", ignoreCase = true) })
 
   /** [supportsUpiFor] with the catalogue's default networks. */
   val supportsUpi: Boolean

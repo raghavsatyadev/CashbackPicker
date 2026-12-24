@@ -24,6 +24,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_help_outline
 import io.github.raghavsatyadev.cashbackpicker.resources.why_app_credit
 import io.github.raghavsatyadev.cashbackpicker.resources.why_cap
+import io.github.raghavsatyadev.cashbackpicker.resources.why_debit_upi
 import io.github.raghavsatyadev.cashbackpicker.resources.why_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.why_excluded
 import io.github.raghavsatyadev.cashbackpicker.resources.why_excluded_unknown
@@ -31,6 +32,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.why_lower
 import io.github.raghavsatyadev.cashbackpicker.resources.why_minimum
 import io.github.raghavsatyadev.cashbackpicker.resources.why_no_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.why_not_installed
+import io.github.raghavsatyadev.cashbackpicker.resources.why_not_rupay
 import io.github.raghavsatyadev.cashbackpicker.resources.why_open
 import io.github.raghavsatyadev.cashbackpicker.resources.why_person
 import io.github.raghavsatyadev.cashbackpicker.resources.why_shop_no_credit
@@ -84,6 +86,8 @@ private fun WhyRow(item: WhyNotItem, modifier: Modifier) {
 @Composable
 private fun reasonText(item: WhyNotItem): String =
   when (item.reason) {
+    LossReason.NOT_RUPAY_UPI -> stringResource(Res.string.why_not_rupay, item.network ?: "Card")
+    LossReason.DEBIT_NO_UPI -> stringResource(Res.string.why_debit_upi)
     LossReason.PERSON_NO_CREDIT -> stringResource(Res.string.why_person)
     LossReason.SHOP_NO_CREDIT -> stringResource(Res.string.why_shop_no_credit)
     LossReason.EXCLUDED_CATEGORY ->

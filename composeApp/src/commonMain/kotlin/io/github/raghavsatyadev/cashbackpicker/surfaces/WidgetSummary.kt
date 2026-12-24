@@ -56,6 +56,7 @@ object WidgetSummaries {
           installed = AppMatcher.resolve(catalog, installed),
           earnedInWindow = Cycles.earnedByCap(wallet, catalog, payments, nowMs),
           yearSpend = Milestones.yearSpend(wallet.cards, payments, nowMs),
+          upiOnly = true,
         )
       )
     val earning =

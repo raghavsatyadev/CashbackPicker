@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <path
+      android:pathData="M30,41 L30,33 Q30,30 33,30 L41,30 M67,30 L75,30 Q78,30 78,33 L78,41 M30,67 L30,75 Q30,78 33,78 L41,78 M67,78 L75,78 Q78,78 78,75 L78,67 M28,54 L80,54"
+      android:strokeColor="#FF000000"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:strokeWidth="3.8" />
+  <path
+      android:fillColor="#FF000000"
+      android:fillType="evenOdd"
+      android:pathData="M39.5,37 L48.5,37 Q51,37 51,39.5 L51,48.5 Q51,51 48.5,51 L39.5,51 Q37,51 37,48.5 L37,39.5 Q37,37 39.5,37 Z M40.8,40.8 L47.2,40.8 L47.2,47.2 L40.8,47.2 Z M59.5,37 L68.5,37 Q71,37 71,39.5 L71,48.5 Q71,51 68.5,51 L59.5,51 Q57,51 57,48.5 L57,39.5 Q57,37 59.5,37 Z M60.8,40.8 L67.2,40.8 L67.2,47.2 L60.8,47.2 Z M39.5,57 L48.5,57 Q51,57 51,59.5 L51,68.5 Q51,71 48.5,71 L39.5,71 Q37,71 37,68.5 L37,59.5 Q37,57 39.5,57 Z M40.8,60.8 L47.2,60.8 L47.2,67.2 L40.8,67.2 Z M57,57 L62,57 L62,62 L57,62 Z M65.5,57 L71,57 L71,62 L65.5,62 Z M57,65.5 L63,65.5 L63,71 L57,71 Z M66,65.5 L71,65.5 L71,71 L66,71 Z" />
+</vector>

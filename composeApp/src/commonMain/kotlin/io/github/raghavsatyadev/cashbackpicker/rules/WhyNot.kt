@@ -6,6 +6,10 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 
 enum class LossReason {
+  /** Non-RuPay credit card (Visa, Mastercard, Amex, Diners Club) cannot pay on UPI. */
+  NOT_RUPAY_UPI,
+  /** Debit cards don't earn card rewards on UPI (UPI debits the bank account directly). */
+  DEBIT_NO_UPI,
   /** Credit cards can't pay people over UPI. */
   PERSON_NO_CREDIT,
   /** The user said this shop refuses credit cards on UPI. */
@@ -39,6 +43,8 @@ data class WhyNotItem(
   val rewardRupees: Double? = null,
   /** For [LossReason.NOT_INSTALLED]: the app it needs. */
   val appName: String? = null,
+  /** For [LossReason.NOT_RUPAY_UPI]: the card's active network(s), e.g. "Visa" or "Mastercard + Amex". */
+  val network: String? = null,
 )
 
 /**
@@ -80,15 +86,30 @@ object WhyNot {
   ): WhyNotItem {
     fun item(reason: LossReason, min: Double? = null) =
       WhyNotItem(card.name, reason, cardId = card.id, category = input.category, minAmount = min)
+    if (input.upiOnly && !card.supportsUpiFor(owned)) {
+      return when (card.kind) {
+        CardKind.DEBIT -> item(LossReason.DEBIT_NO_UPI)
+        else -> item(LossReason.NOT_RUPAY_UPI).copy(network = card.displayNetwork(owned))
+      }
+    }
     if (!isShop && card.kind == CardKind.CREDIT) return item(LossReason.PERSON_NO_CREDIT)
     if (isShop && card.excludesShop(input.category, input.mcc)) return item(LossReason.EXCLUDED_CATEGORY)
     val top = mine.firstOrNull()
     if (top == null && input.noCreditOnUpi && card.kind == CardKind.CREDIT && card.supportsUpiFor(owned)) {
       return item(LossReason.SHOP_NO_CREDIT)
     }
+    if (top == null && !card.supportsUpiFor(owned)) {
+      return when (card.kind) {
+        CardKind.DEBIT -> item(LossReason.DEBIT_NO_UPI)
+        else -> item(LossReason.NOT_RUPAY_UPI).copy(network = card.displayNetwork(owned))
+      }
+    }
     val userRate = owned.userRatePercent
     val activeNetworks = card.effectiveNetworks(owned)
-    val rules = card.upiRules.filter { it.appliesToNetworks(activeNetworks) }
+    val rules =
+      card.upiRules.filter { r ->
+        r.appliesToNetworks(activeNetworks) && (!input.upiOnly || r.modes.any { it.isUpi })
+      }
     if (top == null) {
       val min = input.amount?.let { amt -> rules.mapNotNull { it.minAmount }.filter { amt < it }.minOrNull() }
       return when {

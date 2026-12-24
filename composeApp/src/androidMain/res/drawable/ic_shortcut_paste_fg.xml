@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <!-- Soft emerald drop shadow -->
+  <path
+      android:fillColor="#22003D1F"
+      android:pathData="M39,33 L71,33 Q77,33 77,39 L77,75 Q77,81 71,81 L39,81 Q33,81 33,75 L33,39 Q33,33 39,33 Z" />
+
+  <!-- Card Green clipboard body -->
+  <path android:pathData="M38,31 L70,31 Q76,31 76,37 L76,73 Q76,79 70,79 L38,79 Q32,79 32,73 L32,37 Q32,31 38,31 Z">
+    <aapt:attr name="android:fillColor">
+      <gradient
+          android:startX="32"
+          android:startY="31"
+          android:endX="76"
+          android:endY="79"
+          android:type="linear">
+        <item android:color="#0E7E48" android:offset="0.0" />
+        <item android:color="#00522B" android:offset="1.0" />
+      </gradient>
+    </aapt:attr>
+  </path>
+
+  <!-- Crisp warm white paper sheet -->
+  <path
+      android:fillColor="#FFFDF8"
+      android:pathData="M40.5,38 L67.5,38 Q71,38 71,41.5 L71,70.5 Q71,74 67.5,74 L40.5,74 Q37,74 37,70.5 L37,41.5 Q37,38 40.5,38 Z" />
+
+  <!-- Coin Gold top clip with circular top tab -->
+  <path
+      android:pathData="M49.5,27 L49.5,26.5 A4.5,4.5 0 1,1 58.5,26.5 L58.5,27 L62,27 Q65,27 65,30 L65,33.5 Q65,36 62.5,36 L45.5,36 Q43,36 43,33.5 L43,30 Q43,27 46,27 Z"
+      android:strokeColor="#004B26"
+      android:strokeWidth="1.2">
+    <aapt:attr name="android:fillColor">
+      <gradient
+          android:startX="43"
+          android:startY="23"
+          android:endX="65"
+          android:endY="36"
+          android:type="linear">
+        <item android:color="#FFD86B" android:offset="0.0" />
+        <item android:color="#DF9A00" android:offset="1.0" />
+      </gradient>
+    </aapt:attr>
+  </path>
+  <path
+      android:fillColor="#FFFDF8"
+      android:pathData="M54,25.2 A1.8,1.8 0 1,1 53.99,25.2 Z" />
+
+  <!-- Subtle note lines -->
+  <path
+      android:pathData="M42.5,45 L58,45 M42.5,67.5 L64,67.5"
+      android:strokeColor="#9FDAB9"
+      android:strokeLineCap="round"
+      android:strokeWidth="2.6" />
+
+  <!-- Bold UPI chain-link badge inside the clipboard -->
+  <path
+      android:pathData="M51.2,52.2 L47.2,52.2 A4.5,4.5 0 1,0 47.2,61.2 L51.2,61.2 M56.8,52.2 L60.8,52.2 A4.5,4.5 0 1,1 60.8,61.2 L56.8,61.2"
+      android:strokeColor="#006837"
+      android:strokeLineCap="round"
+      android:strokeWidth="3.2" />
+  <path
+      android:pathData="M49.2,56.7 L58.8,56.7"
+      android:strokeColor="#E09B00"
+      android:strokeLineCap="round"
+      android:strokeWidth="3.4" />
+</vector>

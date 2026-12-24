@@ -1,6 +1,6 @@
 {
-  "version": 31,
-  "updatedOn": "2026-12-23",
+  "version": 32,
+  "updatedOn": "2026-12-24",
   "cards": [
     {
       "id": "kiwi_yes_rupay",
@@ -72,7 +72,8 @@
       "provider": "Kiwi",
       "artColor": "#17260D",
       "artAccentColor": "#58991D",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "network": "RuPay"
     },
     {
       "id": "axis_supermoney_rupay",
@@ -135,7 +136,8 @@
       "provider": "super.money",
       "artColor": "#0B0B0F",
       "artAccentColor": "#B0208A",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "network": "RuPay"
     },
     {
       "id": "tata_neu_plus_rupay",
@@ -202,7 +204,13 @@
       "artColor": "#2A70D8",
       "artAccentColor": "#6A3FC8",
       "portrait": true,
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "network": "RuPay / Visa",
+      "availableNetworks": [
+        "RuPay",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "tata_neu_infinity",
@@ -271,7 +279,13 @@
       "artColor": "#4B1F78",
       "artAccentColor": "#9B4DE0",
       "portrait": true,
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "network": "RuPay / Visa",
+      "availableNetworks": [
+        "RuPay",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "kiwi_neon_rupay",
@@ -356,7 +370,8 @@
       "provider": "Kiwi",
       "artColor": "#121510",
       "artAccentColor": "#4E802A",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "network": "RuPay"
     },
     {
       "id": "idfc_power_plus_rupay",
@@ -450,7 +465,8 @@
       "artColor": "#16181E",
       "artAccentColor": "#B84314",
       "artMotif": "SPLIT",
-      "capPeriod": "STATEMENT_CYCLE"
+      "capPeriod": "STATEMENT_CYCLE",
+      "network": "RuPay"
     },
     {
       "id": "bob_eterna_rupay",
@@ -604,7 +620,13 @@
       "artColor": "#041B3D",
       "artAccentColor": "#B08A35",
       "artMotif": "PRISM",
-      "capPeriod": "STATEMENT_CYCLE"
+      "capPeriod": "STATEMENT_CYCLE",
+      "network": "RuPay / Visa",
+      "availableNetworks": [
+        "RuPay",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hdfc_upi_rupay",
@@ -689,7 +711,8 @@
       "virtualOnly": true,
       "artColor": "#0F204D",
       "artAccentColor": "#B31D2E",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "network": "RuPay"
     },
     {
       "id": "phonepe_hdfc_uno",
@@ -762,7 +785,8 @@
       "provider": "PhonePe",
       "artColor": "#34136E",
       "artAccentColor": "#A88434",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "network": "RuPay"
     },
     {
       "id": "phonepe_hdfc_ultimo",
@@ -835,7 +859,8 @@
       "provider": "PhonePe",
       "artColor": "#171513",
       "artAccentColor": "#9E7A2E",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "network": "RuPay"
     },
     {
       "id": "gpay_flex_axis",
@@ -879,7 +904,8 @@
       "provider": "Google Pay",
       "artColor": "#1A2B4C",
       "artAccentColor": "#8A193F",
-      "artMotif": "SPLIT"
+      "artMotif": "SPLIT",
+      "network": "RuPay"
     },
     {
       "id": "scapia_federal_rupay",
@@ -912,7 +938,13 @@
       "provider": "Scapia",
       "artColor": "#121612",
       "artAccentColor": "#2D8A1E",
-      "artMotif": "SPLIT"
+      "artMotif": "SPLIT",
+      "network": "RuPay + Visa",
+      "availableNetworks": [
+        "RuPay",
+        "Visa"
+      ],
+      "maxNetworks": 2
     },
     {
       "id": "jupiter_edge_plus_csb",
@@ -1055,7 +1087,8 @@
       "variant": "RuPay (UPI)",
       "artColor": "#8F291B",
       "artAccentColor": "#4D1510",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "network": "RuPay"
     },
     {
       "id": "idfc_first_digital_rupay",
@@ -1115,7 +1148,8 @@
       "pointProgramme": "IDFC FIRST Rewards",
       "virtualOnly": true,
       "artColor": "#6E1828",
-      "artAccentColor": "#1E1F28"
+      "artAccentColor": "#1E1F28",
+      "network": "RuPay"
     },
     {
       "id": "sbi_simplysave_upi_rupay",
@@ -1189,7 +1223,8 @@
       "pointValueRupees": 0.25,
       "pointProgramme": "SBI Card Reward Points",
       "artColor": "#194075",
-      "artAccentColor": "#10274A"
+      "artAccentColor": "#10274A",
+      "network": "RuPay"
     },
     {
       "id": "phonepe_sbi_purple",
@@ -1244,7 +1279,8 @@
       "provider": "PhonePe",
       "artColor": "#4E1F82",
       "artAccentColor": "#261045",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "network": "RuPay"
     },
     {
       "id": "phonepe_sbi_select_black",
@@ -1299,7 +1335,8 @@
       "provider": "PhonePe",
       "artColor": "#14131A",
       "artAccentColor": "#522387",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "network": "RuPay"
     },
     {
       "id": "hsbc_live_plus_visa",
@@ -1843,7 +1880,7 @@
       "id": "swiggy_hdfc",
       "name": "Swiggy Ornge HDFC Bank",
       "issuer": "HDFC Bank",
-      "network": "Mastercard",
+      "network": "Mastercard / Visa",
       "artColor": "#FC8019",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 500,
@@ -1931,13 +1968,18 @@
       "group": "swiggy_hdfc",
       "variant": "Ornge",
       "artAccentColor": "#D94F1A",
-      "artMotif": "PRISM"
+      "artMotif": "PRISM",
+      "availableNetworks": [
+        "Mastercard",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "swiggy_hdfc_blck",
       "name": "Swiggy HDFC BLCK",
       "issuer": "HDFC Bank",
-      "network": "Mastercard",
+      "network": "Mastercard / Visa",
       "provider": "Swiggy",
       "group": "swiggy_hdfc",
       "variant": "BLCK",
@@ -2146,7 +2188,12 @@
         "8244",
         "8249",
         "8299"
-      ]
+      ],
+      "availableNetworks": [
+        "Mastercard",
+        "Visa"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "hdfc_regalia_gold",
@@ -3419,7 +3466,7 @@
       "id": "bpcl_sbi",
       "name": "BPCL SBI Card",
       "issuer": "SBI Card",
-      "network": "Visa",
+      "network": "Visa / RuPay",
       "artColor": "#111111",
       "capPeriod": "STATEMENT_CYCLE",
       "annualFee": 499,
@@ -3486,7 +3533,9 @@
           "ratePercent": 0.25,
           "modes": [
             "CARD_POS",
-            "CARD_ONLINE"
+            "CARD_ONLINE",
+            "SCAN",
+            "HANDOFF"
           ],
           "blockRupees": 100,
           "note": "1 RP per ₹100 on other non-fuel retail spends.",
@@ -3504,7 +3553,12 @@
       },
       "provider": "BPCL",
       "artAccentColor": "#B8862A",
-      "artMotif": "METAL"
+      "artMotif": "METAL",
+      "availableNetworks": [
+        "Visa",
+        "RuPay"
+      ],
+      "maxNetworks": 1
     },
     {
       "id": "bpcl_sbi_octane",
@@ -11506,7 +11560,8 @@
       "excluded": [],
       "upiRules": [],
       "artColor": "#23293A",
-      "artAccentColor": "#943D16"
+      "artAccentColor": "#943D16",
+      "network": "RuPay"
     },
     {
       "id": "hdfc_classic_platinum_debit",

@@ -81,6 +81,7 @@ internal fun computeRecommendDerived(
       merchantId = pick.merchantId,
       spendPurpose = pick.spendPurpose,
       noCreditOnUpi = qr.payeeVpa.lowercase() in wallet.noCreditPayees,
+      upiOnly = true,
     )
   val ranked = recommendUsable(input)
   val plainPay = PlainPay.of(ranked.options, apps, payAppPackage)
@@ -92,8 +93,14 @@ internal fun computeRecommendDerived(
         val guess = CategoryMemory.guess(qr.payeeVpa, qr.payeeName, payments, catalog.merchants)
         CategoryAsk(p.id, guess, CategoryMemory.choices(guess))
       }
+  val posOptions =
+    if (input.guess.kind == PayeeKind.SHOP) {
+      RewardEngine.recommend(input.copy(upiOnly = false, channel = SpendChannel.IN_STORE)).options
+    } else {
+      emptyList()
+    }
   val posRank =
-    rec.options
+    posOptions
       .filter { it.mode.isCard && it.appName == null && it.cardId != null }
       .mapNotNull { it.cardId }
       .distinct()

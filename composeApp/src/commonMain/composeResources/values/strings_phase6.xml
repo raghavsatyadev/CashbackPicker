@@ -40,6 +40,8 @@
   <string name="why_minimum">Earns only on payments of %1$s or more</string>
   <string name="why_cap">This month's reward cap is used up</string>
   <string name="why_app_credit">Doesn't take RuPay credit cards for shop payments</string>
+  <string name="why_not_rupay">%1$s card — UPI credit only works on RuPay</string>
+  <string name="why_debit_upi">Debit card — UPI pays from your bank account without card rewards</string>
   <string name="why_no_rate">No UPI rate known. Add your own in Wallet.</string>
   <string name="why_lower">Earns %1$s here (%2$s)</string>
   <string name="why_empty">Nothing else in your wallet to compare.</string>

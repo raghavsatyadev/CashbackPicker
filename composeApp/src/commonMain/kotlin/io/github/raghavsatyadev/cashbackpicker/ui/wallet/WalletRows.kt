@@ -119,6 +119,9 @@ internal fun CardRow(
       }
     }
     if (owned == null) return@WalletCardTile
+    if (card.availableNetworks.size > 1) {
+      NetworkPicker(card, owned) { onEvent(WalletEvent.SelectNetworks(card.id, it)) }
+    }
     if (card.upiRules.isEmpty()) {
       RateField(Res.string.wallet_own_rate, owned.userRatePercent) { onEvent(WalletEvent.CardRate(card.id, it)) }
     }

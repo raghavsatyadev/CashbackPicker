@@ -40,6 +40,8 @@
   <string name="why_minimum">सिर्फ़ %1$s या उससे ज़्यादा के भुगतान पर मिलता है</string>
   <string name="why_cap">इस महीने की इनाम सीमा पूरी हो चुकी है</string>
   <string name="why_app_credit">दुकान के भुगतान के लिए RuPay क्रेडिट कार्ड नहीं लेता</string>
+  <string name="why_not_rupay">%1$s कार्ड — UPI पर सिर्फ़ RuPay क्रेडिट कार्ड चलते हैं</string>
+  <string name="why_debit_upi">डेबिट कार्ड — UPI सीधे बैंक खाते से चलता है, कार्ड इनाम नहीं मिलते</string>
   <string name="why_no_rate">कोई UPI दर पता नहीं। वॉलेट में अपनी दर जोड़ें।</string>
   <string name="why_lower">यहाँ %1$s मिलता है (%2$s)</string>
   <string name="why_empty">आपके वॉलेट में तुलना के लिए और कुछ नहीं।</string>
