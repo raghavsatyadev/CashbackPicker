@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.google.mlkit.common.MlKitException
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -36,6 +37,7 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import io.github.raghavsatyadev.cashbackpicker.scan.ScanActivity
 import io.github.raghavsatyadev.cashbackpicker.scan.ScanOutcome
+import io.github.raghavsatyadev.cashbackpicker.scan.requestQrModel
 import io.github.raghavsatyadev.cashbackpicker.upi.PaymentResult
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -72,6 +74,7 @@ fun rememberAndroidPlatformBridge(
   bridge.getPendingSavePath = { pendingSavePath }
   bridge.setPendingSavePath = { pendingSavePath = it }
   LaunchedEffect(bridge) { bridge.sweepAbandonedSaves(System.currentTimeMillis()) }
+  LaunchedEffect(context) { requestQrModel(context) }
   LaunchedEffect(bridge, sharedText) {
     sharedText.collect { text ->
       // The root collector may not be listening yet on a cold start; a SharedFlow would drop it.
@@ -203,15 +206,15 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
           ?: _events.tryEmit(BridgeEvent.QrNotFound)
       }
       .addOnFailureListener { e ->
-        val code = (e as? com.google.mlkit.common.MlKitException)?.errorCode
+        val code = (e as? MlKitException)?.errorCode
         // Pressing Back / closing the scanner can arrive via onFailure with CODE_SCANNER_CANCELLED,
         // CODE_SCANNER_TASK_IN_PROGRESS, or INTERNAL ("Failed to scan code.") on some Play Services
         // builds (seen on Samsung S25 Ultra GitRelease). Only report unavailable when the scanner
         // module itself cannot run.
         if (
-          code == com.google.mlkit.common.MlKitException.CODE_SCANNER_CANCELLED ||
-            code == com.google.mlkit.common.MlKitException.CODE_SCANNER_TASK_IN_PROGRESS ||
-            code == com.google.mlkit.common.MlKitException.INTERNAL
+          code == MlKitException.CODE_SCANNER_CANCELLED ||
+            code == MlKitException.CODE_SCANNER_TASK_IN_PROGRESS ||
+            code == MlKitException.INTERNAL
         ) {
           return@addOnFailureListener
         }
@@ -239,7 +242,15 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
         val text = codes.firstNotNullOfOrNull { it.rawValue }
         _events.tryEmit(if (text != null) BridgeEvent.QrText(text, fromImage = true) else BridgeEvent.QrNotFound)
       }
-      .addOnFailureListener { _events.tryEmit(BridgeEvent.QrNotFound) }
+      .addOnFailureListener { e ->
+        // UNAVAILABLE: the model is still downloading, which says nothing about the photo.
+        if ((e as? MlKitException)?.errorCode != MlKitException.UNAVAILABLE) {
+          _events.tryEmit(BridgeEvent.QrNotFound)
+          return@addOnFailureListener
+        }
+        requestQrModel(context)
+        _events.tryEmit(BridgeEvent.ScannerNotReady)
+      }
   }
 
   override fun pay(uri: String, packageName: String?) {

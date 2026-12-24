@@ -153,7 +153,30 @@ android {
       isDebuggable = false
     }
   }
-  packaging { resources { excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin") } }
+  packaging {
+    resources {
+      excludes +=
+        listOf(
+          "/META-INF/{AL2.0,LGPL2.1}",
+          "DebugProbesKt.bin",
+          // BouncyCastle's post-quantum lookup tables; PDF encryption never uses them.
+          "org/bouncycastle/pqc/**",
+          "META-INF/native-image/**",
+          "META-INF/third_party_licenses/**",
+        )
+    }
+  }
+  // PDFBox ships CJK CMaps as assets (statements here are Latin script). These patterns match file
+  // names in every asset folder, so keep them specific. Identity-H/V stay. The first line repeats
+  // AGP's defaults, which setting this replaces.
+  androidResources {
+    ignoreAssetsPattern =
+      "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:" +
+        "<file>UniCNS*:<file>UniGB*:<file>UniJIS*:<file>UniKS*:" +
+        "<file>Adobe-CNS*:<file>Adobe-GB*:<file>Adobe-Japan*:<file>Adobe-Korea*:" +
+        "<file>GB*:<file>CNS*:<file>KSC*:<file>ETen*:<file>B5*:<file>HKscs*:" +
+        "<file>90ms*:<file>90pv*:<file>83pv*:<file>Add-*:<file>EUC-*:<file>Ext-*:<file>*RKSJ-H:<file>*RKSJ-V"
+  }
   splits {
     abi {
       isEnable = enableAbiSplits

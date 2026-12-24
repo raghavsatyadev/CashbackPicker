@@ -64,6 +64,11 @@
     android:label="@string/app_name"
     android:supportsRtl="true"
     android:theme="@style/Theme.CashbackPicker">
+    <!-- The ML Kit models live in Google Play services. This fetches them for Play Store installs only;
+         the app itself requests the barcode model at start. -->
+    <meta-data
+      android:name="com.google.mlkit.vision.DEPENDENCIES"
+      android:value="barcode,barcode_ui,ocr" />
     <activity
       android:name=".MainActivity"
       android:exported="true"

@@ -15,7 +15,7 @@ import io.github.raghavsatyadev.cashbackpicker.upi.UpiQrParser
 import kotlin.math.hypot
 
 /**
- * Reads QR codes from camera frames with the bundled ML Kit model and calls [onText] once, on the
+ * Reads QR codes from camera frames with ML Kit (model from Google Play services) and calls [onText] once, on the
  * main thread. With several codes in view a payable one wins, then the one nearest the middle.
  */
 internal class QrAnalyzer(

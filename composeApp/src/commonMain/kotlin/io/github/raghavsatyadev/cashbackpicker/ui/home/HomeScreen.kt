@@ -46,6 +46,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.app_name
 import io.github.raghavsatyadev.cashbackpicker.resources.home_hero_prompt
 import io.github.raghavsatyadev.cashbackpicker.resources.home_paste_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.home_qr_not_found
+import io.github.raghavsatyadev.cashbackpicker.resources.home_qr_reader_downloading
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_settings_outline
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_open
 import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_dark
@@ -111,6 +112,7 @@ fun HomeScreen(
       val msg =
         when (event) {
           BridgeEvent.QrNotFound -> Res.string.home_qr_not_found
+          BridgeEvent.ScannerNotReady -> Res.string.home_qr_reader_downloading
           BridgeEvent.ScannerUnavailable -> null.also { scannerDown = true }
           else -> null
         }

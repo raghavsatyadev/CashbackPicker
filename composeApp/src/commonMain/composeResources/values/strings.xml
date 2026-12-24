@@ -17,6 +17,7 @@
   <string name="home_recent">Recent</string>
   <string name="home_paste_empty">The clipboard has no UPI link.</string>
   <string name="home_qr_not_found">No QR code found in that photo.</string>
+  <string name="home_qr_reader_downloading">The QR reader is still downloading. Check your internet and try again in a moment.</string>
   <string name="home_scanner_unavailable">The scanner isn't ready. Try again in a moment, or pick a photo.</string>
   <string name="home_setup_hint">Add your RuPay cards and UPI apps first.</string>
   <string name="home_setup_action">Set up wallet</string>

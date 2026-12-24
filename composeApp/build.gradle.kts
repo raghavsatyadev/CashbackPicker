@@ -59,7 +59,7 @@ kotlin {
       implementation(appkit.play.services.auth)
       implementation(appkit.play.services.code.scanner)
       implementation(libs.play.services.mlkit.text.recognition)
-      implementation(libs.mlkit.barcode.scanning)
+      implementation(libs.play.services.mlkit.barcode.scanning)
       implementation(libs.camerax.camera2)
       implementation(libs.camerax.compose)
       implementation(libs.camerax.lifecycle)

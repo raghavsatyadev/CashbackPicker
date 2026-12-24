@@ -18,6 +18,9 @@ sealed interface BridgeEvent {
   /** The scanner module can't run (no Play services, download pending...). */
   data object ScannerUnavailable : BridgeEvent
 
+  /** A photo could not be read yet: the scanner module is still downloading. */
+  data object ScannerNotReady : BridgeEvent
+
   data class PaymentReturned(val result: PaymentResult) : BridgeEvent
 
   /** A [PlatformBridge.saveText] finished; false when the write failed. */

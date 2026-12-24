@@ -27,17 +27,17 @@ compottie = "2.4.0"
 camerax = "1.7.0"
 materialKolor = "6.1.0"
 play-services-mlkit-text-recognition = "19.0.2"
-mlkit-barcode = "17.3.0"
+play-services-mlkit-barcode-scanning = "18.3.1"
 mlkit-genai-prompt = "1.0.0"
 pdfbox-android = "2.0.27.0"
 
 [libraries]
 play-services-mlkit-text-recognition = { module = "com.google.android.gms:play-services-mlkit-text-recognition", version.ref = "play-services-mlkit-text-recognition" }
-mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkit-barcode" }
+play-services-mlkit-barcode-scanning = { module = "com.google.android.gms:play-services-mlkit-barcode-scanning", version.ref = "play-services-mlkit-barcode-scanning" }
 mlkit-genai-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "mlkit-genai-prompt" }
 pdfbox-android = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfbox-android" }
 
-# In-app QR scanner (frames go to mlkit-barcode-scanning)
+# In-app QR scanner (frames go to play-services-mlkit-barcode-scanning)
 camerax-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
 camerax-compose = { module = "androidx.camera:camera-compose", version.ref = "camerax" }
 camerax-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }

@@ -19,10 +19,24 @@
 -dontwarn com.google.mlkit.genai.**
 
 # PDFBox-Android + BouncyCastle (on-device encrypted PDF statement unlocking).
--keep class com.tom_roush.pdfbox.** { *; }
--keep class com.tom_roush.fontbox.** { *; }
--keep class com.tom_roush.harmony.** { *; }
--keep class org.bouncycastle.** { *; }
+# PDFBox needs no rules here: filters are built with `new`, and its own consumer rules keep the
+# SecurityHandler constructors (the only reflection on the load + text extraction path).
+# Password decryption uses the platform's JCA. BouncyCastle is only asked for by PDFBox's
+# certificate handler, and BouncyCastleProvider loads its algorithms by class name, skipping any
+# that are missing, so keep just the ones PDF encryption can name.
+-keep class org.bouncycastle.jcajce.provider.digest.MD5* { *; }
+-keep class org.bouncycastle.jcajce.provider.digest.SHA1* { *; }
+-keep class org.bouncycastle.jcajce.provider.digest.SHA256* { *; }
+-keep class org.bouncycastle.jcajce.provider.digest.SHA384* { *; }
+-keep class org.bouncycastle.jcajce.provider.digest.SHA512* { *; }
+-keep class org.bouncycastle.jcajce.provider.symmetric.AES* { *; }
+-keep class org.bouncycastle.jcajce.provider.symmetric.ARC4* { *; }
+-keep class org.bouncycastle.jcajce.provider.symmetric.PBEPBKDF2* { *; }
+-keep class org.bouncycastle.jcajce.provider.symmetric.PBEPKCS12* { *; }
+-keep class org.bouncycastle.jcajce.provider.asymmetric.RSA* { *; }
+-keep class org.bouncycastle.jcajce.provider.asymmetric.X509* { *; }
+-keep class org.bouncycastle.jcajce.provider.asymmetric.rsa.** { *; }
+-keep class org.bouncycastle.jcajce.provider.asymmetric.x509.** { *; }
 -dontwarn com.tom_roush.pdfbox.**
 -dontwarn com.tom_roush.fontbox.**
 -dontwarn org.bouncycastle.**
