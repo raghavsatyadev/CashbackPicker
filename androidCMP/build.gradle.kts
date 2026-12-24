@@ -38,6 +38,14 @@ val catalogPublicKeyRelease = signingProps.getProperty("catalogPublicKey", "").t
 // Dev catalogue key: server/catalog-worker/.dev.vars holds the private half (gitignored).
 val catalogDevKey = "uT1d4kNm9MsJEVhOigF+EzPV4vIJ5+s3LdFQdGNaLvQ="
 
+// One APK per ABI. Off for app bundles (Play splits those itself); -PenableAbiSplits overrides.
+val enableAbiSplits =
+  providers
+    .gradleProperty("enableAbiSplits")
+    .map { it.toBoolean() }
+    .orElse(gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) })
+    .get()
+
 android {
   experimentalProperties["android.experimental.enableScreenshotTest"] = true
   namespace = libs.versions.nameSpace.get()
@@ -54,7 +62,10 @@ android {
     targetSdk = libs.versions.targetSdk.get().toInt()
     versionCode = libs.versions.versionCode.get().toInt()
     versionName = libs.versions.versionName.get()
-    ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+    // AGP rejects abiFilters together with ABI splits, which list the same ABIs below.
+    if (!enableAbiSplits) {
+      ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+    }
   }
   flavorDimensions += "isPlayStoreVersion"
   productFlavors {
@@ -143,6 +154,16 @@ android {
     }
   }
   packaging { resources { excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin") } }
+  splits {
+    abi {
+      isEnable = enableAbiSplits
+      reset()
+      if (enableAbiSplits) {
+        include("arm64-v8a", "armeabi-v7a", "x86_64")
+        isUniversalApk = false
+      }
+    }
+  }
 }
 
 // Profile source lives in androidCMP/src/main/generated/baselineProfiles (mergeIntoMain). CI
