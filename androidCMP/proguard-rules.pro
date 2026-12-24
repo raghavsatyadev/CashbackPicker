@@ -45,3 +45,10 @@
 
 # Guava (through CameraX) names a build-time-only annotation that is not on the classpath.
 -dontwarn com.google.j2objc.annotations.ReflectionSupport*
+
+-renamesourcefileattribute SourceFile
+
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+}

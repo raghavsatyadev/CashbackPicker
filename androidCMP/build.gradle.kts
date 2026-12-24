@@ -139,6 +139,7 @@ android {
       buildConfigField("String", "GMAIL_OAUTH_CLIENT_ID", "\"$gmailClientIdRelease\"")
       isMinifyEnabled = true
       isShrinkResources = true
+      vcsInfo { include = false }
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       if (signingProps.getProperty("storeFile") != null) {
         signingConfig = signingConfigs.getByName("release")
@@ -159,6 +160,7 @@ android {
         listOf(
           "/META-INF/{AL2.0,LGPL2.1}",
           "DebugProbesKt.bin",
+          "kotlin-tooling-metadata.json",
           // BouncyCastle's post-quantum lookup tables; PDF encryption never uses them.
           "org/bouncycastle/pqc/**",
           "META-INF/native-image/**",
@@ -166,10 +168,15 @@ android {
         )
     }
   }
+  dependenciesInfo {
+    includeInApk = false
+    includeInBundle = false
+  }
   // PDFBox ships CJK CMaps as assets (statements here are Latin script). These patterns match file
   // names in every asset folder, so keep them specific. Identity-H/V stay. The first line repeats
   // AGP's defaults, which setting this replaces.
   androidResources {
+    localeFilters += listOf("en", "hi")
     ignoreAssetsPattern =
       "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:" +
         "<file>UniCNS*:<file>UniGB*:<file>UniJIS*:<file>UniKS*:" +
