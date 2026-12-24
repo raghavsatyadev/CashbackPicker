@@ -86,4 +86,4 @@ My apps and tools are free and open source. If one saves you time, you can suppo
 
 ## License
 
-Copyright Raghav Satyadev. Released under the MIT License.
+[MIT](LICENSE)
