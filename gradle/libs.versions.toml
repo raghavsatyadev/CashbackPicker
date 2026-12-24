@@ -16,8 +16,8 @@ compileSdkMinor = "2"
 buildTools = "37.0.0"
 
 # App version
-versionCode = "11"
-versionName = "0.2.9"
+versionCode = "12"
+versionName = "0.2.10"
 
 # Compose Preview Screenshot Testing (AGP plugin; the validation API comes from appkit)
 screenshot = "0.0.1-alpha16"
