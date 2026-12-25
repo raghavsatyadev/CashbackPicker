@@ -23,7 +23,10 @@
   <string name="home_setup_action">Set up wallet</string>
   <string name="home_hero_prompt">Which card should I pay with right now?</string>
   <string name="home_best_for">Best card for %1$s</string>
-  <string name="home_more_cards">+%1$s more cards</string>
+  <plurals name="home_more_cards">
+    <item quantity="one">+%1$s more card</item>
+    <item quantity="other">+%1$s more cards</item>
+  </plurals>
   <string name="home_see_all_cards">Compare all</string>
   <string name="home_no_reward_category">None of your cards earn rewards for %1$s yet.</string>
   <string name="home_this_month_compact">This month: %1$s</string>

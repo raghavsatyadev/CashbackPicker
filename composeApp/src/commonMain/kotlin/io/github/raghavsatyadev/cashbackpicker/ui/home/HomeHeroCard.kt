@@ -228,6 +228,7 @@ internal fun HomeBestCardHero(
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.weight(1f),
         )
+        RateBadge(topPick.ratePercent, size = 44.dp)
       }
 
       Row(
@@ -269,7 +270,6 @@ internal fun HomeBestCardHero(
             overflow = TextOverflow.Ellipsis,
           )
         }
-        RateBadge(topPick.ratePercent)
       }
 
       topPick.cap?.let { cap ->
@@ -310,7 +310,7 @@ internal fun HomeBestCardHero(
       ) {
         if (runnerUpCount > 0) {
           Text(
-            text = stringResource(Res.string.home_more_cards, runnerUpCount.toString()),
+            text = pluralStringResource(Res.plurals.home_more_cards, runnerUpCount, runnerUpCount.toString()),
             style = MaterialTheme.typography.labelLarge,
             color = s.onPrimaryContainer.copy(alpha = 0.8f),
           )

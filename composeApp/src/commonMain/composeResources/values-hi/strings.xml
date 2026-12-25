@@ -368,7 +368,10 @@
   <string name="import_ai_cashback_badge">ऑन-डिवाइस AI · %1$s का कैशबैक मिला</string>
   <string name="home_hero_prompt">अभी किस कार्ड से भुगतान करूँ?</string>
   <string name="home_best_for">%1$s के लिए सबसे अच्छा कार्ड</string>
-  <string name="home_more_cards">+%1$s और कार्ड</string>
+  <plurals name="home_more_cards">
+    <item quantity="one">+%1$s और कार्ड</item>
+    <item quantity="other">+%1$s और कार्ड</item>
+  </plurals>
   <string name="home_see_all_cards">सभी की तुलना करें</string>
   <string name="home_no_reward_category">आपका कोई कार्ड अभी %1$s पर इनाम नहीं देता।</string>
   <string name="home_this_month_compact">इस महीने: %1$s</string>
