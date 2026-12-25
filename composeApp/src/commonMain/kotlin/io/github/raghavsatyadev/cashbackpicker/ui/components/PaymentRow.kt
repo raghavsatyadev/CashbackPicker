@@ -26,6 +26,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_bag
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_bolt
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_food
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_fuel
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_grocery
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_health
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_cat_travel
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_payments
@@ -111,7 +112,8 @@ private fun Category?.iconRes() =
   when (this) {
     Category.FUEL -> Res.drawable.ic_cat_fuel
     Category.TRAVEL -> Res.drawable.ic_cat_travel
-    Category.GROCERY, Category.DINING -> Res.drawable.ic_cat_food
+    Category.GROCERY -> Res.drawable.ic_cat_grocery
+    Category.DINING -> Res.drawable.ic_cat_food
     Category.HEALTH -> Res.drawable.ic_cat_health
     Category.UTILITIES, Category.TELECOM -> Res.drawable.ic_cat_bolt
     Category.SHOPPING, Category.JEWELLERY, Category.ELECTRONICS, Category.ENTERTAINMENT, Category.SERVICES ->
