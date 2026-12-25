@@ -235,7 +235,7 @@
             ],
             "properties": {
               "appId": {
-                "description": "UPI app id: gpay, phonepe, paytm, bhim, cred, amazonpay, mobikwik, tataneu, kiwi or supermoney.",
+                "description": "UPI app id: gpay, phonepe, paytm, bhim, cred, amazonpay, mobikwik, tataneu, kiwi, supermoney or pop.",
                 "type": "string"
               },
               "bankRatePercent": {

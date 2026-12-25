@@ -66,5 +66,5 @@ Notes:
 `INTERNET`, `ACCESS_NETWORK_STATE` (catalogue download), `CAMERA` (in-app QR scanner, optional), `POST_NOTIFICATIONS` (cap and cycle
 alerts), `BIND_NOTIFICATION_LISTENER_SERVICE` (optional payment-notification tracking; user turns it
 on in system settings), `BIND_QUICK_SETTINGS_TILE`, app widget. `<queries>` lists only `upi://`
-VIEW and ten named UPI apps (no `QUERY_ALL_PACKAGES`). Removed from the Play build: `READ_SMS`,
+VIEW and eleven named UPI apps (no `QUERY_ALL_PACKAGES`). Removed from the Play build: `READ_SMS`,
 `RECEIVE_SMS` and the `SMS_RECEIVED` receiver.
