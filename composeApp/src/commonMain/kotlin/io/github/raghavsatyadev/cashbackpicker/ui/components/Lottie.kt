@@ -75,7 +75,7 @@ private val LottieRoles = listOf("primary", "reward", "surface", "outline", "onp
 /**
  * Plays a bundled animation from `tools/lottie/scenes.py`, recoloured from the scheme by layer
  * role. [loop] animations pause while the app is in the background; one-shots call [onEnd]. With
- * animations off or before composition hydration it renders a meaningful static pose.
+ * animations off, [play] false or before composition hydration it holds the pose at [restProgress].
  */
 @Composable
 fun ThemedLottie(
@@ -83,6 +83,8 @@ fun ThemedLottie(
   modifier: Modifier = Modifier,
   loop: Boolean = true,
   contentDescription: String? = null,
+  play: Boolean = true,
+  restProgress: Float = if (loop) 0.5f else 1f,
   onEnd: () -> Unit = {},
 ) {
   if (LocalInspectionMode.current) {
@@ -101,11 +103,11 @@ fun ThemedLottie(
     resumed = true
     onPauseOrDispose { resumed = false }
   }
-  LaunchedEffect(composition, enabled, resumed, loop) {
+  LaunchedEffect(composition, enabled, resumed, loop, play, restProgress) {
     when {
-      !enabled -> {
-        animatable.snapTo(composition, progress = if (loop) 0.5f else 1f)
-        if (!loop) onEnd()
+      !enabled || !play -> {
+        animatable.snapTo(composition, progress = restProgress)
+        if (!enabled && !loop) onEnd()
       }
       !resumed -> Unit
       loop ->
@@ -133,13 +135,12 @@ fun ThemedLottie(
         }
       }
     }
-  val restProgress = if (loop) 0.5f else 1f
   val painter =
     rememberLottiePainter(
       composition = composition,
       progress = {
         val p = animatable.progress
-        if (!enabled || (p <= 0.01f && !animatable.isPlaying)) restProgress else p
+        if (!enabled || !play || (p <= 0.01f && !animatable.isPlaying)) restProgress else p
       },
       dynamicProperties = props,
     )

@@ -284,7 +284,7 @@ internal fun HomeBestCardHero(
         val progress by
           animateFloatAsState(
             if (cap.limit > 0.0) (used / cap.limit).toFloat().coerceIn(0f, 1f) else 1f,
-            AppMotion.spatial(),
+            AppMotion.effects(),
           )
         val window =
           stringResource(

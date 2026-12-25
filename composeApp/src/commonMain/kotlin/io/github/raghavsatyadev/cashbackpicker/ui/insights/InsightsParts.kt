@@ -193,7 +193,7 @@ private fun StreakFlame(streak: Int, celebrate: Int?, onCelebrated: (Int) -> Uni
     },
     contentAlignment = Alignment.Center,
   ) {
-    ThemedLottie(LottieFiles.STREAK, Modifier.size(72.dp), loop = streak > 0)
+    ThemedLottie(LottieFiles.STREAK, Modifier.size(72.dp), play = streak > 0)
   }
 }
 

@@ -254,7 +254,10 @@ class HomeViewModel(
   private fun logAndReward(cardId: String, log: suspend () -> Unit) {
     val now = Clock.System.now().toEpochMilliseconds()
     val waiting = coin.value?.takeUnless { it.landed }
-    coin.value = waiting?.copy(cardId = cardId) ?: HomeCoin(now, cardId, state.value.earnedThisMonth)
+    // One coin for spends on two cards belongs to neither card's bar.
+    coin.value =
+      waiting?.let { if (it.cardId == cardId) it else it.copy(cardId = "") }
+        ?: HomeCoin(now, cardId, state.value.earnedThisMonth)
     viewModelScope.launch {
       logging.withLock {
         var earned = 0.0

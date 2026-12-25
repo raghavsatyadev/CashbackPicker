@@ -414,7 +414,7 @@ class RecommendViewModel(
 
   /**
    * Writes [payment] and, once it is written, lets its coin fly. The pay panel closes at once, so a
-   * second tap can't log it twice; a failed write brings it back.
+   * second tap can't log it twice; a failed write brings it back, or says so if there was none.
    */
   private fun log(payment: LoggedPayment, via: String, targetKey: String, pre: CardMeter?) {
     val pending = _state.value.pending
@@ -442,6 +442,7 @@ class RecommendViewModel(
       if (!written) {
         _state.update { it.copy(coinFlight = null) }
         if (pending != null) setPending(pending.option, pending.stage)
+        else _effects.trySend(RecommendEffect.SaveFailed)
       } else if (flight == null) {
         _effects.trySend(RecommendEffect.SavedNoReward)
       } else {

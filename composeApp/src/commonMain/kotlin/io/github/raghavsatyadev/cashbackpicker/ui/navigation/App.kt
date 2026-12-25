@@ -245,7 +245,6 @@ fun App(
                 )
               val tabNow = RailTab.of(backStack)
               val cardSharing = remember { TabCardSharing() }
-              cardSharing.onTop(backStack.lastOrNull())
               LaunchedEffect(tabNow, bottomBar) { tabBarScroll.state.offset = 0f }
               // Themed backdrop: during a tab fade-through the window background would show
               // through.
@@ -455,6 +454,7 @@ fun App(
                       )
                     val backEventState = rememberNavigationEventState(sceneState)
                     NavigationBackHandler(sceneState, backEventState, onBackCompleted = ::back)
+                    TrackCardSharing(cardSharing, backStack, backEventState)
                     // One state object for every back (edge swipe, back key, in-app button):
                     // swapping it mid-gesture stops the screen following the finger.
                     CompositionLocalProvider(LocalSharedTransitionScope provides sharedScope) {

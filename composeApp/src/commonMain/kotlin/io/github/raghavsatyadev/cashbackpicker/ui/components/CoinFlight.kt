@@ -23,9 +23,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.appkit.motion.FlyToTargetState
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /**
  * A logged reward on its way to the card it was earned on. Until [landed] that card's meter keeps
@@ -67,17 +69,20 @@ fun CoinFlightLauncher(
   onLanded: (Long) -> Unit,
   reveal: suspend () -> Unit = {},
 ) {
-  val haptics = rememberAppHaptics()
   val currentOnLanded by rememberUpdatedState(onLanded)
   val currentTarget by rememberUpdatedState(target)
   val currentReveal by rememberUpdatedState(reveal)
   LaunchedEffect(flight?.id, flight?.logged) {
     val pending = flight?.takeIf { it.logged && !it.landed } ?: return@LaunchedEffect
-    haptics.confirm()
     // The target may be composed by this very change: give it a frame to report its bounds.
     withFrameNanos {}
     if (state.targetBounds(currentTarget) == null) {
-      currentReveal()
+      try {
+        currentReveal()
+      } catch (e: CancellationException) {
+        // A finger on the list cancels the scroll, not the flight: go on unless the effect ended.
+        currentCoroutineContext().ensureActive()
+      }
       withFrameNanos {}
     }
     state.launchFrom(source(), currentTarget, onLand = { currentOnLanded(pending.id) }) {

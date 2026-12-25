@@ -24,6 +24,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.cashbackpicker.rules.Recommendation
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardMeter
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CoinFlightEvent
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import kotlinx.coroutines.delay
 
 internal const val PAY_CONFIRM_SOURCE = "pay-confirm"
@@ -85,19 +86,25 @@ internal fun rememberPaySource(): PaySource {
 
 /**
  * The ranking to show. A logged payment re-ranks the options; holding the old order until the coin
- * has landed keeps its target in place.
+ * has landed keeps its target in place. After landing, a change to [inputsKey] ends the hold at once.
  */
 @Composable
-internal fun heldRecommendation(live: Recommendation?, flight: CoinFlightEvent?): Recommendation? {
+internal fun heldRecommendation(
+  live: Recommendation?,
+  flight: CoinFlightEvent?,
+  inputsKey: Any,
+): Recommendation? {
   var released by rememberSaveable { mutableLongStateOf(0L) }
-  LaunchedEffect(flight?.id, flight?.landed) {
+  val startKey = remember(flight?.id) { inputsKey }
+  val edited = flight?.landed == true && inputsKey != startKey
+  LaunchedEffect(flight?.id, flight?.landed, edited) {
     if (flight != null && flight.landed && released != flight.id) {
-      delay(HOLD_AFTER_LANDING_MS)
+      if (!edited) delay(HOLD_AFTER_LANDING_MS)
       released = flight.id
     }
   }
   // Before the first ranking there is nothing to hold.
-  return heldWhile(flight != null && flight.id != released, live) ?: live
+  return heldWhile(flight != null && flight.id != released && !edited, live) ?: live
 }
 
 /**
@@ -156,6 +163,7 @@ internal fun RecommendFlightLayer(
   floorInset: Float,
   onEvent: (RecommendEvent) -> Unit,
 ) {
+  val motion = LocalAnimationsEnabled.current
   val flight = state.coinFlight ?: return
   val onBest = ranked.best?.meterKey == flight.targetKey
   if (onBest || ranked.flightGroup >= 0) {
@@ -181,7 +189,8 @@ internal fun RecommendFlightLayer(
               ranked.others.isNotEmpty() && ranked.shown.isEmpty(),
             )
             .count { it }
-        listState.animateScrollToItem(if (onBest) BEST_PICK_ITEM else beforeGroups + ranked.flightGroup)
+        val item = if (onBest) BEST_PICK_ITEM else beforeGroups + ranked.flightGroup
+        if (motion) listState.animateScrollToItem(item) else listState.scrollToItem(item)
       },
     )
   } else if (flight.logged && !flight.landed) {

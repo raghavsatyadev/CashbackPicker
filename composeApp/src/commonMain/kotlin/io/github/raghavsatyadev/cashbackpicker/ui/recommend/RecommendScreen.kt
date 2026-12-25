@@ -56,6 +56,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.back
 import io.github.raghavsatyadev.cashbackpicker.resources.home_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_save_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.home_paste_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_saved_no_reward
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_other_options
@@ -121,6 +122,8 @@ fun RecommendScreen(
           }
         RecommendEffect.SavedNoReward ->
           scope.launch { snackbar.showSnackbar(getString(Res.string.pay_saved_no_reward)) }
+        RecommendEffect.SaveFailed ->
+          scope.launch { snackbar.showSnackbar(getString(Res.string.pay_save_failed)) }
       }
     }
   }
@@ -165,7 +168,16 @@ fun RecommendContent(
   val listState = rememberLazyListState()
   val floorInset = with(LocalDensity.current) { 96.dp.toPx() }
   val flight = state.coinFlight
-  val shownRec = heldRecommendation(state.recommendation, flight)
+  // What the user can change about the ranking: an edit ends the hold on the old one.
+  val inputs =
+    listOf(
+      state.amountText,
+      state.recommendation?.category,
+      state.channel,
+      state.selectedContextId,
+      state.query,
+    )
+  val shownRec = heldRecommendation(state.recommendation, flight, inputs)
   val plan = shownRec?.let { RankedOptions.of(it, state.query, flight) }
   var showWhy by rememberSaveable { mutableStateOf(false) }
   var showCardSwipe by rememberSaveable { mutableStateOf(false) }

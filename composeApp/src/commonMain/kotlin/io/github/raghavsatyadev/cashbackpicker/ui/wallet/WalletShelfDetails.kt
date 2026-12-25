@@ -48,7 +48,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.text
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardBadge
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
 import org.jetbrains.compose.resources.stringResource
 
 /** What the shelf's centred card has earned, what it pays on, and what it was last used for. */
@@ -99,7 +98,6 @@ private fun ShelfSummaryCard(
 ) {
   val s = MaterialTheme.colorScheme
   val headline = product?.let { cardRateParts(it, spent, owned).first }
-  val shownEarned by animateCountUp(earned)
   Surface(shape = MaterialTheme.shapes.extraLarge, color = s.surfaceContainerLow) {
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically) {
@@ -123,7 +121,7 @@ private fun ShelfSummaryCard(
           color = s.onSurfaceVariant,
         )
         Text(
-          formatRupees(shownEarned.toDouble()),
+          formatRupees(earned),
           style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
           fontWeight = FontWeight.Bold,
           color = s.tertiary,

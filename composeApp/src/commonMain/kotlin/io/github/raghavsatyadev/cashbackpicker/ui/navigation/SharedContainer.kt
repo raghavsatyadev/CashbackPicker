@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -35,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import androidx.navigationevent.NavigationEventTransitionState.InProgress
+import androidx.navigationevent.compose.NavigationEventState
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 
 /** The [SharedTransitionScope] around the nav host, or null outside it (previews, two-pane). */
@@ -48,19 +52,29 @@ val LocalSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?
 val LocalEntryVisibilityScope = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
 
 /**
- * Remembers the screen on the other side of the current move, so tab roots share cards with the
- * screens they open but not with each other: the same card sits on several tabs, and matching it
- * there would tear it out of its panel during a tab change.
+ * Remembers the screen on the other side of the current move, so tab roots share cards only with the
+ * screens their cards open: the same card sits on several screens, and matching it anywhere else
+ * would tear it out of its panel.
  */
 @Stable
 class TabCardSharing {
   private var top by mutableStateOf<NavKey?>(null)
-  private var previous: NavKey? = null
+  private var previous by mutableStateOf<NavKey?>(null)
+  private var backInProgress = false
 
-  fun onTop(key: NavKey?) {
-    if (key == top) return
-    previous = top
-    top = key
+  /**
+   * [inProgress] is true while a back gesture is under the finger. From then on, even if it is
+   * cancelled and settles back, the other screen is the one below the top, not the last one shown.
+   */
+  fun update(stack: List<NavKey>, inProgress: Boolean) {
+    val key = stack.lastOrNull()
+    if (key != top) {
+      previous = top
+      top = key
+    } else if (inProgress && !backInProgress) {
+      previous = stack.getOrNull(stack.lastIndex - 1)
+    }
+    backInProgress = inProgress
   }
 
   /**
@@ -76,18 +90,29 @@ class TabCardSharing {
     return scope.takeIf { settled || other is CardDetailRoute }
   }
 
-  /** [LocalNavAnimatedContentScope] for tab [root], or null while it moves to or from another tab. */
+  /**
+   * [LocalNavAnimatedContentScope] for tab [root], or null unless it stays put or moves to or from a
+   * card's details or What-if.
+   */
   @Composable
   fun scopeFor(root: NavKey): AnimatedVisibilityScope? {
     val scope = LocalNavAnimatedContentScope.current
     val other = if (top == root) previous else top
     val settled = top == root && !scope.transition.isRunning
-    return scope.takeIf { settled || !other.isTabRoot() }
+    return scope.takeIf { settled || other is CardDetailRoute || other is WhatIfRoute }
   }
 }
 
-private fun NavKey?.isTabRoot() =
-  this == HomeRoute || this == WalletRoute || this == HistoryRoute || this == InsightsRoute || this == SettingsRoute
+/** Keeps [sharing] up to date. Call before the nav host, so its entries read this move. */
+@Composable
+fun TrackCardSharing(
+  sharing: TabCardSharing,
+  stack: List<NavKey>,
+  backState: NavigationEventState<*>,
+) {
+  val inProgress by remember(backState) { derivedStateOf { backState.transitionState is InProgress } }
+  sharing.update(stack, inProgress)
+}
 
 private const val GROWS = "cashback.containerTransform"
 private const val CARD_HOST = "cashback.cardHost"

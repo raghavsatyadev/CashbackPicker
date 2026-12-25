@@ -138,7 +138,7 @@ fun CardMeterStrip(meter: CardMeter?, landed: Double?, modifier: Modifier = Modi
         val fraction by
           animateFloatAsState(
             ((meter.capUsed ?: 0.0) / total).toFloat().coerceIn(0f, 1f),
-            AppMotion.spatial(),
+            AppMotion.effects(),
           )
         if (LocalAnimationsEnabled.current) {
           LinearWavyProgressIndicator(

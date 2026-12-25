@@ -60,4 +60,7 @@ sealed interface RecommendEffect {
 
   /** Logged with nothing earned: said quietly, with no coin. */
   data object SavedNoReward : RecommendEffect
+
+  /** The payment couldn't be written, and there is no pay panel to bring back. */
+  data object SaveFailed : RecommendEffect
 }

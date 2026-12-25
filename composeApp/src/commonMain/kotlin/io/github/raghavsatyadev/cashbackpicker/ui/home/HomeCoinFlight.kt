@@ -27,11 +27,13 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.CoinFlightEvent
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CoinFlightLauncher
 import io.github.raghavsatyadev.cashbackpicker.ui.components.heldWhile
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import kotlinx.coroutines.delay
 
 /**
  * A spend logged from Home on its way to the card it earned on. [preEarned] stays on screen until
- * the coin lands; [earned] is 0 while the spend is still being written.
+ * the coin lands; [earned] is 0 while the spend is still being written. [cardId] is blank when the
+ * coin carries spends on different cards, so it flies to the month's total.
  */
 @Immutable
 data class HomeCoin(
@@ -62,6 +64,7 @@ internal fun HomeCoinHost(
   onLanded: (Long) -> Unit,
   content: @Composable (earnedThisMonth: Double, topPick: LookupCardResult?) -> Unit,
 ) {
+  val motion = LocalAnimationsEnabled.current
   val fly = rememberFlyToTargetState()
   val coin = state.coin
   var released by rememberSaveable { mutableLongStateOf(0L) }
@@ -101,9 +104,9 @@ internal fun HomeCoinHost(
       onLanded = onLanded,
       // The month's total sits in the last item of the list.
       reveal = {
-        listState.animateScrollToItem(
+        val item =
           if (onCard) bestCardItem else (listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
-        )
+        if (motion) listState.animateScrollToItem(item) else listState.scrollToItem(item)
       },
     )
   }

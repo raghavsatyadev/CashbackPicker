@@ -1,8 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
 import androidx.compose.foundation.layout.Spacer
-import kotlin.math.roundToInt
-import androidx.compose.ui.layout.layout
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -31,6 +29,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -139,6 +140,8 @@ private fun CardShelf(
   // Every page is as tall as the tallest face, so the details below never jump between cards.
   val pageAspect =
     if (anyPortrait) minOf(CARD_ASPECT, PORTRAIT_CARD_ASPECT / PORTRAIT_FRACTION) else CARD_ASPECT
+  val pageLabels =
+    List(cards.size) { i -> stringResource(Res.string.wallet_deck_position, i + 1, cards.size) }
   ShelfPager(
     items = cards,
     modifier = modifier.padding(bottom = 4.dp),
@@ -149,12 +152,12 @@ private fun CardShelf(
     maxTiltDegrees = 5f,
     neighborDrop = 10.dp,
     neighborScale = 0.94f,
+    pageDescription = { page, count -> pageLabels.getOrElse(page) { "${page + 1} / $count" } },
   ) { index, card, isCentered ->
-    val position = stringResource(Res.string.wallet_deck_position, index + 1, cards.size)
     ShelfCard(
       card = card,
       isCentered = isCentered,
-      description = "${card.title}. $position",
+      description = "${card.title}. ${pageLabels[index]}",
       pageAspect = pageAspect,
       pageOffset = {
         ((index - pagerState.currentPage) - pagerState.currentPageOffsetFraction).coerceIn(-1f, 1f)
@@ -185,6 +188,7 @@ private fun ShelfCard(
 ) {
   val interaction = remember { MutableInteractionSource() }
   val portrait = CardImages.effectivePortrait(card.id, card.portrait)
+  val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
   // The vertical room leaves space for the tilt, the drop and the shadow inside the pager.
   Box(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -192,7 +196,7 @@ private fun ShelfCard(
       Spacer(Modifier.fillMaxWidth().aspectRatio(pageAspect))
       Box(
         Modifier.fillMaxWidth(if (portrait) PORTRAIT_FRACTION else 1f)
-          .then(if (portrait) Modifier.leanToCentre(pageOffset) else Modifier)
+          .then(if (portrait) Modifier.leanToCentre(direction, pageOffset) else Modifier)
           .sharedContainer(cardContainerKey(card.id), corner = DeckCardCorner)
           .cardPress(interaction)
           .clickable(interactionSource = interaction, indication = null, onClick = onClick)
@@ -226,15 +230,14 @@ private fun ShelfCard(
 
 /**
  * Slides a narrow face toward the middle of the shelf as its page moves aside, so a portrait
- * neighbour still peeks in from the edge.
+ * neighbour still peeks in from the edge. Moved in the draw layer, so a swipe lays nothing out.
+ * [direction] is -1 in right-to-left layouts.
  */
-private fun Modifier.leanToCentre(pageOffset: () -> Float): Modifier = layout { measurable, constraints ->
-  val placeable = measurable.measure(constraints)
-  val spare = placeable.width * (1f - PORTRAIT_FRACTION) / (2f * PORTRAIT_FRACTION)
-  layout(placeable.width, placeable.height) {
-    placeable.placeRelative((-pageOffset() * spare).roundToInt(), 0)
+private fun Modifier.leanToCentre(direction: Float, pageOffset: () -> Float): Modifier =
+  graphicsLayer {
+    val spare = size.width * (1f - PORTRAIT_FRACTION) / (2f * PORTRAIT_FRACTION)
+    translationX = -pageOffset() * spare * direction
   }
-}
 
 @Composable
 private fun ShelfPreviewBody() {
