@@ -37,17 +37,16 @@ private val AppShapes =
   )
 
 /** The brand scheme outside composition: the widget's colours below Android 12. */
-fun brandColorScheme(dark: Boolean, amoled: Boolean = false): ColorScheme =
+fun brandColorScheme(dark: Boolean): ColorScheme =
   dynamicColorScheme(
       seedColor = Seed,
       isDark = dark,
-      isAmoled = amoled,
       secondary = SecondarySeed,
       tertiary = RewardGold,
       style = PaletteStyle.TonalSpot,
       specVersion = ColorSpec.SpecVersion.SPEC_2025,
     )
-    .harmonizeSurfaces(dark = dark, amoled = amoled)
+    .harmonizeSurfaces(dark = dark)
     .withContrastFloor()
 
 @Composable
@@ -56,7 +55,6 @@ fun CashbackTheme(
   animationsEnabled: Boolean = true,
   wallpaperColours: Boolean = false,
   hapticsOn: Boolean = true,
-  amoled: Boolean = false,
   content: @Composable () -> Unit,
 ) {
   val wallpaper = if (wallpaperColours) wallpaperColorScheme(dark) else null
@@ -64,13 +62,12 @@ fun CashbackTheme(
     rememberDynamicColorScheme(
       seedColor = Seed,
       isDark = dark,
-      isAmoled = amoled,
       secondary = SecondarySeed,
       tertiary = RewardGold,
       style = PaletteStyle.TonalSpot,
       specVersion = ColorSpec.SpecVersion.SPEC_2025,
     )
-  val brand = rawBrand.harmonizeSurfaces(dark = dark, amoled = amoled)
+  val brand = rawBrand.harmonizeSurfaces(dark = dark)
   // Rewards keep the marigold even on wallpaper colours, so earned money always reads the same.
   val scheme =
     wallpaper?.copy(
@@ -96,9 +93,8 @@ fun CashbackTheme(
 
 /**
  * Pins the brand roles to the logo's card green and coin gold, with tinted surfaces that step evenly.
- * Pure black is used only when [amoled] is on.
  */
-private fun ColorScheme.harmonizeSurfaces(dark: Boolean, amoled: Boolean): ColorScheme =
+private fun ColorScheme.harmonizeSurfaces(dark: Boolean): ColorScheme =
   if (dark) {
     copy(
       primary = Color(0xFF79DA98),
@@ -116,15 +112,15 @@ private fun ColorScheme.harmonizeSurfaces(dark: Boolean, amoled: Boolean): Color
       onTertiary = Color(0xFF362500),
       tertiaryContainer = Color(0xFF583D00),
       onTertiaryContainer = Color(0xFFFFE1B1),
-      background = if (amoled) Color(0xFF000000) else Color(0xFF0F1611),
+      background = Color(0xFF0F1611),
       onBackground = Color(0xFFE3E6E1),
-      surface = if (amoled) Color(0xFF000000) else Color(0xFF0F1611),
+      surface = Color(0xFF0F1611),
       onSurface = Color(0xFFE3E6E1),
       onSurfaceVariant = Color(0xFFBBC3BB),
       outline = Color(0xFF858E86),
       outlineVariant = Color(0xFF3C473F),
-      surfaceDim = if (amoled) Color(0xFF000000) else Color(0xFF0C140F),
-      surfaceContainerLowest = if (amoled) Color(0xFF000000) else Color(0xFF0A0F0C),
+      surfaceDim = Color(0xFF0C140F),
+      surfaceContainerLowest = Color(0xFF0A0F0C),
       surfaceContainerLow = Color(0xFF151C17),
       surfaceContainer = Color(0xFF19221B),
       surfaceContainerHigh = Color(0xFF202A23),

@@ -72,7 +72,7 @@ fun animateCountUp(
     if (!enabled) anim.snapTo(target.toFloat())
     // Critically damped: no overshoot past the real figure, and a retarget mid-roll keeps its
     // velocity.
-    else
+    else {
       anim.animateTo(
         target.toFloat(),
         spring(
@@ -81,6 +81,8 @@ fun animateCountUp(
           visibilityThreshold = 0.5f,
         ),
       )
+      anim.snapTo(target.toFloat())
+    }
   }
   return anim.asState()
 }
