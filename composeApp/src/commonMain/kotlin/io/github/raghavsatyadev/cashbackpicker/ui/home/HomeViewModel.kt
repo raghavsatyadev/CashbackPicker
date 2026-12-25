@@ -168,7 +168,8 @@ class HomeViewModel(
           paymentsThisMonth = thisMonth.size,
           recent = payments.take(RECENT).toImmutableList(),
           names = catalog.paymentNames().toImmutableMap(),
-          walletEmpty = wallet.cards.isEmpty() && wallet.apps.isEmpty(),
+          // Saved apps alone can't be ranked without the card list, so ask for cards, not a retry.
+          walletEmpty = wallet.cards.isEmpty() && (wallet.apps.isEmpty() || catalog.version == 0),
           catalogMissing = catalog.version == 0,
           pending = pending.sortedByDescending { it.atEpochMs }.toImmutableList(),
           cards =

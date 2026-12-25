@@ -21,7 +21,7 @@
   <string name="home_qr_reader_downloading">QR रीडर अभी डाउनलोड हो रहा है। इंटरनेट जांचें और थोड़ी देर में फिर कोशिश करें।</string>
   <string name="home_scanner_unavailable">स्कैनर अभी तैयार नहीं है। थोड़ी देर में फिर कोशिश करें, या कोई फ़ोटो चुनें।</string>
   <string name="home_setup_hint">पहले अपने RuPay कार्ड और UPI ऐप जोड़ें।</string>
-  <string name="home_setup_action">वॉलेट सेट करें</string>
+  <string name="home_setup_action">कार्ड जोड़ें</string>
 
   <!-- Recommend -->
   <string name="recommend_title">भुगतान का सबसे अच्छा तरीका</string>

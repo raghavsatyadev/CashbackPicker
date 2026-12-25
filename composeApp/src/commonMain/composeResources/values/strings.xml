@@ -20,7 +20,7 @@
   <string name="home_qr_reader_downloading">The QR reader is still downloading. Check your internet and try again in a moment.</string>
   <string name="home_scanner_unavailable">The scanner isn't ready. Try again in a moment, or pick a photo.</string>
   <string name="home_setup_hint">Add your RuPay cards and UPI apps first.</string>
-  <string name="home_setup_action">Set up wallet</string>
+  <string name="home_setup_action">Add cards</string>
   <string name="home_hero_prompt">Which card should I pay with right now?</string>
   <string name="home_best_for">Best card for %1$s</string>
   <plurals name="home_more_cards">

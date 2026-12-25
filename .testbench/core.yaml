@@ -34,10 +34,10 @@
     - action: assert_ui_text
       value: "Paste link"
     - action: assert_ui_text
-      value: "Set up wallet|Best pick|Best card for|Compare all"
+      value: "Add cards|Best pick|Best card for|Compare all"
   visual_expectations:
     - "Home shows the question hero, the shop search bar, Scan QR, From photo and Paste link"
-    - "Below them is either a Set up wallet card or category chips with a best card"
+    - "Below them is either an Add cards card or category chips with a best card"
     - "The floating bottom tab bar is visible and does not cover the main actions"
   forbidden_visuals: &forbidden
     - "Blank white or black screen after launch"
