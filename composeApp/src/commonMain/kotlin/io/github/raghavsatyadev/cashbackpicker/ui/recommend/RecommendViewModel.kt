@@ -1,6 +1,8 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
-import androidx.compose.runtime.Immutable
+import kotlinx.coroutines.CancellationException
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CardMeter
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CoinFlightEvent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.russhwolf.settings.Settings
@@ -14,26 +16,20 @@ import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.Confidence
 import io.github.raghavsatyadev.cashbackpicker.merchant.GuessReason
-import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantContext
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.EngineInput
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
-import io.github.raghavsatyadev.cashbackpicker.rules.WhyNotItem
 import io.github.raghavsatyadev.cashbackpicker.rules.Cycles
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
-import io.github.raghavsatyadev.cashbackpicker.ui.filter.OptionQuery
-import io.github.raghavsatyadev.cashbackpicker.ui.home.CardChoice
 import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
-import io.github.raghavsatyadev.cashbackpicker.rules.Recommendation
 import io.github.raghavsatyadev.cashbackpicker.rules.RewardEngine
 import io.github.raghavsatyadev.cashbackpicker.rules.SpendChannel
 import io.github.raghavsatyadev.cashbackpicker.smart.CategoryMemory
-import io.github.raghavsatyadev.cashbackpicker.smart.LastTime
 import io.github.raghavsatyadev.cashbackpicker.smart.MerchantMemory
 import io.github.raghavsatyadev.cashbackpicker.upi.Handoff
 import io.github.raghavsatyadev.cashbackpicker.upi.ParseResult
@@ -43,8 +39,6 @@ import io.github.raghavsatyadev.cashbackpicker.upi.UpiQrParser
 import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -70,50 +64,6 @@ enum class PayStage {
   ASK,
   FAILED,
   COULD_NOT_OPEN,
-}
-
-@Immutable data class PendingPayment(val option: PayOption, val stage: PayStage)
-
-@Immutable data class Celebration(val earned: Double, val via: String)
-
-/** "Was this Grocery?" for a logged payment to a payee whose QR has no MCC. */
-@Immutable
-data class CategoryAsk(val paymentId: String, val guess: Category?, val choices: List<Category>)
-
-@Immutable
-data class RecommendUiState(
-  val qr: UpiQr? = null,
-  val problem: ParseProblem? = null,
-  val amountText: String = "",
-  val recommendation: Recommendation? = null,
-  /** True until the card list is downloaded: rewards can't be worked out, whatever the wallet holds. */
-  val catalogMissing: Boolean = false,
-  /** Why each other owned card or app lost; for the "Why not?" sheet. */
-  val whyNot: List<WhyNotItem> = emptyList(),
-  val pending: PendingPayment? = null,
-  val celebration: Celebration? = null,
-  val query: OptionQuery = OptionQuery(),
-  /** True when the category is the user's remembered pick, not the QR's MCC. */
-  val categoryFromUser: Boolean = false,
-  /** How this payee was paid before this visit. */
-  val lastTime: LastTime? = null,
-  val ask: CategoryAsk? = null,
-  val channel: SpendChannel = SpendChannel.IN_STORE,
-  /** Owned cards available for one-tap "Paid by card swipe" logging from this QR screen. */
-  val walletCards: ImmutableList<CardChoice> = persistentListOf(),
-  /** Pre-selected card for the swipe sheet (best POS card if any, else top recommended card). */
-  val defaultSwipeCardId: String? = null,
-  /** Spend contexts for a multi-MCC brand when the QR has no real MCC. */
-  val availableContexts: ImmutableList<MerchantContext> = persistentListOf(),
-  val selectedContextId: String? = null,
-  /** The plain pay button and the preferred payment app behind it. */
-  val plainPay: PlainPay = PlainPay(),
-) {
-  val amountFixed: Boolean
-    get() = qr?.amount != null
-
-  val amount: Double?
-    get() = amountText.toDoubleOrNull()?.takeIf { it > 0 }
 }
 
 class RecommendViewModel(
@@ -222,6 +172,7 @@ class RecommendViewModel(
               availableContexts = d.availableContexts,
               selectedContextId = d.selectedContextId,
               plainPay = d.plainPay,
+              cardMeters = d.cardMeters,
               pending = restoredPending ?: it.pending,
             )
           }
@@ -261,7 +212,11 @@ class RecommendViewModel(
         draftStore.clear()
         _state.update { it.copy(pending = null) }
       }
-      RecommendEvent.DismissCelebration -> _state.update { it.copy(celebration = null) }
+      is RecommendEvent.CoinFlightLanded ->
+        _state.update {
+          val flight = it.coinFlight
+          if (flight?.id == event.id) it.copy(coinFlight = flight.copy(landed = true)) else it
+        }
       is RecommendEvent.Query -> _state.update { it.copy(query = event.query) }
       is RecommendEvent.Preset -> onEvent(RecommendEvent.AmountChanged(event.amount.toLong().toString()))
       is RecommendEvent.PickCategory -> pickCategory(event.category)
@@ -348,8 +303,7 @@ class RecommendViewModel(
   }
 
   /**
-   * The one place a payment is logged, and the one place a celebration starts, so the two can't
-   * drift apart.
+   * Confirms the pending payment; [log] writes it and starts its coin.
    */
   @OptIn(ExperimentalTime::class)
   private fun confirm(txnId: String?) {
@@ -360,7 +314,7 @@ class RecommendViewModel(
     val earned = option.rewardRupees ?: 0.0
     val best = s.recommendation?.options?.firstOrNull()
     val missing = s.recommendation?.betterMissing
-    paymentLog.add(
+    val payment =
       LoggedPayment(
         id = "$now-${Random.nextInt(1_000_000)}",
         atEpochMs = now,
@@ -384,9 +338,9 @@ class RecommendViewModel(
         missingAppId = missing?.appId,
         missingAppReward = missing?.rewardRupees,
       )
-    )
     val via = option.cardName ?: option.appName ?: ""
-    finish(earned, via)
+    // [s] is from before the log, so its meter is the standing the coin lands on.
+    log(payment, via, option.meterKey, s.cardMeters[option.cardId])
   }
 
   /** Logs a physical POS card swipe directly from the scanned QR without re-entering payee details. */
@@ -430,7 +384,7 @@ class RecommendViewModel(
     val missing = s.recommendation?.betterMissing?.takeIf { s.amount == swipeAmount }
     val bestReward = if (s.amount == swipeAmount) best?.rewardRupees else null
     val cardName = owned?.nickname ?: card?.name ?: ""
-    paymentLog.add(
+    val payment =
       LoggedPayment(
         id = "$now-${Random.nextInt(1_000_000)}",
         atEpochMs = now,
@@ -451,17 +405,51 @@ class RecommendViewModel(
         tookBest = best?.cardId == cardId && best.mode == PayMode.CARD_POS,
         spendContextId = s.selectedContextId,
       )
-    )
     if (!s.amountFixed) {
       _state.update { it.copy(amountText = Handoff.formatAmount(swipeAmount)) }
       amount.value = swipeAmount
     }
-    finish(earned, cardName)
+    log(payment, cardName, cardId, s.cardMeters[cardId])
   }
 
-  private fun finish(earned: Double, via: String) {
+  /**
+   * Writes [payment] and, once it is written, lets its coin fly. The pay panel closes at once, so a
+   * second tap can't log it twice; a failed write brings it back.
+   */
+  private fun log(payment: LoggedPayment, via: String, targetKey: String, pre: CardMeter?) {
+    val pending = _state.value.pending
+    val earned = payment.earned
     draftStore.clear()
-    _state.update { it.copy(pending = null, celebration = if (earned > 0.0) Celebration(earned, via) else null) }
-    if (earned <= 0.0) _effects.trySend(RecommendEffect.SavedNoReward)
+    // Held from before the write: the meter and the ranking must not move ahead of the coin.
+    val flight =
+      if (earned > 0.0) {
+        CoinFlightEvent(nowMs(), targetKey, payment.cardId, earned, via, pre, logged = false)
+      } else {
+        null
+      }
+    _state.update { it.copy(pending = null, coinFlight = flight) }
+    val write = paymentLog.addAsync(payment)
+    viewModelScope.launch {
+      val written =
+        try {
+          write.await()
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Throwable) {
+          println("Recommend: payment not saved (${e::class.simpleName})")
+          false
+        }
+      if (!written) {
+        _state.update { it.copy(coinFlight = null) }
+        if (pending != null) setPending(pending.option, pending.stage)
+      } else if (flight == null) {
+        _effects.trySend(RecommendEffect.SavedNoReward)
+      } else {
+        _state.update {
+          val current = it.coinFlight
+          if (current?.id == flight.id) it.copy(coinFlight = current.copy(logged = true)) else it
+        }
+      }
+    }
   }
 }

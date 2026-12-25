@@ -114,8 +114,7 @@ private fun MacrobenchmarkScope.onFresh(
 private const val WALLET_MANAGE_TAG = "wallet_manage_action"
 
 /**
- * CUJ 1: Home scrolled, then the Wallet tab: open and close the hero card's quick actions, unfold
- * and re-stack the card deck, then open Manage wallet (the long add/remove list) and scroll it.
+ * CUJ 1: Home scrolled, then the Wallet tab: page the card shelf, scroll its details, then open Manage wallet (the long add/remove list) and scroll it.
  */
 fun MacrobenchmarkScope.homeAndWalletScrollJourney() {
   openTab("Home")
@@ -135,8 +134,8 @@ fun MacrobenchmarkScope.homeAndWalletScrollJourney() {
 }
 
 /**
- * Swipes the wallet hero card left (quick actions) and back, then scrolls the deck up to unfold it
- * and down to re-stack it (no-op when the deck is empty).
+ * Swipes the wallet shelf to the next card and back, then scrolls its details down and up (no-op
+ * when the wallet is empty).
  */
 private fun MacrobenchmarkScope.swipeDeck() {
   val h = device.displayHeight

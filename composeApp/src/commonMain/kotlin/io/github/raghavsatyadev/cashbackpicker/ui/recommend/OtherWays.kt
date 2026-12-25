@@ -1,5 +1,9 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.opensCard
+import io.github.raghavsatyadev.cashbackpicker.ui.components.sharedArt
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -95,9 +99,14 @@ fun CardGroupCard(
   onPay: (PayOption) -> Unit,
   onSource: (String) -> Unit,
   modifier: Modifier = Modifier,
+  onCard: ((String) -> Unit)? = null,
+  shareCardBounds: Boolean = false,
+  meter: (@Composable () -> Unit)? = null,
 ) {
   val s = MaterialTheme.colorScheme
   val first = group.first
+  val sharedId = first.cardId.takeIf { shareCardBounds }
+  val shape = MaterialTheme.shapes.large
   // Warnings that name one app (not installed) stay on its chip; the rest describe the card.
   val cardWarnings =
     group.options
@@ -106,8 +115,14 @@ fun CardGroupCard(
       .distinct()
       .toPersistentList()
   Card(
-    modifier = modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.large,
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .then(
+          if (sharedId != null) Modifier.sharedContainer(cardContainerKey(sharedId)) else Modifier
+        )
+        .opensCard(first.cardId, onCard, shape),
+    shape = shape,
     colors =
       CardDefaults.cardColors(containerColor = s.surfaceContainer, contentColor = s.onSurface),
   ) {
@@ -128,6 +143,7 @@ fun CardGroupCard(
           kind = if (cardName == null) io.github.raghavsatyadev.cashbackpicker.rules.CardKind.BANK_ACCOUNT else first.cardKind,
           size = CardArtSize.M,
           cardId = first.cardId.takeIf { cardName != null },
+          modifier = sharedArt(sharedId, CardArtSize.M, first.cardPortrait),
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
@@ -167,6 +183,7 @@ fun CardGroupCard(
       }
       if (cardWarnings.isNotEmpty()) WarningChips(cardWarnings)
       MilestoneLine(first.next, first.milestoneBonus)
+      meter?.invoke()
       FlowRow(
         // Chips already keep a 48dp touch height, so wrapped lines need no extra gap.
         horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -80,6 +80,7 @@ fun RecommendScreenshot() {
       onBack = {},
       onWallet = {},
       onSource = {},
+      onCard = {},
     )
   }
 }
@@ -90,7 +91,7 @@ fun RecommendScreenshot() {
 @Composable
 fun RecommendScannedScreenshot() {
   ScreenHost {
-    RecommendContent(sampleScannedState(), isDebug = false, onEvent = {}, onBack = {}, onWallet = {}, onSource = {})
+    RecommendContent(sampleScannedState(), isDebug = false, onEvent = {}, onBack = {}, onWallet = {}, onSource = {}, onCard = {})
   }
 }
 
@@ -108,6 +109,7 @@ fun RecommendPayeeOpenScreenshot() {
       onWallet = {},
       onSource = {},
       payeeOpen = true,
+      onCard = {},
     )
   }
 }
@@ -118,7 +120,7 @@ fun RecommendPayeeOpenScreenshot() {
 @Composable
 fun RecommendPersonScreenshot() {
   ScreenHost {
-    RecommendContent(samplePersonState(), isDebug = false, onEvent = {}, onBack = {}, onWallet = {}, onSource = {})
+    RecommendContent(samplePersonState(), isDebug = false, onEvent = {}, onBack = {}, onWallet = {}, onSource = {}, onCard = {})
   }
 }
 
@@ -136,6 +138,7 @@ fun RecommendNoCardListScreenshot() {
       onWallet = {},
       onSource = {},
       syncStatus = CatalogSyncStatus(CatalogSyncStage.FAILED),
+      onCard = {},
     )
   }
 }

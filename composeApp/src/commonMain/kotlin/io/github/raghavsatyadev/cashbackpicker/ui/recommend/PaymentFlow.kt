@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
+import io.github.raghavsatyadev.appkit.motion.flySource
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieLine
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import androidx.compose.foundation.layout.Arrangement
@@ -99,7 +100,11 @@ fun PaymentPanel(
       }
       // Debug builds can fake success even when the app is missing (emulators have no UPI apps).
       if (isDebug && pending.stage != PayStage.FAILED) {
-        TextButton(onClick = { onEvent(RecommendEvent.SimulateSuccess) }, colors = onPanel()) {
+        TextButton(
+          onClick = { onEvent(RecommendEvent.SimulateSuccess) },
+          modifier = Modifier.flySource(PAY_SIMULATE_SOURCE),
+          colors = onPanel(),
+        ) {
           Text(stringResource(Res.string.pay_simulate))
         }
       }
@@ -125,7 +130,7 @@ private fun ConfirmButtons(onEvent: (RecommendEvent) -> Unit) {
     Button(
       onClick = { onEvent(RecommendEvent.ConfirmPaid) },
       shapes = ButtonDefaults.shapes(),
-      modifier = Modifier.weight(1f),
+      modifier = Modifier.weight(1f).flySource(PAY_CONFIRM_SOURCE),
     ) {
       Text(stringResource(Res.string.pay_i_paid))
     }

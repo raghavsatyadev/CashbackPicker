@@ -1,5 +1,8 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.home
 
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -80,6 +83,8 @@ data class HomeUiState(
   val runnerUpCount: Int = 0,
   /** Count of similar alerts auto-cleared by the latest feedback tag (0 = hide notice). */
   val lastTrainedCleared: Int = 0,
+  /** A reward just logged from Home, flying to its card or landed there. */
+  val coin: HomeCoin? = null,
 )
 
 sealed interface HomeEvent {
@@ -97,6 +102,8 @@ sealed interface HomeEvent {
   data class SelectCategory(val category: Category) : HomeEvent
 
   data class InstalledApps(val apps: List<InstalledApp>) : HomeEvent
+
+  data class CoinLanded(val id: Long) : HomeEvent
 }
 
 /**
@@ -133,8 +140,11 @@ class HomeViewModel(
       HeroInputs(cat, apps, diff, cleared, day)
     }
 
+  private val coin = MutableStateFlow<HomeCoin?>(null)
+  private val logging = Mutex()
+
   @OptIn(ExperimentalTime::class)
-  val state: StateFlow<HomeUiState> =
+  private val ranked =
     combine(paymentLog.payments, walletStore.wallet, pendingStore.pending, catalogs.catalogsOrEmpty, heroInputs) {
         payments,
         wallet,
@@ -197,6 +207,9 @@ class HomeViewModel(
           lastTrainedCleared = trainedCleared,
         )
       }
+
+  val state: StateFlow<HomeUiState> =
+    combine(ranked, coin) { shown, flying -> shown.copy(coin = flying) }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
   init {
@@ -214,7 +227,7 @@ class HomeViewModel(
     when (event) {
       is HomeEvent.Confirm -> {
         lastTrainedCleared.value = 0
-        viewModelScope.launch { tracker.confirm(event.pendingId, event.cardId) }
+        logAndReward(event.cardId) { tracker.confirm(event.pendingId, event.cardId) }
       }
       is HomeEvent.Dismiss -> {
         val removed = tracker.dismiss(event.pendingId, event.tag)
@@ -225,9 +238,41 @@ class HomeViewModel(
       is HomeEvent.SelectCategory -> selectedCategory.value = event.category
       is HomeEvent.InstalledApps -> installedApps.value = event.apps
       is HomeEvent.AddManual ->
-        viewModelScope.launch {
+        logAndReward(event.cardId) {
           tracker.addManual(event.cardId, event.amount, event.note, Clock.System.now().toEpochMilliseconds())
         }
+      is HomeEvent.CoinLanded ->
+        coin.update { if (it?.id == event.id) it.copy(landed = true) else it }
+    }
+  }
+
+  /**
+   * Runs [log] and sends a coin for whatever it earned this month. The total on screen is held from
+   * before the write, and released again if nothing was earned.
+   */
+  @OptIn(ExperimentalTime::class)
+  private fun logAndReward(cardId: String, log: suspend () -> Unit) {
+    val now = Clock.System.now().toEpochMilliseconds()
+    val waiting = coin.value?.takeUnless { it.landed }
+    coin.value = waiting?.copy(cardId = cardId) ?: HomeCoin(now, cardId, state.value.earnedThisMonth)
+    viewModelScope.launch {
+      logging.withLock {
+        var earned = 0.0
+        try {
+          val before = paymentLog.getAllFromDb().mapTo(HashSet()) { it.id }
+          log()
+          val month = IndiaTime.monthKey(now)
+          earned =
+            paymentLog.getAllFromDb().filter { it.id !in before && it.month == month }.sumOf { it.earned }
+        } finally {
+          coin.update { current ->
+            current?.let {
+              val total = it.earned + earned
+              if (total > 0.0) it.copy(earned = total) else null
+            }
+          }
+        }
+      }
     }
   }
 

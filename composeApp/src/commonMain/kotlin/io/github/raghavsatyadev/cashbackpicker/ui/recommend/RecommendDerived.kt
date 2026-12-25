@@ -1,5 +1,8 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CardMeter
+import io.github.raghavsatyadev.cashbackpicker.ui.components.cardMetersOf
+import kotlinx.collections.immutable.ImmutableMap
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedApp
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
@@ -35,6 +38,7 @@ internal class RecommendDerived(
   val selectedContextId: String?,
   val plainPay: PlainPay,
   val catalogMissing: Boolean,
+  val cardMeters: ImmutableMap<String, CardMeter>,
 )
 
 /**
@@ -143,5 +147,6 @@ internal fun computeRecommendDerived(
     selectedContextId = pick.spendContextId,
     plainPay = plainPay,
     catalogMissing = catalog.version == 0,
+    cardMeters = cardMetersOf(wallet.cards, catalog, payments, nowMs),
   )
 }

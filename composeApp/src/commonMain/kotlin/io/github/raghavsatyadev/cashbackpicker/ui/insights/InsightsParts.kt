@@ -1,5 +1,11 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.insights
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
+import kotlinx.coroutines.delay
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -162,9 +168,38 @@ private fun Stat(label: String, value: String, modifier: Modifier, isNumber: Boo
   }
 }
 
+private const val STREAK_CELEBRATE_MS = 2_000L
+
+/** The flame flickers while there is a streak, and pops once when it reaches a milestone. */
+@Composable
+private fun StreakFlame(streak: Int, celebrate: Int?, onCelebrated: (Int) -> Unit) {
+  val motion = LocalAnimationsEnabled.current
+  val pop = remember { Animatable(1f) }
+  val popSpec = AppMotion.spatial<Float>()
+  val currentOnCelebrated by rememberUpdatedState(onCelebrated)
+  LaunchedEffect(celebrate) {
+    if (celebrate == null) return@LaunchedEffect
+    if (motion) {
+      pop.animateTo(1.18f, popSpec)
+      pop.animateTo(1f, popSpec)
+    }
+    delay(STREAK_CELEBRATE_MS)
+    currentOnCelebrated(celebrate)
+  }
+  Box(
+    Modifier.size(72.dp).graphicsLayer {
+      scaleX = pop.value
+      scaleY = pop.value
+    },
+    contentAlignment = Alignment.Center,
+  ) {
+    ThemedLottie(LottieFiles.STREAK, Modifier.size(72.dp), loop = streak > 0)
+  }
+}
+
 /**
- * The best-pick streak. The streak animation plays once when the streak reaches 5, 10, 25 or 50
- * ([celebrate]); otherwise the scene rests on its last frame.
+ * The best-pick streak, with a living flame while there is one. [celebrate] is the milestone (5, 10,
+ * 25 or 50) just reached.
  */
 @Composable
 internal fun StreakCard(
@@ -183,21 +218,7 @@ internal fun StreakCard(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-      Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
-        if (celebrate != null) {
-          // A fresh key restarts the one-shot for each new milestone.
-          androidx.compose.runtime.key(celebrate) {
-            ThemedLottie(
-              LottieFiles.STREAK,
-              Modifier.size(72.dp),
-              loop = false,
-              onEnd = { onCelebrated(celebrate) },
-            )
-          }
-        } else {
-          ThemedLottie(LottieFiles.STREAK, Modifier.size(72.dp), loop = false)
-        }
-      }
+      StreakFlame(streak, celebrate, onCelebrated)
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
           stringResource(Res.string.insights_streak_title),

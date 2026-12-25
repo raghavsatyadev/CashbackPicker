@@ -53,4 +53,5 @@
   <string name="detail_block">हर पूरे ₹%1$s खर्च पर, नीचे की ओर पूर्णांकित</string>
   <string name="detail_mcc_count">तब लागू जब दुकान का मर्चेंट कोड (MCC) %1$d कोड में से एक हो</string>
   <string name="detail_excluded_mcc">%1$d मर्चेंट कोड (MCC) पर कुछ नहीं मिलता</string>
+  <string name="wallet_shelf_rules">कैशबैक के नियम</string>
 </resources>

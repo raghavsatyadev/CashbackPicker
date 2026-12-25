@@ -211,17 +211,70 @@ def handoff_failed():
     return comp("handoff_failed", op, layers)
 
 
+def curve(points, ins, outs):
+    """A closed bezier path; ins and outs are tangents relative to each point."""
+    return {"ty": "sh", "nm": "path", "ks": static({"c": True, "v": points, "i": ins, "o": outs})}
+
+
 def streak():
-    op = 110
-    layers = []
-    flame = [[0, -110], [52, -20], [40, 50], [0, 80], [-40, 50], [-52, -20]]
-    inner = [[0, -40], [26, 20], [0, 56], [-26, 20]]
-    layers.append(lay("onprimary", [g([path(inner, closed=True), fl()])], op, p=pos(C, C + 20), s=anim([(10, [0, 0, 100]), (30, [100, 100, 100])], OVERSHOOT)))
-    layers.append(
-        lay("reward", [g([path(flame, closed=True), fl()])], op, p=pos(C, C + 20),
-            s=anim([(0, [0, 0, 100]), (22, [100, 110, 100]), (40, [100, 100, 100]), (70, [96, 104, 100]), (op, [100, 100, 100])], OVERSHOOT))
+    # A living flame: every visible track ends on its first value so the loop never jumps, and the
+    # half-way frame (the reduced-motion pose) is a full, tall flame.
+    op = 120
+    base = pos(C, C + 124)
+    beats = (0, 30, 60, 90, op)
+
+    def sway(*angles):
+        return anim(list(zip(beats, angles)), SMOOTH)
+
+    def breathe(*sizes):
+        return anim([(t, [w, h, 100]) for t, (w, h) in zip(beats, sizes)], SMOOTH)
+
+    outer = curve(
+        [[6, -262], [80, -94], [0, 0], [-82, -90], [-60, -180], [-30, -132]],
+        [[-14, 48], [-6, -58], [56, 0], [0, 52], [-4, 30], [-12, -2]],
+        [[10, 48], [4, 52], [-52, 0], [0, -36], [14, 28], [2, -64]],
     )
-    layers += burst("primary", 8, 80, 160, 18, op, 12)
+    tongue = curve(
+        [[-4, -158], [46, -56], [0, -6], [-46, -56]],
+        [[-6, 36], [-2, -32], [28, 0], [0, 32]],
+        [[10, 36], [0, 32], [-28, 0], [2, -34]],
+    )
+    core = curve(
+        [[2, -88], [26, -38], [0, -14], [-26, -38]],
+        [[-4, 20], [0, -18], [18, 0], [0, 18]],
+        [[6, 20], [0, 18], [-18, 0], [0, -20]],
+    )
+
+    layers = []
+    embers = (
+        ("reward", -78, -148, 2, 48, 26),
+        ("primary", 74, -172, 36, 86, 22),
+        ("reward", 28, -228, 68, 118, 18),
+    )
+    for role, dx, dy, t0, t1, size in embers:
+        x, y = C + dx, C + 124 + dy
+        layers.append(
+            lay(
+                role,
+                [g([ellipse(size), fl()])],
+                op,
+                p=anim([(t0, [x, y, 0]), (t1, [x + dx * 0.3, y - 92, 0])]),
+                o=anim([(t0, 0), (t0 + 8, 100), (t1 - 14, 90), (t1, 0)], LINEAR),
+                s=anim([(t0, [100, 100, 100]), (t1, [35, 35, 100])], LINEAR),
+            )
+        )
+    layers.append(
+        lay("onprimary", [g([core, fl()])], op, p=base, r=sway(-5, 6, 0, 4, -5),
+            s=breathe((96, 94), (114, 88), (100, 118), (116, 96), (96, 94)))
+    )
+    layers.append(
+        lay("primary", [g([tongue, fl()])], op, p=base, r=sway(11, -11, 0, -8, 11),
+            s=breathe((96, 96), (114, 86), (92, 116), (112, 88), (96, 96)))
+    )
+    layers.append(
+        lay("reward", [g([outer, fl()])], op, p=base, r=sway(-8, 8, 0, 6, -8),
+            s=breathe((98, 96), (108, 90), (92, 114), (106, 93), (98, 96)))
+    )
     return comp("streak", op, layers)
 
 

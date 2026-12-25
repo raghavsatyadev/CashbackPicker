@@ -63,6 +63,19 @@ class TabCardSharing {
     top = key
   }
 
+  /**
+   * [LocalNavAnimatedContentScope] for the payment screen [route], or null unless it stays put or
+   * moves to or from a card's details: coming from Home or going to Manage wallet, the same card
+   * must not fly across.
+   */
+  @Composable
+  fun scopeForPick(route: NavKey): AnimatedVisibilityScope? {
+    val scope = LocalNavAnimatedContentScope.current
+    val other = if (top == route) previous else top
+    val settled = top == route && !scope.transition.isRunning
+    return scope.takeIf { settled || other is CardDetailRoute }
+  }
+
   /** [LocalNavAnimatedContentScope] for tab [root], or null while it moves to or from another tab. */
   @Composable
   fun scopeFor(root: NavKey): AnimatedVisibilityScope? {

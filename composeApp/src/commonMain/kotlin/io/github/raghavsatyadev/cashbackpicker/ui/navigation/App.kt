@@ -321,15 +321,20 @@ fun App(
                                 category = key.category,
                               )
                             }
-                            entry<RecommendRoute> { route ->
-                              RecommendScreen(
-                                viewModel =
-                                  koinViewModel(key = route.raw) { parametersOf(route.raw) },
-                                onBack = { backStack.remove(route) },
-                                onWallet = ::openManage,
-                                onQrText = { open(it) },
-                                fromImage = route.fromImage,
-                              )
+                            entry<RecommendRoute>(metadata = cardHost) { route ->
+                              CompositionLocalProvider(
+                                LocalEntryVisibilityScope provides cardSharing.scopeForPick(route)
+                              ) {
+                                RecommendScreen(
+                                  viewModel =
+                                    koinViewModel(key = route.raw) { parametersOf(route.raw) },
+                                  onBack = { backStack.remove(route) },
+                                  onWallet = ::openManage,
+                                  onQrText = { open(it) },
+                                  fromImage = route.fromImage,
+                                  onCard = ::openCard,
+                                )
+                              }
                             }
                             entry<WalletRoute>(metadata = listPane + tabRoot + cardHost) {
                               RailRoot(WalletRoute) {

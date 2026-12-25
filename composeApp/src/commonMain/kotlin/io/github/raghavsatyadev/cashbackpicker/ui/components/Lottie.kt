@@ -101,7 +101,7 @@ fun ThemedLottie(
     resumed = true
     onPauseOrDispose { resumed = false }
   }
-  LaunchedEffect(composition, enabled, resumed) {
+  LaunchedEffect(composition, enabled, resumed, loop) {
     when {
       !enabled -> {
         animatable.snapTo(composition, progress = if (loop) 0.5f else 1f)

@@ -1,5 +1,14 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.components
 
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_open
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
@@ -113,15 +122,33 @@ fun OptionCard(
   onPay: () -> Unit,
   onSource: (String) -> Unit,
   modifier: Modifier = Modifier,
+  /** Opens the card's details; the header is not tappable when null. */
+  onCard: ((String) -> Unit)? = null,
+  /** True on the one pick per screen whose card morphs into its details. */
+  shareCardBounds: Boolean = false,
+  /** The card's limit and earnings, above the pay button. */
+  meter: (@Composable () -> Unit)? = null,
 ) {
   val s = MaterialTheme.colorScheme
+  val sharedId = option.cardId.takeIf { shareCardBounds }
+  // Concentric: card art (8dp) at the top, the pay button at the bottom (hero 56dp set 20dp in;
+  // compact 40dp, 20dp in counting its touch-target slack).
+  val shape =
+    if (hero) RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 48.dp, bottomEnd = 48.dp)
+    else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 40.dp, bottomEnd = 40.dp)
   Card(
-    modifier = modifier.fillMaxWidth(),
-    // Concentric: card art (8dp) at the top, the pay button at the bottom (hero 56dp set 20dp in;
-    // compact 40dp, 20dp in counting its touch-target slack).
-    shape =
-      if (hero) RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 48.dp, bottomEnd = 48.dp)
-      else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 40.dp, bottomEnd = 40.dp),
+    modifier =
+      modifier
+        .fillMaxWidth()
+        .then(
+          if (sharedId != null) {
+            Modifier.sharedContainer(cardContainerKey(sharedId), corner = if (hero) 28.dp else 24.dp)
+          } else {
+            Modifier
+          }
+        )
+        .opensCard(option.cardId, onCard, shape),
+    shape = shape,
     colors =
       CardDefaults.cardColors(
         containerColor = if (hero) s.primaryContainer else s.surfaceContainer,
@@ -134,13 +161,14 @@ fun OptionCard(
     ) {
       if (hero) {
         BestPickLabel()
-        HeroHeader(option, onSource)
+        HeroHeader(option, sharedId)
       } else {
-        CompactHeader(option)
+        CompactHeader(option, sharedId)
         option.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
       }
       if (option.warnings.isNotEmpty()) WarningChips(option.warnings)
       MilestoneLine(option.next, option.milestoneBonus)
+      meter?.invoke()
       Row(verticalAlignment = Alignment.CenterVertically) {
         val label =
           if (option.mode.isCard && option.appName == null) {
@@ -173,9 +201,27 @@ fun OptionCard(
   }
 }
 
+/** Makes a whole pick open its card; its own buttons and chips keep their clicks. */
+@Composable
+internal fun Modifier.opensCard(cardId: String?, onCard: ((String) -> Unit)?, shape: Shape): Modifier {
+  if (cardId == null || onCard == null) return this
+  val haptics = rememberAppHaptics()
+  return clip(shape)
+    .clickable(onClickLabel = stringResource(Res.string.detail_open), role = Role.Button) {
+      haptics.tick()
+      onCard(cardId)
+    }
+}
+
+/** The art's half of the card morph; nothing unless this pick shares its card's bounds. */
+@Composable
+internal fun sharedArt(sharedId: String?, size: CardArtSize, portrait: Boolean): Modifier =
+  if (sharedId == null) Modifier
+  else Modifier.sharedCardArt(sharedId, corner = size.effectiveCorner(portrait))
+
 /** Compact row: card art, the title and mode on the left, the reward on the right. */
 @Composable
-private fun CompactHeader(option: PayOption) {
+private fun CompactHeader(option: PayOption, sharedId: String?) {
   val s = MaterialTheme.colorScheme
   Row(verticalAlignment = Alignment.CenterVertically) {
     if (option.cardName != null && option.cardIssuer != null) {
@@ -190,6 +236,7 @@ private fun CompactHeader(option: PayOption) {
         kind = option.cardKind,
         size = CardArtSize.S,
         cardId = option.cardId,
+        modifier = sharedArt(sharedId, CardArtSize.S, option.cardPortrait),
       )
       Spacer(Modifier.width(12.dp))
     }
@@ -232,7 +279,7 @@ private fun CompactHeader(option: PayOption) {
  * info icon expands in place.
  */
 @Composable
-private fun HeroHeader(option: PayOption, onSource: (String) -> Unit) {
+private fun HeroHeader(option: PayOption, sharedId: String?) {
   val s = MaterialTheme.colorScheme
   var caveatOpen by rememberSaveable(option.key) { mutableStateOf(false) }
   Row(verticalAlignment = Alignment.Top) {
@@ -249,6 +296,7 @@ private fun HeroHeader(option: PayOption, onSource: (String) -> Unit) {
         size = CardArtSize.M,
         sheen = true,
         cardId = option.cardId,
+        modifier = sharedArt(sharedId, CardArtSize.M, option.cardPortrait),
       )
       Spacer(Modifier.width(14.dp))
     }

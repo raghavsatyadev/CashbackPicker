@@ -2,6 +2,11 @@
 
 package io.github.raghavsatyadev.cashbackpicker.ui.home
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.getValue
+import io.github.raghavsatyadev.appkit.motion.flyTarget
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -231,8 +236,10 @@ internal fun HomeBestCardHero(
         RateBadge(topPick.ratePercent, size = 44.dp)
       }
 
+      // Without a cap bar, a logged spend's coin lands on the card itself.
+      val coinTarget = Modifier.flyTarget(homeCardTarget(card.id), pulseScale = 0.03f)
       Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = (if (topPick.cap == null) coinTarget else Modifier).fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
       ) {
@@ -274,8 +281,11 @@ internal fun HomeBestCardHero(
 
       topPick.cap?.let { cap ->
         val used = (cap.limit - cap.remaining).coerceIn(0.0, cap.limit)
-        val progress =
-          if (cap.limit > 0.0) (used / cap.limit).toFloat().coerceIn(0f, 1f) else 1f
+        val progress by
+          animateFloatAsState(
+            if (cap.limit > 0.0) (used / cap.limit).toFloat().coerceIn(0f, 1f) else 1f,
+            AppMotion.spatial(),
+          )
         val window =
           stringResource(
             when (cap.window) {
@@ -285,9 +295,9 @@ internal fun HomeBestCardHero(
               CapPeriod.CARD_YEAR -> Res.string.lookup_cap_year
             }
           )
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(coinTarget, verticalArrangement = Arrangement.spacedBy(4.dp)) {
           LinearProgressIndicator(
-            progress = { progress },
+            progress = { progress.coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)),
             color = if (cap.reached) s.error else s.tertiary,
             trackColor = s.onPrimaryContainer.copy(alpha = 0.14f),
@@ -349,14 +359,17 @@ internal fun HomeCompactStrip(
       shape = RoundedCornerShape(999.dp),
       color = s.surfaceContainerLow,
       border = controlBorder(),
-      modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+      modifier =
+        Modifier.weight(1f).heightIn(min = 48.dp).flyTarget(HOME_EARNED_TARGET, pulseScale = 0.04f),
     ) {
       Row(
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
+        val shownEarned by animateCountUp(earnedThisMonth)
         Text(
-          text = stringResource(Res.string.home_this_month_compact, formatRupees(earnedThisMonth)),
+          text =
+            stringResource(Res.string.home_this_month_compact, formatRupees(shownEarned.toDouble())),
           style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
           fontWeight = FontWeight.SemiBold,
           color = s.onSurface,

@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -91,10 +93,10 @@ fun WalletScreen(
 }
 
 /**
- * The Wallet tab: only the cards the user holds, as a CRED-style deck that fills the screen above
- * its dock. Adding, removing and the UPI apps live on Manage Wallet ([onManage]), opened from the
- * dock's `+` mini card, or from the top bar and empty state while the wallet has no cards. A custom
- * card's "Edit card" quick action opens [CustomCardSheet] right here.
+ * The Wallet tab: only the cards the user holds, standing on a shelf with the centred card's limit,
+ * rewards and recent payments below it. Adding, removing and the UPI apps live on Manage Wallet
+ * ([onManage]), opened from the top bar or the empty state. A custom card's "Edit card" action opens
+ * [CustomCardSheet] right here.
  */
 @Composable
 fun WalletContent(
@@ -131,15 +133,13 @@ fun WalletContent(
       onDismiss = { editingCustomId = null },
     )
   }
-  val hasDock = availableKinds.isNotEmpty()
   Scaffold(
     topBar = {
       TopAppBar(
         title = { Text(stringResource(Res.string.wallet_title)) },
         navigationIcon = { BackArrow(onBack) },
         actions = {
-          // The deck's dock carries the add action; keep it here only while there is no dock.
-          if (state.catalog == null || !hasDock) {
+          if (state.catalog != null) {
             val label = stringResource(Res.string.wallet_manage_action)
             IconTooltip(label) {
               IconButton(onClick = onManage, modifier = Modifier.testTag(WALLET_MANAGE_TAG)) {
@@ -184,12 +184,12 @@ fun WalletContent(
           Box(Modifier.weight(1f).fillMaxWidth()) {
             val activeDeck = if (activeKind == CardKind.DEBIT) debitCards else creditCards
             key("deck-${activeKind.name}") {
-              WalletCardDeck(
+              WalletCardShelf(
+                state = state,
                 cards = activeDeck,
                 onCard = onCard,
                 onManage = onManage,
                 onEditCard = { editingCustomId = it },
-                onEvent = onEvent,
                 bottomInset = padding.calculateBottomPadding() + tabInset,
                 modifier = Modifier.fillMaxSize(),
               )
@@ -300,4 +300,14 @@ fun sampleWalletState() =
         PreviewFixtures.kiwiCard.id to 81_500.0,
         PreviewFixtures.tataNeuCard.id to 142_000.0,
       ),
+    cardInsights = PreviewFixtures.sampleCardInsights.associateBy { it.cardId }.toImmutableMap(),
+    earnedThisMonthByCard =
+      persistentMapOf(PreviewFixtures.kiwiCard.id to 245.0, PreviewFixtures.tataNeuCard.id to 367.5),
+    recentByCard =
+      PreviewFixtures.samplePayments
+        .filter { it.cardId != null }
+        .groupBy { it.cardId.orEmpty() }
+        .mapValues { (_, list) -> list.take(4).toImmutableList() }
+        .toImmutableMap(),
+    appNames = PreviewFixtures.sampleNames.toImmutableMap(),
   )

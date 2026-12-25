@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.theme
 
+import io.github.raghavsatyadev.appkit.motion.LocalReduceMotion
 import io.github.raghavsatyadev.appkit.components.LocalHapticsOn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -79,6 +80,8 @@ fun CashbackTheme(
   val typography = expressiveTypography(darkTheme = dark)
   CompositionLocalProvider(
     LocalAnimationsEnabled provides animationsEnabled,
+    // AppKit components (shelf pager, flying tokens) follow the same switch.
+    LocalReduceMotion provides !animationsEnabled,
     LocalHapticsOn provides hapticsOn,
   ) {
     MaterialExpressiveTheme(

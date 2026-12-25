@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.data
 
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import com.russhwolf.settings.Settings
 import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidenceEntity
 import io.github.raghavsatyadev.cashbackpicker.data.db.PaymentDao
@@ -101,6 +103,13 @@ class PaymentLog(
   fun add(payment: LoggedPayment) {
     ioScope.launch { addAllSuspend(listOf(payment)) }
   }
+
+  /**
+   * [add] that can be awaited: true once [payment] is written. The write runs in this log's scope, so
+   * a screen that goes away meanwhile can't cancel it.
+   */
+  fun addAsync(payment: LoggedPayment): Deferred<Boolean> =
+    ioScope.async { addAllSuspend(listOf(payment)) > 0 }
 
   /** Adds payments read from alerts or imports, skipping any whose id or dedupeKey is already logged. */
   suspend fun addAllSuspend(new: List<LoggedPayment>): Int {

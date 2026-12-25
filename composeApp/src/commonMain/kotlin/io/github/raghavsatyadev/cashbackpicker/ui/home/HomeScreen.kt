@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.home
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -165,6 +166,8 @@ fun HomeScreen(
     onSettings = onSettings,
     syncStatus = syncStatus,
     onRetrySync = syncTrigger::triggerSyncNow,
+    sheetOpen = reviewing || addingManual,
+    onCoinLanded = { viewModel.onEvent(HomeEvent.CoinLanded(it)) },
   )
   val diff = state.catalogDiff
   if (seeingDiff && diff != null) {
@@ -242,85 +245,94 @@ fun HomeContent(
   onSettings: () -> Unit = {},
   syncStatus: CatalogSyncStatus = CatalogSyncStatus(),
   onRetrySync: () -> Unit = {},
+  /** True while a tracking sheet covers the screen: a coin waits for it to close. */
+  sheetOpen: Boolean = false,
+  onCoinLanded: (Long) -> Unit = {},
 ) {
-  Scaffold(
-    topBar = {
-      TopAppBar(
-        title = { Text(stringResource(Res.string.app_name), fontWeight = FontWeight.SemiBold) },
-        actions = {
-          ExpressiveThemeToggleButton(
-            mode = themeMode,
-            onModeChange = onThemeMode,
-            toLightLabel = stringResource(Res.string.theme_switch_to_light),
-            toDarkLabel = stringResource(Res.string.theme_switch_to_dark),
-          )
-          val settingsLabel = stringResource(Res.string.settings_open)
-          IconTooltip(settingsLabel) {
-            IconButton(onClick = onSettings, modifier = Modifier.padding(end = 4.dp)) {
-              Icon(painterResource(Res.drawable.ic_settings_outline), settingsLabel)
+  val listState = rememberLazyListState()
+  // Prompt, lookup bar when shown, scan actions and category chips come before the best card.
+  val bestCardItem = if (onLookup != null) 4 else 3
+  HomeCoinHost(state, sheetOpen, listState, bestCardItem, onCoinLanded) { earnedThisMonth, topPick ->
+    Scaffold(
+      topBar = {
+        TopAppBar(
+          title = { Text(stringResource(Res.string.app_name), fontWeight = FontWeight.SemiBold) },
+          actions = {
+            ExpressiveThemeToggleButton(
+              mode = themeMode,
+              onModeChange = onThemeMode,
+              toLightLabel = stringResource(Res.string.theme_switch_to_light),
+              toDarkLabel = stringResource(Res.string.theme_switch_to_dark),
+            )
+            val settingsLabel = stringResource(Res.string.settings_open)
+            IconTooltip(settingsLabel) {
+              IconButton(onClick = onSettings, modifier = Modifier.padding(end = 4.dp)) {
+                Icon(painterResource(Res.drawable.ic_settings_outline), settingsLabel)
+              }
             }
-          }
-        },
-      )
-    },
-    snackbarHost = { SnackbarHost(snackbar) },
-  ) { padding ->
-    LazyColumn(
-      contentPadding =
-        PaddingValues(
-          start = 20.dp,
-          end = 20.dp,
-          top = padding.calculateTopPadding() + 4.dp,
-          bottom = padding.calculateBottomPadding() + 24.dp + LocalTabBarInset.current,
-        ),
-      verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-      item(key = "prompt") {
-        Text(
-          text = stringResource(Res.string.home_hero_prompt),
-          // Balanced lines: no single word left on the second line.
-          style = MaterialTheme.typography.headlineSmall.copy(lineBreak = LineBreak.Heading),
-          fontWeight = FontWeight.Bold,
+          },
         )
-      }
-      if (onLookup != null) {
-        item(key = "lookup") { LookupBar(onClick = { onLookup(null) }) }
-      }
-      item(key = "actions") { ScanActions(onScan, onPickImage, onPaste) }
-      if (state.walletEmpty) {
-        item(key = "setup") { SetupCard(onWallet) }
-      } else if (state.catalogMissing) {
-        item(key = "card-list") { CatalogSyncCard(syncStatus, onRetrySync, Modifier.animateItem()) }
-      } else {
-        item(key = "categories") {
-          HomeCategoryChips(selected = state.selectedCategory, onSelect = onCategory)
-        }
-        item(key = "best-card") {
-          HomeBestCardHero(
-            category = state.selectedCategory,
-            topPick = state.topPick,
-            runnerUpCount = state.runnerUpCount,
-            onCard = onCard,
-            onCompareAll = { onLookup?.invoke(state.selectedCategory) ?: onWallet() },
+      },
+      snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+      LazyColumn(
+        state = listState,
+        contentPadding =
+          PaddingValues(
+            start = 20.dp,
+            end = 20.dp,
+            top = padding.calculateTopPadding() + 4.dp,
+            bottom = padding.calculateBottomPadding() + 24.dp + LocalTabBarInset.current,
+          ),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+      ) {
+        item(key = "prompt") {
+          Text(
+            text = stringResource(Res.string.home_hero_prompt),
+            // Balanced lines: no single word left on the second line.
+            style = MaterialTheme.typography.headlineSmall.copy(lineBreak = LineBreak.Heading),
+            fontWeight = FontWeight.Bold,
           )
         }
-      }
-      state.catalogDiff?.let { d ->
-        item(key = "catalog-diff") { CatalogBanner(d, onDiff, Modifier.animateItem()) }
-      }
-      // Reviewing means picking a card, which needs the card list.
-      if (state.pending.isNotEmpty() && !state.catalogMissing) {
-        item(key = "pending") {
-          HomePendingBanner(pendingCount = state.pending.size, onReview = onReview)
+        if (onLookup != null) {
+          item(key = "lookup") { LookupBar(onClick = { onLookup(null) }) }
         }
-      }
-      item(key = "compact-strip") {
-        HomeCompactStrip(
-          earnedThisMonth = state.earnedThisMonth,
-          hasCards = state.cards.isNotEmpty(),
-          onInsights = onInsights,
-          onManual = onManual,
-        )
+        item(key = "actions") { ScanActions(onScan, onPickImage, onPaste) }
+        if (state.walletEmpty) {
+          item(key = "setup") { SetupCard(onWallet) }
+        } else if (state.catalogMissing) {
+          item(key = "card-list") { CatalogSyncCard(syncStatus, onRetrySync, Modifier.animateItem()) }
+        } else {
+          item(key = "categories") {
+            HomeCategoryChips(selected = state.selectedCategory, onSelect = onCategory)
+          }
+          item(key = "best-card") {
+            HomeBestCardHero(
+              category = state.selectedCategory,
+              topPick = topPick,
+              runnerUpCount = state.runnerUpCount,
+              onCard = onCard,
+              onCompareAll = { onLookup?.invoke(state.selectedCategory) ?: onWallet() },
+            )
+          }
+        }
+        state.catalogDiff?.let { d ->
+          item(key = "catalog-diff") { CatalogBanner(d, onDiff, Modifier.animateItem()) }
+        }
+        // Reviewing means picking a card, which needs the card list.
+        if (state.pending.isNotEmpty() && !state.catalogMissing) {
+          item(key = "pending") {
+            HomePendingBanner(pendingCount = state.pending.size, onReview = onReview)
+          }
+        }
+        item(key = "compact-strip") {
+          HomeCompactStrip(
+            earnedThisMonth = earnedThisMonth,
+            hasCards = state.cards.isNotEmpty(),
+            onInsights = onInsights,
+            onManual = onManual,
+          )
+        }
       }
     }
   }

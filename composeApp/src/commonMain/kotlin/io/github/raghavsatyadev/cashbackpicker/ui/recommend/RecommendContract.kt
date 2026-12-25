@@ -31,7 +31,8 @@ sealed interface RecommendEvent {
 
   data object SimulateSuccess : RecommendEvent
 
-  data object DismissCelebration : RecommendEvent
+  /** The logged reward reached its card (or had nowhere to fly). */
+  data class CoinFlightLanded(val id: Long) : RecommendEvent
 
   data class Query(val query: OptionQuery) : RecommendEvent
 
@@ -57,6 +58,6 @@ sealed interface RecommendEffect {
   /** The store page of an app this phone doesn't have. */
   data class OpenStore(val url: String) : RecommendEffect
 
-  /** Logged with nothing earned: said quietly, without the celebration. */
+  /** Logged with nothing earned: said quietly, with no coin. */
   data object SavedNoReward : RecommendEffect
 }
