@@ -1,6 +1,8 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.home
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -14,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -81,11 +84,16 @@ internal fun HomeCoinHost(
   // waits until the hold ends.
   val shownPick =
     if (coin?.landed == true && state.topPick?.card?.id == held?.card?.id) state.topPick else held
-  var bottomCenter by remember { mutableStateOf(Offset.Zero) }
-  val floorInset = with(LocalDensity.current) { (LocalTabBarInset.current + 96.dp).toPx() }
+  var hostBounds by remember { mutableStateOf(Rect.Zero) }
+  val density = LocalDensity.current
+  val safeDrawing = WindowInsets.safeDrawing
+  val tabBarInset = LocalTabBarInset.current
+  val topInsetPx = with(density) { safeDrawing.getTop(this) + 64.dp.toPx() }
+  val bottomInsetPx = with(density) { safeDrawing.getBottom(this) + tabBarInset.toPx() }
+  val floorInset = with(density) { (tabBarInset + 96.dp).toPx() }
   FlyToTargetHost(
     modifier =
-      Modifier.fillMaxSize().onGloballyPositioned { bottomCenter = it.boundsInRoot().bottomCenter },
+      Modifier.fillMaxSize().onGloballyPositioned { hostBounds = it.boundsInRoot() },
     state = fly,
     hapticsEnabled = LocalHapticsOn.current,
   ) {
@@ -100,8 +108,18 @@ internal fun HomeCoinHost(
       flight = flight,
       target = target,
       state = fly,
-      source = { Offset(bottomCenter.x, bottomCenter.y - floorInset) },
+      source = { Offset(hostBounds.center.x, hostBounds.bottom - floorInset) },
       onLanded = onLanded,
+      visibleBounds = {
+        if (hostBounds.isEmpty) Rect.Zero
+        else
+          Rect(
+            left = hostBounds.left,
+            top = hostBounds.top + topInsetPx,
+            right = hostBounds.right,
+            bottom = hostBounds.bottom - bottomInsetPx,
+          )
+      },
       // The month's total sits in the last item of the list.
       reveal = {
         val item =

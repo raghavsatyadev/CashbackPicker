@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.getSegmentedItemShape
+import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.insights.CardInsight
@@ -37,7 +39,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.insights_cap
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_earned
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_no_cap
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_action_edit
-import io.github.raghavsatyadev.cashbackpicker.resources.wallet_manage_action
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_manage_short
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_shelf_rules
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_view_details
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
@@ -84,7 +86,7 @@ internal fun ShelfCardDetails(
   }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ShelfSummaryCard(
   card: WalletDeckCard,
@@ -133,10 +135,14 @@ private fun ShelfSummaryCard(
         verticalArrangement = Arrangement.spacedBy(4.dp),
       ) {
         FilledTonalButton(onClick = onDetails) { Text(stringResource(Res.string.wallet_view_details)) }
-        OutlinedButton(onClick = onEdit) {
+        OutlinedButton(
+          onClick = onEdit,
+          border = controlBorder(),
+          shapes = ButtonDefaults.shapes(),
+        ) {
           Text(
             stringResource(
-              if (card.custom) Res.string.wallet_action_edit else Res.string.wallet_manage_action
+              if (card.custom) Res.string.wallet_action_edit else Res.string.wallet_manage_short
             )
           )
         }

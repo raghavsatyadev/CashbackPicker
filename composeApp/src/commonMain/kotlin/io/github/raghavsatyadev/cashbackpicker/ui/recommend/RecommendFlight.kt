@@ -1,10 +1,15 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyListState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CelebrationOverlay
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CoinFlightLauncher
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.OptionQuery
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.motion.flyTarget
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardMeterStrip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.heldWhile
@@ -62,13 +67,17 @@ internal class PaySource(val state: FlyToTargetState) {
 
   /** Reads the tapped button's place before the panel holding it goes away. */
   fun remember(event: RecommendEvent) {
-    val key =
-      when (event) {
-        RecommendEvent.ConfirmPaid -> PAY_CONFIRM_SOURCE
-        RecommendEvent.SimulateSuccess -> PAY_SIMULATE_SOURCE
-        else -> return
-      }
-    tapped = state.sourceBounds(key)?.center
+    when (event) {
+      RecommendEvent.ConfirmPaid -> tapped = state.sourceBounds(PAY_CONFIRM_SOURCE)?.center
+      RecommendEvent.SimulateSuccess -> tapped = state.sourceBounds(PAY_SIMULATE_SOURCE)?.center
+      is RecommendEvent.LogCardSwipe,
+      RecommendEvent.NotPaid -> tapped = null
+      else -> Unit
+    }
+  }
+
+  fun clear() {
+    tapped = null
   }
 
   fun take(floorInset: Float): Offset {
@@ -164,6 +173,11 @@ internal fun RecommendFlightLayer(
   onEvent: (RecommendEvent) -> Unit,
 ) {
   val motion = LocalAnimationsEnabled.current
+  val density = LocalDensity.current
+  val safeDrawing = WindowInsets.safeDrawing
+  val tabBarInset = LocalTabBarInset.current
+  val topInsetPx = with(density) { safeDrawing.getTop(this) + 64.dp.toPx() }
+  val bottomInsetPx = with(density) { safeDrawing.getBottom(this) + tabBarInset.toPx() }
   val flight = state.coinFlight ?: return
   val onBest = ranked.best?.meterKey == flight.targetKey
   if (onBest || ranked.flightGroup >= 0) {
@@ -173,6 +187,17 @@ internal fun RecommendFlightLayer(
       state = paySource.state,
       source = { paySource.take(floorInset) },
       onLanded = { onEvent(RecommendEvent.CoinFlightLanded(it)) },
+      visibleBounds = {
+        val host = paySource.host
+        if (host.isEmpty) Rect.Zero
+        else
+          Rect(
+            left = host.left,
+            top = host.top + topInsetPx,
+            right = host.right,
+            bottom = host.bottom - bottomInsetPx,
+          )
+      },
       reveal = {
         // The items above the card groups, in the order the list declares them.
         val beforeGroups =
@@ -194,6 +219,7 @@ internal fun RecommendFlightLayer(
       },
     )
   } else if (flight.logged && !flight.landed) {
+    LaunchedEffect(flight.id) { paySource.clear() }
     CelebrationOverlay(
       flight.earned,
       flight.via,

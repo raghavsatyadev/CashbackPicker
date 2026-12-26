@@ -49,6 +49,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.home_paste_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.home_qr_not_found
 import io.github.raghavsatyadev.cashbackpicker.resources.home_qr_reader_downloading
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_settings_outline
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_saved_no_reward
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_open
 import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_dark
 import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_light
@@ -107,6 +108,15 @@ fun HomeScreen(
   val scope = rememberCoroutineScope()
 
   LaunchedEffect(Unit) { viewModel.onEvent(HomeEvent.InstalledApps(bridge.installedUpiApps())) }
+
+  LaunchedEffect(Unit) {
+    viewModel.effects.collect { effect ->
+      when (effect) {
+        HomeEffect.SavedNoReward ->
+          scope.launch { snackbar.showSnackbar(getString(Res.string.pay_saved_no_reward)) }
+      }
+    }
+  }
 
   LaunchedEffect(Unit) {
     bridge.events.collect { event ->

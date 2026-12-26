@@ -37,11 +37,14 @@ import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -106,6 +109,10 @@ sealed interface HomeEvent {
   data class CoinLanded(val id: Long) : HomeEvent
 }
 
+sealed interface HomeEffect {
+  data object SavedNoReward : HomeEffect
+}
+
 /**
  * Powers the focused hero Home screen: instant #1 best card for the selected quick category,
  * plus compact monthly total, pending alerts, and catalogue update notices.
@@ -142,6 +149,8 @@ class HomeViewModel(
 
   private val coin = MutableStateFlow<HomeCoin?>(null)
   private val logging = Mutex()
+  private val _effects = Channel<HomeEffect>(Channel.BUFFERED)
+  val effects: Flow<HomeEffect> = _effects.receiveAsFlow()
 
   @OptIn(ExperimentalTime::class)
   private val ranked =
@@ -261,18 +270,23 @@ class HomeViewModel(
     viewModelScope.launch {
       logging.withLock {
         var earned = 0.0
+        var written = false
         try {
           val before = paymentLog.getAllFromDb().mapTo(HashSet()) { it.id }
           log()
           val month = IndiaTime.monthKey(now)
-          earned =
-            paymentLog.getAllFromDb().filter { it.id !in before && it.month == month }.sumOf { it.earned }
+          val added = paymentLog.getAllFromDb().filter { it.id !in before }
+          written = added.isNotEmpty()
+          earned = added.filter { it.month == month }.sumOf { it.earned }
         } finally {
           coin.update { current ->
             current?.let {
               val total = it.earned + earned
               if (total > 0.0) it.copy(earned = total) else null
             }
+          }
+          if (written && earned == 0.0) {
+            _effects.trySend(HomeEffect.SavedNoReward)
           }
         }
       }

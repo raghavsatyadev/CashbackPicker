@@ -17,6 +17,7 @@
   <string name="wallet_add_more">Add more cards (%1$d)</string>
   <string name="wallet_manage_title">Manage wallet</string>
   <string name="wallet_manage_action">Add or remove cards and apps</string>
+  <string name="wallet_manage_short">Manage</string>
   <string name="wallet_add_cards">Add cards</string>
   <string name="wallet_view_details">View details</string>
   <string name="wallet_all_cards">ALL (%1$d)</string>

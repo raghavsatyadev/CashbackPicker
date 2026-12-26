@@ -168,6 +168,11 @@ fun RecommendContent(
   val listState = rememberLazyListState()
   val floorInset = with(LocalDensity.current) { 96.dp.toPx() }
   val flight = state.coinFlight
+  LaunchedEffect(state.pending, flight) {
+    if (state.pending == null && flight == null) {
+      paySource.clear()
+    }
+  }
   // What the user can change about the ranking: an edit ends the hold on the old one.
   val inputs =
     listOf(
@@ -400,7 +405,9 @@ fun RecommendContent(
           amountFixed = state.amountFixed,
           onLog = { cardId, amt ->
             showCardSwipe = false
-            onEvent(RecommendEvent.LogCardSwipe(cardId, amt))
+            val event = RecommendEvent.LogCardSwipe(cardId, amt)
+            paySource.remember(event)
+            onEvent(event)
           },
           onClose = { showCardSwipe = false },
         )

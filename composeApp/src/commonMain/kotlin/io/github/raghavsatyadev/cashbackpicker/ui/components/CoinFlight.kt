@@ -20,6 +20,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -67,16 +68,20 @@ fun CoinFlightLauncher(
   state: FlyToTargetState,
   source: () -> Offset,
   onLanded: (Long) -> Unit,
+  visibleBounds: () -> Rect = { Rect.Zero },
   reveal: suspend () -> Unit = {},
 ) {
   val currentOnLanded by rememberUpdatedState(onLanded)
   val currentTarget by rememberUpdatedState(target)
+  val currentVisibleBounds by rememberUpdatedState(visibleBounds)
   val currentReveal by rememberUpdatedState(reveal)
   LaunchedEffect(flight?.id, flight?.logged) {
     val pending = flight?.takeIf { it.logged && !it.landed } ?: return@LaunchedEffect
     // The target may be composed by this very change: give it a frame to report its bounds.
     withFrameNanos {}
-    if (state.targetBounds(currentTarget) == null) {
+    val bounds = state.targetBounds(currentTarget)
+    val visible = currentVisibleBounds()
+    if (bounds == null || (!visible.isEmpty && bounds.center !in visible)) {
       try {
         currentReveal()
       } catch (e: CancellationException) {

@@ -12,6 +12,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,8 +59,9 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-/** Widest the shelf and its details grow on large windows. */
+/** Widest the shelf details grow on large windows. */
 private val ShelfMaxWidth = 480.dp
+private val ShelfCardMaxWidth = 400.dp
 private val ShelfSidePadding = 40.dp
 
 /** Portrait art's share of the page width. */
@@ -94,7 +96,7 @@ fun WalletCardShelf(
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     item(key = "shelf") {
-      CardShelf(cards, pagerState, onCard, Modifier.widthIn(max = ShelfMaxWidth).fillMaxWidth())
+      CardShelf(cards, pagerState, onCard, Modifier.fillMaxWidth())
     }
     item(key = "details") {
       AnimatedContent(
@@ -142,37 +144,40 @@ private fun CardShelf(
     if (anyPortrait) minOf(CARD_ASPECT, PORTRAIT_CARD_ASPECT / PORTRAIT_FRACTION) else CARD_ASPECT
   val pageLabels =
     List(cards.size) { i -> stringResource(Res.string.wallet_deck_position, i + 1, cards.size) }
-  ShelfPager(
-    items = cards,
-    modifier = modifier.padding(bottom = 4.dp),
-    pagerState = pagerState,
-    key = { _, card -> card.id },
-    contentPadding = PaddingValues(horizontal = ShelfSidePadding),
-    pageSpacing = 14.dp,
-    maxTiltDegrees = 5f,
-    neighborDrop = 10.dp,
-    neighborScale = 0.94f,
-    pageDescription = { page, count -> pageLabels.getOrElse(page) { "${page + 1} / $count" } },
-  ) { index, card, isCentered ->
-    ShelfCard(
-      card = card,
-      isCentered = isCentered,
-      description = "${card.title}. ${pageLabels[index]}",
-      pageAspect = pageAspect,
-      pageOffset = {
-        ((index - pagerState.currentPage) - pagerState.currentPageOffsetFraction).coerceIn(-1f, 1f)
-      },
-      onClick = {
-        if (isCentered) {
-          haptics.tick()
-          onCard(card.id)
-        } else {
-          scope.launch {
-            if (motion) pagerState.animateScrollToPage(index) else pagerState.scrollToPage(index)
+  BoxWithConstraints(modifier) {
+    val sidePadding = maxOf(ShelfSidePadding, (maxWidth - ShelfCardMaxWidth) / 2)
+    ShelfPager(
+      items = cards,
+      modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+      pagerState = pagerState,
+      key = { _, card -> card.id },
+      contentPadding = PaddingValues(horizontal = sidePadding),
+      pageSpacing = 14.dp,
+      maxTiltDegrees = 5f,
+      neighborDrop = 10.dp,
+      neighborScale = 0.94f,
+      pageDescription = { page, count -> pageLabels.getOrElse(page) { "${page + 1} / $count" } },
+    ) { index, card, isCentered ->
+      ShelfCard(
+        card = card,
+        isCentered = isCentered,
+        description = "${card.title}. ${pageLabels[index]}",
+        pageAspect = pageAspect,
+        pageOffset = {
+          ((index - pagerState.currentPage) - pagerState.currentPageOffsetFraction).coerceIn(-1f, 1f)
+        },
+        onClick = {
+          if (isCentered) {
+            haptics.tick()
+            onCard(card.id)
+          } else {
+            scope.launch {
+              if (motion) pagerState.animateScrollToPage(index) else pagerState.scrollToPage(index)
+            }
           }
-        }
-      },
-    )
+        },
+      )
+    }
   }
 }
 

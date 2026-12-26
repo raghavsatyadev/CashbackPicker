@@ -129,6 +129,7 @@
   <string name="wallet_browse_cards">RuPay कार्ड देखें</string>
   <string name="wallet_manage_title">वॉलेट संभालें</string>
   <string name="wallet_manage_action">कार्ड और ऐप जोड़ें या हटाएँ</string>
+  <string name="wallet_manage_short">संभालें</string>
   <string name="wallet_add_cards">कार्ड जोड़ें</string>
   <string name="wallet_view_details">विवरण देखें</string>
   <string name="wallet_all_cards">सभी (%1$d)</string>

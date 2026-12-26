@@ -339,7 +339,7 @@ fun App(
                               RailRoot(WalletRoute) {
                                 CompositionLocalProvider(
                                   LocalEntryVisibilityScope provides
-                                    LocalNavAnimatedContentScope.current
+                                    cardSharing.scopeFor(WalletRoute)
                                 ) {
                                   WalletScreen(
                                     koinViewModel(),
@@ -353,7 +353,7 @@ fun App(
                             entry<ManageWalletRoute>(metadata = listPane + cardHost) {
                               CompositionLocalProvider(
                                 LocalEntryVisibilityScope provides
-                                  LocalNavAnimatedContentScope.current
+                                  cardSharing.scopeFor(ManageWalletRoute)
                               ) {
                                 ManageWalletScreen(
                                   koinViewModel(),
