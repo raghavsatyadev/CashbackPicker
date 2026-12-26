@@ -4,7 +4,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AssistChip
@@ -24,7 +26,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
@@ -103,27 +107,33 @@ internal fun CardProgressPanel(
       }
       ChipRow {
         progress.steps.forEach { step ->
-          AssistChip(
-            onClick = {},
+          // A read-only milestone, so a plain pill rather than a chip that looks tappable.
+          Surface(
+            // The same 48dp row the chip took.
+            modifier = Modifier.padding(vertical = 8.dp),
+            shape = MaterialTheme.shapes.small,
+            color = Color.Transparent,
             border = assistChipEdge(),
-            label = {
+          ) {
+            Row(
+              Modifier.heightIn(min = 32.dp).padding(horizontal = 12.dp),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              if (step.reached) {
+                Icon(
+                  painterResource(Res.drawable.ic_check_filled),
+                  null,
+                  Modifier.size(AssistChipDefaults.IconSize),
+                  tint = MaterialTheme.colorScheme.primary,
+                )
+              }
               Text(
                 step.text(),
                 style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
               )
-            },
-            leadingIcon =
-              if (!step.reached) null
-              else {
-                {
-                  Icon(
-                    painterResource(Res.drawable.ic_check_filled),
-                    null,
-                    Modifier.size(AssistChipDefaults.IconSize),
-                  )
-                }
-              },
-          )
+            }
+          }
         }
       }
       val isMembership =

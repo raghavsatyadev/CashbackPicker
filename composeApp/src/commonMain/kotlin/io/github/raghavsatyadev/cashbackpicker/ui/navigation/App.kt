@@ -156,9 +156,9 @@ fun App(
         fun openHistory() = backStack.openSingleTop(HistoryRoute)
         fun openInsights() = backStack.openSingleTop(InsightsRoute)
         // Another card replaces the one on top, so a list-detail pair stays a pair.
-        fun openCard(id: String) {
+        fun openCard(id: String, fromTile: Boolean = true) {
           if (backStack.lastOrNull() is CardDetailRoute) backStack.removeAt(backStack.lastIndex)
-          backStack.add(CardDetailRoute(id))
+          backStack.add(CardDetailRoute(id, fromTile))
         }
         // True after a tab tap, false after a back: tapping Home fades, going back to it slides.
         val tabTap = remember { booleanArrayOf(false) }
@@ -315,7 +315,7 @@ fun App(
                             entry<LookupRoute> { key ->
                               LookupScreen(
                                 { backStack.remove(key) },
-                                onCard = ::openCard,
+                                onCard = { openCard(it, fromTile = false) },
                                 onWallet = ::openManage,
                                 category = key.category,
                               )
@@ -367,7 +367,9 @@ fun App(
                             ) { route ->
                               CompositionLocalProvider(
                                 LocalEntryVisibilityScope provides
-                                  LocalNavAnimatedContentScope.current.takeIf { route.fromTile }
+                                  LocalNavAnimatedContentScope.current.takeIf {
+                                    route.fromTile && sharedScope != null
+                                  }
                               ) {
                                 CardDetailScreen(
                                   viewModel =

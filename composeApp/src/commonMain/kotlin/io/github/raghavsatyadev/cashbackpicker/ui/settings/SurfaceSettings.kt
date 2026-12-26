@@ -2,10 +2,13 @@ package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalSurfaceAccess
@@ -26,6 +29,16 @@ import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
+/** Steps the user follows by hand, so nothing to tap. */
+@Composable
+private fun HowToRow(title: String, body: String) {
+  ListItem(
+    headlineContent = { Text(title) },
+    supportingContent = { Text(body) },
+    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+  )
+}
+
 /** Hands [content] the "Quick access" rows: add the tile, pin the widget, and a shortcuts tip. */
 @Composable
 fun SurfaceSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
@@ -45,29 +58,23 @@ fun SurfaceSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   content {
     item(key = "cat-quick-access") {
       SettingsCategoryCard(title = header, subtitle = body) {
-        LinkRow(
-          title = tileTitle,
-          body = tileBody,
-          actionLabel = if (tile) addLabel else null,
-          actionEnabled = tile,
-        ) {
-          if (tile) {
+        if (tile) {
+          LinkRow(title = tileTitle, body = tileBody, actionLabel = addLabel) {
             haptics.tick()
             // Asking from Settings counts as the one-time prompt too.
             store.update { it.copy(tilePrompted = true) }
             access.requestAddTile {}
           }
+        } else {
+          HowToRow(tileTitle, tileBody)
         }
-        LinkRow(
-          title = widgetTitle,
-          body = widgetBody,
-          actionLabel = if (widget) addLabel else null,
-          actionEnabled = widget,
-        ) {
-          if (widget) {
+        if (widget) {
+          LinkRow(title = widgetTitle, body = widgetBody, actionLabel = addLabel) {
             haptics.tick()
             access.pinWidget()
           }
+        } else {
+          HowToRow(widgetTitle, widgetBody)
         }
         Text(
           hint,

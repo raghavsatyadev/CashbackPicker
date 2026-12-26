@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -136,7 +138,7 @@ private fun StatementUnlockDialog(
     onDismissRequest = onClose,
     title = { Text(stringResource(Res.string.settings_stmt_pw_dialog_title, cards.singleOrNull()?.title ?: bank.title)) },
     text = {
-      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (state.opened > 0) {
           val opened = stringResource(Res.string.stmt_locked_opened, state.opened.toString(), state.payments.toString())
           Text(

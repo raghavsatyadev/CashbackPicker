@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
@@ -60,10 +61,12 @@ internal fun CategoryChart(rows: List<Pair<Category, Double>>, modifier: Modifie
   val growSpec = AppMotion.spatial<Float>()
   LaunchedEffect(rows, animate) { if (animate) grow.animateTo(1f, growSpec) else grow.snapTo(1f) }
   val description = names.zip(values).joinToString(", ") { (n, v) -> "$n ${speech.speakIn(v)}" }
-  val height = ROW_HEIGHT * rows.size + ROW_GAP * (rows.size - 1)
+  // Grows with the font scale so enlarged labels keep their own row.
+  val rowHeight = maxOf(ROW_HEIGHT, with(LocalDensity.current) { labelStyle.lineHeight.toDp() + 8.dp })
+  val height = rowHeight * rows.size + ROW_GAP * (rows.size - 1)
   val reusablePath = remember { Path() }
   Canvas(modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
-    val rowH = ROW_HEIGHT.toPx()
+    val rowH = rowHeight.toPx()
     val gap = ROW_GAP.toPx()
     val barH = BAR_HEIGHT.toPx()
     val radius = END_RADIUS.toPx()

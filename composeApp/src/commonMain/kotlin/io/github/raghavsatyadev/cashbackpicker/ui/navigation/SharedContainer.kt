@@ -260,6 +260,7 @@ fun Modifier.sharedContainer(
 @Composable
 fun Modifier.entryContentFade(): Modifier {
   val visibility = LocalEntryVisibilityScope.current ?: return this
+  if (LocalSharedTransitionScope.current == null) return this
   if (!LocalAnimationsEnabled.current) return this
   val spec = tween<Float>(CONTENT_FADE_MS)
   val alpha by
@@ -279,6 +280,7 @@ fun Modifier.entryContentFade(): Modifier {
 @Composable
 fun entryFadeColor(visible: Color, leaving: Color): () -> Color {
   val visibility = LocalEntryVisibilityScope.current ?: return { visible }
+  if (LocalSharedTransitionScope.current == null) return { visible }
   if (!LocalAnimationsEnabled.current) return { visible }
   val spec = tween<Color>(CONTENT_FADE_MS)
   val color =
