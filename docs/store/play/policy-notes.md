@@ -45,8 +45,8 @@ tracked in PLAN.md.
 ## Financial services
 
 Play's Financial Services policy targets apps that offer loans, trading, crypto, banking or payment
-processing. CashbackPicker does none: it reads a UPI QR, recommends, and hands off to the user's own
-UPI app through a `upi://` intent. It never holds, moves or processes money, and has no loans,
+processing. CashbackPicker does none: it reads a UPI QR, recommends, and opens the user's own
+UPI app, where they scan the code again. Only a pasted or shared link goes through a `upi://` intent. It never holds, moves or processes money, and has no loans,
 offers of credit or affiliate links. In the Financial features declaration, pick only the
 "budgeting / money management tooling" style option if asked, else "My app doesn't provide any
 financial features" (option names are a best guess; check the exact wording in Console). Say "recommends" everywhere; never promise cashback.

@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.cashbackpicker.platform
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import io.github.raghavsatyadev.cashbackpicker.upi.PaymentResult
+import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
 import kotlinx.coroutines.flow.Flow
 
 @Immutable
@@ -10,7 +11,7 @@ data class InstalledApp(val packageName: String, val label: String)
 
 sealed interface BridgeEvent {
   /** A QR was read (camera, image or shared link). */
-  data class QrText(val text: String, /** Read from a saved photo, not the camera. */ val fromImage: Boolean = false) : BridgeEvent
+  data class QrText(val text: String, val origin: QrOrigin) : BridgeEvent
 
   /** The picked image has no QR in it. */
   data object QrNotFound : BridgeEvent

@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -11,7 +12,7 @@ import kotlinx.serialization.modules.subclass
 @Serializable data object HomeRoute : NavKey
 
 /** [raw] is the scanned or pasted QR text; the screen parses it. */
-@Serializable data class RecommendRoute(val raw: String, val fromImage: Boolean = false) : NavKey
+@Serializable data class RecommendRoute(val raw: String, val origin: QrOrigin) : NavKey
 
 @Serializable data object WalletRoute : NavKey
 

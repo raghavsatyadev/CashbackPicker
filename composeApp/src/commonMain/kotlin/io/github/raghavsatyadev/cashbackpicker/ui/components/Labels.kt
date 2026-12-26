@@ -36,6 +36,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.reason_user_said
 import io.github.raghavsatyadev.cashbackpicker.resources.warn_below_minimum
 import io.github.raghavsatyadev.cashbackpicker.resources.warn_cap_partial
 import io.github.raghavsatyadev.cashbackpicker.resources.warn_cap_reached
+import io.github.raghavsatyadev.cashbackpicker.resources.warn_no_merchant_code
 import io.github.raghavsatyadev.cashbackpicker.resources.warn_not_installed
 import io.github.raghavsatyadev.cashbackpicker.resources.warn_small_shop
 import io.github.raghavsatyadev.cashbackpicker.resources.warn_unknown_category
@@ -94,6 +95,7 @@ fun OptionWarning.label(): StringResource =
     OptionWarning.BELOW_MINIMUM -> Res.string.warn_below_minimum
     OptionWarning.NOT_INSTALLED -> Res.string.warn_not_installed
     OptionWarning.SMALL_SHOP_LIMIT -> Res.string.warn_small_shop
+    OptionWarning.NO_MERCHANT_CODE -> Res.string.warn_no_merchant_code
     OptionWarning.USER_RATE -> Res.string.warn_user_rate
   }
 
@@ -102,4 +104,5 @@ val OptionWarning.isSerious: Boolean
   get() =
     this == OptionWarning.CAP_REACHED ||
       this == OptionWarning.BELOW_MINIMUM ||
-      this == OptionWarning.SMALL_SHOP_LIMIT
+      this == OptionWarning.SMALL_SHOP_LIMIT ||
+      this == OptionWarning.NO_MERCHANT_CODE

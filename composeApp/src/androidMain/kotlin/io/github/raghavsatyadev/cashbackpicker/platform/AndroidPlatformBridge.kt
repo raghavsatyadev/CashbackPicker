@@ -39,6 +39,7 @@ import io.github.raghavsatyadev.cashbackpicker.scan.ScanActivity
 import io.github.raghavsatyadev.cashbackpicker.scan.ScanOutcome
 import io.github.raghavsatyadev.cashbackpicker.scan.requestQrModel
 import io.github.raghavsatyadev.cashbackpicker.upi.PaymentResult
+import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
@@ -79,7 +80,7 @@ fun rememberAndroidPlatformBridge(
     sharedText.collect { text ->
       // The root collector may not be listening yet on a cold start; a SharedFlow would drop it.
       bridge.subscribers.first { it > 0 }
-      bridge.emit(BridgeEvent.QrText(text))
+      bridge.emit(BridgeEvent.QrText(text, QrOrigin.LINK))
     }
   }
   LaunchedEffect(bridge, openEvents) {
@@ -188,7 +189,7 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
 
   fun onScanOutcome(outcome: ScanOutcome) {
     when (outcome) {
-      is ScanOutcome.Text -> _events.tryEmit(BridgeEvent.QrText(outcome.text))
+      is ScanOutcome.Text -> _events.tryEmit(BridgeEvent.QrText(outcome.text, QrOrigin.CAMERA))
       ScanOutcome.PickPhoto -> pickQrImage()
       ScanOutcome.CameraFailed -> scanWithGoogle()
       ScanOutcome.Cancelled -> Unit
@@ -202,7 +203,7 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
     GmsBarcodeScanning.getClient(context, options)
       .startScan()
       .addOnSuccessListener { code ->
-        code.rawValue?.let { _events.tryEmit(BridgeEvent.QrText(it)) }
+        code.rawValue?.let { _events.tryEmit(BridgeEvent.QrText(it, QrOrigin.CAMERA)) }
           ?: _events.tryEmit(BridgeEvent.QrNotFound)
       }
       .addOnFailureListener { e ->
@@ -240,7 +241,7 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
       .process(image)
       .addOnSuccessListener { codes ->
         val text = codes.firstNotNullOfOrNull { it.rawValue }
-        _events.tryEmit(if (text != null) BridgeEvent.QrText(text, fromImage = true) else BridgeEvent.QrNotFound)
+        _events.tryEmit(if (text != null) BridgeEvent.QrText(text, QrOrigin.PHOTO) else BridgeEvent.QrNotFound)
       }
       .addOnFailureListener { e ->
         // UNAVAILABLE: the model is still downloading, which says nothing about the photo.

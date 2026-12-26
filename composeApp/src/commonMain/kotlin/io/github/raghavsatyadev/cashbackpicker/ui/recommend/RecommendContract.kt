@@ -20,8 +20,16 @@ sealed interface RecommendEvent {
   /** Pays in the preferred app with no reward. */
   data object PayPlain : RecommendEvent
 
-  /** Remembers the preferred payment app and, with [payNow], opens it. */
-  data class PickPayApp(val packageName: String, val payNow: Boolean) : RecommendEvent
+  /**
+   * Remembers the preferred payment app and, with [payNow], opens it: for [option] when that one
+   * works in any app, else as a plain payment.
+   */
+  data class PickPayApp(val packageName: String, val payNow: Boolean, val option: PayOption? = null) : RecommendEvent
+
+  /** Opens the app of the payment in progress, so the user can finish inside it. */
+  data object OpenPayApp : RecommendEvent
+
+  data class Copy(val item: CopyItem) : RecommendEvent
 
   data class Returned(val result: PaymentResult) : RecommendEvent
 
@@ -50,7 +58,16 @@ sealed interface RecommendEvent {
   data class LogCardSwipe(val cardId: String, val amount: Double) : RecommendEvent
 }
 
+/** What the user can take along to the UPI app. */
+enum class CopyItem {
+  AMOUNT,
+  UPI_ID,
+}
+
 sealed interface RecommendEffect {
+  /** [text] goes to the clipboard and nowhere else: not into a message or a log. */
+  data class Copy(val item: CopyItem, val text: String) : RecommendEffect
+
   data class OpenPayment(val uri: String, val packageName: String?) : RecommendEffect
 
   data class OpenApp(val packageName: String) : RecommendEffect

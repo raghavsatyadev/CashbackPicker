@@ -12,6 +12,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.CardMeter
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CoinFlightEvent
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.OptionQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.home.CardChoice
+import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
 import io.github.raghavsatyadev.cashbackpicker.upi.UpiQr
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -27,6 +28,8 @@ data class CategoryAsk(val paymentId: String, val guess: Category?, val choices:
 @Immutable
 data class RecommendUiState(
   val qr: UpiQr? = null,
+  /** Decides how the payment is made: scanned again in the UPI app, or handed over as a link. */
+  val origin: QrOrigin = QrOrigin.CAMERA,
   val problem: ParseProblem? = null,
   val amountText: String = "",
   val recommendation: Recommendation? = null,
@@ -61,4 +64,12 @@ data class RecommendUiState(
 
   val amount: Double?
     get() = amountText.toDoubleOrNull()?.takeIf { it > 0 }
+
+  /** The UPI app asks for the amount when the scanned QR has none, so offer it on the clipboard. */
+  val canCopyAmount: Boolean
+    get() = origin != QrOrigin.LINK && !amountFixed && amount != null
+
+  /** The same photo works in the UPI app, up to the limit UPI apps set for photos. */
+  val reusePhoto: Boolean
+    get() = origin == QrOrigin.PHOTO && (amount ?: 0.0) <= PHOTO_QR_LIMIT
 }

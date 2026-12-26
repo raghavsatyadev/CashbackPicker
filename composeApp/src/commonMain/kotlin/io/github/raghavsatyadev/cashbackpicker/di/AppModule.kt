@@ -81,7 +81,7 @@ val appModule = module {
   single { ExportRunner(get()) }
   single { RestoreRunner(get()) }
   single { SettingsTransfer(get(), get()) }
-  viewModel { params -> RecommendViewModel(params.get(), get(), get(), get(), get(), get()) }
+  viewModel { params -> RecommendViewModel(params.get(), params.get(), get(), get(), get(), get(), get()) }
   viewModel { HomeViewModel(get(), get(), get(), get(), get()) }
   viewModel { WalletViewModel(get(), get(), get()) }
   viewModel { params -> CardDetailViewModel(params.get(), get(), get(), get(), get(), get(), get(), get()) }

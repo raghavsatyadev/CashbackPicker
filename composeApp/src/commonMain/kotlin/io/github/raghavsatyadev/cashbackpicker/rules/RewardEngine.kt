@@ -36,6 +36,10 @@ data class EngineInput(
   val anyAppOnly: Boolean = false,
   /** Scanner / UPI link payment: only UPI ways (RuPay credit cards and bank-account UPI) apply. */
   val upiOnly: Boolean = false,
+  /** The one UPI way this payment can be made, whatever the channel; null allows both. */
+  val upiMode: PayMode? = null,
+  /** The QR names no merchant code: UPI takes credit cards at merchants only, so one may not work. */
+  val noMerchantCode: Boolean = false,
 )
 
 /**
@@ -110,7 +114,11 @@ object RewardEngine {
               .filter { card.kind != CardKind.CREDIT || input.catalog.app(it)?.acceptsRupayCredit != false }
               .ifEmpty { listOf(null) }
         val upiModes =
-          if (input.channel == SpendChannel.ONLINE) listOf(PayMode.HANDOFF) else RewardRule.UPI_MODES
+          when {
+            input.upiMode != null -> listOf(input.upiMode)
+            input.channel == SpendChannel.ONLINE -> listOf(PayMode.HANDOFF)
+            else -> RewardRule.UPI_MODES
+          }
         for (appId in apps) {
           val best =
             upiModes
@@ -216,6 +224,7 @@ object RewardEngine {
     rate += offers.sumOf { it.ratePercent }
     if (rate <= 0.0 && OptionWarning.BELOW_MINIMUM !in warnings) return null
     if (input.category == null && input.guess.kind == PayeeKind.SHOP) warnings += OptionWarning.UNKNOWN_CATEGORY
+    if (!mode.isCard && card.kind == CardKind.CREDIT && input.noMerchantCode) warnings += OptionWarning.NO_MERCHANT_CODE
     if (!mode.isCard && card.kind == CardKind.CREDIT && input.amount != null && input.amount > SMALL_SHOP_CREDIT_LIMIT) {
       warnings += OptionWarning.SMALL_SHOP_LIMIT
     }
@@ -315,7 +324,7 @@ object RewardEngine {
           appId = owned.appId,
           appName = app?.name ?: owned.appId,
           appPackage = input.installed[owned.appId],
-          mode = PayMode.HANDOFF,
+          mode = input.upiMode ?: PayMode.HANDOFF,
           ratePercent = rate,
           rewardRupees = reward,
           warnings = (warnings + installWarning(input, owned.appId)).distinct().toImmutableList(),

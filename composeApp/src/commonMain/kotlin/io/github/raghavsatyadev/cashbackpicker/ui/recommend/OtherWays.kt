@@ -47,7 +47,6 @@ import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_card_app
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_card_online
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_card_pos
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_not_installed
-import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_scan
 import io.github.raghavsatyadev.cashbackpicker.resources.option_note_less
 import io.github.raghavsatyadev.cashbackpicker.resources.option_note_more
 import io.github.raghavsatyadev.cashbackpicker.resources.option_rate
@@ -89,8 +88,8 @@ fun cardGroups(options: List<PayOption>): List<CardGroup> =
   options.groupBy { it.cardId ?: BANK_GROUP }.map { (key, group) -> CardGroup(key, group) }
 
 /**
- * One card with every UPI app it pays through as small chips. Tapping a chip hands off to that app
- * exactly as the best pick's Pay button does.
+ * One card with every UPI app it pays through as small chips. Tapping a chip opens that app exactly
+ * as the best pick's Pay button does.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -279,7 +278,6 @@ private fun PayOption.chipLabel(): String =
       stringResource(Res.string.option_chip_not_installed, appLabel())
     mode.isCard && appName != null ->
       stringResource(Res.string.option_chip_card_app, appName)
-    mode == PayMode.SCAN -> stringResource(Res.string.option_chip_scan, appLabel())
     else -> appLabel()
   }
 
@@ -331,8 +329,8 @@ internal fun sampleMissingWays(): ImmutableList<PayOption> =
   )
 
 /**
- * Preview and screenshot fixture: two cards, each paid through several apps (one scan-in-app, one
- * not installed).
+ * Preview and screenshot fixture: two cards, each paid through several apps (one not
+ * installed).
  */
 fun sampleOtherWays(): List<PayOption> {
   val kiwi = PreviewFixtures.sampleRecommendation.options[0]

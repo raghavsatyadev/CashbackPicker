@@ -4,6 +4,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.spendContextLabelRe
 import io.github.raghavsatyadev.cashbackpicker.ui.components.SpendContextRow
 import io.github.raghavsatyadev.cashbackpicker.rules.Recommendation
 import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvisor
+import io.github.raghavsatyadev.cashbackpicker.merchant.Confidence
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_options
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_credit_note
@@ -27,17 +28,20 @@ import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_rupees
 import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_title
-import io.github.raghavsatyadev.cashbackpicker.resources.photo_qr_handoff
-import io.github.raghavsatyadev.cashbackpicker.resources.photo_qr_scan
+import io.github.raghavsatyadev.cashbackpicker.resources.photo_qr_limit
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_merchant_code
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_person_guess_note
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_channel_instore
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_channel_online
-import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
+import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.cashbackpicker.rules.SpendChannel
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** UPI apps refuse a QR picked from photos above this many rupees. */
@@ -85,26 +89,33 @@ internal fun RecommendUiState.spendExtras(): List<String> {
 
 /** Why the pick is what it is: below the pay button, so it never pushes it off the screen. */
 @Composable
-internal fun RecommendNotes(state: RecommendUiState, fromImage: Boolean, modifier: Modifier = Modifier) {
+internal fun RecommendNotes(state: RecommendUiState, modifier: Modifier = Modifier) {
   val rec = state.recommendation ?: return
   val best = rec.options.firstOrNull()
   Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
     CapAdvisor.advise(rec, state.amount)?.let { CapAdviceLine(it) }
-    if (fromImage && (state.amount ?: 0.0) > PHOTO_QR_LIMIT) PhotoQrNote(rec.options.firstOrNull { it.mode.isUpi })
+    if (state.origin == QrOrigin.PHOTO && !state.reusePhoto) Note(stringResource(Res.string.photo_qr_limit))
     rec.betterMissing?.let { MissingAppNote(it, best) }
     // With nothing to rank, the plain pay card already says why.
-    if (best != null && rec.creditNotAllowed) Note(stringResource(Res.string.recommend_person_note))
+    if (best != null && rec.creditNotAllowed) Note(stringResource(rec.personNote()))
+    if (best != null && OptionWarning.NO_MERCHANT_CODE in best.warnings) {
+      Note(stringResource(Res.string.recommend_no_merchant_code))
+    }
     if (best != null && rec.shopRefusesCredit) Note(stringResource(Res.string.recommend_no_credit_note))
     state.lastTime?.let { LastTimeLine(it) }
   }
 }
+
+/** Without a merchant code "person" is only our guess, so the note doesn't state it as a fact. */
+private fun Recommendation.personNote(): StringResource =
+  if (guess.confidence == Confidence.GUESS) Res.string.recommend_person_guess_note else Res.string.recommend_person_note
 
 /** The one line the plain pay card opens with when no reward applies. */
 @Composable
 internal fun Recommendation.noRewardReason(catalogMissing: Boolean): String? =
   when {
     options.isNotEmpty() -> null
-    creditNotAllowed -> stringResource(Res.string.recommend_person_note)
+    creditNotAllowed -> stringResource(personNote())
     catalogMissing -> stringResource(Res.string.recommend_no_card_list)
     shopRefusesCredit -> stringResource(Res.string.recommend_no_credit_note)
     betterMissing != null -> null
@@ -164,15 +175,6 @@ internal fun MissingAppNote(missing: PayOption, best: PayOption?, modifier: Modi
   }
 }
 
-/** A QR read from a photo, above the apps' own limit for photos: says which way still works. */
-@Composable
-internal fun PhotoQrNote(best: PayOption?, modifier: Modifier = Modifier) {
-  Note(
-    stringResource(if (best?.mode == PayMode.SCAN) Res.string.photo_qr_scan else Res.string.photo_qr_handoff),
-    modifier,
-  )
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun RecommendNotesLightPreview() {
@@ -185,7 +187,7 @@ private fun RecommendNotesDarkPreview() {
   PreviewHost(dark = true) { RecommendNotesSample() }
 }
 
-/** The missing-app note with and without an amount, and both photo-QR notes. */
+/** The missing-app note with and without an amount, and the notes on the QR itself. */
 @Composable
 fun RecommendNotesSample() {
   val (top, next) = PreviewFixtures.sampleRecommendation.options
@@ -193,7 +195,8 @@ fun RecommendNotesSample() {
   Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
     MissingAppNote(missing, next)
     MissingAppNote(missing.copy(rewardRupees = null), next)
-    PhotoQrNote(next.copy(mode = PayMode.HANDOFF))
-    PhotoQrNote(next.copy(mode = PayMode.SCAN))
+    Note(stringResource(Res.string.photo_qr_limit))
+    Note(stringResource(Res.string.recommend_no_merchant_code))
+    Note(stringResource(Res.string.recommend_person_guess_note))
   }
 }

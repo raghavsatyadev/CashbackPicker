@@ -12,7 +12,7 @@
   <string name="detail_any_app">Any UPI app</string>
   <string name="detail_via">Through %1$s</string>
   <string name="detail_scan_only">Scan inside the partner app</string>
-  <string name="detail_handoff_only">CashbackPicker opens the app with the payment filled in</string>
+  <string name="detail_handoff_only">Open a payment link in the partner app</string>
   <string name="detail_only">Only on %1$s</string>
   <string name="detail_all_categories">Every category except the ones below</string>
   <string name="detail_min">Payments of %1$s or more</string>
@@ -43,6 +43,7 @@
   <string name="why_not_rupay">%1$s card — UPI credit only works on RuPay</string>
   <string name="why_debit_upi">Debit card — UPI pays from your bank account without card rewards</string>
   <string name="why_no_rate">No UPI rate known. Add your own in Wallet.</string>
+  <string name="why_scan_only">Earns only when you scan a QR inside its app.</string>
   <string name="why_lower">Earns %1$s here (%2$s)</string>
   <string name="why_empty">Nothing else in your wallet to compare.</string>
   <!-- Catalogue updates -->
@@ -66,8 +67,7 @@
   <string name="other_missing_title">With apps not on this phone</string>
   <string name="other_missing_body">Tap an app to get it. This screen updates when you come back.</string>
   <string name="history_missing_app">%1$s wasn't on this phone. It would have earned %2$s more here.</string>
-  <string name="photo_qr_handoff">UPI apps stop at ₹2,000 when you add a QR from photos. Pay here opens the app with the shop's details filled in instead. If the app still refuses, scan the printed QR.</string>
-  <string name="photo_qr_scan">UPI apps stop at ₹2,000 when you add a QR from photos. This way needs a scan inside the app, so scan the printed QR with the camera.</string>
+  <string name="photo_qr_limit">UPI apps stop at ₹2,000 when you add a QR from photos. Scan the printed QR with the camera inside the app instead.</string>
   <!-- Payee header after a scan -->
   <string name="payee_change">Change</string>
   <string name="payee_done">Done</string>

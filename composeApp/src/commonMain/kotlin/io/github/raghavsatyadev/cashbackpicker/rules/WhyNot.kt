@@ -24,6 +24,8 @@ enum class LossReason {
   APP_NO_CREDIT,
   /** It only earns through an app this phone doesn't have. */
   NOT_INSTALLED,
+  /** It earns only when the QR is scanned inside its app, and a link has no QR. */
+  SCAN_ONLY,
   /** The card has no UPI reward the catalogue knows of. */
   NO_UPI_RATE,
   /** It earns, just less than the pick. */
@@ -120,6 +122,8 @@ object WhyNot {
           rules.filter { r -> r.modes.any { it.isUpi } }.flatMap { it.viaApps }.let { ids ->
             ids.isNotEmpty() && ids.all { input.catalog.app(it)?.acceptsRupayCredit == false }
           } -> item(LossReason.APP_NO_CREDIT)
+        input.upiMode == PayMode.HANDOFF && rules.isNotEmpty() && rules.none { PayMode.HANDOFF in it.modes } ->
+          item(LossReason.SCAN_ONLY)
         else -> item(LossReason.NO_UPI_RATE)
       }
     }

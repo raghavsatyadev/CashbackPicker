@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -59,9 +60,14 @@ import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_card_app
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_card_online
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_card_pos
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_handoff
+import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_photo
+import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_photo_bank
 import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_scan
+import io.github.raghavsatyadev.cashbackpicker.resources.option_mode_scan_bank
 import io.github.raghavsatyadev.cashbackpicker.resources.option_pay_card
 import io.github.raghavsatyadev.cashbackpicker.resources.option_pay_in
+import io.github.raghavsatyadev.cashbackpicker.resources.option_pay_photo
+import io.github.raghavsatyadev.cashbackpicker.resources.option_pay_scan
 import io.github.raghavsatyadev.cashbackpicker.resources.option_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.option_source
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
@@ -89,10 +95,19 @@ private fun PayOption.title(): String =
   }
 
 @Composable
-private fun PayOption.modeLine(): String =
+private fun PayOption.modeLine(reusePhoto: Boolean): String =
   when (mode) {
     PayMode.HANDOFF -> stringResource(Res.string.option_mode_handoff, appLabel())
-    PayMode.SCAN -> stringResource(Res.string.option_mode_scan, appLabel())
+    PayMode.SCAN ->
+      stringResource(
+        when {
+          reusePhoto && cardName != null -> Res.string.option_mode_photo
+          reusePhoto -> Res.string.option_mode_photo_bank
+          cardName != null -> Res.string.option_mode_scan
+          else -> Res.string.option_mode_scan_bank
+        },
+        appLabel(),
+      )
     PayMode.CARD_POS ->
       if (appName != null) stringResource(Res.string.option_mode_card_app, appName)
       else stringResource(Res.string.option_mode_card_pos)
@@ -103,6 +118,18 @@ private fun PayOption.modeLine(): String =
       if (appName != null) stringResource(Res.string.option_mode_card_app, appName)
       else stringResource(Res.string.option_mode_card)
   }
+
+/** What the pay button does: opens the app to scan the same code there, or hands it a link. */
+@Composable
+fun payLabel(app: String, mode: PayMode, reusePhoto: Boolean): String =
+  stringResource(
+    when {
+      mode != PayMode.SCAN -> Res.string.option_pay_in
+      reusePhoto -> Res.string.option_pay_photo
+      else -> Res.string.option_pay_scan
+    },
+    app,
+  )
 
 /** The reward as the headline figure: rupees when the amount is known, the rate otherwise. */
 @Composable
@@ -128,6 +155,8 @@ fun OptionCard(
   shareCardBounds: Boolean = false,
   /** The card's limit and earnings, above the pay button. */
   meter: (@Composable () -> Unit)? = null,
+  /** True when the photo the QR came from can be picked again in the app. */
+  reusePhoto: Boolean = false,
 ) {
   val s = MaterialTheme.colorScheme
   val sharedId = option.cardId.takeIf { shareCardBounds }
@@ -161,9 +190,9 @@ fun OptionCard(
     ) {
       if (hero) {
         BestPickLabel()
-        HeroHeader(option, sharedId)
+        HeroHeader(option, sharedId, reusePhoto)
       } else {
-        CompactHeader(option, sharedId)
+        CompactHeader(option, sharedId, reusePhoto)
         option.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
       }
       if (option.warnings.isNotEmpty()) WarningChips(option.warnings)
@@ -174,7 +203,7 @@ fun OptionCard(
           if (option.mode.isCard && option.appName == null) {
             stringResource(Res.string.option_pay_card)
           } else {
-            stringResource(Res.string.option_pay_in, option.appLabel())
+            payLabel(option.appLabel(), option.mode, reusePhoto)
           }
         if (hero) {
           Button(
@@ -183,7 +212,11 @@ fun OptionCard(
             modifier = Modifier.weight(1f).heightIn(min = ButtonDefaults.MediumContainerHeight),
             contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
           ) {
-            Text(label, style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight))
+            Text(
+              label,
+              style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
+              textAlign = TextAlign.Center,
+            )
           }
         } else {
           FilledTonalButton(
@@ -221,7 +254,7 @@ internal fun sharedArt(sharedId: String?, size: CardArtSize, portrait: Boolean):
 
 /** Compact row: card art, the title and mode on the left, the reward on the right. */
 @Composable
-private fun CompactHeader(option: PayOption, sharedId: String?) {
+private fun CompactHeader(option: PayOption, sharedId: String?, reusePhoto: Boolean) {
   val s = MaterialTheme.colorScheme
   Row(verticalAlignment = Alignment.CenterVertically) {
     if (option.cardName != null && option.cardIssuer != null) {
@@ -249,7 +282,7 @@ private fun CompactHeader(option: PayOption, sharedId: String?) {
         overflow = TextOverflow.Ellipsis,
       )
       Text(
-        option.modeLine(),
+        option.modeLine(reusePhoto),
         style = MaterialTheme.typography.bodyMedium,
         color = s.onSurfaceVariant,
       )
@@ -279,7 +312,7 @@ private fun CompactHeader(option: PayOption, sharedId: String?) {
  * info icon expands in place.
  */
 @Composable
-private fun HeroHeader(option: PayOption, sharedId: String?) {
+private fun HeroHeader(option: PayOption, sharedId: String?, reusePhoto: Boolean) {
   val s = MaterialTheme.colorScheme
   var caveatOpen by rememberSaveable(option.key) { mutableStateOf(false) }
   Row(verticalAlignment = Alignment.Top) {
@@ -309,7 +342,7 @@ private fun HeroHeader(option: PayOption, sharedId: String?) {
         overflow = TextOverflow.Ellipsis,
       )
       Text(
-        option.modeLine(),
+        option.modeLine(reusePhoto),
         style = MaterialTheme.typography.bodyMedium,
         color = s.onPrimaryContainer.mutedOn(s.primaryContainer, 0.8f),
       )

@@ -27,16 +27,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.option_pay_in
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_app_any
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_app_body
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_app_change
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_app_none
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_app_title
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_choose_app
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_plain_amount
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_plain_body
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_plain_button
@@ -48,11 +49,16 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
+import io.github.raghavsatyadev.cashbackpicker.ui.components.payLabel
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
+
+/** The option key of a plain payment. */
+internal const val PLAIN_KEY = "plain"
 
 /** The user's usual UPI app, for payments no reward option covers. */
 @Immutable
@@ -82,10 +88,17 @@ data class PlainPay(
       }
     }
 
-    /** A bank-account UPI payment in [app] (or the system chooser) that earns nothing. */
-    fun option(app: InstalledApp?, catalog: Catalog?) =
+    /** [option] through the app the user just picked, when it works in any app; else a plain payment there. */
+    fun inApp(option: PayOption?, app: InstalledApp?, catalog: Catalog?, mode: PayMode): PayOption =
+      option
+        ?.takeIf { it.appId == null && it.key != PLAIN_KEY && catalog != null }
+        ?.let { routeAnyApp(listOf(it), app, catalog!!).single() }
+        ?.takeIf { it.appPackage != null } ?: option(app, catalog, mode)
+
+    /** A bank-account UPI payment in [app] that earns nothing. With no app, a link opens the system chooser. */
+    fun option(app: InstalledApp?, catalog: Catalog?, mode: PayMode) =
       PayOption(
-        key = "plain",
+        key = PLAIN_KEY,
         funding = Funding.BANK_ACCOUNT,
         cardId = null,
         cardName = null,
@@ -93,7 +106,7 @@ data class PlainPay(
         appId = catalog?.apps?.firstOrNull { app?.packageName in it.packages }?.id,
         appName = app?.label,
         appPackage = app?.packageName,
-        mode = PayMode.HANDOFF,
+        mode = mode,
         ratePercent = 0.0,
         rewardRupees = 0.0,
         warnings = persistentListOf(),
@@ -104,7 +117,7 @@ data class PlainPay(
   }
 }
 
-/** The pay button for when no reward option can open a UPI app: hands off to the preferred app. */
+/** The pay button for when no reward option can open a UPI app: opens the preferred app. */
 @Composable
 fun PlainPayCard(
   plain: PlainPay,
@@ -116,6 +129,9 @@ fun PlainPayCard(
   reason: String? = null,
   /** True when a best pick sits above: this card then steps down so the pick stays the focus. */
   secondary: Boolean = false,
+  origin: QrOrigin = QrOrigin.CAMERA,
+  /** True when the photo the QR came from can be picked again in the app. */
+  reusePhoto: Boolean = false,
 ) {
   val s = MaterialTheme.colorScheme
   val content = if (secondary) s.onSurface else s.onPrimaryContainer
@@ -140,10 +156,12 @@ fun PlainPayCard(
         Text(
           when {
             !hasAmount -> stringResource(Res.string.pay_plain_amount)
-            plain.app != null -> stringResource(Res.string.option_pay_in, plain.app.label)
+            plain.app != null -> payLabel(plain.app.label, origin.payMode, reusePhoto)
+            origin != QrOrigin.LINK -> stringResource(Res.string.pay_choose_app)
             else -> stringResource(Res.string.pay_plain_button)
           },
           style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
+          textAlign = TextAlign.Center,
         )
       }
       if (plain.app != null) {
@@ -246,7 +264,7 @@ fun PlainPaySample() {
   Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
     PlainPayCard(plain, hasAmount = true, onPay = {}, onChange = {})
     PlainPayCard(plain.copy(app = null), hasAmount = false, onPay = {}, onChange = {})
-    PlainPayCard(plain, hasAmount = true, onPay = {}, onChange = {}, secondary = true)
+    PlainPayCard(plain, hasAmount = true, onPay = {}, onChange = {}, secondary = true, origin = QrOrigin.LINK)
     PayAppSheetContent(plain, onPick = {}, onClear = {})
   }
 }

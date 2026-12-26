@@ -33,7 +33,9 @@ you do not allow the camera, Google's code scanner in Google Play services opens
 the app only the decoded text. You can also pick a photo of a QR code, which is read on your phone.
 
 **Payments.** CashbackPicker never takes, holds or processes payments. When you choose how to pay,
-it opens your own UPI app with the payment details filled in, and you complete the payment there.
+it opens your own UPI app, and you scan the code again and pay there. If you pasted or shared a
+payment link, that link is passed to the app you chose. If you tap a copy button, the amount or UPI
+ID goes to your phone's clipboard and nowhere else.
 That app's own privacy policy applies to the payment.
 
 **What leaves your phone.**

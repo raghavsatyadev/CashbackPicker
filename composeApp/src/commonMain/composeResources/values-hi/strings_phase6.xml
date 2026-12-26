@@ -12,7 +12,7 @@
   <string name="detail_any_app">कोई भी UPI ऐप</string>
   <string name="detail_via">%1$s से</string>
   <string name="detail_scan_only">पार्टनर ऐप के अंदर स्कैन करें</string>
-  <string name="detail_handoff_only">CashbackPicker ऐप को भुगतान भरकर खोलता है</string>
+  <string name="detail_handoff_only">पार्टनर ऐप में भुगतान लिंक खोलें</string>
   <string name="detail_only">सिर्फ़ %1$s पर</string>
   <string name="detail_all_categories">नीचे दी गई श्रेणियों को छोड़कर हर श्रेणी</string>
   <string name="detail_min">%1$s या उससे ज़्यादा के भुगतान</string>
@@ -43,6 +43,7 @@
   <string name="why_not_rupay">%1$s कार्ड — UPI पर सिर्फ़ RuPay क्रेडिट कार्ड चलते हैं</string>
   <string name="why_debit_upi">डेबिट कार्ड — UPI सीधे बैंक खाते से चलता है, कार्ड इनाम नहीं मिलते</string>
   <string name="why_no_rate">कोई UPI दर पता नहीं। वॉलेट में अपनी दर जोड़ें।</string>
+  <string name="why_scan_only">इनाम सिर्फ़ इसके ऐप के अंदर QR स्कैन करने पर मिलता है।</string>
   <string name="why_lower">यहाँ %1$s मिलता है (%2$s)</string>
   <string name="why_empty">आपके वॉलेट में तुलना के लिए और कुछ नहीं।</string>
   <!-- Catalogue updates -->
@@ -66,8 +67,7 @@
   <string name="other_missing_title">उन ऐप से जो इस फ़ोन में नहीं हैं</string>
   <string name="other_missing_body">ऐप पाने के लिए उस पर टैप करें। वापस आने पर यह स्क्रीन अपडेट हो जाती है।</string>
   <string name="history_missing_app">%1$s इस फ़ोन में नहीं था। उससे यहाँ %2$s ज़्यादा मिलते।</string>
-  <string name="photo_qr_handoff">फ़ोटो से QR जोड़ने पर UPI ऐप ₹2,000 पर रोक देते हैं। यहाँ से भुगतान करने पर ऐप दुकान की जानकारी भरकर खुलता है। ऐप फिर भी मना करे, तो छपा हुआ QR स्कैन करें।</string>
-  <string name="photo_qr_scan">फ़ोटो से QR जोड़ने पर UPI ऐप ₹2,000 पर रोक देते हैं। इस तरीके में ऐप के अंदर स्कैन करना होता है, इसलिए छपा हुआ QR कैमरे से स्कैन करें।</string>
+  <string name="photo_qr_limit">फ़ोटो से QR जोड़ने पर UPI ऐप ₹2,000 पर रोक देते हैं। इसकी जगह ऐप के अंदर कैमरे से छपा हुआ QR स्कैन करें।</string>
   <!-- Payee header after a scan -->
   <string name="payee_change">बदलें</string>
   <string name="payee_done">हो गया</string>

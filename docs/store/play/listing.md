@@ -49,7 +49,7 @@ Scan a UPI QR and see which card or UPI app gives you the most cashback.
 
 CashbackPicker tells you which of your credit cards and UPI apps to pay with, before you pay. Scan a merchant's UPI QR, paste a payment link or share one from another app, and CashbackPicker ranks every way you can pay by how many rupees you get back.
 
-It never takes your money. When you pick an option, CashbackPicker opens your own UPI app with the payment filled in, and you finish the payment there as usual.
+It never takes your money. When you pick an option, CashbackPicker opens your own UPI app and shows which card to choose. You scan the same code there and pay as usual. A payment link you paste is passed to the app, which may refuse it.
 
 EVERY WAY TO PAY, RANKED
 CashbackPicker reads the merchant category from the UPI QR and checks it against the reward rules of the cards in your wallet: cashback rates, monthly and statement caps, minimum spends, excluded categories such as fuel, rent, utilities and wallet loads, and spend milestones. You see the best option first and why it wins.

@@ -12,6 +12,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.PlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction
+import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
 
 /** Brings [route] to the top by popping anything above it, or pushes it if not yet in the stack. */
 internal fun MutableList<NavKey>.openSingleTop(route: NavKey) {
@@ -24,7 +25,7 @@ internal fun MutableList<NavKey>.openSingleTop(route: NavKey) {
 }
 
 private sealed interface DeferredNav {
-  data class QrText(val text: String, val fromImage: Boolean) : DeferredNav
+  data class QrText(val text: String, val origin: QrOrigin) : DeferredNav
 
   data class OpenCard(val cardId: String) : DeferredNav
 
@@ -36,14 +37,14 @@ private val DeferredNavSaver =
     save = { nav ->
       when (nav) {
         null -> emptyList()
-        is DeferredNav.QrText -> listOf("qr", nav.text, nav.fromImage)
+        is DeferredNav.QrText -> listOf("qr", nav.text, nav.origin.name)
         is DeferredNav.OpenCard -> listOf("card", nav.cardId)
         DeferredNav.OpenWallet -> listOf("wallet")
       }
     },
     restore = { list ->
       when (list.firstOrNull() as? String) {
-        "qr" -> DeferredNav.QrText(list[1] as String, list[2] as Boolean)
+        "qr" -> DeferredNav.QrText(list[1] as String, QrOrigin.valueOf(list[2] as String))
         "card" -> DeferredNav.OpenCard(list[1] as String)
         "wallet" -> DeferredNav.OpenWallet
         else -> null
@@ -60,7 +61,7 @@ internal fun AppBridgeEventEffect(
   bridge: PlatformBridge,
   backStack: MutableList<NavKey>,
   settingsStore: SettingsStore,
-  onOpenQr: (String, Boolean) -> Unit,
+  onOpenQr: (String, QrOrigin) -> Unit,
   onOpenWallet: () -> Unit,
   onEntry: (EntryAction) -> Unit,
   onOpenReview: () -> Unit,
@@ -72,7 +73,7 @@ internal fun AppBridgeEventEffect(
     when (nav) {
       is DeferredNav.QrText -> {
         settingsStore.update { s -> s.copy(scanCount = s.scanCount + 1) }
-        onOpenQr(nav.text, nav.fromImage)
+        onOpenQr(nav.text, nav.origin)
       }
       is DeferredNav.OpenCard -> {
         // Clear to Home first so predictive back slides smoothly to Home instead of holding for a missing tile.
@@ -95,7 +96,7 @@ internal fun AppBridgeEventEffect(
     bridge.events.collect { event ->
       when (event) {
         is BridgeEvent.QrText -> {
-          val nav = DeferredNav.QrText(event.text, event.fromImage)
+          val nav = DeferredNav.QrText(event.text, event.origin)
           if (OnboardingRoute in backStack) deferred = nav else dispatch(nav)
         }
         is BridgeEvent.Entry -> {

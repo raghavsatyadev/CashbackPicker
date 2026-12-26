@@ -60,6 +60,7 @@ import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.platform.PlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction
+import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LocalShowBack
 import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryScreen
 import io.github.raghavsatyadev.cashbackpicker.ui.home.HomeScreen
@@ -146,10 +147,10 @@ fun App(
         fun openOnboarding() {
           if (backStack.lastOrNull() != OnboardingRoute) backStack.add(OnboardingRoute)
         }
-        fun open(raw: String, fromImage: Boolean = false) {
+        fun open(raw: String, origin: QrOrigin) {
           // A new scan replaces any result already on screen.
           backStack.removeAll { it is RecommendRoute }
-          backStack.add(RecommendRoute(raw, fromImage))
+          backStack.add(RecommendRoute(raw, origin))
         }
         fun openWallet() = backStack.openSingleTop(WalletRoute)
         fun openManage() = backStack.openSingleTop(ManageWalletRoute)
@@ -296,7 +297,7 @@ fun App(
                               ) {
                                 HomeScreen(
                                   koinViewModel(),
-                                  onQrText = { open(it) },
+                                  onQrText = { open(it, QrOrigin.LINK) },
                                   onWallet = ::openManage,
                                   onHistory = ::openHistory,
                                   onInsights = ::openInsights,
@@ -326,11 +327,10 @@ fun App(
                               ) {
                                 RecommendScreen(
                                   viewModel =
-                                    koinViewModel(key = route.raw) { parametersOf(route.raw) },
+                                    koinViewModel(key = "${route.origin}:${route.raw}") { parametersOf(route.raw, route.origin) },
                                   onBack = { backStack.remove(route) },
                                   onWallet = ::openManage,
-                                  onQrText = { open(it) },
-                                  fromImage = route.fromImage,
+                                  onQrText = { open(it, QrOrigin.LINK) },
                                   onCard = ::openCard,
                                 )
                               }

@@ -20,6 +20,8 @@ enum class OptionWarning {
   NOT_INSTALLED,
   /** Credit-card UPI above ₹2,000 costs small shops a fee, so some refuse it. */
   SMALL_SHOP_LIMIT,
+  /** The QR has no merchant code, so it may be a personal one, where credit cards don't work. */
+  NO_MERCHANT_CODE,
   /** Rate typed by the user. */
   USER_RATE,
 }

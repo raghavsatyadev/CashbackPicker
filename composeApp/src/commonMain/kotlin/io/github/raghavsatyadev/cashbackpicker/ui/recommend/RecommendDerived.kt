@@ -23,6 +23,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.WhyNot
 import io.github.raghavsatyadev.cashbackpicker.rules.WhyNotItem
 import io.github.raghavsatyadev.cashbackpicker.smart.CategoryMemory
 import io.github.raghavsatyadev.cashbackpicker.ui.home.CardChoice
+import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
 import io.github.raghavsatyadev.cashbackpicker.upi.UpiQr
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -67,6 +68,7 @@ internal fun computeRecommendDerived(
   catalog: Catalog,
   nowMs: Long,
   payAppPackage: String?,
+  origin: QrOrigin,
 ): RecommendDerived {
   val override = wallet.payeeOverrides[qr.payeeVpa.lowercase()]
   val pick = CategoryMemory.effective(qr.mcc, qr.payeeVpa, wallet, qr.payeeName, catalog.merchants)
@@ -86,6 +88,8 @@ internal fun computeRecommendDerived(
       spendPurpose = pick.spendPurpose,
       noCreditOnUpi = qr.payeeVpa.lowercase() in wallet.noCreditPayees,
       upiOnly = true,
+      upiMode = origin.payMode,
+      noMerchantCode = qr.mcc == null,
     )
   val ranked = recommendUsable(input)
   val plainPay = PlainPay.of(ranked.options, apps, payAppPackage)
