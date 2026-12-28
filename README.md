@@ -50,6 +50,8 @@ Tracks monthly reward caps, spend milestones, and annual fee waivers locally on 
 3. Follow or skip the setup guide to pick the RuPay credit cards and UPI apps you use. The app never asks for card numbers, CVVs, or UPI PINs; optional last-4 digits only help tell your own cards apart.
 4. Before paying at a shop, tap **Scan QR** (or use the Quick Settings tile or widget) and tap the top pick. The UPI app opens: scan the same code there, choose the card shown and pay.
 
+Tip: You can keep CashbackPicker updated automatically alongside other GitHub-released apps with [ReleaseDeck](https://github.com/raghavsatyadev/ReleaseDeck).
+
 ---
 
 ## Privacy & Permissions
@@ -78,6 +80,12 @@ See [docs/agent-settings.md](docs/agent-settings.md) for pre-seeding wallet and 
 </details>
 
 ---
+
+## Related Projects
+
+- [WardenPlus](https://github.com/raghavsatyadev/WardenPlus): Hides Developer options and USB/wireless debugging while UPI or banking apps are open.
+- [ReleaseDeck](https://github.com/raghavsatyadev/ReleaseDeck): Tracks and updates GitHub-released apps on Android and desktop.
+- [AppKit](https://github.com/raghavsatyadev/AppKit): Shared Kotlin and Compose Multiplatform modules used by CashbackPicker.
 
 ## Support
 
