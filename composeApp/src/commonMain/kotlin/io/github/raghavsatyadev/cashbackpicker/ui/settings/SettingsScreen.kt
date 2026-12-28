@@ -50,7 +50,10 @@ import io.github.raghavsatyadev.cashbackpicker.resources.settings_wallpaper_body
 import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import io.github.raghavsatyadev.appkit.components.EcosystemApps
+import io.github.raghavsatyadev.appkit.components.RelatedAppsSection
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalAppUpdates
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.wallpaperColorsSupported
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -130,6 +133,16 @@ fun SettingsContent(
           title = stringResource(Res.string.settings_privacy),
           subtitle = stringResource(Res.string.settings_privacy_body),
         ) {}
+      }
+      item(key = "cat-related-apps") {
+        val showReleaseDeck = LocalAppUpdates.current.isEnabled
+        RelatedAppsSection(
+          apps =
+            listOfNotNull(
+              EcosystemApps.WardenPlus,
+              EcosystemApps.ReleaseDeck.takeIf { showReleaseDeck },
+            ),
+        )
       }
     }
   }
