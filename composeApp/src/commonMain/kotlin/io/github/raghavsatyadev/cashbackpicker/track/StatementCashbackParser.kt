@@ -119,6 +119,12 @@ internal object StatementCashbackParser {
     return convertValue(rawVal, mode, pointValueRupees)
   }
 
+  fun convertTableValue(
+    rawVal: Double,
+    mode: TableRewardMode,
+    pointValueRupees: Double?,
+  ): Double? = convertValue(rawVal, mode, pointValueRupees)
+
   private fun convertValue(
     rawVal: Double,
     mode: TableRewardMode,

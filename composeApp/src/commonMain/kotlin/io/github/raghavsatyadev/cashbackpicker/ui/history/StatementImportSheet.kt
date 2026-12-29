@@ -46,6 +46,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.import_pick_file
 import io.github.raghavsatyadev.cashbackpicker.resources.import_subtitle
 import io.github.raghavsatyadev.cashbackpicker.resources.import_title
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
+import io.github.raghavsatyadev.cashbackpicker.track.CycleCashbackPlan
 import io.github.raghavsatyadev.cashbackpicker.track.ImportedTxn
 import io.github.raghavsatyadev.cashbackpicker.track.ReconcileMatch
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReadFailure
@@ -95,6 +96,7 @@ data class StatementImportUiState(
   val selectedMatchIds: ImmutableSet<String> = persistentSetOf(),
   val newPayments: ImmutableList<ImportNewPayment> = persistentListOf(),
   val selectedNewIds: ImmutableSet<String> = persistentSetOf(),
+  val cycleCashbackPlans: ImmutableList<CycleCashbackPlan> = persistentListOf(),
   val aiCashbackCount: Int = 0,
   val failure: StatementReadFailure? = null,
 )
@@ -178,7 +180,7 @@ fun StatementImportSheetContent(
   val busy = state.reading || state.downloadingOcrModel
   val selectedMatchCount = state.matches.count { it.payment.id in state.selectedMatchIds }
   val selectedNewCount = state.newPayments.count { it.id in state.selectedNewIds }
-  val totalSelected = selectedMatchCount + selectedNewCount
+  val totalSelected = selectedMatchCount + selectedNewCount + state.cycleCashbackPlans.size
   val cardNames = remember(state.cards) { state.cards.associate { it.id to it.label } }
   val selectedCardLabel = state.selectedCardId?.let { cardNames[it] }
 
@@ -263,6 +265,7 @@ fun StatementImportSheetContent(
       if (state.aiCashbackCount > 0) {
         AiCashbackBadge(state.aiCashbackCount)
       }
+      state.cycleCashbackPlans.forEach { CycleCashbackCard(it) }
       if (state.partialFailureCount > 0) {
         Text(
           stringResource(Res.string.import_partial_skipped, state.partialFailureCount.toString()),
@@ -271,7 +274,7 @@ fun StatementImportSheetContent(
         )
       }
 
-      if (state.matches.isEmpty() && state.newPayments.isEmpty()) {
+      if (state.matches.isEmpty() && state.newPayments.isEmpty() && state.cycleCashbackPlans.isEmpty()) {
         Surface(
           color = s.surfaceContainerHigh,
           shape = MaterialTheme.shapes.medium,
@@ -350,7 +353,7 @@ fun StatementImportSheetContent(
       TextButton(onClick = onClose, shapes = ButtonDefaults.shapes()) {
         Text(stringResource(Res.string.import_close))
       }
-      if (state.matches.isNotEmpty() || state.newPayments.isNotEmpty()) {
+      if (state.matches.isNotEmpty() || state.newPayments.isNotEmpty() || state.cycleCashbackPlans.isNotEmpty()) {
         Button(
           onClick = {
             haptics.confirm()

@@ -35,6 +35,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.import_card_auto
 import io.github.raghavsatyadev.cashbackpicker.resources.import_card_fill
 import io.github.raghavsatyadev.cashbackpicker.resources.import_card_label
 import io.github.raghavsatyadev.cashbackpicker.resources.import_clear_all
+import io.github.raghavsatyadev.cashbackpicker.resources.import_cycle_cashback_detail
+import io.github.raghavsatyadev.cashbackpicker.resources.import_cycle_cashback_title
 import io.github.raghavsatyadev.cashbackpicker.resources.import_date_unknown
 import io.github.raghavsatyadev.cashbackpicker.resources.import_downloading_ocr
 import io.github.raghavsatyadev.cashbackpicker.resources.import_downloading_ocr_pct
@@ -55,6 +57,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.import_reading_progress
 import io.github.raghavsatyadev.cashbackpicker.resources.import_retry
 import io.github.raghavsatyadev.cashbackpicker.resources.import_select_all
 import io.github.raghavsatyadev.cashbackpicker.resources.import_unnamed_payee
+import io.github.raghavsatyadev.cashbackpicker.track.CycleCashbackPlan
 import io.github.raghavsatyadev.cashbackpicker.track.ReconcileMatch
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReadFailure
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
@@ -355,6 +358,34 @@ internal fun NewImportedPaymentRow(
           }
         }
       }
+    }
+  }
+}
+
+@Composable
+internal fun CycleCashbackCard(plan: CycleCashbackPlan) {
+  val s = MaterialTheme.colorScheme
+  Surface(
+    color = s.tertiaryContainer,
+    contentColor = s.onTertiaryContainer,
+    shape = MaterialTheme.shapes.medium,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(
+        stringResource(Res.string.import_cycle_cashback_title, formatRupees(plan.actualCashback)),
+        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+        fontWeight = FontWeight.SemiBold,
+      )
+      Text(
+        stringResource(
+          Res.string.import_cycle_cashback_detail,
+          plan.updates.size.toString(),
+          formatRupees(plan.previousTotal),
+          formatRupees(plan.actualCashback),
+        ),
+        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+      )
     }
   }
 }

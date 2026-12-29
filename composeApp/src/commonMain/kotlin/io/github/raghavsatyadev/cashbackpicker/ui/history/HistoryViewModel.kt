@@ -11,9 +11,12 @@ import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
+import io.github.raghavsatyadev.cashbackpicker.track.CardStatementPdf
+import io.github.raghavsatyadev.cashbackpicker.track.CycleCashbackPlan
 import io.github.raghavsatyadev.cashbackpicker.track.ImportedTxn
 import io.github.raghavsatyadev.cashbackpicker.track.ReconcileMatch
 import io.github.raghavsatyadev.cashbackpicker.track.StatementCashbackAiRefiner
+import io.github.raghavsatyadev.cashbackpicker.track.StatementCycleCashback
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReadItem
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReadProgress
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReadResult
@@ -163,6 +166,17 @@ class HistoryViewModel(
       val toInsert = selectedNew.filter { it.dedupeKey in survivingKeys }
       if (toInsert.isNotEmpty()) {
         added = paymentLog.addAllSuspend(importBuilder().entries(toInsert, current.selectedCardId))
+      }
+    }
+    if (current.cycleCashbackPlans.isNotEmpty()) {
+      var dbRows = paymentLog.getAllFromDb()
+      for (plan in computeCycleCashbackPlans(current.selectedCardId, dbRows)) {
+        val updates = plan.updates.mapValues { (_, nextEarned) -> { p: LoggedPayment -> p.copy(earned = nextEarned) } }
+        val changed = paymentLog.updateAllSuspend(updates)
+        if (changed > 0) {
+          updated += changed
+          dbRows = paymentLog.getAllFromDb()
+        }
       }
     }
     tracker.settleCaps()
@@ -362,6 +376,7 @@ class HistoryViewModel(
         relatedCardIds = related,
       )
     val newItems = importBuilder().newPayments(reconciled.unmatched, selectedCardId, existing)
+    val cyclePlans = computeCycleCashbackPlans(selectedCardId, existing)
     _importState.update {
       it.copy(
         reading = false,
@@ -379,10 +394,44 @@ class HistoryViewModel(
         newPayments = newItems.toImmutableList(),
         // Without a date a row would land in today's month and cap, so the user ticks it themselves.
         selectedNewIds = newItems.filter { n -> n.txn.dateEpochMs != null }.map { n -> n.id }.toImmutableSet(),
+        cycleCashbackPlans = cyclePlans.toImmutableList(),
         aiCashbackCount = aiCashbackCount,
         failure = null,
       )
     }
+  }
+
+  private fun computeCycleCashbackPlans(
+    selectedCardId: String?,
+    existing: List<LoggedPayment>,
+  ): List<CycleCashbackPlan> {
+    if (lastRawItems.isEmpty()) return emptyList()
+    val hasPerRow = lastParsedTxns.any { it.cashback != null }
+    val wallet = walletStore.wallet.value
+    val plans = mutableListOf<CycleCashbackPlan>()
+    for (item in lastRawItems) {
+      val endings = CardStatementPdf.cardEndings(item.content)
+      val printed = wallet.cards.filter { c -> c.allLast4s.any { it in endings } }
+      val selected = wallet.cards.firstOrNull { it.cardId == selectedCardId }
+      val canBeSelected = endings.isEmpty() || selected in printed || selected?.allLast4s?.isEmpty() == true
+      val owned = printed.singleOrNull() ?: selected?.takeIf { canBeSelected } ?: continue
+      val credits =
+        StatementCycleCashback.extract(
+          rawText = item.content,
+          pointValueRupees = effectivePointValue(owned.cardId),
+          hasPerRowCashback = hasPerRow,
+        )
+      for (credit in credits) {
+        StatementCycleCashback.reconcile(
+          credit = credit,
+          cardId = owned.cardId,
+          formerIds = owned.formerIds.toSet(),
+          statementDay = owned.statementDay,
+          payments = existing,
+        )?.let(plans::add)
+      }
+    }
+    return plans
   }
 
   private fun effectivePointValue(cardId: String?): Double? {

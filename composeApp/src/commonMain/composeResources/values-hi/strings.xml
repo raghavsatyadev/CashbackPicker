@@ -296,6 +296,8 @@
   <string name="import_payee_change">प्राप्तकर्ता: %1$s → %2$s</string>
   <string name="import_payee_new">प्राप्तकर्ता: %1$s</string>
   <string name="import_earned_change">कैशबैक: %1$s → %2$s</string>
+  <string name="import_cycle_cashback_title">स्टेटमेंट कैशबैक क्रेडिट: %1$s</string>
+  <string name="import_cycle_cashback_detail">उस साइकिल के %1$s भुगतान समायोजित होंगे (%2$s → %3$s)</string>
   <string name="import_card_fill">कार्ड: %1$s</string>
   <string name="import_new_cashback">+%1$s कैशबैक</string>
   <string name="import_new_estimated">अनुमानित +%1$s</string>

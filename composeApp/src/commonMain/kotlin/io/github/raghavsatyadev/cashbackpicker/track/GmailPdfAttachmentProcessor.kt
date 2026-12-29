@@ -56,6 +56,7 @@ class GmailPdfAttachmentProcessor(
     val parsedBatches = mutableListOf<List<ImportedTxn>>()
     val digits = mutableListOf<Set<String>>()
     val openedFiles = mutableListOf<String>()
+    val lumpSumCredits = mutableListOf<Pair<StatementCard, List<StatementLumpSumCashback>>>()
     for (att in mail.attachments) {
       if (att.sizeBytes > MAX_PDF_BYTES || (onlyFile != null && att.filename != onlyFile)) continue
       val bytes =
@@ -99,10 +100,22 @@ class GmailPdfAttachmentProcessor(
         rememberSample(LockedStatements.describe(messageId, mail, att.filename), mail, openedCards, extracted.text)
       }
       if (extracted is PdfExtractResult.Text && CardStatementPdf.isCardStatement(extracted.text)) {
-        cards.fillDays(bank, endings(att.filename, extracted.text), extracted.text)
-        CardStatementRows.parse(extracted.text).takeIf { it.isNotEmpty() }?.let {
-          parsedBatches += it
+        val pdfEndings = endings(att.filename, extracted.text)
+        cards.fillDays(bank, pdfEndings, extracted.text)
+        val matchedCard = StatementCards.find(wallet, bank, pdfEndings).singleOrNull()
+        val parsed = CardStatementRows.parse(extracted.text, pointValueRupees = matchedCard?.pointValueRupees)
+        if (parsed.isNotEmpty()) {
+          parsedBatches += parsed
           digits += CardStatementPdf.digitGroups(extracted.text)
+        }
+        if (matchedCard != null) {
+          val credits =
+            StatementCycleCashback.extract(
+              rawText = extracted.text,
+              pointValueRupees = matchedCard.pointValueRupees,
+              hasPerRowCashback = parsed.any { it.cashback != null },
+            )
+          if (credits.isNotEmpty()) lumpSumCredits += matchedCard to credits
         }
       }
     }
@@ -110,8 +123,14 @@ class GmailPdfAttachmentProcessor(
     // One statement without a readable card number leaves the mail's cards unknown.
     val knownDigits = if (digits.any { it.isEmpty() }) emptySet() else digits.flatten().toSet()
     val persisted = if (deduped.isEmpty()) PdfOutcome() else reconcileAndPersist(deduped, knownDigits)
+    val cycleAdjusted = if (lumpSumCredits.isEmpty()) 0 else reconcileCycleCashback(lumpSumCredits)
     openedFiles.forEach { lockedStatements.remove(messageId, it) }
-    return persisted.copy(opened = opened, locked = locked, unreachable = unreachable)
+    return persisted.copy(
+      payments = persisted.payments + cycleAdjusted,
+      opened = opened,
+      locked = locked,
+      unreachable = unreachable,
+    )
   }
 
   /** Tries only [password] on the statement [item] in [mail]. Imports nothing and leaves the locked statements as they are. */
@@ -219,6 +238,32 @@ class GmailPdfAttachmentProcessor(
         else entries.map { it.id }.filterTo(HashSet()) { paymentLog.getById(it) != null }
     }
     PdfOutcome(payments = updated + added, addedIds = addedIds, matchedIds = reconciled.matchedPaymentIds)
+  }
+
+  private suspend fun reconcileCycleCashback(
+    items: List<Pair<StatementCard, List<StatementLumpSumCashback>>>,
+  ): Int = persistMutex.withLock {
+    var existing = paymentLog.getAllFromDb()
+    var totalUpdated = 0
+    for ((card, credits) in items) {
+      for (credit in credits) {
+        val plan =
+          StatementCycleCashback.reconcile(
+            credit = credit,
+            cardId = card.cardId,
+            formerIds = card.formerIds.toSet(),
+            statementDay = card.statementDay,
+            payments = existing,
+          ) ?: continue
+        val updates = plan.updates.mapValues { (_, nextEarned) -> { p: LoggedPayment -> p.copy(earned = nextEarned) } }
+        val changed = paymentLog.updateAllSuspend(updates)
+        if (changed > 0) {
+          totalUpdated += changed
+          existing = paymentLog.getAllFromDb()
+        }
+      }
+    }
+    totalUpdated
   }
 
   private companion object {

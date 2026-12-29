@@ -8,6 +8,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
 import kotlinx.serialization.Serializable
 
 /** A credit card in the wallet, as its statements name it. */
@@ -19,6 +20,9 @@ data class StatementCard(
   /** [BankCodes] of the issuer and of the app that runs the card, as either may send the statement. */
   val bankCodes: Set<String>,
   val last4s: List<String> = emptyList(),
+  val formerIds: List<String> = emptyList(),
+  val statementDay: Int? = null,
+  val pointValueRupees: Double? = null,
 ) {
   /** "HDFC Bank ••5914" */
   val title: String get() = if (last4s.isEmpty()) bank else "$bank ••${last4s.joinToString(" / ")}"
@@ -56,6 +60,9 @@ class StatementCards(private val wallet: WalletStore, private val catalogs: Cata
         bank = card.issuer.trim(),
         bankCodes = BankCodes.all(card.issuer) + card.provider?.let(BankCodes::all).orEmpty(),
         last4s = owned.allLast4s,
+        formerIds = owned.formerIds,
+        statementDay = owned.statementDay,
+        pointValueRupees = PointValues.effective(card, owned),
       )
 
     /** The cards of [bankCode] with one of [endings]. Without a match, the bank's only card that could still be it. */

@@ -26,7 +26,10 @@ internal object CardStatementRows {
   private val creditSign = Regex("""\+\s*$""")
   /** A purchase abroad prints its own currency first, then the rupees. */
   private val foreignCurrency = Regex("""\s(?:USD|EUR|GBP|AED|SGD|THB|JPY|AUD|CAD|CHF|HKD|MYR|IDR|VND|LKR|NPR|SAR|QAR|OMR|KWD|BHD|CNY|KRW|NZD|ZAR|TRY)$""")
-  private val pointsColumn = Regex("""\s+[+-]?\s*\d{1,5}\s*$""")
+  private val pointsColumn = Regex("""\s+([+-])?\s*(\d{1,5}(?:\.\d{1,2})?)\s*$""")
+  private val trailingReward =
+    Regex("""\s+([+-])?\s*(?:₹|rs\.?|inr)?\s*(\d{1,5}(?:\.\d{1,2})?)\s*(?:pts|rp|cb)?\s*$""", RegexOption.IGNORE_CASE)
+  private const val MAX_CASHBACK_RATIO = 0.25
 
   private val notPurchase =
     Regex(
@@ -64,17 +67,54 @@ internal object CardStatementRows {
     Regex("""\s+(?:A UNIT OF\b.*|(?:PV|PVT|PRI|PRIV|PRIVA|PRIVAT|PRIVATE)\b.*|LTD|LIM|LIMI|LIMIT|LIMITE|LIMITED)\.?$""", RegexOption.IGNORE_CASE)
   private val spaces = Regex("""\s+""")
 
-  fun parse(text: String, nowMs: Long = Clock.System.now().toEpochMilliseconds()): List<ImportedTxn> {
+  fun parse(
+    text: String,
+    nowMs: Long = Clock.System.now().toEpochMilliseconds(),
+    pointValueRupees: Double? = null,
+  ): List<ImportedTxn> {
     val lines = text.lines().map { MaskedAmounts.reveal(it.replace(spaces, " ").trim()) }.filter { it.isNotEmpty() }
-    return lines.mapIndexedNotNull { i, line -> purchase(line, lines.getOrNull(i - 1), nowMs) }
+    var rewardMode = StatementCashbackParser.TableRewardMode.NONE
+    val out = mutableListOf<ImportedTxn>()
+    for (i in lines.indices) {
+      val line = lines[i]
+      val detected = StatementCashbackParser.detectTableRewardMode(line)
+      if (detected != null) {
+        rewardMode = detected
+        continue
+      }
+      purchase(line, lines.getOrNull(i - 1), nowMs, rewardMode, pointValueRupees)?.let(out::add)
+    }
+    return out
   }
 
-  private fun purchase(line: String, above: String?, nowMs: Long): ImportedTxn? {
+  private fun purchase(
+    line: String,
+    above: String?,
+    nowMs: Long,
+    rewardMode: StatementCashbackParser.TableRewardMode,
+    pointValueRupees: Double?,
+  ): ImportedTxn? {
     val start = rowStart.find(line) ?: return null
     val (day, month, year) = start.destructured
     val date = StatementTextParser.dateOf(day, month, year)?.takeIf { it <= nowMs + DAY_MS } ?: return null
-    val rest = line.substring(start.range.last + 1)
-    val end = rowEnd.find(rest) ?: return null
+    var rest = line.substring(start.range.last + 1)
+    var trailingRewardVal: Double? = null
+    var end = rowEnd.find(rest)
+    if (end == null && rewardMode != StatementCashbackParser.TableRewardMode.NONE) {
+      val trail = trailingReward.find(rest)
+      if (trail != null) {
+        val beforeTrail = rest.substring(0, trail.range.first)
+        val trimmedEnd = rowEnd.find(beforeTrail)
+        if (trimmedEnd != null) {
+          end = trimmedEnd
+          rest = beforeTrail
+          if (trail.groupValues[1] != "-") {
+            trailingRewardVal = trail.groupValues[2].toDoubleOrNull()
+          }
+        }
+      }
+    }
+    if (end == null) return null
     if (end.groupValues[3].startsWith("c", ignoreCase = true)) return null
     val abroad = foreignCurrency.containsMatchIn(rest.substring(0, end.range.first))
     val printed = end.groupValues[2].takeIf { abroad && it.isNotEmpty() } ?: end.groupValues[1]
@@ -83,6 +123,7 @@ internal object CardStatementRows {
     var body = rest.substring(0, end.range.first)
     if (creditSign.containsMatchIn(body)) return null
     if (abroad) body = body.replace(foreignCurrency, "")
+    val preAmountReward = pointsColumn.find(body)
     body = body.replace(pointsColumn, "").trim()
     val wrapped = above?.takeIf { rowStart.find(it) == null }
     val upiShop = wrapped?.let { idfcUpi.find(it)?.groupValues?.get(1) }
@@ -94,7 +135,57 @@ internal object CardStatementRows {
       }
     if (notPurchase.containsMatchIn(raw)) return null
     val name = shopName(raw) ?: return null
-    return ImportedTxn(amount = StatementTextParser.roundPaise(amount), dateEpochMs = date, merchant = name, cashback = null)
+
+    val secondAmtVal =
+      if (!abroad && end.groupValues[2].isNotEmpty()) end.groupValues[2].replace(",", "").toDoubleOrNull() else null
+    val cashback =
+      extractRowCashback(
+        amount = amount,
+        rewardMode = rewardMode,
+        pointValueRupees = pointValueRupees,
+        preAmount = preAmountReward,
+        secondAmount = secondAmtVal,
+        trailingVal = trailingRewardVal,
+      )
+    return ImportedTxn(
+      amount = StatementTextParser.roundPaise(amount),
+      dateEpochMs = date,
+      merchant = name,
+      cashback = cashback?.let(StatementTextParser::roundPaise),
+    )
+  }
+
+  private fun extractRowCashback(
+    amount: Double,
+    rewardMode: StatementCashbackParser.TableRewardMode,
+    pointValueRupees: Double?,
+    preAmount: MatchResult?,
+    secondAmount: Double?,
+    trailingVal: Double?,
+  ): Double? {
+    fun toRupees(rawVal: Double?, mode: StatementCashbackParser.TableRewardMode): Double? {
+      if (rawVal == null || rawVal <= 0.0) return null
+      val rupees = StatementCashbackParser.convertTableValue(rawVal, mode, pointValueRupees) ?: return null
+      return rupees.takeIf { it > 0.0 && it <= amount * MAX_CASHBACK_RATIO }
+    }
+    if (rewardMode != StatementCashbackParser.TableRewardMode.NONE) {
+      trailingVal?.let { toRupees(it, rewardMode) }?.let { return it }
+      if (secondAmount != null && secondAmount != amount) {
+        toRupees(secondAmount, rewardMode)?.let { return it }
+      }
+      if (preAmount != null && preAmount.groupValues[1] != "-") {
+        toRupees(preAmount.groupValues[2].toDoubleOrNull(), rewardMode)?.let { return it }
+      }
+      return null
+    }
+    // Without a recognized header, only an explicit "+ N" points/cashback column before the amount is trusted.
+    if (preAmount != null && preAmount.groupValues[1] == "+") {
+      val fallbackMode =
+        if (pointValueRupees != null && pointValueRupees > 0.0) StatementCashbackParser.TableRewardMode.REWARD_POINTS
+        else StatementCashbackParser.TableRewardMode.CASHBACK_RUPEES
+      return toRupees(preAmount.groupValues[2].toDoubleOrNull(), fallbackMode)
+    }
+    return null
   }
 
   private fun shopName(raw: String): String? {
