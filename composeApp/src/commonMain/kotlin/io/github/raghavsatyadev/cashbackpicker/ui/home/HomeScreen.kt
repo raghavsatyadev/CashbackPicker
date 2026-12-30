@@ -273,13 +273,8 @@ fun HomeContent(
               onModeChange = onThemeMode,
               toLightLabel = stringResource(Res.string.theme_switch_to_light),
               toDarkLabel = stringResource(Res.string.theme_switch_to_dark),
+              modifier = Modifier.padding(end = 8.dp),
             )
-            val settingsLabel = stringResource(Res.string.settings_open)
-            IconTooltip(settingsLabel) {
-              IconButton(onClick = onSettings, modifier = Modifier.padding(end = 4.dp)) {
-                Icon(painterResource(Res.drawable.ic_settings_outline), settingsLabel)
-              }
-            }
           },
         )
       },
