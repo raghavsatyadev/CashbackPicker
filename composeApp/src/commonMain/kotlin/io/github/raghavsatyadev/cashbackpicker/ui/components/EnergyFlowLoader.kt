@@ -7,15 +7,9 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -23,14 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
@@ -40,129 +29,98 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Google AI-era "Energy" loading surface: stripped-back translucent card containers with a
- * luminous flowing gradient edge, orbiting ambient glow, and central M3 Expressive morphing
- * [LoadingIndicator]. Designed to look sharp even in short (<500 ms) loads and crossfade into
- * real cards with zero layout jump.
+ * Google AI-era "Energy" loader (inspired by design.google/library/google-ai-era-visual-identity):
+ * a large 104 dp M3 Expressive morphing [LoadingIndicator] emitting a multi-layer volumetric bloom
+ * (primary + tertiary hue-shift) over a calm bottom-edge ambient aurora wash.
+ * Looks sharp even in short (<500 ms) loads and crossfades into real content with zero layout jump.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EnergyFlowLoader(modifier: Modifier = Modifier) {
   val colors = MaterialTheme.colorScheme
   val animate = LocalAnimationsEnabled.current
-  val spinDegrees =
+  val phase =
     if (animate) {
       val transition = rememberInfiniteTransition(label = "energy-flow")
-      val deg by
+      val t by
         transition.animateFloat(
           initialValue = 0f,
-          targetValue = 360f,
-          animationSpec = infiniteRepeatable(tween(1_800, easing = LinearEasing), RepeatMode.Restart),
-          label = "energy-spin",
+          targetValue = (2.0 * PI).toFloat(),
+          animationSpec = infiniteRepeatable(tween(2_400, easing = LinearEasing), RepeatMode.Restart),
+          label = "energy-phase",
         )
-      deg
+      t
     } else {
-      40f
+      0.7f
     }
-  val phase = (spinDegrees * PI / 180.0).toFloat()
-  val heroShape = RoundedCornerShape(28.dp)
+  val pulse = 0.92f + 0.08f * sin(phase)
 
-  Column(
-    modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 16.dp),
-    verticalArrangement = Arrangement.spacedBy(16.dp),
-  ) {
-    // Primary luminous energy hero surface (mirrors card/summary proportions).
-    Box(
-      Modifier.fillMaxWidth().height(216.dp).clip(heroShape),
-      contentAlignment = Alignment.Center,
-    ) {
-      Canvas(Modifier.fillMaxSize()) {
-        val strokePx = 3.dp.toPx()
-        val outerCorner = 28.dp.toPx()
-        val innerCorner = CornerRadius((outerCorner - strokePx).coerceAtLeast(0f))
-
-        // Rotating sweep gradient fills the clipped rounded rect; the inner surface punches the 3dp luminous edge.
-        rotate(degrees = spinDegrees, pivot = center) {
-          drawCircle(
-            brush =
-              Brush.sweepGradient(
-                colorStops =
-                  arrayOf(
-                    0.00f to colors.tertiary,
-                    0.28f to colors.primary,
-                    0.55f to colors.primary.copy(alpha = 0.18f),
-                    0.82f to colors.tertiary.copy(alpha = 0.85f),
-                    1.00f to colors.tertiary,
-                  ),
-                center = center,
+  Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    // Full-viewport ambient aurora wash + volumetric bloom behind the morphing shape.
+    Canvas(Modifier.fillMaxSize()) {
+      // Calm bottom-edge aurora glow (Google AI-era ambient presence).
+      val auroraCenter = Offset(size.width * (0.5f + 0.12f * cos(phase)), size.height * 1.04f)
+      val auroraRadius = size.maxDimension * 0.56f
+      drawCircle(
+        brush =
+          Brush.radialGradient(
+            colorStops =
+              arrayOf(
+                0.00f to colors.primary.copy(alpha = 0.24f),
+                0.45f to colors.tertiary.copy(alpha = 0.12f),
+                1.00f to Color.Transparent,
               ),
-            radius = size.maxDimension,
+            center = auroraCenter,
+            radius = auroraRadius,
+          ),
+        radius = auroraRadius,
+        center = auroraCenter,
+      )
+
+      // Multi-layer volumetric bloom radiating from the morphing energy core.
+      val orbit = 20.dp.toPx()
+      val core1 = Offset(center.x + cos(phase) * orbit, center.y + sin(phase) * orbit)
+      val core2 = Offset(center.x - cos(phase) * orbit, center.y - sin(phase) * orbit)
+      val outerR = 128.dp.toPx() * pulse
+      val innerR = 76.dp.toPx() * pulse
+
+      drawCircle(
+        brush =
+          Brush.radialGradient(
+            colors = listOf(colors.primary.copy(alpha = 0.42f), Color.Transparent),
+            center = core1,
+            radius = outerR,
+          ),
+        radius = outerR,
+        center = core1,
+      )
+      drawCircle(
+        brush =
+          Brush.radialGradient(
+            colors = listOf(colors.tertiary.copy(alpha = 0.36f), Color.Transparent),
+            center = core2,
+            radius = outerR * 0.88f,
+          ),
+        radius = outerR * 0.88f,
+        center = core2,
+      )
+      drawCircle(
+        brush =
+          Brush.radialGradient(
+            colors = listOf(colors.primaryContainer.copy(alpha = 0.55f), Color.Transparent),
             center = center,
-          )
-        }
-
-        // Stripped-back inner surface container.
-        drawRoundRect(
-          color = colors.surfaceContainerLow,
-          topLeft = Offset(strokePx, strokePx),
-          size = Size(size.width - strokePx * 2f, size.height - strokePx * 2f),
-          cornerRadius = innerCorner,
-        )
-
-        // Two opposing luminous energy orbs gliding smoothly inside the surface.
-        val r = size.maxDimension * 0.58f
-        val orb1 = Offset(size.width * (0.5f + 0.34f * cos(phase)), size.height * (0.5f + 0.28f * sin(phase)))
-        val orb2 = Offset(size.width * (0.5f - 0.34f * cos(phase)), size.height * (0.5f - 0.28f * sin(phase)))
-        drawCircle(
-          brush = Brush.radialGradient(listOf(colors.primary.copy(alpha = 0.28f), Color.Transparent), orb1, r),
-          radius = r,
-          center = orb1,
-        )
-        drawCircle(
-          brush = Brush.radialGradient(listOf(colors.tertiary.copy(alpha = 0.30f), Color.Transparent), orb2, r * 0.88f),
-          radius = r * 0.88f,
-          center = orb2,
-        )
-      }
-      LoadingIndicator(
-        modifier = Modifier.size(60.dp),
-        color = colors.primary,
+            radius = innerR,
+          ),
+        radius = innerR,
+        center = center,
       )
     }
 
-    // Quiet secondary energy cards below so the viewport feels anchored with zero jump.
-    repeat(2) { index ->
-      val offsetPhase = phase + (index + 1) * 1.1f
-      Box(Modifier.fillMaxWidth().height(92.dp).clip(RoundedCornerShape(22.dp))) {
-        Canvas(Modifier.fillMaxSize()) {
-          val corner = CornerRadius(22.dp.toPx(), 22.dp.toPx())
-          drawRoundRect(color = colors.surfaceContainerLow, cornerRadius = corner)
-          val waveX = size.width * (0.5f + 0.42f * cos(offsetPhase))
-          val r = size.width * 0.55f
-          drawCircle(
-            brush =
-              Brush.radialGradient(
-                listOf(
-                  (if (index == 0) colors.primary else colors.tertiary).copy(alpha = 0.16f),
-                  Color.Transparent,
-                ),
-                Offset(waveX, size.height * 0.5f),
-                r,
-              ),
-            radius = r,
-            center = Offset(waveX, size.height * 0.5f),
-          )
-          val strokePx = 1.5.dp.toPx()
-          drawRoundRect(
-            color = colors.outlineVariant.copy(alpha = 0.35f),
-            topLeft = Offset(strokePx / 2f, strokePx / 2f),
-            size = Size(size.width - strokePx, size.height - strokePx),
-            cornerRadius = corner,
-            style = Stroke(width = strokePx),
-          )
-        }
-      }
-    }
+    // Hero 104 dp M3 Expressive morphing polygon (squircle -> clover -> burst).
+    LoadingIndicator(
+      modifier = Modifier.size(104.dp),
+      color = colors.primary,
+    )
   }
 }
 
