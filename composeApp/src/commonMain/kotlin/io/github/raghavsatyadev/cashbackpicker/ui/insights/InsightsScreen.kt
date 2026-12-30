@@ -97,7 +97,7 @@ fun InsightsContent(
   onScan: (() -> Unit)? = null,
 ) {
   Scaffold(
-    snackbarHost = { SnackbarHost(snackbar) },
+    snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalTabBarInset.current)) },
     topBar = {
       TopAppBar(
         title = { Text(stringResource(Res.string.insights_title)) },

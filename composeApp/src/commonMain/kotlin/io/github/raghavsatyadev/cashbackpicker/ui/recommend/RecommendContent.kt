@@ -171,10 +171,10 @@ fun RecommendContent(
                 PaddingValues(
                   start = 16.dp,
                   end = 16.dp,
-                  top = padding.calculateTopPadding() + 8.dp,
-                  bottom = padding.calculateBottomPadding() + 24.dp,
+                  top = padding.calculateTopPadding() + 4.dp,
+                  bottom = padding.calculateBottomPadding() + 20.dp,
                 ),
-              verticalArrangement = Arrangement.spacedBy(12.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
               item(key = "payee") {
                 PayeeHeader(
@@ -191,7 +191,7 @@ fun RecommendContent(
                 }
               }
               item(key = "amount") {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                   AmountField(
                     state.amountText,
                     state.amountFixed,

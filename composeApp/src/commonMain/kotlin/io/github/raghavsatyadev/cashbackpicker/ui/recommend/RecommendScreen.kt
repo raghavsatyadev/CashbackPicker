@@ -64,7 +64,7 @@ fun RecommendScreen(
         is RecommendEffect.OpenPayment -> bridge.pay(effect.uri, effect.packageName)
         is RecommendEffect.OpenStore -> bridge.openUrl(effect.url)
         is RecommendEffect.OpenApp ->
-          if (!bridge.openApp(effect.packageName)) {
+          if (!bridge.openApp(effect.packageName, effect.scannerDeepLinks, effect.scannerActivities)) {
             viewModel.onEvent(RecommendEvent.Returned(PaymentResult.CouldNotOpen))
           }
         is RecommendEffect.Copy -> {

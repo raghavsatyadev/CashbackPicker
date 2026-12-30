@@ -95,8 +95,8 @@
   <string name="option_mode_card_online">Pay online by entering card details</string>
   <string name="option_mode_card_app">Pay by card inside %1$s</string>
   <string name="option_pay_in">Pay in %1$s</string>
-  <string name="option_pay_photo">Open %1$s and pick the photo</string>
-  <string name="option_pay_scan">Open %1$s and scan again</string>
+  <string name="option_pay_photo">Open %1$s</string>
+  <string name="option_pay_scan">Open %1$s</string>
   <string name="option_pay_card">Log card payment</string>
   <string name="option_source">Source</string>
   <string name="option_info">About this reward</string>

@@ -160,18 +160,17 @@ fun OptionCard(
 ) {
   val s = MaterialTheme.colorScheme
   val sharedId = option.cardId.takeIf { shareCardBounds }
-  // Concentric: card art (8dp) at the top, the pay button at the bottom (hero 56dp set 20dp in;
-  // compact 40dp, 20dp in counting its touch-target slack).
+  // Concentric: card art at the top, the pay button at the bottom.
   val shape =
-    if (hero) RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 48.dp, bottomEnd = 48.dp)
-    else RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 40.dp, bottomEnd = 40.dp)
+    if (hero) RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 36.dp, bottomEnd = 36.dp)
+    else RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 32.dp, bottomEnd = 32.dp)
   Card(
     modifier =
       modifier
         .fillMaxWidth()
         .then(
           if (sharedId != null) {
-            Modifier.sharedContainer(cardContainerKey(sharedId), corner = if (hero) 28.dp else 24.dp)
+            Modifier.sharedContainer(cardContainerKey(sharedId), corner = if (hero) 24.dp else 20.dp)
           } else {
             Modifier
           }
@@ -185,11 +184,10 @@ fun OptionCard(
       ),
   ) {
     Column(
-      modifier = Modifier.padding(if (hero) 20.dp else 16.dp),
-      verticalArrangement = Arrangement.spacedBy(if (hero) 10.dp else 6.dp),
+      modifier = Modifier.padding(if (hero) 14.dp else 12.dp),
+      verticalArrangement = Arrangement.spacedBy(if (hero) 8.dp else 6.dp),
     ) {
       if (hero) {
-        BestPickLabel()
         HeroHeader(option, sharedId, reusePhoto)
       } else {
         CompactHeader(option, sharedId, reusePhoto)
@@ -209,12 +207,10 @@ fun OptionCard(
           Button(
             onClick = onPay,
             shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.weight(1f).heightIn(min = ButtonDefaults.MediumContainerHeight),
-            contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
+            modifier = Modifier.weight(1f),
           ) {
             Text(
               label,
-              style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
               textAlign = TextAlign.Center,
             )
           }
@@ -315,7 +311,22 @@ private fun CompactHeader(option: PayOption, sharedId: String?, reusePhoto: Bool
 private fun HeroHeader(option: PayOption, sharedId: String?, reusePhoto: Boolean) {
   val s = MaterialTheme.colorScheme
   var caveatOpen by rememberSaveable(option.key) { mutableStateOf(false) }
-  Row(verticalAlignment = Alignment.Top) {
+  Row(
+    Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.SpaceBetween,
+  ) {
+    BestPickLabel()
+    option.note?.let {
+      val infoLabel = stringResource(Res.string.option_info)
+      IconTooltip(infoLabel) {
+        IconButton(onClick = { caveatOpen = !caveatOpen }) {
+          Icon(painterResource(Res.drawable.ic_info_outline), infoLabel)
+        }
+      }
+    }
+  }
+  Row(verticalAlignment = Alignment.CenterVertically) {
     if (option.cardName != null && option.cardIssuer != null) {
       CardArt(
         option.cardName,
@@ -326,34 +337,33 @@ private fun HeroHeader(option: PayOption, sharedId: String?, reusePhoto: Boolean
         artMotif = option.cardArtMotif,
         portrait = option.cardPortrait,
         kind = option.cardKind,
-        size = CardArtSize.M,
+        size = CardArtSize.S,
         sheen = true,
         cardId = option.cardId,
-        modifier = sharedArt(sharedId, CardArtSize.M, option.cardPortrait),
+        modifier = sharedArt(sharedId, CardArtSize.S, option.cardPortrait),
       )
-      Spacer(Modifier.width(14.dp))
+      Spacer(Modifier.width(10.dp))
     }
-    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text(
         option.title(),
-        style = MaterialTheme.typography.titleMedium.copy(lineHeight = 22.sp),
+        style = MaterialTheme.typography.titleMedium.copy(lineHeight = 20.sp),
         fontWeight = FontWeight.SemiBold,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
       )
       Text(
         option.modeLine(reusePhoto),
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodySmall,
         color = s.onPrimaryContainer.mutedOn(s.primaryContainer, 0.8f),
       )
     }
-  }
-  Row(verticalAlignment = Alignment.CenterVertically) {
-    Column(Modifier.weight(1f)) {
+    Spacer(Modifier.width(10.dp))
+    Column(horizontalAlignment = Alignment.End) {
       Text(
         option.headline(),
         Modifier.spokenAs(rememberRupeeSpeech().speakIn(option.headline())),
-        style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
+        style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.Bold,
         // onPrimaryContainer: primary-on-primaryContainer misses AA (4.5:1) in some dynamic
         // schemes.
@@ -362,16 +372,8 @@ private fun HeroHeader(option: PayOption, sharedId: String?, reusePhoto: Boolean
       if (option.rewardRupees != null) {
         Text(
           stringResource(Res.string.option_rate, formatRate(option.ratePercent)),
-          style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+          style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
         )
-      }
-    }
-    option.note?.let {
-      val infoLabel = stringResource(Res.string.option_info)
-      IconTooltip(infoLabel) {
-        IconButton(onClick = { caveatOpen = !caveatOpen }) {
-          Icon(painterResource(Res.drawable.ic_info_outline), infoLabel)
-        }
       }
     }
   }

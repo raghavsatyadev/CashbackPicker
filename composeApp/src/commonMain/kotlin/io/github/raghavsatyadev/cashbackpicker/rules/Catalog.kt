@@ -337,6 +337,10 @@ data class PayApp(
   val matchNames: List<String> = emptyList(),
   val acceptsRupayCredit: Boolean = true,
   val offers: List<AppOffer> = emptyList(),
+  /** Server-driven scanner deep links tried first when opening the app to scan. */
+  val scannerDeepLinks: List<String> = emptyList(),
+  /** Server-driven exported scanner activity class names tried second before launcher fallback. */
+  val scannerActivities: List<String> = emptyList(),
 )
 
 @Serializable

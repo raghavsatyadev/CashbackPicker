@@ -5,6 +5,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -73,11 +74,12 @@ fun CardSwipeQuickAction(onClick: () -> Unit, modifier: Modifier = Modifier) {
       onClick()
     },
     shapes = ButtonDefaults.shapes(),
+    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
     modifier = modifier,
   ) {
-    Icon(painterResource(Res.drawable.ic_payments_filled), contentDescription = null, modifier = Modifier.size(18.dp))
-    Spacer(Modifier.width(8.dp))
-    Text(stringResource(Res.string.recommend_swipe_action), maxLines = 2)
+    Icon(painterResource(Res.drawable.ic_payments_filled), contentDescription = null, modifier = Modifier.size(16.dp))
+    Spacer(Modifier.width(6.dp))
+    Text(stringResource(Res.string.recommend_swipe_action), maxLines = 1)
   }
 }
 

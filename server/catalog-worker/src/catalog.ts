@@ -117,6 +117,13 @@ export function validateCatalog(json: string): CatalogMeta {
     if (card.upiRules !== undefined && !Array.isArray(card.upiRules)) throw new Error("card upiRules");
     checkCardRules(card, merchantIds);
   }
+  if (Array.isArray(c.apps)) {
+    for (const app of c.apps as Record<string, unknown>[]) {
+      for (const k of ["scannerDeepLinks", "scannerActivities"]) {
+        if (app?.[k] !== undefined && !isStrings(app[k])) throw new Error("app " + k);
+      }
+    }
+  }
   checkAlertTemplates(c.alertTemplates);
   checkTips(c.tips, new Set((c.cards as { id: string }[]).map((card) => card.id)), merchantIds);
   validateA2uiBundle(c.a2ui);

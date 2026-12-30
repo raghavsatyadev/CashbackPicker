@@ -77,8 +77,8 @@
   <string name="option_mode_card">सीधे कार्ड से भुगतान करें (टैप, स्वाइप या ऑनलाइन)</string>
   <string name="option_mode_card_app">%1$s में कार्ड से भुगतान करें</string>
   <string name="option_pay_in">%1$s में भुगतान करें</string>
-  <string name="option_pay_photo">%1$s खोलें और फ़ोटो चुनें</string>
-  <string name="option_pay_scan">%1$s खोलें और फिर स्कैन करें</string>
+  <string name="option_pay_photo">%1$s खोलें</string>
+  <string name="option_pay_scan">%1$s खोलें</string>
   <string name="option_pay_card">कार्ड भुगतान दर्ज करें</string>
   <string name="option_source">स्रोत</string>
   <string name="option_info">इस इनाम के बारे में</string>

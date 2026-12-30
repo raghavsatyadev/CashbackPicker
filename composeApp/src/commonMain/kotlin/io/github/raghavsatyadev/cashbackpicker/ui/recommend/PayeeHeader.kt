@@ -87,25 +87,26 @@ fun PayeeHeader(
   val shop = guess.kind == PayeeKind.SHOP
   val weak = guess.confidence == Confidence.GUESS
   var open by rememberSaveable(qr.payeeVpa) { mutableStateOf(startOpen) }
-  Column(modifier.animateContentSize(AppMotion.spatial()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+  Column(modifier.animateContentSize(AppMotion.spatial()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
       val shape = (if (shop) MaterialShapes.Cookie9Sided else MaterialShapes.Clover4Leaf).toShape()
       Box(
-        Modifier.size(48.dp).background(if (shop) s.primaryContainer else s.tertiaryContainer, shape),
+        Modifier.size(40.dp).background(if (shop) s.primaryContainer else s.tertiaryContainer, shape),
         contentAlignment = Alignment.Center,
       ) {
         Icon(
           painterResource(if (shop) Res.drawable.ic_payments else Res.drawable.rounded_person_24),
           contentDescription = null,
           tint = if (shop) s.onPrimaryContainer else s.onTertiaryContainer,
+          modifier = Modifier.size(20.dp),
         )
       }
       Column(Modifier.weight(1f)) {
         Text(
           qr.payeeName ?: qr.payeeVpa,
-          style = MaterialTheme.typography.titleLarge,
+          style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.SemiBold,
-          maxLines = 2,
+          maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
         if (qr.payeeName != null) {
@@ -119,7 +120,7 @@ fun PayeeHeader(
         }
         Text(
           summary(guess, category, refusesCredit, extras),
-          style = MaterialTheme.typography.labelLarge,
+          style = MaterialTheme.typography.labelMedium,
           color = if (weak) s.tertiary else s.primary,
         )
       }
@@ -204,7 +205,7 @@ fun AmountField(
   modifier: Modifier = Modifier,
 ) {
   val s = MaterialTheme.colorScheme
-  val figure = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
+  val figure = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum")
   if (fixed) {
     Column(modifier.fillMaxWidth().padding(vertical = 4.dp)) {
       Text(text.toDoubleOrNull()?.let(::formatRupees) ?: "₹$text", style = figure)

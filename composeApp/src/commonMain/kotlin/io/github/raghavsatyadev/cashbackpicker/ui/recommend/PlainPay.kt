@@ -137,21 +137,20 @@ fun PlainPayCard(
   val content = if (secondary) s.onSurface else s.onPrimaryContainer
   Surface(
     modifier = modifier.fillMaxWidth(),
-    // Concentric with the 56dp button set 20dp in, like the best-pick card.
-    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 48.dp, bottomEnd = 48.dp),
+    // Concentric with the pay button, like the best-pick card.
+    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 36.dp, bottomEnd = 36.dp),
     color = if (secondary) s.surfaceContainer else s.primaryContainer,
     contentColor = content,
   ) {
-    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
       Text(stringResource(Res.string.pay_plain_title), style = MaterialTheme.typography.titleMedium)
-      Text(reason ?: stringResource(Res.string.pay_plain_body), style = MaterialTheme.typography.bodyMedium)
+      Text(reason ?: stringResource(Res.string.pay_plain_body), style = MaterialTheme.typography.bodySmall)
       Button(
         onClick = onPay,
         enabled = hasAmount,
         shapes = ButtonDefaults.shapes(),
         colors = if (secondary) ButtonDefaults.filledTonalButtonColors() else ButtonDefaults.buttonColors(),
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = ButtonDefaults.MediumContainerHeight),
-        contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
+        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
       ) {
         Text(
           when {
@@ -160,7 +159,6 @@ fun PlainPayCard(
             origin != QrOrigin.LINK -> stringResource(Res.string.pay_choose_app)
             else -> stringResource(Res.string.pay_plain_button)
           },
-          style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
           textAlign = TextAlign.Center,
         )
       }

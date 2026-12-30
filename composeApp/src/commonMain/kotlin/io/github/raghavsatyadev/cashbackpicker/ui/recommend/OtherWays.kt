@@ -125,7 +125,7 @@ fun CardGroupCard(
     colors =
       CardDefaults.cardColors(containerColor = s.surfaceContainer, contentColor = s.onSurface),
   ) {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
       val cardName = first.cardName
       val bankLabel = stringResource(Res.string.other_bank_account)
       Row(verticalAlignment = Alignment.CenterVertically) {
@@ -140,15 +140,26 @@ fun CardGroupCard(
           artMotif = first.cardArtMotif,
           portrait = first.cardPortrait,
           kind = if (cardName == null) io.github.raghavsatyadev.cashbackpicker.rules.CardKind.BANK_ACCOUNT else first.cardKind,
-          size = CardArtSize.M,
+          size = CardArtSize.S,
           cardId = first.cardId.takeIf { cardName != null },
-          modifier = sharedArt(sharedId, CardArtSize.M, first.cardPortrait),
+          modifier = sharedArt(sharedId, CardArtSize.S, first.cardPortrait),
         )
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+          Text(
+            cardName ?: bankLabel,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+          first.note?.let { NoteText(it) }
+        }
+        Spacer(Modifier.width(8.dp))
+        Column(horizontalAlignment = Alignment.End) {
           Text(
             first.headline(),
-            style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.End,
             modifier = Modifier.spokenAs(rememberRupeeSpeech().speakIn(first.headline())),
@@ -156,7 +167,7 @@ fun CardGroupCard(
           if (first.rewardRupees != null) {
             Text(
               stringResource(Res.string.option_rate, formatRate(first.ratePercent)),
-              style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+              style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
               color = s.onSurfaceVariant,
             )
           }
@@ -170,22 +181,12 @@ fun CardGroupCard(
           }
         }
       }
-      Column {
-        Text(
-          cardName ?: bankLabel,
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.SemiBold,
-          maxLines = 2,
-          overflow = TextOverflow.Ellipsis,
-        )
-        first.note?.let { NoteText(it) }
-      }
       if (cardWarnings.isNotEmpty()) WarningChips(cardWarnings)
       MilestoneLine(first.next, first.milestoneBonus)
       meter?.invoke()
       FlowRow(
         // Chips already keep a 48dp touch height, so wrapped lines need no extra gap.
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         for (option in group.options) {
           FilterChip(
@@ -218,18 +219,18 @@ private fun NoteText(note: String) {
   ) {
     Text(
       note,
-      style = MaterialTheme.typography.bodyMedium,
+      style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
-      maxLines = if (expanded) Int.MAX_VALUE else 2,
+      maxLines = if (expanded) Int.MAX_VALUE else 1,
       overflow = TextOverflow.Ellipsis,
       onTextLayout = { if (!expanded) long = it.hasVisualOverflow },
     )
     if (long) {
       Text(
         toggle,
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(vertical = 6.dp),
+        modifier = Modifier.padding(top = 2.dp),
       )
     }
   }

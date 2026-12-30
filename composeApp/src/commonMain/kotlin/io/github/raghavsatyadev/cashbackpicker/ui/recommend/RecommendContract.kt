@@ -70,7 +70,11 @@ sealed interface RecommendEffect {
 
   data class OpenPayment(val uri: String, val packageName: String?) : RecommendEffect
 
-  data class OpenApp(val packageName: String) : RecommendEffect
+  data class OpenApp(
+    val packageName: String,
+    val scannerDeepLinks: List<String> = emptyList(),
+    val scannerActivities: List<String> = emptyList(),
+  ) : RecommendEffect
 
   /** The store page of an app this phone doesn't have. */
   data class OpenStore(val url: String) : RecommendEffect

@@ -13742,6 +13742,14 @@
       "matchNames": [
         "google pay",
         "gpay"
+      ],
+      "scannerDeepLinks": [
+        "tez://upi/scan",
+        "gpay://upi/scan"
+      ],
+      "scannerActivities": [
+        "com.google.android.apps.nbu.paisa.user.qrcode.QrCodeScanActivity",
+        "com.google.android.apps.nbu.paisa.user.scan.ScanActivity"
       ]
     },
     {
@@ -13752,6 +13760,12 @@
       ],
       "matchNames": [
         "phonepe"
+      ],
+      "scannerDeepLinks": [
+        "phonepe://scan"
+      ],
+      "scannerActivities": [
+        "com.phonepe.app.v4.nativeapps.scanner.ScannerActivity"
       ]
     },
     {
@@ -13762,6 +13776,13 @@
       ],
       "matchNames": [
         "paytm"
+      ],
+      "scannerDeepLinks": [
+        "paytmmp://scan",
+        "paytmmp://cash_wallet?featureType=scan"
+      ],
+      "scannerActivities": [
+        "net.one97.paytm.acceptPayment.activities.AcceptPaymentInitActivity"
       ]
     },
     {
@@ -13772,6 +13793,12 @@
       ],
       "matchNames": [
         "bhim"
+      ],
+      "scannerDeepLinks": [
+        "bhim://scan"
+      ],
+      "scannerActivities": [
+        "in.org.npci.upiapp.scanner.QrScannerActivity"
       ]
     },
     {
@@ -13782,6 +13809,10 @@
       ],
       "matchNames": [
         "cred"
+      ],
+      "scannerDeepLinks": [
+        "cred://upi/scan",
+        "cred://app/launch"
       ]
     },
     {
@@ -13792,6 +13823,9 @@
       ],
       "matchNames": [
         "amazon"
+      ],
+      "scannerDeepLinks": [
+        "in.amazon.mShop.android.shopping://amazon.in/amazonpay/home/scan"
       ]
     },
     {
@@ -13802,6 +13836,9 @@
       ],
       "matchNames": [
         "mobikwik"
+      ],
+      "scannerDeepLinks": [
+        "mobikwik://scan"
       ]
     },
     {
@@ -13813,6 +13850,9 @@
       "matchNames": [
         "tata neu",
         "neu"
+      ],
+      "scannerDeepLinks": [
+        "tatadigital://scan"
       ]
     },
     {
@@ -13823,6 +13863,10 @@
       ],
       "matchNames": [
         "kiwi"
+      ],
+      "scannerDeepLinks": [
+        "gokiwi://scan",
+        "kiwi://scan"
       ]
     },
     {
@@ -13834,6 +13878,9 @@
       "matchNames": [
         "super.money",
         "supermoney"
+      ],
+      "scannerDeepLinks": [
+        "supermoney://open/scan"
       ]
     },
     {
@@ -13846,6 +13893,9 @@
         "pop",
         "pop upi",
         "popclub"
+      ],
+      "scannerDeepLinks": [
+        "popclub://scan"
       ]
     }
   ],

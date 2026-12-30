@@ -49,9 +49,12 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun WhyNotButton(onClick: () -> Unit) {
-  TextButton(onClick = onClick) {
-    Icon(painterResource(Res.drawable.ic_help_outline), null, Modifier.size(18.dp))
-    Text(stringResource(Res.string.why_open), Modifier.padding(start = 6.dp))
+  TextButton(
+    onClick = onClick,
+    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+  ) {
+    Icon(painterResource(Res.drawable.ic_help_outline), null, Modifier.size(16.dp))
+    Text(stringResource(Res.string.why_open), Modifier.padding(start = 6.dp), maxLines = 1)
   }
 }
 

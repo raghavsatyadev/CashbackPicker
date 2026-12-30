@@ -283,7 +283,7 @@ fun HomeContent(
           },
         )
       },
-      snackbarHost = { SnackbarHost(snackbar) },
+      snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalTabBarInset.current)) },
     ) { padding ->
       LazyColumn(
         state = listState,

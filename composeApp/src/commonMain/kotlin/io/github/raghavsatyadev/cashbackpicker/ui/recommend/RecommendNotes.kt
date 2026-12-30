@@ -56,9 +56,9 @@ internal fun Note(text: String, modifier: Modifier = Modifier) {
   ) {
     Text(
       text,
-      style = MaterialTheme.typography.bodyMedium,
+      style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(16.dp),
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
     )
   }
 }
@@ -161,7 +161,7 @@ internal fun MissingAppNote(missing: PayOption, best: PayOption?, modifier: Modi
     shape = MaterialTheme.shapes.large,
     modifier = modifier.fillMaxWidth(),
   ) {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text(stringResource(Res.string.missing_app_title, app), style = MaterialTheme.typography.titleSmall)
       Text(
         if (reward != null) {
@@ -169,7 +169,7 @@ internal fun MissingAppNote(missing: PayOption, best: PayOption?, modifier: Modi
         } else {
           stringResource(Res.string.missing_app_rate, with, formatRate(missing.ratePercent) + "%")
         },
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodySmall,
       )
     }
   }

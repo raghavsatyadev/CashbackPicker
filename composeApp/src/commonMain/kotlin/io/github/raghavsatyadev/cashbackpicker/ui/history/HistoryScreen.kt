@@ -184,7 +184,7 @@ fun HistoryContent(
   val itemFade = AppMotion.effects<Float>()
   val itemPlace = AppMotion.spatial<IntOffset>()
   Scaffold(
-    snackbarHost = { SnackbarHost(snackbar) },
+    snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalTabBarInset.current)) },
     topBar = {
       TopAppBar(
         title = { Text(stringResource(Res.string.history_title)) },

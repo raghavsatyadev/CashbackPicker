@@ -29,12 +29,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.google.mlkit.common.MlKitException
-import com.google.mlkit.vision.barcode.BarcodeScannerOptions
-import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
-import com.google.mlkit.vision.common.InputImage
+import io.github.raghavsatyadev.cashbackpicker.scan.PhotoQrDecoder
+import io.github.raghavsatyadev.cashbackpicker.scan.PhotoQrResult
 import io.github.raghavsatyadev.cashbackpicker.scan.ScanActivity
 import io.github.raghavsatyadev.cashbackpicker.scan.ScanOutcome
 import io.github.raghavsatyadev.cashbackpicker.scan.requestQrModel
@@ -229,29 +228,19 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
   }
 
   fun decodeImage(uri: Uri) {
-    val image =
-      // A shared stream may be unreadable or revoked (SecurityException); treat it as "no QR".
-      runCatching { InputImage.fromFilePath(context, uri) }
-        .getOrElse {
-          _events.tryEmit(BridgeEvent.QrNotFound)
-          return
+    io.launch {
+      val result = PhotoQrDecoder.decode(context, uri)
+      withContext(Dispatchers.Main) {
+        when (result) {
+          is PhotoQrResult.Found -> _events.tryEmit(BridgeEvent.QrText(result.text, QrOrigin.PHOTO))
+          PhotoQrResult.NotFound -> _events.tryEmit(BridgeEvent.QrNotFound)
+          PhotoQrResult.NotReady -> {
+            requestQrModel(context)
+            _events.tryEmit(BridgeEvent.ScannerNotReady)
+          }
         }
-    val options = BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
-    BarcodeScanning.getClient(options)
-      .process(image)
-      .addOnSuccessListener { codes ->
-        val text = codes.firstNotNullOfOrNull { it.rawValue }
-        _events.tryEmit(if (text != null) BridgeEvent.QrText(text, QrOrigin.PHOTO) else BridgeEvent.QrNotFound)
       }
-      .addOnFailureListener { e ->
-        // UNAVAILABLE: the model is still downloading, which says nothing about the photo.
-        if ((e as? MlKitException)?.errorCode != MlKitException.UNAVAILABLE) {
-          _events.tryEmit(BridgeEvent.QrNotFound)
-          return@addOnFailureListener
-        }
-        requestQrModel(context)
-        _events.tryEmit(BridgeEvent.ScannerNotReady)
-      }
+    }
   }
 
   override fun pay(uri: String, packageName: String?) {
@@ -278,10 +267,11 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
     PaymentResultBus.channel.trySend(PaymentResult.parse(response))
   }
 
-  override fun openApp(packageName: String): Boolean {
-    val launch = context.packageManager.getLaunchIntentForPackage(packageName) ?: return false
-    return runCatching { context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-  }
+  override fun openApp(
+    packageName: String,
+    scannerDeepLinks: List<String>,
+    scannerActivities: List<String>,
+  ): Boolean = UpiAppLauncher.openScannerOrApp(context, packageName, scannerDeepLinks, scannerActivities)
 
   override fun openUrl(url: String) {
     runCatching {

@@ -249,11 +249,11 @@ class RecommendViewModel(
       }
       option.mode.isCard -> {
         setPending(option, PayStage.ASK)
-        if (pkg != null) _effects.trySend(RecommendEffect.OpenApp(pkg))
+        if (pkg != null) _effects.trySend(openAppEffect(pkg))
       }
       pkg != null -> {
         setPending(option, PayStage.ASK)
-        _effects.trySend(RecommendEffect.OpenApp(pkg))
+        _effects.trySend(openAppEffect(pkg))
       }
       else -> _state.update { it.copy(pending = PendingPayment(option, PayStage.COULD_NOT_OPEN)) }
     }
@@ -264,7 +264,16 @@ class RecommendViewModel(
     val option = _state.value.pending?.option ?: return
     val pkg = option.appPackage ?: return
     setPending(option, if (option.mode == PayMode.HANDOFF) PayStage.NO_ANSWER else PayStage.ASK)
-    _effects.trySend(RecommendEffect.OpenApp(pkg))
+    _effects.trySend(openAppEffect(pkg))
+  }
+
+  private fun openAppEffect(pkg: String): RecommendEffect.OpenApp {
+    val app = liveCatalog?.apps?.firstOrNull { pkg in it.packages }
+    return RecommendEffect.OpenApp(
+      packageName = pkg,
+      scannerDeepLinks = app?.scannerDeepLinks.orEmpty(),
+      scannerActivities = app?.scannerActivities.orEmpty(),
+    )
   }
 
   private fun copy(item: CopyItem) {

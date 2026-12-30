@@ -80,8 +80,12 @@ interface PlatformBridge {
   /** Opens [uri] in [packageName], or in the system chooser when null. */
   fun pay(uri: String, packageName: String?)
 
-  /** Launches an app so the user can scan inside it. Returns false when it can't. */
-  fun openApp(packageName: String): Boolean
+  /** Launches an app so the user can scan inside it (deep link -> scanner activity -> launcher). Returns false when it can't. */
+  fun openApp(
+    packageName: String,
+    scannerDeepLinks: List<String> = emptyList(),
+    scannerActivities: List<String> = emptyList(),
+  ): Boolean
 
   fun openUrl(url: String)
 
