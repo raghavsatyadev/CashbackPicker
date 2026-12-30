@@ -46,6 +46,11 @@ internal fun DebugUpiLauncherSheet(
   onDismiss: () -> Unit,
 ) {
   val installedSet = remember(installed) { installed.mapTo(HashSet()) { it.packageName } }
+  val displayApps =
+    remember(apps, installed) {
+      if (apps.isNotEmpty()) apps
+      else installed.map { PayApp(id = it.packageName, name = it.label, packages = listOf(it.packageName)) }
+    }
   var lastStatus by remember { mutableStateOf<String?>(null) }
 
   ModalBottomSheet(
@@ -85,7 +90,14 @@ internal fun DebugUpiLauncherSheet(
         }
       }
       HorizontalDivider()
-      apps.forEach { app ->
+      if (apps.isEmpty()) {
+        Text(
+          "Card list not synced yet — showing installed UPI apps with built-in deep links.",
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      displayApps.forEach { app ->
         val pkg = app.packages.firstOrNull { it in installedSet } ?: app.packages.firstOrNull()
         val isInstalled = pkg != null && pkg in installedSet
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
