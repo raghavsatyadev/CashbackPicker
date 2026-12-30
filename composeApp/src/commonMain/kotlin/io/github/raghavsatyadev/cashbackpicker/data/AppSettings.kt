@@ -65,6 +65,8 @@ data class AppSettings(
   val streakCelebrated: Int = 0,
   /** Package of the UPI app the pay button opens when no reward needs a certain app; null asks. */
   val payAppPackage: String? = null,
+  /** When WardenPlus is installed, route UPI app launches through its protected launcher. */
+  val launchViaWardenPlus: Boolean = true,
 )
 
 class SettingsStore(settings: Settings) {

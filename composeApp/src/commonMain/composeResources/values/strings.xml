@@ -64,6 +64,14 @@
   <string name="pay_app_change">Change app</string>
   <string name="pay_app_settings_title">Paying</string>
   <string name="pay_app_settings_body">The app that opens when no reward needs a different one.</string>
+  <string name="warden_toggle_title">Open UPI apps via WardenPlus</string>
+  <string name="warden_toggle_body">Switch off Developer options and USB debugging before opening watched UPI apps.</string>
+  <string name="warden_setup_title">Add UPI apps to WardenPlus</string>
+  <string name="warden_setup_body">Send your installed payment apps to WardenPlus so they open protected.</string>
+  <string name="warden_promo_title">UPI app blocking Developer options?</string>
+  <string name="warden_promo_body">Get WardenPlus to pause debugging while a payment app is open and restore it after.</string>
+  <string name="debug_upi_test_title">Test UPI app scanners (Debug)</string>
+  <string name="debug_upi_test_body">Tap deep links, scanner activities, or WardenPlus launch for each app.</string>
   <string name="pay_saved_no_reward">Payment saved. No cashback on this one.</string>
   <string name="pay_save_failed">Couldn't save the payment. Try again.</string>
   <string name="recommend_no_card_list">The card list isn't downloaded yet, so rewards can't be worked out.</string>

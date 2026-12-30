@@ -80,12 +80,24 @@ interface PlatformBridge {
   /** Opens [uri] in [packageName], or in the system chooser when null. */
   fun pay(uri: String, packageName: String?)
 
-  /** Launches an app so the user can scan inside it (deep link -> scanner activity -> launcher). Returns false when it can't. */
+  /** Launches an app so the user can scan inside it (optional WardenPlus -> deep link -> scanner activity -> launcher). Returns false when it can't. */
   fun openApp(
     packageName: String,
     scannerDeepLinks: List<String> = emptyList(),
     scannerActivities: List<String> = emptyList(),
+    viaWardenPlus: Boolean = false,
   ): Boolean
+
+  val wardenPlusInstalled: Boolean get() = false
+
+  /** Opens WardenPlus to add [packages] to its protected watch list. */
+  fun openWardenPlusSetup(packages: List<String>): Boolean = false
+
+  /** Debug helper: launches a single deep link URI targeting [packageName]. */
+  fun testLaunchDeepLink(packageName: String, uri: String): Boolean = false
+
+  /** Debug helper: launches [packageName] via its normal launcher intent. */
+  fun testLaunchLauncher(packageName: String): Boolean = false
 
   fun openUrl(url: String)
 

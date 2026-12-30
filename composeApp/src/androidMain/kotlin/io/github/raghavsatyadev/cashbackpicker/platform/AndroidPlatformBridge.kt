@@ -271,7 +271,21 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
     packageName: String,
     scannerDeepLinks: List<String>,
     scannerActivities: List<String>,
-  ): Boolean = UpiAppLauncher.openScannerOrApp(context, packageName, scannerDeepLinks, scannerActivities)
+    viaWardenPlus: Boolean,
+  ): Boolean =
+    UpiAppLauncher.openScannerOrApp(context, packageName, scannerDeepLinks, scannerActivities, viaWardenPlus)
+
+  override val wardenPlusInstalled: Boolean
+    get() = UpiAppLauncher.wardenPlusPackage(context) != null
+
+  override fun openWardenPlusSetup(packages: List<String>): Boolean =
+    UpiAppLauncher.openWardenPlusSetup(context, packages)
+
+  override fun testLaunchDeepLink(packageName: String, uri: String): Boolean =
+    UpiAppLauncher.openDeepLink(context, packageName, uri)
+
+  override fun testLaunchLauncher(packageName: String): Boolean =
+    UpiAppLauncher.openLauncher(context, packageName)
 
   override fun openUrl(url: String) {
     runCatching {

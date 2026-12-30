@@ -4,41 +4,99 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
+import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.debug_upi_test_body
+import io.github.raghavsatyadev.cashbackpicker.resources.debug_upi_test_title
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_app_any
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_app_settings_body
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_app_settings_title
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_app_title
+import io.github.raghavsatyadev.cashbackpicker.resources.warden_promo_body
+import io.github.raghavsatyadev.cashbackpicker.resources.warden_promo_title
+import io.github.raghavsatyadev.cashbackpicker.resources.warden_setup_body
+import io.github.raghavsatyadev.cashbackpicker.resources.warden_setup_title
+import io.github.raghavsatyadev.cashbackpicker.resources.warden_toggle_body
+import io.github.raghavsatyadev.cashbackpicker.resources.warden_toggle_title
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.PayAppSheet
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.PlainPay
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-/** The preferred payment app: which UPI app the pay button opens when no reward needs a certain app. */
+private const val WARDEN_PLUS_URL = "https://github.com/raghavsatyadev/WardenPlus/releases/latest"
+
+/** The preferred payment app, optional WardenPlus protected launch, and debug scanner tester. */
 @Composable
 fun PayAppSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   val store = koinInject<SettingsStore>()
+  val catalogRepo = koinInject<CatalogRepository>()
   val bridge = LocalPlatformBridge.current
   val settings by store.settings.collectAsStateWithLifecycle()
   val haptics = rememberAppHaptics()
   var open by rememberSaveable { mutableStateOf(false) }
-  // Read again each time the sheet opens, so an app installed meanwhile shows up.
-  val apps = remember(open) { bridge.installedUpiApps() }
+  var debugTestOpen by rememberSaveable { mutableStateOf(false) }
+  val catalog by
+    produceState<Catalog?>(null, debugTestOpen) {
+      if (debugTestOpen) value = runCatching { catalogRepo.catalog() }.getOrNull()
+    }
+  // Read again each time a sheet opens, so an app installed meanwhile shows up.
+  val apps = remember(open, debugTestOpen) { bridge.installedUpiApps() }
+  val wardenInstalled = remember(open, debugTestOpen) { bridge.wardenPlusInstalled }
   val plain = PlainPay.of(emptyList(), apps, settings.payAppPackage)
   val header = stringResource(Res.string.pay_app_settings_title)
   val body = stringResource(Res.string.pay_app_settings_body)
   val row = stringResource(Res.string.pay_app_title)
   val current = plain.app?.label ?: stringResource(Res.string.pay_app_any)
+  val wardenToggleTitle = stringResource(Res.string.warden_toggle_title)
+  val wardenToggleBody = stringResource(Res.string.warden_toggle_body)
+  val wardenSetupTitle = stringResource(Res.string.warden_setup_title)
+  val wardenSetupBody = stringResource(Res.string.warden_setup_body)
+  val wardenPromoTitle = stringResource(Res.string.warden_promo_title)
+  val wardenPromoBody = stringResource(Res.string.warden_promo_body)
+  val debugTestTitle = stringResource(Res.string.debug_upi_test_title)
+  val debugTestBody = stringResource(Res.string.debug_upi_test_body)
+
   content {
     item(key = "cat-pay-app") {
-      SettingsCategoryCard(title = header, subtitle = body) { LinkRow(row, body = current) { open = true } }
+      SettingsCategoryCard(title = header, subtitle = body) {
+        LinkRow(row, body = current) { open = true }
+        if (wardenInstalled) {
+          SwitchRow(
+            title = wardenToggleTitle,
+            body = wardenToggleBody,
+            checked = settings.launchViaWardenPlus,
+            onChange = { on ->
+              haptics.tick()
+              store.update { it.copy(launchViaWardenPlus = on) }
+            },
+          )
+          LinkRow(wardenSetupTitle, body = wardenSetupBody) {
+            haptics.tick()
+            val pkgs = apps.map { it.packageName }.distinct()
+            bridge.openWardenPlusSetup(pkgs)
+          }
+        } else {
+          LinkRow(wardenPromoTitle, body = wardenPromoBody) {
+            haptics.tick()
+            bridge.openUrl(WARDEN_PLUS_URL)
+          }
+        }
+        if (bridge.isDebug) {
+          LinkRow(debugTestTitle, body = debugTestBody) {
+            haptics.tick()
+            debugTestOpen = true
+          }
+        }
+      }
     }
   }
   if (open) {
@@ -48,5 +106,19 @@ fun PayAppSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
       open = false
     }
     PayAppSheet(plain, onPick = { save(it) }, onDismiss = { open = false }, onClear = { save(null) })
+  }
+  if (debugTestOpen && bridge.isDebug) {
+    DebugUpiLauncherSheet(
+      apps = catalog?.apps.orEmpty(),
+      installed = apps,
+      wardenPlusInstalled = wardenInstalled,
+      launchViaWardenPlus = settings.launchViaWardenPlus,
+      onAutoLaunch = { pkg, deepLinks, activities, viaWarden ->
+        bridge.openApp(pkg, deepLinks, activities, viaWardenPlus = viaWarden)
+      },
+      onDeepLink = { pkg, uri -> bridge.testLaunchDeepLink(pkg, uri) },
+      onLauncher = { pkg -> bridge.testLaunchLauncher(pkg) },
+      onDismiss = { debugTestOpen = false },
+    )
   }
 }
