@@ -1,17 +1,10 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -20,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarScrollBehavior
@@ -28,7 +20,6 @@ import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -42,12 +33,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.home_scan
@@ -142,37 +131,24 @@ private fun FloatingTab(tab: RailTab, selected: Boolean, onClick: () -> Unit) {
     label = "tab-icon-scale",
   )
   CompositionLocalProvider(LocalContentColor provides content) {
-    Row(
-      Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-        .clip(CircleShape)
-        .background(container)
-        .selectable(selected = selected, onClick = onClick, role = Role.Tab, indication = ripple(), interactionSource = null)
-        .semantics { contentDescription = label }
-        .padding(horizontal = 12.dp, vertical = 12.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.Center,
-    ) {
+    IconTooltip(label) {
       Box(
-        Modifier.graphicsLayer {
-          scaleX = iconScale
-          scaleY = iconScale
+        Modifier.defaultMinSize(minWidth = 52.dp, minHeight = 48.dp)
+          .clip(CircleShape)
+          .background(container)
+          .selectable(selected = selected, onClick = onClick, role = Role.Tab, indication = ripple(), interactionSource = null)
+          .semantics { contentDescription = label }
+          .padding(horizontal = 14.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+      ) {
+        Box(
+          Modifier.graphicsLayer {
+            scaleX = iconScale
+            scaleY = iconScale
+          }
+        ) {
+          tab.TabIcon(selected)
         }
-      ) {
-        tab.TabIcon(selected)
-      }
-      AnimatedVisibility(
-        visible = selected,
-        enter = expandHorizontally(AppMotion.spatial<IntSize>()) + fadeIn(AppMotion.effects<Float>()),
-        exit = shrinkHorizontally(AppMotion.spatial<IntSize>()) + fadeOut(AppMotion.effects<Float>(fast = true)),
-      ) {
-        Text(
-          label,
-          style = MaterialTheme.typography.labelLarge,
-          fontWeight = FontWeight.Bold,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.padding(start = 8.dp, end = 4.dp),
-        )
       }
     }
   }
