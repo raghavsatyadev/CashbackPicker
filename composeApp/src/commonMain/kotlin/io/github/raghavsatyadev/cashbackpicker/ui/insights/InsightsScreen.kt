@@ -48,6 +48,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowLoader
+import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowVariant
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
@@ -129,7 +130,7 @@ fun InsightsContent(
       label = "insights-load",
     ) { loaded ->
       if (!loaded) {
-        EnergyFlowLoader(Modifier.padding(padding))
+        EnergyFlowLoader(Modifier.padding(padding), EnergyFlowVariant.INSIGHTS)
         return@Crossfade
       }
       LazyColumn(

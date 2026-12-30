@@ -56,6 +56,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowLoader
+import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowVariant
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncEmptyContent
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import org.koin.compose.koinInject
@@ -161,7 +162,7 @@ fun WalletContent(
       label = "wallet-load",
     ) { loaded ->
       when {
-        !loaded -> EnergyFlowLoader(Modifier.padding(padding))
+        !loaded -> EnergyFlowLoader(Modifier.padding(padding), EnergyFlowVariant.WALLET)
         state.catalog == null ->
           CatalogSyncEmptyContent(
             status = syncStatus,
