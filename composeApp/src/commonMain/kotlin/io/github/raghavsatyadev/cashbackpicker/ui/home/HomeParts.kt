@@ -129,35 +129,19 @@ internal fun ScanActions(onScan: () -> Unit, onPickImage: () -> Unit, onPaste: (
           modifier = Modifier.padding(start = 10.dp),
         )
       }
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilledTonalButton(
-          onClick = onPickImage,
-          border = controlBorder(),
-          shapes = ButtonDefaults.shapes(),
-          modifier = Modifier.weight(1f).heightIn(min = ScanPillHeight),
-          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-        ) {
-          Icon(
-            painterResource(Res.drawable.rounded_image_24),
-            contentDescription = null,
-            Modifier.size(18.dp),
-          )
-          Text(stringResource(Res.string.home_pick_image), Modifier.padding(start = 8.dp))
-        }
-        FilledTonalButton(
-          onClick = onPaste,
-          border = controlBorder(),
-          shapes = ButtonDefaults.shapes(),
-          modifier = Modifier.weight(1f).heightIn(min = ScanPillHeight),
-          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-        ) {
-          Icon(
-            painterResource(Res.drawable.ic_link_filled),
-            contentDescription = null,
-            Modifier.size(18.dp),
-          )
-          Text(stringResource(Res.string.home_paste), Modifier.padding(start = 8.dp))
-        }
+      FilledTonalButton(
+        onClick = onPickImage,
+        border = controlBorder(),
+        shapes = ButtonDefaults.shapes(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = ScanPillHeight),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+      ) {
+        Icon(
+          painterResource(Res.drawable.rounded_image_24),
+          contentDescription = null,
+          Modifier.size(18.dp),
+        )
+        Text(stringResource(Res.string.home_pick_image), Modifier.padding(start = 8.dp))
       }
     }
   }

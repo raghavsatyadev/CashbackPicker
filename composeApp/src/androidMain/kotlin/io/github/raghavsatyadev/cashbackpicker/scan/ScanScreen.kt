@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -51,6 +52,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -92,12 +96,16 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+/** Torch control mode: Auto turns the light on in dim scenes; On/Off are manual overrides. */
+enum class TorchMode { AUTO, ON, OFF }
+
 /** The camera's own controls, as the screen shows them. */
 data class ScanControls(
   val zoom: Float = 1f,
   val maxZoom: Float = 1f,
   /** Null when the camera has no light. */
   val lightOn: Boolean? = null,
+  val torchMode: TorchMode = TorchMode.AUTO,
 )
 
 /** Runs the camera and the QR reader for [ScanContent], and ends with exactly one outcome. */
@@ -112,6 +120,7 @@ internal fun ScanScreen(onOutcome: (ScanOutcome) -> Unit) {
   var camera by remember { mutableStateOf<Camera?>(null) }
   var controls by remember { mutableStateOf(ScanControls()) }
   var autoZoom by remember { mutableStateOf(true) }
+  var torchMode by remember { mutableStateOf(TorchMode.AUTO) }
   var streaming by remember { mutableStateOf(false) }
   val scope = rememberCoroutineScope()
   val zoom = remember(scope) { SmoothZoom(scope) }
@@ -125,6 +134,11 @@ internal fun ScanScreen(onOutcome: (ScanOutcome) -> Unit) {
         },
         onRequest = { request = it },
         onZoom = { ratio -> autoZoom && camera?.let { zoom.moveTo(it, ratio, AUTO_ZOOM_STIFFNESS) } == true },
+        onLowLight = {
+          if (torchMode == TorchMode.AUTO && camera?.cameraInfo?.hasFlashUnit() == true) {
+            camera?.cameraControl?.enableTorch(true)
+          }
+        },
         onText = {
           if (hapticsOn) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
           outcome(ScanOutcome.Text(it))
@@ -165,10 +179,19 @@ internal fun ScanScreen(onOutcome: (ScanOutcome) -> Unit) {
 
   ScanContent(
     // Shows the level being moved to, so a tapped zoom button lights up at once.
-    controls = controls.copy(zoom = zoom.target ?: controls.zoom),
+    controls = controls.copy(zoom = zoom.target ?: controls.zoom, torchMode = torchMode),
     onClose = { onOutcome(ScanOutcome.Cancelled) },
     onPickPhoto = { onOutcome(ScanOutcome.PickPhoto) },
-    onLight = { camera?.cameraControl?.enableTorch(it) },
+    onCycleTorch = {
+      val next =
+        when (torchMode) {
+          TorchMode.AUTO -> if (controls.lightOn == true) TorchMode.OFF else TorchMode.ON
+          TorchMode.ON -> TorchMode.OFF
+          TorchMode.OFF -> TorchMode.AUTO
+        }
+      torchMode = next
+      camera?.cameraControl?.enableTorch(next == TorchMode.ON)
+    },
     onZoom = {
       autoZoom = false
       camera?.let { bound -> zoom.moveTo(bound, it, Spring.StiffnessLow) }
@@ -197,6 +220,7 @@ private suspend fun runCamera(
   bind: (ProcessCameraProvider, CameraSelector, Array<UseCase>) -> Camera,
   onRequest: (SurfaceRequest) -> Unit,
   onZoom: (Float) -> Boolean,
+  onLowLight: () -> Unit,
   onText: (String) -> Unit,
 ) {
   val selector = scanCamera(context)
@@ -223,7 +247,7 @@ private suspend fun runCamera(
   try {
     val camera = bind(provider, selector, arrayOf(preview, analysis))
     val maxZoom = camera.cameraInfo.zoomState.value?.maxZoomRatio ?: 1f
-    analyzer = QrAnalyzer(maxZoom.coerceAtLeast(1f), onZoom, onText).also { analysis.setAnalyzer(executor, it) }
+    analyzer = QrAnalyzer(maxZoom.coerceAtLeast(1f), onZoom, onLowLight, onText).also { analysis.setAnalyzer(executor, it) }
     awaitCancellation()
   } finally {
     analysis.clearAnalyzer()
@@ -265,19 +289,19 @@ fun ScanContent(
   controls: ScanControls,
   onClose: () -> Unit,
   onPickPhoto: () -> Unit,
-  onLight: (Boolean) -> Unit,
+  onCycleTorch: () -> Unit,
   onZoom: (Float) -> Unit,
   viewfinder: @Composable (Modifier) -> Unit,
 ) {
   BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
     if (maxWidth > maxHeight) {
       Row(Modifier.fillMaxSize()) {
-        Picture(controls, onClose, onLight, viewfinder, WindowInsetsSides.Start + WindowInsetsSides.Vertical, Modifier.weight(1f).fillMaxHeight())
+        Picture(controls, onClose, onCycleTorch, viewfinder, WindowInsetsSides.Start + WindowInsetsSides.Vertical, Modifier.weight(1f).fillMaxHeight())
         Panel(controls, onPickPhoto, onZoom, WindowInsetsSides.End + WindowInsetsSides.Vertical, Modifier.width(300.dp).fillMaxHeight())
       }
     } else {
       Column(Modifier.fillMaxSize()) {
-        Picture(controls, onClose, onLight, viewfinder, WindowInsetsSides.Top + WindowInsetsSides.Horizontal, Modifier.weight(1f).fillMaxWidth())
+        Picture(controls, onClose, onCycleTorch, viewfinder, WindowInsetsSides.Top + WindowInsetsSides.Horizontal, Modifier.weight(1f).fillMaxWidth())
         Panel(controls, onPickPhoto, onZoom, WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal, Modifier.fillMaxWidth())
       }
     }
@@ -288,7 +312,7 @@ fun ScanContent(
 private fun Picture(
   controls: ScanControls,
   onClose: () -> Unit,
-  onLight: (Boolean) -> Unit,
+  onCycleTorch: () -> Unit,
   viewfinder: @Composable (Modifier) -> Unit,
   insets: WindowInsetsSides,
   modifier: Modifier,
@@ -306,11 +330,24 @@ private fun Picture(
         Icon(painterResource(Res.drawable.ic_close_filled), stringResource(Res.string.import_close))
       }
       controls.lightOn?.let { on ->
-        FilledTonalIconButton(onClick = { onLight(!on) }, Modifier.align(Alignment.TopEnd).sizeIn(48.dp, 48.dp)) {
+        val label =
+          when (controls.torchMode) {
+            TorchMode.AUTO -> "Auto"
+            TorchMode.ON -> "On"
+            TorchMode.OFF -> "Off"
+          }
+        FilledTonalButton(
+          onClick = onCycleTorch,
+          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+          modifier = Modifier.align(Alignment.TopEnd).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+        ) {
           Icon(
-            painterResource(if (on) Res.drawable.ic_flash_off else Res.drawable.ic_flash_on),
-            stringResource(if (on) Res.string.scanner_light_off else Res.string.scanner_light_on),
+            painterResource(if (on) Res.drawable.ic_flash_on else Res.drawable.ic_flash_off),
+            contentDescription = stringResource(if (on) Res.string.scanner_light_off else Res.string.scanner_light_on),
+            modifier = Modifier.size(18.dp),
           )
+          Spacer(Modifier.width(6.dp))
+          Text(label, style = MaterialTheme.typography.labelLarge)
         }
       }
     }
@@ -370,7 +407,7 @@ private fun Panel(
 /** A stand-in picture for previews and screenshot tests. */
 @Composable
 fun ScanContentSample(controls: ScanControls) {
-  ScanContent(controls, onClose = {}, onPickPhoto = {}, onLight = {}, onZoom = {}) { modifier ->
+  ScanContent(controls, onClose = {}, onPickPhoto = {}, onCycleTorch = {}, onZoom = {}) { modifier ->
     Box(modifier.background(Color(0xFF5B6560)))
   }
 }

@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -15,13 +16,16 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarScrollBehavior
 import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,8 +48,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.home_scan
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_qr_code_scanner_filled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import io.github.raghavsatyadev.appkit.theme.ui.mutedOn
 import io.github.raghavsatyadev.appkit.theme.ui.UiContrast
@@ -61,6 +70,7 @@ fun FloatingTabBar(
   selected: RailTab,
   onSelect: (RailTab) -> Unit,
   modifier: Modifier = Modifier,
+  onScan: () -> Unit = {},
   scrollBehavior: FloatingToolbarScrollBehavior? = null,
 ) {
   // Floats over the page (no backdrop); tab screens pad their lists by [TabBarInset] so the last item clears it.
@@ -74,8 +84,45 @@ fun FloatingTabBar(
       expandedShadowElevation = 6.dp,
       modifier = Modifier.navigationBarsPadding().padding(bottom = TabBarBottomGap).selectableGroup(),
     ) {
-      RailTab.entries.forEach { tab -> FloatingTab(tab, tab == selected, onClick = { onSelect(tab) }) }
+      FloatingTab(RailTab.HOME, selected == RailTab.HOME, onClick = { onSelect(RailTab.HOME) })
+      FloatingTab(RailTab.WALLET, selected == RailTab.WALLET, onClick = { onSelect(RailTab.WALLET) })
+      FloatingScanButton(onScan)
+      FloatingTab(RailTab.HISTORY, selected == RailTab.HISTORY, onClick = { onSelect(RailTab.HISTORY) })
+      FloatingTab(RailTab.INSIGHTS, selected == RailTab.INSIGHTS, onClick = { onSelect(RailTab.INSIGHTS) })
     }
+  }
+}
+
+/** Center QR scanner action in the floating bottom bar, styled as a prominent squircle. */
+@Composable
+private fun FloatingScanButton(onClick: () -> Unit) {
+  val label = stringResource(Res.string.home_scan)
+  val colors = MaterialTheme.colorScheme
+  val haptics = rememberAppHaptics()
+  val shape = RoundedCornerShape(16.dp)
+  Box(
+    Modifier.padding(horizontal = 4.dp)
+      .size(48.dp)
+      .clip(shape)
+      .background(colors.tertiary)
+      .clickable(
+        onClickLabel = label,
+        role = Role.Button,
+        indication = ripple(),
+        interactionSource = null,
+      ) {
+        haptics.tick()
+        onClick()
+      }
+      .semantics { contentDescription = label },
+    contentAlignment = Alignment.Center,
+  ) {
+    Icon(
+      painterResource(Res.drawable.ic_qr_code_scanner_filled),
+      contentDescription = null,
+      tint = colors.onTertiary,
+      modifier = Modifier.size(24.dp),
+    )
   }
 }
 

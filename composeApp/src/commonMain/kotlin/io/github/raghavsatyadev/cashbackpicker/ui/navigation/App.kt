@@ -194,9 +194,11 @@ fun App(
           val width = this.maxWidth
           val onboarding = backStack.lastOrNull() == OnboardingRoute
           val rail = width >= 600.dp && !onboarding
-          val onTopTab =
-            backStack.lastOrNull()?.let { key -> RailTab.entries.any { it.route == key } } == true
-          val bottomBar = !rail && !onboarding && onTopTab
+          val onPhoneBottomTab =
+            backStack.lastOrNull().let {
+              it == HomeRoute || it == WalletRoute || it == HistoryRoute || it == InsightsRoute
+            }
+          val bottomBar = !rail && !onboarding && onPhoneBottomTab
           val navChromeNow = rememberUpdatedState(rail || !onboarding)
           val twoPane = width >= 840.dp
           val strategies = remember(twoPane) { listOf(ListDetailStrategy(twoPane)) }
@@ -421,7 +423,7 @@ fun App(
                               }
                             }
                             entry<SettingsRoute>(metadata = tabRoot) {
-                              RailRoot(SettingsRoute) {
+                              val settingsContent: @Composable () -> Unit = {
                                 SettingsTabHost(
                                   onBack = { backStack.remove(SettingsRoute) },
                                   onEditWallet = ::openManage,
@@ -433,6 +435,8 @@ fun App(
                                   },
                                 )
                               }
+                              if (rail) RailRoot(SettingsRoute, settingsContent)
+                              else settingsContent()
                             }
                             entry<StatementPasswordsRoute> {
                               StatementPasswordsScreen(
@@ -485,7 +489,12 @@ fun App(
                     else ExitTransition.None,
                   modifier = Modifier.align(Alignment.BottomCenter),
                 ) {
-                  FloatingTabBar(tabNow, onSelect = ::selectTab, scrollBehavior = tabBarScroll)
+                  FloatingTabBar(
+                    tabNow,
+                    onSelect = ::selectTab,
+                    onScan = startScan,
+                    scrollBehavior = tabBarScroll,
+                  )
                 }
               }
             }
