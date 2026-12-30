@@ -56,16 +56,18 @@ internal class SmsChunkScanner(
         previous != null &&
         previous.status != ScanStatus.COMPLETED &&
         previous.lastItemId != null
+    val incremental = !fullScan && previous != null
     val sinceMs = if (fullScan) null else (previous?.lastItemEpochMs ?: (nowMs - CATCHUP_WINDOW_MS))
 
     var resumeId = if (resuming) previous.lastItemId?.toLongOrNull() else null
-    var scannedTotal = if (resuming) previous.scannedCount else 0
+    var scannedTotal = if (resuming || incremental) previous.scannedCount else 0
     val matchedBefore = if (resuming) previous.matchedCount else 0
+    val savedBefore = if (incremental) previous.savedCount + previous.matchedCount else 0
     tally.start(if (resuming) previous else null)
     var newestEpochMs = previous?.lastItemEpochMs
     var estimatedTotal =
       if (resuming && previous.estimatedTotal > 0) previous.estimatedTotal
-      else estimateCount(context, sinceMs, resumeId)
+      else scannedTotal + estimateCount(context, sinceMs, resumeId)
 
     var checkpoint =
       ScanCheckpoint(
@@ -75,7 +77,12 @@ internal class SmsChunkScanner(
         lastItemEpochMs = newestEpochMs,
         scannedCount = scannedTotal,
         matchedCount = matchedBefore,
-        savedCount = if (resuming) previous.savedCount else 0,
+        savedCount =
+          when {
+            resuming -> previous.savedCount
+            incremental -> savedBefore
+            else -> 0
+          },
         estimatedTotal = estimatedTotal,
         updatedAtMs = nowMs,
         lastError = null,
@@ -89,7 +96,10 @@ internal class SmsChunkScanner(
     // The page a scan stops on is read again, but the payments it already added are not added again.
     fun ScanCheckpoint.counted(): ScanCheckpoint {
       tally.keep()
-      return copy(matchedCount = matchedBefore + tally.added, savedCount = tally.saved)
+      return copy(
+        matchedCount = matchedBefore + tally.added,
+        savedCount = if (incremental) maxOf(savedBefore, tally.saved) else tally.saved,
+      )
     }
 
     try {

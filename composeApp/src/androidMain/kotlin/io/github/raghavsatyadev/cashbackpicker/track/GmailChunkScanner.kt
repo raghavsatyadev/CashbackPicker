@@ -64,15 +64,17 @@ internal class GmailChunkScanner(
     if (fullScan && !resuming) {
       pdfProcessor?.lockedStatements?.clearItems()
     }
+    val incremental = !fullScan && previous != null
     val sinceMs =
       if (fullScan) null
       else (previous?.lastItemEpochMs ?: settingsStore.settings.value.tracking.gmailSyncedAt ?: (nowMs - CATCHUP_WINDOW_MS))
 
     var pageToken = if (resuming) previous.nextPageToken else null
-    var scannedTotal = if (resuming) previous.scannedCount else 0
+    var scannedTotal = if (resuming || incremental) previous.scannedCount else 0
     val matchedBefore = if (resuming) previous.matchedCount else 0
+    val savedBefore = if (incremental) previous.savedCount + previous.matchedCount else 0
     tally.start(if (resuming) previous else null)
-    var estimatedTotal = if (resuming) previous.estimatedTotal else 0
+    var estimatedTotal = if (resuming) previous.estimatedTotal else scannedTotal
     var newestEpochMs = previous?.lastItemEpochMs
     var lastItemId = if (resuming) previous.lastItemId else null
 
@@ -85,7 +87,12 @@ internal class GmailChunkScanner(
         nextPageToken = pageToken,
         scannedCount = scannedTotal,
         matchedCount = matchedBefore,
-        savedCount = if (resuming) previous.savedCount else 0,
+        savedCount =
+          when {
+            resuming -> previous.savedCount
+            incremental -> savedBefore
+            else -> 0
+          },
         estimatedTotal = estimatedTotal,
         updatedAtMs = nowMs,
         lastError = null,
@@ -99,7 +106,10 @@ internal class GmailChunkScanner(
     // The page a scan stops on is read again, but the payments it already added are not added again.
     fun ScanCheckpoint.counted(): ScanCheckpoint {
       tally.keep()
-      return copy(matchedCount = matchedBefore + tally.added, savedCount = tally.saved)
+      return copy(
+        matchedCount = matchedBefore + tally.added,
+        savedCount = if (incremental) maxOf(savedBefore, tally.saved) else tally.saved,
+      )
     }
 
     try {
