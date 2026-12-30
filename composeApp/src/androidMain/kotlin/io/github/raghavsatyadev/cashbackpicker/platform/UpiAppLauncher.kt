@@ -40,7 +40,6 @@ internal object UpiAppLauncher {
         ),
       "in.org.npci.upiapp" to
         ScannerTarget(
-          deepLinks = listOf("bhim://scan"),
           activities = listOf("in.org.npci.upiapp.scanner.QrScannerActivity"),
         ),
       "com.dreamplug.androidapp" to
@@ -61,15 +60,15 @@ internal object UpiAppLauncher {
         ),
       "com.mobikwik_new" to
         ScannerTarget(
-          deepLinks = listOf("mobikwik://scan"),
+          deepLinks = listOf("mobikwik://moneytransferQrCode", "mobikwik://moneytransferBarCode"),
         ),
       "com.tatadigital.tcp" to
         ScannerTarget(
-          deepLinks = listOf("tatadigital://scan"),
+          deepLinks = listOf("tcp://open/scan", "tcpscheme://open/scan"),
         ),
       "com.popclub.android" to
         ScannerTarget(
-          deepLinks = listOf("popclub://scan"),
+          deepLinks = listOf("popclubapp://scan"),
         ),
     )
 

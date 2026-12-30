@@ -13794,9 +13794,7 @@
       "matchNames": [
         "bhim"
       ],
-      "scannerDeepLinks": [
-        "bhim://scan"
-      ],
+      "scannerDeepLinks": [],
       "scannerActivities": [
         "in.org.npci.upiapp.scanner.QrScannerActivity"
       ]
@@ -13838,7 +13836,8 @@
         "mobikwik"
       ],
       "scannerDeepLinks": [
-        "mobikwik://scan"
+        "mobikwik://moneytransferQrCode",
+        "mobikwik://moneytransferBarCode"
       ]
     },
     {
@@ -13852,7 +13851,8 @@
         "neu"
       ],
       "scannerDeepLinks": [
-        "tatadigital://scan"
+        "tcp://open/scan",
+        "tcpscheme://open/scan"
       ]
     },
     {
@@ -13895,7 +13895,7 @@
         "popclub"
       ],
       "scannerDeepLinks": [
-        "popclub://scan"
+        "popclubapp://scan"
       ]
     }
   ],
