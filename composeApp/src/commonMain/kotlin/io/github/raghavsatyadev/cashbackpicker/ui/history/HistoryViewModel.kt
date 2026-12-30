@@ -57,6 +57,7 @@ data class HistoryUiState(
   val names: ImmutableMap<String, String> = persistentMapOf(),
   /** Owned wallet cards (with last 4 digits when set) for attaching or reassigning a payment. */
   val cards: ImmutableList<ImportCardOption> = persistentListOf(),
+  val loaded: Boolean = true,
 ) {
   val totalEarned: Double
     get() = payments.sumOf { it.earned }
@@ -139,7 +140,7 @@ class HistoryViewModel(
         )
       }
       .flowOn(Dispatchers.Default)
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState())
+      .stateIn(viewModelScope, SharingStarted.Lazily, HistoryUiState(loaded = false))
 
   init {
     viewModelScope.launch { catalogs.catalogs.collect { catalog.value = it } }

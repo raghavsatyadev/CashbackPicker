@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.history
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,7 +14,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
@@ -212,6 +215,14 @@ fun HistoryContent(
         ),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+      if (!state.loaded) {
+        item(key = "loading") {
+          Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+            ContainedLoadingIndicator()
+          }
+        }
+        return@LazyColumn
+      }
       if (!state.hasAny) {
         item(key = "empty") {
           EmptyState(

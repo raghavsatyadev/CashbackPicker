@@ -63,6 +63,7 @@ data class WalletUiState(
   val recentByCard: ImmutableMap<String, ImmutableList<LoggedPayment>> = persistentMapOf(),
   val appNames: ImmutableMap<String, String> = persistentMapOf(),
   val merchantNames: ImmutableMap<String, String> = persistentMapOf(),
+  val loaded: Boolean = true,
 )
 
 sealed interface WalletEvent {
@@ -119,8 +120,8 @@ class WalletViewModel(
       .flowOn(Dispatchers.Default)
       .stateIn(
         viewModelScope,
-        SharingStarted.WhileSubscribed(5_000),
-        WalletUiState(catalog = catalog.value, wallet = store.wallet.value),
+        SharingStarted.Lazily,
+        WalletUiState(catalog = catalog.value, wallet = store.wallet.value, loaded = false),
       )
 
   private fun buildState(

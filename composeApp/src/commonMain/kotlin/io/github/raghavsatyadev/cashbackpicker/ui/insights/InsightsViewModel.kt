@@ -48,6 +48,7 @@ data class InsightsUiState(
   val canGoBack: Boolean = false,
   val canGoForward: Boolean = false,
   val hasAnyPayments: Boolean = false,
+  val loaded: Boolean = true,
 ) {
   val monthEmpty: Boolean
     get() = (summary?.count ?: 0) == 0
@@ -86,10 +87,11 @@ class InsightsViewModel(
       .flowOn(Dispatchers.Default)
       .stateIn(
         viewModelScope,
-        SharingStarted.WhileSubscribed(5_000),
+        SharingStarted.Lazily,
         InsightsUiState(
           month = IndiaTime.monthKey(Clock.System.now().toEpochMilliseconds()),
           hasAnyPayments = paymentLog.payments.value.isNotEmpty(),
+          loaded = false,
         ),
       )
 

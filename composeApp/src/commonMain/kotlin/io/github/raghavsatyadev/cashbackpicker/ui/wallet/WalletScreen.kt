@@ -16,6 +16,8 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.animation.Crossfade
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -61,6 +63,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletFacets
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
@@ -151,18 +154,27 @@ fun WalletContent(
       )
     }
   ) { padding ->
-    when {
-      state.catalog == null ->
-        CatalogSyncEmptyContent(
-          status = syncStatus,
-          onRetry = onRetrySync,
-          modifier = Modifier.padding(padding),
-        )
-      availableKinds.isEmpty() ->
-        Column(
-          Modifier.fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(padding)
+    Crossfade(
+      targetState = state.loaded,
+      animationSpec = AppMotion.effects(),
+      label = "wallet-load",
+    ) { loaded ->
+      when {
+        !loaded ->
+          Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            ContainedLoadingIndicator()
+          }
+        state.catalog == null ->
+          CatalogSyncEmptyContent(
+            status = syncStatus,
+            onRetry = onRetrySync,
+            modifier = Modifier.padding(padding),
+          )
+        availableKinds.isEmpty() ->
+          Column(
+            Modifier.fillMaxSize()
+              .verticalScroll(rememberScrollState())
+              .padding(padding)
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp + tabInset)
         ) {
           EmptyState(
@@ -196,6 +208,7 @@ fun WalletContent(
             }
           }
         }
+      }
     }
   }
 }

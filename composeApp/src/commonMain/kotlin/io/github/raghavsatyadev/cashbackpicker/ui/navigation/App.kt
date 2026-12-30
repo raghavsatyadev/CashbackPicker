@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -136,6 +137,7 @@ fun App(
         val firstRun = remember {
           Setup.shouldShow(settingsStore.settings.value.onboardingDone, walletStore.wallet.value)
         }
+        val rootVmOwner = checkNotNull(LocalViewModelStoreOwner.current)
         val backStack =
           if (firstRun) rememberNavBackStack(navConfig, HomeRoute, OnboardingRoute)
           else rememberNavBackStack(navConfig, HomeRoute)
@@ -298,7 +300,7 @@ fun App(
                                 LocalEntryVisibilityScope provides cardSharing.scopeFor(HomeRoute)
                               ) {
                                 HomeScreen(
-                                  koinViewModel(),
+                                  koinViewModel(viewModelStoreOwner = rootVmOwner),
                                   onQrText = { open(it, QrOrigin.LINK) },
                                   onWallet = ::openManage,
                                   onHistory = ::openHistory,
@@ -344,7 +346,7 @@ fun App(
                                     cardSharing.scopeFor(WalletRoute)
                                 ) {
                                   WalletScreen(
-                                    koinViewModel(),
+                                    koinViewModel(viewModelStoreOwner = rootVmOwner),
                                     onBack = { backStack.remove(WalletRoute) },
                                     onManage = ::openManage,
                                     onCard = ::openCard,
@@ -386,7 +388,7 @@ fun App(
                             entry<HistoryRoute>(metadata = tabRoot) {
                               RailRoot(HistoryRoute) {
                                 HistoryScreen(
-                                  koinViewModel(),
+                                  koinViewModel(viewModelStoreOwner = rootVmOwner),
                                   onBack = { backStack.remove(HistoryRoute) },
                                   onScan = startScan,
                                 )
@@ -398,7 +400,7 @@ fun App(
                                   LocalEntryVisibilityScope provides cardSharing.scopeFor(InsightsRoute)
                                 ) {
                                   InsightsScreen(
-                                    koinViewModel(),
+                                    koinViewModel(viewModelStoreOwner = rootVmOwner),
                                     onBack = { backStack.remove(InsightsRoute) },
                                     onWhatIf = {
                                       if (backStack.lastOrNull() != WhatIfRoute)
