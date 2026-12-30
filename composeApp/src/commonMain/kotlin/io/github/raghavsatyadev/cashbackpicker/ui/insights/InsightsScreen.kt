@@ -1,8 +1,10 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.insights
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,8 +47,10 @@ import io.github.raghavsatyadev.cashbackpicker.resources.insights_title
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowLoader
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
@@ -119,37 +123,38 @@ fun InsightsContent(
       )
     },
   ) { padding ->
-    LazyColumn(
-      // The list ends above the navigation bar, so the gesture handle can't strike through a card.
-      modifier = Modifier.padding(bottom = padding.calculateBottomPadding()),
-      contentPadding =
-        PaddingValues(
-          start = 16.dp,
-          end = 16.dp,
-          top = padding.calculateTopPadding(),
-          bottom = 24.dp + LocalTabBarInset.current,
-        ),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      item(key = "month") {
-        MonthSwitcher(
-          month = state.month,
-          canGoBack = state.canGoBack,
-          canGoForward = state.canGoForward,
-          onPrev = { onEvent(InsightsEvent.PrevMonth) },
-          onNext = { onEvent(InsightsEvent.NextMonth) },
-        )
+    Crossfade(
+      targetState = state.loaded,
+      animationSpec = AppMotion.effects(),
+      label = "insights-load",
+    ) { loaded ->
+      if (!loaded) {
+        EnergyFlowLoader(Modifier.padding(padding))
+        return@Crossfade
       }
-      val summary = state.summary
-      if (!state.loaded) {
-        item(key = "loading") {
-          Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
-            ContainedLoadingIndicator()
-          }
+      LazyColumn(
+        // The list ends above the navigation bar, so the gesture handle can't strike through a card.
+        modifier = Modifier.padding(bottom = padding.calculateBottomPadding()),
+        contentPadding =
+          PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = padding.calculateTopPadding(),
+            bottom = 24.dp + LocalTabBarInset.current,
+          ),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        item(key = "month") {
+          MonthSwitcher(
+            month = state.month,
+            canGoBack = state.canGoBack,
+            canGoForward = state.canGoForward,
+            onPrev = { onEvent(InsightsEvent.PrevMonth) },
+            onNext = { onEvent(InsightsEvent.NextMonth) },
+          )
         }
-        return@LazyColumn
-      }
-      if (state.monthEmpty || summary == null) {
+        val summary = state.summary
+        if (state.monthEmpty || summary == null) {
         item(key = "empty") {
           val emptyAction: Pair<String, () -> Unit>? =
             when {
@@ -210,6 +215,7 @@ fun InsightsContent(
       if (state.hasAnyPayments) {
         item(key = "what-if") { WhatIfEntry(onWhatIf, Modifier.animateItem()) }
       }
+    }
     }
   }
 }

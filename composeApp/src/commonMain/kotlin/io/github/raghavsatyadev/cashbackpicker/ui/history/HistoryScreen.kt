@@ -1,8 +1,10 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.history
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -60,6 +62,7 @@ import io.github.raghavsatyadev.cashbackpicker.track.rememberStatementPicker
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowLoader
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
@@ -205,25 +208,26 @@ fun HistoryContent(
       )
     },
   ) { padding ->
-    LazyColumn(
-      contentPadding =
-        PaddingValues(
-          start = 16.dp,
-          end = 16.dp,
-          top = padding.calculateTopPadding(),
-          bottom = padding.calculateBottomPadding() + 24.dp + LocalTabBarInset.current,
-        ),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      if (!state.loaded) {
-        item(key = "loading") {
-          Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
-            ContainedLoadingIndicator()
-          }
-        }
-        return@LazyColumn
+    Crossfade(
+      targetState = state.loaded,
+      animationSpec = AppMotion.effects(),
+      label = "history-load",
+    ) { loaded ->
+      if (!loaded) {
+        EnergyFlowLoader(Modifier.padding(padding))
+        return@Crossfade
       }
-      if (!state.hasAny) {
+      LazyColumn(
+        contentPadding =
+          PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = padding.calculateTopPadding(),
+            bottom = padding.calculateBottomPadding() + 24.dp + LocalTabBarInset.current,
+          ),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        if (!state.hasAny) {
         item(key = "empty") {
           EmptyState(
             lottie = LottieFiles.EMPTY_HISTORY,
@@ -297,6 +301,7 @@ fun HistoryContent(
           )
         }
       }
+    }
     }
   }
   editing?.let { target ->
