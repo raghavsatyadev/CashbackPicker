@@ -336,7 +336,7 @@
   <string name="catalog_sync_stage_verify">जाँच</string>
   <string name="catalog_sync_stage_save">सेव</string>
   <string name="catalog_sync_failed_title">कार्ड सूची नहीं मिल सकी</string>
-  <string name="catalog_sync_failed_body">इंटरनेट कनेक्शन देखें और फिर कोशिश करें।</string>
+  <string name="catalog_sync_failed_body">अभी कार्ड सूची सेवा से जुड़ नहीं पाए। कृपया थोड़ी देर बाद फिर कोशिश करें।</string>
   <string name="catalog_sync_retry">फिर कोशिश करें</string>
   <string name="history_edit_card">कार्ड</string>
   <string name="history_edit_card_none">कोई कार्ड नहीं</string>
