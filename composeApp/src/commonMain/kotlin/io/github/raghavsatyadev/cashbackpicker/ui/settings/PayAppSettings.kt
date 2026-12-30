@@ -1,6 +1,15 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,12 +17,18 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowLoader
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.debug_upi_test_body
 import io.github.raghavsatyadev.cashbackpicker.resources.debug_upi_test_title
@@ -44,6 +59,7 @@ fun PayAppSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   val haptics = rememberAppHaptics()
   var open by rememberSaveable { mutableStateOf(false) }
   var debugTestOpen by rememberSaveable { mutableStateOf(false) }
+  var loaderPreviewOpen by rememberSaveable { mutableStateOf(false) }
   val catalog by
     produceState<Catalog?>(null, debugTestOpen) {
       if (debugTestOpen) value = runCatching { catalogRepo.catalog() }.getOrNull()
@@ -95,6 +111,10 @@ fun PayAppSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
             haptics.tick()
             debugTestOpen = true
           }
+          LinkRow("Preview Energy Loader (Debug)", body = "Open the full-screen energy ribbon loader to inspect its motion.") {
+            haptics.tick()
+            loaderPreviewOpen = true
+          }
         }
       }
     }
@@ -122,5 +142,26 @@ fun PayAppSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
       onCopyReport = { text -> bridge.copyText("UPI scanner test report", text) },
       onDismiss = { debugTestOpen = false },
     )
+  }
+  if (loaderPreviewOpen && bridge.isDebug) {
+    Dialog(
+      onDismissRequest = { loaderPreviewOpen = false },
+      properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+      Surface(
+        modifier = Modifier.fillMaxSize().clickable { loaderPreviewOpen = false },
+        color = MaterialTheme.colorScheme.background,
+      ) {
+        Box(Modifier.fillMaxSize()) {
+          EnergyFlowLoader()
+          FilledTonalButton(
+            onClick = { loaderPreviewOpen = false },
+            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(16.dp),
+          ) {
+            Text("Close")
+          }
+        }
+      }
+    }
   }
 }
