@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -101,32 +102,31 @@ fun EnergyFlowLoader(modifier: Modifier = Modifier) {
         return path
       }
 
-      // Sliding luminous gradient across the ribbons.
+      // Seamless periodic gradient (tileMode = Repeated, stop 0 == stop 1, shifts by exactly 1*w per loop).
       val shift = w * progress
       val ribbonBrush =
         Brush.horizontalGradient(
           colorStops =
             arrayOf(
-              0.00f to colors.primary.copy(alpha = 0.15f),
-              0.22f to colors.primary,
+              0.00f to colors.primary,
               0.50f to colors.tertiary,
-              0.78f to colors.primary,
-              1.00f to colors.tertiary.copy(alpha = 0.15f),
+              1.00f to colors.primary,
             ),
-          startX = -w * 0.3f + shift * 0.6f,
-          endX = w * 1.3f + shift * 0.6f,
+          startX = shift,
+          endX = shift + w,
+          tileMode = TileMode.Repeated,
         )
       val secondaryBrush =
         Brush.horizontalGradient(
           colorStops =
             arrayOf(
-              0.00f to colors.tertiary.copy(alpha = 0.10f),
-              0.35f to colors.tertiary,
-              0.68f to colors.primary,
-              1.00f to colors.primary.copy(alpha = 0.10f),
+              0.00f to colors.tertiary,
+              0.50f to colors.primary,
+              1.00f to colors.tertiary,
             ),
-          startX = w * 0.2f - shift * 0.4f,
-          endX = w * 1.4f - shift * 0.4f,
+          startX = -shift,
+          endX = -shift + w,
+          tileMode = TileMode.Repeated,
         )
 
       val primaryWave = wavePath(amp = 34.dp.toPx(), freq = 1.4f, phaseShift = 0f)
