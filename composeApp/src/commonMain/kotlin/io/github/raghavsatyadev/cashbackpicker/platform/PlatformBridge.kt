@@ -99,6 +99,9 @@ interface PlatformBridge {
   /** Debug helper: launches [packageName] via its normal launcher intent. */
   fun testLaunchLauncher(packageName: String): Boolean = false
 
+  /** Debug helper: writes a UTF-8 report file to app external files dir for agent pickup. */
+  fun writeDebugReport(fileName: String, text: String): String? = null
+
   fun openUrl(url: String)
 
   /** Asks the user where to save [text] (no storage permission), then writes it there. */

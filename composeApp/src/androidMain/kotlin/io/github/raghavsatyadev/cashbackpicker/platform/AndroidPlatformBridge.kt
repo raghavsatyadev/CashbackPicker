@@ -287,6 +287,14 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
   override fun testLaunchLauncher(packageName: String): Boolean =
     UpiAppLauncher.openLauncher(context, packageName)
 
+  override fun writeDebugReport(fileName: String, text: String): String? =
+    runCatching {
+      val dir = context.getExternalFilesDir(null) ?: return null
+      val out = File(dir, fileName)
+      out.writeText(text, Charsets.UTF_8)
+      out.absolutePath
+    }.getOrNull()
+
   override fun openUrl(url: String) {
     runCatching {
       context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

@@ -118,6 +118,8 @@ fun PayAppSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
       },
       onDeepLink = { pkg, uri -> bridge.testLaunchDeepLink(pkg, uri) },
       onLauncher = { pkg -> bridge.testLaunchLauncher(pkg) },
+      onSaveReport = { text -> bridge.writeDebugReport("upi-scanner-test-report.json", text) },
+      onCopyReport = { text -> bridge.copyText("UPI scanner test report", text) },
       onDismiss = { debugTestOpen = false },
     )
   }
