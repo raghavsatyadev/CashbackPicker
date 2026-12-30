@@ -22,10 +22,12 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -81,15 +83,13 @@ class InsightsViewModel(
         s ->
         buildState(payments, wallet, c, m, s)
       }
+      .flowOn(Dispatchers.Default)
       .stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
-        buildState(
-          paymentLog.payments.value,
-          walletStore.wallet.value,
-          catalog.value,
-          IndiaTime.monthKey(Clock.System.now().toEpochMilliseconds()),
-          settingsStore.settings.value,
+        InsightsUiState(
+          month = IndiaTime.monthKey(Clock.System.now().toEpochMilliseconds()),
+          hasAnyPayments = paymentLog.payments.value.isNotEmpty(),
         ),
       )
 

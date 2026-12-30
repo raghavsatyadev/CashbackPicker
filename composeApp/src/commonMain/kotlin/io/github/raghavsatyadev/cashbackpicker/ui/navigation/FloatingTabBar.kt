@@ -82,45 +82,35 @@ fun FloatingTabBar(
       colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
       scrollBehavior = scrollBehavior,
       expandedShadowElevation = 6.dp,
+      floatingActionButton = { FloatingScanFab(onScan) },
       modifier = Modifier.navigationBarsPadding().padding(bottom = TabBarBottomGap).selectableGroup(),
     ) {
       FloatingTab(RailTab.HOME, selected == RailTab.HOME, onClick = { onSelect(RailTab.HOME) })
       FloatingTab(RailTab.WALLET, selected == RailTab.WALLET, onClick = { onSelect(RailTab.WALLET) })
-      FloatingScanButton(onScan)
       FloatingTab(RailTab.HISTORY, selected == RailTab.HISTORY, onClick = { onSelect(RailTab.HISTORY) })
       FloatingTab(RailTab.INSIGHTS, selected == RailTab.INSIGHTS, onClick = { onSelect(RailTab.INSIGHTS) })
     }
   }
 }
 
-/** Center QR scanner action in the floating bottom bar, styled as a prominent squircle. */
+/** Detached circular QR scanner FAB beside the floating tab pill (M3 Expressive toolbar + FAB). */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun FloatingScanButton(onClick: () -> Unit) {
+private fun FloatingScanFab(onClick: () -> Unit) {
   val label = stringResource(Res.string.home_scan)
   val colors = MaterialTheme.colorScheme
   val haptics = rememberAppHaptics()
-  val shape = RoundedCornerShape(16.dp)
-  Box(
-    Modifier.padding(horizontal = 4.dp)
-      .size(48.dp)
-      .clip(shape)
-      .background(colors.tertiary)
-      .clickable(
-        onClickLabel = label,
-        role = Role.Button,
-        indication = ripple(),
-        interactionSource = null,
-      ) {
-        haptics.tick()
-        onClick()
-      }
-      .semantics { contentDescription = label },
-    contentAlignment = Alignment.Center,
+  FloatingToolbarDefaults.VibrantFloatingActionButton(
+    onClick = {
+      haptics.tick()
+      onClick()
+    },
+    containerColor = colors.tertiary,
+    contentColor = colors.onTertiary,
   ) {
     Icon(
       painterResource(Res.drawable.ic_qr_code_scanner_filled),
-      contentDescription = null,
-      tint = colors.onTertiary,
+      contentDescription = label,
       modifier = Modifier.size(24.dp),
     )
   }
