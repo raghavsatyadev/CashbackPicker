@@ -13,11 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_open
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
@@ -71,14 +66,16 @@ import io.github.raghavsatyadev.cashbackpicker.resources.option_source
 import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.AuroraShape
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyHue
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.aurora
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.rememberEnergyTime
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.rewardNumerals
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.aurora
+import io.github.raghavsatyadev.appkit.energy.fill
+import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
+import io.github.raghavsatyadev.appkit.energy.rewardNumerals
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
@@ -224,10 +221,8 @@ fun OptionCard(
             )
           }
         } else {
-          FilledTonalButton(
+          EnergySecondaryButton(
             onClick = onPay,
-            border = controlBorder(),
-            shapes = ButtonDefaults.shapes(),
             modifier = Modifier.weight(1f),
           ) {
             Text(label)
@@ -329,8 +324,8 @@ private fun HeroHeader(option: PayOption, sharedId: String?, reusePhoto: Boolean
     option.note?.let {
       val infoLabel = stringResource(Res.string.option_info)
       IconTooltip(infoLabel) {
-        IconButton(onClick = { caveatOpen = !caveatOpen }) {
-          Icon(painterResource(Res.drawable.ic_info_outline), infoLabel)
+        EnergyIconButton(onClick = { caveatOpen = !caveatOpen }, size = 36.dp) {
+          Icon(painterResource(Res.drawable.ic_info_outline), infoLabel, Modifier.size(18.dp))
         }
       }
     }
@@ -392,8 +387,8 @@ private fun HeroHeader(option: PayOption, sharedId: String?, reusePhoto: Boolean
 private fun SourceButton(url: String, onSource: (String) -> Unit) {
   val sourceLabel = stringResource(Res.string.option_source)
   IconTooltip(sourceLabel) {
-    IconButton(onClick = { onSource(url) }) {
-      Icon(painterResource(Res.drawable.ic_open_in_new), sourceLabel)
+    EnergyIconButton(onClick = { onSource(url) }, size = 40.dp, modifier = Modifier.padding(start = 8.dp)) {
+      Icon(painterResource(Res.drawable.ic_open_in_new), sourceLabel, Modifier.size(18.dp))
     }
   }
 }

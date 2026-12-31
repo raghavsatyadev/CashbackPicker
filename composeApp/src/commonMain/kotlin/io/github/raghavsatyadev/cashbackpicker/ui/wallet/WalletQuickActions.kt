@@ -8,11 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,8 +38,8 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
-import androidx.compose.foundation.border
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
 
 /** Delay share between each quick-action button's entrance. */
 private const val ACTION_STAGGER = 0.12f
@@ -130,19 +126,11 @@ private fun QuickActionButton(
     },
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    FilledTonalIconButton(
+    EnergyIconButton(
       onClick = action.onClick,
-      modifier = Modifier.size(52.dp).border(controlBorder(), CircleShape),
-      shape = CircleShape,
-      colors =
-        if (action.destructive) {
-          IconButtonDefaults.filledTonalIconButtonColors(
-            containerColor = colors.errorContainer,
-            contentColor = colors.onErrorContainer,
-          )
-        } else {
-          IconButtonDefaults.filledTonalIconButtonColors()
-        },
+      filled = action.destructive,
+      hue = if (action.destructive) EnergyHue.Coral else EnergyHue.Emerald,
+      size = 52.dp,
     ) {
       Icon(painterResource(action.icon), contentDescription = label)
     }

@@ -1,11 +1,9 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,13 +12,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,10 +58,12 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.appLabel
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
 import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyBlob
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyBlob
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.DrawableResource
@@ -94,6 +90,7 @@ fun PaymentPanel(
 ) {
   val s = MaterialTheme.colorScheme
   val failed = pending.stage == PayStage.FAILED || pending.stage == PayStage.COULD_NOT_OPEN
+  val panelHue = if (failed) EnergyHue.Coral else EnergyHue.Emerald
   GlassPanel(
     modifier = modifier.fillMaxWidth(),
     // 40dp buttons (20dp radius), 24dp in counting their touch-target slack.
@@ -124,7 +121,7 @@ fun PaymentPanel(
             Text(stringResource(Res.string.pay_did_it_go), style = MaterialTheme.typography.titleMedium)
             ConfirmButtons(onEvent)
             if (option.appPackage != null) {
-              TextButton(onClick = { onEvent(RecommendEvent.OpenPayApp) }, colors = onPanel()) {
+              EnergyGhostButton(onClick = { onEvent(RecommendEvent.OpenPayApp) }, hue = panelHue) {
                 Text(stringResource(Res.string.pay_open_again, app))
               }
             }
@@ -139,13 +136,13 @@ fun PaymentPanel(
           IconLine(Res.drawable.ic_help_outline, stringResource(Res.string.pay_did_it_go))
           ConfirmButtons(onEvent)
           Text(stringResource(Res.string.pay_no_answer_help, app), style = MaterialTheme.typography.bodyMedium)
-          PayInsideButtons(option, onEvent, primary = false)
+          PayInsideButtons(option, onEvent, primary = false, hue = panelHue)
         }
         PayStage.FAILED -> {
           Trouble(stringResource(Res.string.pay_failed))
           Text(stringResource(Res.string.pay_refused_help, app), style = MaterialTheme.typography.bodyMedium)
-          PayInsideButtons(option, onEvent, primary = true)
-          DismissButton(onEvent)
+          PayInsideButtons(option, onEvent, primary = true, hue = panelHue)
+          DismissButton(onEvent, danger = failed)
         }
         PayStage.COULD_NOT_OPEN -> {
           Trouble(
@@ -159,21 +156,21 @@ fun PaymentPanel(
           )
           if (!scan && !option.mode.isCard) {
             Text(stringResource(Res.string.pay_inside_help), style = MaterialTheme.typography.bodyMedium)
-            PayInsideButtons(option, onEvent, primary = true)
+            PayInsideButtons(option, onEvent, primary = true, hue = panelHue)
           } else if (onChooseApp != null) {
             EnergyButton(onChooseApp, modifier = Modifier.fillMaxWidth()) {
               Text(stringResource(Res.string.pay_choose_other_app), textAlign = TextAlign.Center)
             }
           }
-          DismissButton(onEvent)
+          DismissButton(onEvent, danger = failed)
         }
       }
       // Debug builds can fake success even when the app is missing (emulators have no UPI apps).
       if (isDebug && pending.stage != PayStage.FAILED) {
-        TextButton(
+        EnergyGhostButton(
           onClick = { onEvent(RecommendEvent.SimulateSuccess) },
           modifier = Modifier.flySource(PAY_SIMULATE_SOURCE),
-          colors = onPanel(),
+          hue = panelHue,
         ) {
           Text(stringResource(Res.string.pay_simulate))
         }
@@ -209,7 +206,12 @@ private fun ScanSteps(option: PayOption, amount: Double?, reusePhoto: Boolean) {
 
 /** For when a UPI app turns the link down: pay inside the app, to the same UPI ID. */
 @Composable
-private fun PayInsideButtons(option: PayOption, onEvent: (RecommendEvent) -> Unit, primary: Boolean) {
+private fun PayInsideButtons(
+  option: PayOption,
+  onEvent: (RecommendEvent) -> Unit,
+  primary: Boolean,
+  hue: EnergyHue,
+) {
   FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     if (option.appPackage != null) {
       val label = stringResource(Res.string.pay_open_app, option.appLabel())
@@ -218,10 +220,12 @@ private fun PayInsideButtons(option: PayOption, onEvent: (RecommendEvent) -> Uni
           Text(label, textAlign = TextAlign.Center)
         }
       } else {
-        PanelOutlinedButton({ onEvent(RecommendEvent.OpenPayApp) }) { Text(label, textAlign = TextAlign.Center) }
+        EnergySecondaryButton({ onEvent(RecommendEvent.OpenPayApp) }, hue = hue) {
+          Text(label, textAlign = TextAlign.Center)
+        }
       }
     }
-    PanelOutlinedButton({ onEvent(RecommendEvent.Copy(CopyItem.UPI_ID)) }) {
+    EnergySecondaryButton({ onEvent(RecommendEvent.Copy(CopyItem.UPI_ID)) }, hue = hue) {
       Icon(painterResource(Res.drawable.ic_content_copy), contentDescription = null, Modifier.size(18.dp))
       Spacer(Modifier.width(8.dp))
       Text(stringResource(Res.string.pay_copy_upi_id))
@@ -233,10 +237,7 @@ private fun PayInsideButtons(option: PayOption, onEvent: (RecommendEvent) -> Uni
 @Composable
 internal fun CopyAmountButton(amount: Double?, onCopy: () -> Unit) {
   if (amount == null) return
-  TextButton(
-    onClick = onCopy,
-    colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current),
-  ) {
+  EnergyGhostButton(onClick = onCopy) {
     Icon(painterResource(Res.drawable.ic_content_copy), contentDescription = null, Modifier.size(18.dp))
     Spacer(Modifier.width(8.dp))
     Text(stringResource(Res.string.pay_copy_amount, formatRupees(amount)))
@@ -248,8 +249,8 @@ private fun Trouble(text: String) =
   LottieLine(LottieFiles.HANDOFF_FAILED, text, size = 56.dp, style = MaterialTheme.typography.titleMedium)
 
 @Composable
-private fun DismissButton(onEvent: (RecommendEvent) -> Unit) {
-  TextButton(onClick = { onEvent(RecommendEvent.NotPaid) }, colors = onPanel()) {
+private fun DismissButton(onEvent: (RecommendEvent) -> Unit, danger: Boolean = false) {
+  EnergyGhostButton(onClick = { onEvent(RecommendEvent.NotPaid) }, danger = danger) {
     Text(stringResource(Res.string.pay_dismiss))
   }
 }
@@ -262,26 +263,6 @@ private fun IconLine(icon: DrawableResource, text: String) {
   }
 }
 
-/** Text buttons take the panel's content colour so they stay readable on the error container. */
-@Composable
-private fun onPanel() = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current)
-
-@Composable
-private fun PanelOutlinedButton(
-  onClick: () -> Unit,
-  modifier: Modifier = Modifier,
-  content: @Composable RowScope.() -> Unit,
-) {
-  OutlinedButton(
-    onClick = onClick,
-    shapes = ButtonDefaults.shapes(),
-    colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalContentColor.current),
-    border = BorderStroke(1.dp, LocalContentColor.current),
-    modifier = modifier,
-    content = content,
-  )
-}
-
 @Composable
 private fun ConfirmButtons(onEvent: (RecommendEvent) -> Unit) {
   Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -291,7 +272,7 @@ private fun ConfirmButtons(onEvent: (RecommendEvent) -> Unit) {
     ) {
       Text(stringResource(Res.string.pay_i_paid), textAlign = TextAlign.Center)
     }
-    PanelOutlinedButton({ onEvent(RecommendEvent.NotPaid) }, Modifier.weight(1f)) {
+    EnergySecondaryButton({ onEvent(RecommendEvent.NotPaid) }, Modifier.weight(1f)) {
       Text(stringResource(Res.string.pay_not_paid), textAlign = TextAlign.Center)
     }
   }

@@ -2,13 +2,15 @@ package io.github.raghavsatyadev.cashbackpicker.ui.components
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,8 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
@@ -37,7 +41,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.payment_refunded_full
 import io.github.raghavsatyadev.cashbackpicker.resources.payment_refunded_part
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.ui.energy.energy
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.isDarkEnergy
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.painterResource
@@ -67,28 +71,29 @@ fun PaymentRow(
       ?: p.payeeVpa.takeIf { it.isNotBlank() }
       ?: stringResource(Res.string.payment_fallback_payee)
   val speech = rememberRupeeSpeech()
-  ListItem(
-    modifier = modifier,
-    leadingContent = { CategoryIcon(p.category) },
-    headlineContent = { Text(headline, maxLines = 1) },
-    supportingContent = {
+  Row(
+    modifier = modifier.fillMaxWidth().background(container).padding(horizontal = 16.dp, vertical = 12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    CategoryIcon(p.category)
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(headline, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
       Text(
         listOfNotNull(IndiaTime.dayLabel(p.atEpochMs), formatRupees(p.amount), refundLabel(p)).joinToString(" · ") + "\n$via",
-        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 3,
       )
-    },
-    trailingContent = {
-      Text(
-        "+" + formatRupees(p.earned),
-        Modifier.spokenAs("+" + speech.speak(p.earned)),
-        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-        color = MaterialTheme.colorScheme.tertiary,
-        fontWeight = FontWeight.SemiBold,
-      )
-    },
-    colors = ListItemDefaults.colors(containerColor = container),
-  )
+    }
+    Text(
+      "+" + formatRupees(p.earned),
+      Modifier.spokenAs("+" + speech.speak(p.earned)),
+      style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+      color = if (isDarkEnergy) EnergyHue.Gold.core else EnergyHue.Gold.ink,
+      fontWeight = FontWeight.SemiBold,
+    )
+  }
 }
 
 /** "Refunded" or "₹200 refunded"; null for a payment with no refund. */

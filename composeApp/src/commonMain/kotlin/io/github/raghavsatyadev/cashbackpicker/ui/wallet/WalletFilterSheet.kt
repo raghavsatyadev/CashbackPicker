@@ -19,15 +19,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -56,8 +51,12 @@ import io.github.raghavsatyadev.cashbackpicker.resources.filter_show_results
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_upi_capable
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_verified
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyRadio
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.CardFormFilter
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletFacets
@@ -77,7 +76,7 @@ internal fun WalletFilterSheet(
   onQuery: (WalletQuery) -> Unit,
   onDismiss: () -> Unit,
 ) {
-  ModalBottomSheet(
+  EnergySheet(
     onDismissRequest = onDismiss,
     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
   ) {
@@ -117,12 +116,12 @@ fun WalletFilterSheetContent(
         fontWeight = FontWeight.SemiBold,
       )
       if (query.activeFilterCount > 0) {
-        TextButton(onClick = { onQuery(query.clearFilters()) }) {
+        EnergyGhostButton(onClick = { onQuery(query.clearFilters()) }) {
           Text(stringResource(Res.string.filter_clear_all))
         }
       }
     }
-    HorizontalDivider(color = s.outlineVariant.copy(alpha = 0.5f))
+    EnergyDivider()
 
     Row(Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 420.dp)) {
       Column(Modifier.width(134.dp).fillMaxHeight().verticalScroll(rememberScrollState()).selectableGroup()) {
@@ -277,7 +276,7 @@ fun WalletFilterSheetContent(
       }
     }
 
-    HorizontalDivider(color = s.outlineVariant.copy(alpha = 0.5f))
+    EnergyDivider()
     Row(
       Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
       horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -313,7 +312,7 @@ private fun CheckFacetRow(label: String, count: Int, checked: Boolean, onToggle:
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    Checkbox(checked = checked, onCheckedChange = null)
+    EnergyCheckbox(checked = checked, onCheckedChange = null)
     Text(
       label,
       style = MaterialTheme.typography.bodyMedium,
@@ -338,7 +337,7 @@ private fun RadioFacetRow(label: String, count: Int, selected: Boolean, onClick:
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    RadioButton(selected = selected, onClick = null)
+    EnergyRadio(selected = selected, onClick = null)
     Text(
       label,
       style = MaterialTheme.typography.bodyMedium,

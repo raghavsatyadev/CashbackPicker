@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,8 +34,9 @@ import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.VariantKind
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergySwitch
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.AmountField
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewWalletFixtures
@@ -97,7 +96,7 @@ internal fun OwnedCardSettings(
               color = s.onSurfaceVariant,
             )
           }
-          Switch(checked = owned.lifetimeFree, onCheckedChange = null)
+          EnergySwitch(checked = owned.lifetimeFree, onCheckedChange = null)
         }
       }
       if (card.milestones.isNotEmpty() || card.upiRules.any { it.tiers.isNotEmpty() }) {
@@ -128,11 +127,12 @@ internal fun OwnedCardSettings(
           onManagePdfPassword = onManagePdfPassword,
         )
       }
-      TextButton(
+      EnergyGhostButton(
         onClick = { onEvent(WalletEvent.ToggleCard(owned.cardId)) },
         modifier = Modifier.heightIn(min = 48.dp),
+        danger = true,
       ) {
-        Text(stringResource(Res.string.detail_remove), color = s.error)
+        Text(stringResource(Res.string.detail_remove))
       }
     }
   }

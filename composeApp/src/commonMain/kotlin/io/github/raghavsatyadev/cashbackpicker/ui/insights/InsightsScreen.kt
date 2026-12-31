@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -44,8 +43,9 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowLoader
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowVariant
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -112,7 +112,7 @@ fun InsightsContent(
           if (state.hasAnyPayments) {
             val exportLabel = stringResource(Res.string.insights_export)
             IconTooltip(exportLabel) {
-              IconButton(onClick = onExport) {
+              EnergyIconButton(onClick = onExport) {
                 Icon(painterResource(Res.drawable.ic_download), exportLabel)
               }
             }

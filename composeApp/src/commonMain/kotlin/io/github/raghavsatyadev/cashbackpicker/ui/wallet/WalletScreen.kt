@@ -1,23 +1,15 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,16 +20,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.EnergySegmentedRow
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
@@ -57,9 +48,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowLoader
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowVariant
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletFacets
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
@@ -147,7 +135,7 @@ fun WalletContent(
           if (state.catalog != null) {
             val label = stringResource(Res.string.wallet_manage_action)
             IconTooltip(label) {
-              IconButton(onClick = onManage, modifier = Modifier.testTag(WALLET_MANAGE_TAG)) {
+              EnergyIconButton(onClick = onManage, modifier = Modifier.testTag(WALLET_MANAGE_TAG)) {
                 Icon(painterResource(Res.drawable.ic_add), label)
               }
             }
@@ -213,10 +201,9 @@ fun WalletContent(
 }
 
 /**
- * Connected Material 3 Expressive segmented selector separating owned Credit cards and Debit cards
- * on the Wallet tab whenever the user holds both.
+ * Segmented selector separating owned Credit cards and Debit cards on the Wallet tab whenever the
+ * user holds both.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun WalletKindSwitcher(
   availableKinds: List<Pair<CardKind, Int>>,
@@ -226,42 +213,27 @@ internal fun WalletKindSwitcher(
 ) {
   if (availableKinds.size <= 1) return
   val haptics = rememberAppHaptics()
-  Row(
-    modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-  ) {
-    availableKinds.forEachIndexed { index, (kind, count) ->
-      val label =
-        when (kind) {
-          CardKind.DEBIT -> stringResource(Res.string.wallet_tab_debit_count, count)
-          else -> stringResource(Res.string.wallet_tab_credit_count, count)
-        }
-      ToggleButton(
-        checked = kind == selected,
-        border = if (kind == selected) null else controlBorder(),
-        onCheckedChange = {
-          if (kind != selected) {
-            haptics.tick()
-            onSelect(kind)
-          }
-        },
-        shapes =
-          when (index) {
-            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-            availableKinds.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-          },
-        modifier = Modifier.weight(1f).heightIn(min = 42.dp).semantics { role = Role.Tab },
-      ) {
-        Text(
-          label,
-          style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
+  val options =
+    availableKinds.map { (kind, count) ->
+      when (kind) {
+        CardKind.DEBIT -> stringResource(Res.string.wallet_tab_debit_count, count)
+        else -> stringResource(Res.string.wallet_tab_credit_count, count)
       }
     }
-  }
+  val selectedIndex = availableKinds.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+  EnergySegmentedRow(
+    options = options,
+    selectedIndex = selectedIndex,
+    onSelect = { index ->
+      availableKinds.getOrNull(index)?.first?.let { kind ->
+        if (kind != selected) {
+          haptics.tick()
+          onSelect(kind)
+        }
+      }
+    },
+    modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+  )
 }
 
 @Preview(showBackground = true)

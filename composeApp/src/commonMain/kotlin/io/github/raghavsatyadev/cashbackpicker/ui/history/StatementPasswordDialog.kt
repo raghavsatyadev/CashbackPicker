@@ -11,13 +11,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +28,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.common_cancel
@@ -50,8 +44,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_show
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_skip_locked
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_unlock_cta
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_wrong_error
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -85,9 +82,8 @@ fun StatementPasswordDialog(
     }
   }
 
-  AlertDialog(
-      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-      properties = DialogProperties(usePlatformDefaultWidth = false),
+  EnergyDialog(
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     onDismissRequest = { if (!busy) onDismiss() },
     title = { Text(stringResource(Res.string.stmt_pw_dialog_title)) },
     text = {
@@ -114,19 +110,15 @@ fun StatementPasswordDialog(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        OutlinedTextField(
+        EnergyTextField(
           value = password,
           onValueChange = { password = it },
-          label = { Text(stringResource(Res.string.stmt_pw_password_label)) },
+          label = stringResource(Res.string.stmt_pw_password_label),
           singleLine = true,
           enabled = !busy,
           isError = wrongPasswordAttempt,
           supportingText =
-            if (wrongPasswordAttempt) {
-              { Text(stringResource(Res.string.stmt_pw_wrong_error)) }
-            } else {
-              null
-            },
+            if (wrongPasswordAttempt) stringResource(Res.string.stmt_pw_wrong_error) else null,
           visualTransformation =
             if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
           keyboardOptions =
@@ -136,7 +128,7 @@ fun StatementPasswordDialog(
             ),
           keyboardActions = KeyboardActions(onDone = { submit() }),
           trailingIcon = {
-            TextButton(onClick = { passwordVisible = !passwordVisible }) {
+            EnergyGhostButton(onClick = { passwordVisible = !passwordVisible }) {
               Text(stringResource(if (passwordVisible) Res.string.stmt_pw_hide else Res.string.stmt_pw_show))
             }
           },
@@ -159,7 +151,7 @@ fun StatementPasswordDialog(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          Checkbox(checked = saveToVault, onCheckedChange = null, enabled = !busy)
+          EnergyCheckbox(checked = saveToVault, onCheckedChange = null, enabled = !busy)
           Text(
             stringResource(Res.string.stmt_pw_save_checkbox),
             style = MaterialTheme.typography.bodySmall,
@@ -167,11 +159,11 @@ fun StatementPasswordDialog(
         }
 
         if (saveToVault) {
-          OutlinedTextField(
+          EnergyTextField(
             value = label,
             onValueChange = { label = it },
-            label = { Text(stringResource(Res.string.stmt_pw_label_hint)) },
-            placeholder = { Text(stringResource(Res.string.stmt_pw_label_placeholder)) },
+            label = stringResource(Res.string.stmt_pw_label_hint),
+            placeholder = stringResource(Res.string.stmt_pw_label_placeholder),
             singleLine = true,
             enabled = !busy,
             modifier = Modifier.fillMaxWidth(),
@@ -188,13 +180,12 @@ fun StatementPasswordDialog(
       }
     },
     dismissButton = {
-      TextButton(
+      EnergyGhostButton(
         onClick = {
           haptics.tick()
           if (unlockedCount > 0) onSkipLocked() else onDismiss()
         },
         enabled = !busy,
-        shapes = ButtonDefaults.shapes(),
       ) {
         Text(
           stringResource(

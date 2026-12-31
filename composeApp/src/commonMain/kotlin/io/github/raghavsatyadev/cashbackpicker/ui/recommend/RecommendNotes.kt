@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -37,8 +34,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.SpendContextRow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.spendContextLabelRes
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergySegmentedRow
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
@@ -126,25 +123,20 @@ internal fun Recommendation.noRewardReason(catalogMissing: Boolean): String? =
 @Composable
 internal fun SpendChannelToggle(selected: SpendChannel, onSelect: (SpendChannel) -> Unit) {
   val channels = SpendChannel.entries
-  SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-    channels.forEachIndexed { index, ch ->
-      SegmentedButton(
-        selected = selected == ch,
-        onClick = { onSelect(ch) },
-        shape = SegmentedButtonDefaults.itemShape(index = index, count = channels.size),
-      ) {
-        Text(
-          stringResource(
-            when (ch) {
-              SpendChannel.IN_STORE -> Res.string.recommend_channel_instore
-              SpendChannel.ONLINE -> Res.string.recommend_channel_online
-            }
-          ),
-          maxLines = 1,
-        )
-      }
+  val labels =
+    channels.map { ch ->
+      stringResource(
+        when (ch) {
+          SpendChannel.IN_STORE -> Res.string.recommend_channel_instore
+          SpendChannel.ONLINE -> Res.string.recommend_channel_online
+        }
+      )
     }
-  }
+  EnergySegmentedRow(
+    options = labels,
+    selectedIndex = channels.indexOf(selected),
+    onSelect = { onSelect(channels[it]) },
+  )
 }
 
 /**

@@ -8,12 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,7 +19,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
-import io.github.raghavsatyadev.appkit.theme.ui.filterChipEdge
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_check_filled
@@ -39,8 +35,9 @@ import io.github.raghavsatyadev.cashbackpicker.smart.AmountPresets
 import io.github.raghavsatyadev.cashbackpicker.smart.LastTime
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -80,19 +77,19 @@ fun AmountPresetRow(amount: Double?, onPick: (Double) -> Unit, modifier: Modifie
   ) {
     AmountPresets.values.forEach { value ->
       val on = value == selected
-      FilterChip(
-        selected = on,
+      EnergyChip(
         onClick = {
           haptics.tick()
           onPick(value)
         },
-        label = { Text(formatRupees(value, paise = false)) },
-        border = filterChipEdge(on),
+        selected = on,
         leadingIcon =
           if (on) {
-            { Icon(painterResource(Res.drawable.ic_check_filled), null, Modifier.size(FilterChipDefaults.IconSize)) }
+            { Icon(painterResource(Res.drawable.ic_check_filled), null, Modifier.size(18.dp)) }
           } else null,
-      )
+      ) {
+        Text(formatRupees(value, paise = false))
+      }
     }
   }
 }
@@ -117,30 +114,31 @@ fun CategoryAskCard(ask: CategoryAsk, onPick: (Category) -> Unit, onDismiss: () 
         fontWeight = FontWeight.SemiBold,
       )
       Text(stringResource(Res.string.smart_ask_body), style = MaterialTheme.typography.bodySmall)
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
         ask.choices.forEach { c ->
           val isGuess = c == guess
-          FilterChip(
-            selected = isGuess,
-            border = filterChipEdge(isGuess),
+          EnergyChip(
             onClick = {
               haptics.confirm()
               onPick(c)
             },
-            label = {
-              Text(
-                if (isGuess) stringResource(Res.string.smart_ask_yes)
-                else stringResource(c.label()).replaceFirstChar { it.uppercase() }
-              )
-            },
+            selected = isGuess,
             leadingIcon =
               if (isGuess) {
-                { Icon(painterResource(Res.drawable.ic_check_filled), null, Modifier.size(FilterChipDefaults.IconSize)) }
+                { Icon(painterResource(Res.drawable.ic_check_filled), null, Modifier.size(18.dp)) }
               } else null,
-          )
+          ) {
+            Text(
+              if (isGuess) stringResource(Res.string.smart_ask_yes)
+              else stringResource(c.label()).replaceFirstChar { it.uppercase() }
+            )
+          }
         }
       }
-      TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
+      EnergyGhostButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
         Text(stringResource(Res.string.smart_ask_dismiss))
       }
     }

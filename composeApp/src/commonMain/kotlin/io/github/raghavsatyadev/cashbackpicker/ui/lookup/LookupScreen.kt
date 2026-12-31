@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -70,9 +68,9 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.SpendContextRow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.CapAdviceLine
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.CapUsedUpLine
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
@@ -158,13 +156,17 @@ fun LookupContent(
       }
       if (state.suggestions.isNotEmpty()) {
         item(key = "suggestions") {
-          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
             state.suggestions.forEach { suggestion ->
-              FilterChip(
-                selected = suggestion == state.merchant,
+              EnergyChip(
                 onClick = { onEvent(LookupEvent.Pick(suggestion)) },
-                label = { Text(suggestion.label) },
-              )
+                selected = suggestion == state.merchant,
+              ) {
+                Text(suggestion.label)
+              }
             }
           }
         }
@@ -178,12 +180,17 @@ fun LookupContent(
           )
         }
         item(key = "categories") {
-          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
             BROWSE.forEach { category ->
-              AssistChip(
+              EnergyChip(
                 onClick = { onEvent(LookupEvent.PickCategory(category)) },
-                label = { Text(stringResource(category.label()).replaceFirstChar { it.uppercase() }) },
-              )
+                selected = false,
+              ) {
+                Text(stringResource(category.label()).replaceFirstChar { it.uppercase() })
+              }
             }
           }
         }

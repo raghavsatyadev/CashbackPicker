@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -55,9 +54,9 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.OptionCard
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.NoMatch
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.OptionQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
@@ -125,7 +124,7 @@ fun RecommendContent(
             navigationIcon = {
               val backLabel = stringResource(Res.string.back)
               IconTooltip(backLabel) {
-                IconButton(onClick = onBack) {
+                EnergyIconButton(onClick = onBack) {
                   Icon(painterResource(Res.drawable.ic_arrow_back_filled), backLabel)
                 }
               }
@@ -133,7 +132,7 @@ fun RecommendContent(
             actions = {
               val walletLabel = stringResource(Res.string.home_wallet)
               IconTooltip(walletLabel) {
-                IconButton(onClick = onWallet) {
+                EnergyIconButton(onClick = onWallet) {
                   Icon(painterResource(Res.drawable.ic_edit), walletLabel)
                 }
               }

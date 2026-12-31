@@ -1,7 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -9,10 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,7 +40,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.assistChipEdge
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 
 /** Verified/Unverified, "Checked YYYY-MM" and a chip that opens the bank's page. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -66,9 +64,8 @@ internal fun TrustRow(trust: RuleTrust, onSource: (String) -> Unit) {
       content = s.onSurfaceVariant,
     )
     trust.sourceUrl?.let { url ->
-      AssistChip(
+      EnergyChip(
         onClick = { onSource(url) },
-        border = assistChipEdge(),
         label = { Text(stringResource(Res.string.option_source) + " · " + host(url)) },
         trailingIcon = { Icon(painterResource(Res.drawable.ic_open_in_new), null, Modifier.size(16.dp)) },
       )
@@ -103,26 +100,19 @@ internal fun host(url: String): String =
 @Composable
 internal fun PointValueField(catalogValue: Double, current: Double?, onValue: (Double?) -> Unit) {
   var text by rememberSaveable { mutableStateOf(current?.let(::formatRate).orEmpty()) }
-  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    OutlinedTextField(
-      value = text,
-      onValueChange = { raw ->
-        val clean = raw.filter { it.isDigit() || it == '.' }.take(6)
-        text = clean
-        onValue(clean.toDoubleOrNull()?.takeIf { it > 0.0 && it <= 100.0 })
-      },
-      label = { Text(stringResource(Res.string.detail_point_value)) },
-      placeholder = { Text(formatRate(catalogValue)) },
-      prefix = { Text("₹") },
-      singleLine = true,
-      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-      shape = MaterialTheme.shapes.medium,
-      modifier = Modifier.fillMaxWidth(),
-    )
-    Text(
-      stringResource(Res.string.detail_point_value_hint, "₹" + formatRate(catalogValue)),
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-  }
+  EnergyTextField(
+    value = text,
+    onValueChange = { raw ->
+      val clean = raw.filter { it.isDigit() || it == '.' }.take(6)
+      text = clean
+      onValue(clean.toDoubleOrNull()?.takeIf { it > 0.0 && it <= 100.0 })
+    },
+    label = stringResource(Res.string.detail_point_value),
+    placeholder = formatRate(catalogValue),
+    prefix = "₹",
+    supportingText = stringResource(Res.string.detail_point_value_hint, "₹" + formatRate(catalogValue)),
+    singleLine = true,
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+    modifier = Modifier.fillMaxWidth(),
+  )
 }

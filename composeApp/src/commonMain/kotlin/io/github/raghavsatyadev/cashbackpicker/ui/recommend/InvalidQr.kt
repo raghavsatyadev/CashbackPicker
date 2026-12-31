@@ -10,11 +10,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.home_paste
 import io.github.raghavsatyadev.cashbackpicker.resources.home_pick_image
@@ -35,8 +31,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.recover_body
 import io.github.raghavsatyadev.cashbackpicker.resources.rounded_image_24
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -86,28 +82,24 @@ fun InvalidQrContent(
     Column(Modifier.widthIn(max = 320.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       EnergyButton(
         onClick = { onRecover(QrRecovery.SCAN) },
-        modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
       ) {
         Icon(
           painterResource(Res.drawable.ic_qr_code_scanner_filled),
           contentDescription = null,
-          modifier = Modifier.size(ButtonDefaults.iconSizeFor(ButtonDefaults.MediumContainerHeight)),
+          modifier = Modifier.size(24.dp),
         )
         Text(stringResource(Res.string.home_scan), Modifier.padding(start = 8.dp))
       }
-      FilledTonalButton(
+      EnergySecondaryButton(
         onClick = { onRecover(QrRecovery.PHOTO) },
-        border = controlBorder(),
-        shapes = ButtonDefaults.shapes(),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Icon(painterResource(Res.drawable.rounded_image_24), contentDescription = null)
         Text(stringResource(Res.string.home_pick_image), Modifier.padding(start = 8.dp))
       }
-      OutlinedButton(
+      EnergySecondaryButton(
         onClick = { onRecover(QrRecovery.PASTE) },
-        shapes = ButtonDefaults.shapes(),
-        border = controlBorder(),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Icon(painterResource(Res.drawable.ic_link_filled), contentDescription = null)

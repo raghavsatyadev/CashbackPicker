@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
@@ -16,17 +16,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -38,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -78,10 +69,14 @@ import io.github.raghavsatyadev.cashbackpicker.track.StatementCards
 import io.github.raghavsatyadev.cashbackpicker.track.StatementPasswordStore
 import io.github.raghavsatyadev.cashbackpicker.track.StatementUnlocker
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -202,10 +197,9 @@ fun StatementPasswordsScreenContent(
       }
 
       item(key = "add-another") {
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = { haptics.tick(); adding = true },
-          shapes = ButtonDefaults.shapes(),
-          modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
+          modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) {
           Icon(painterResource(Res.drawable.ic_add), contentDescription = null, Modifier.size(18.dp))
           Spacer(Modifier.size(8.dp))
@@ -246,7 +240,7 @@ private fun <T> RowGroup(rows: ImmutableList<T>, row: @Composable (T) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
       rows.forEachIndexed { idx, item ->
         row(item)
-        if (idx < rows.lastIndex) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = s.outlineVariant.copy(alpha = 0.5f))
+        if (idx < rows.lastIndex) EnergyDivider(Modifier.padding(horizontal = 16.dp))
       }
     }
   }
@@ -263,20 +257,22 @@ private fun CardRow(row: CardPasswordRow, onEdit: () -> Unit) {
       CardPasswordState.NONE -> stringResource(Res.string.settings_stmt_pw_not_set)
     }
   val opens = row.state == CardPasswordState.SAVED || row.state == CardPasswordState.SHARED
-  ListItem(
-    headlineContent = { Text(row.card.title, fontWeight = FontWeight.Medium) },
-    supportingContent = {
-      Column {
-        Text(row.card.name)
-        Text(status, color = if (opens) s.primary else s.onSurfaceVariant)
-        if (row.locked > 0) Text(stringResource(Res.string.stmt_pw_locked, row.locked.toString()), color = s.error)
-      }
-    },
-    trailingContent = {
+  val lockedLine = if (row.locked > 0) stringResource(Res.string.stmt_pw_locked, row.locked.toString()) else null
+  val subtitle = listOfNotNull(row.card.name, status, lockedLine).joinToString("\n")
+  val subtitleColor =
+    when {
+      row.locked > 0 -> s.error
+      opens -> s.primary
+      else -> s.onSurfaceVariant
+    }
+  EnergyRow(
+    title = row.card.title,
+    subtitle = subtitle,
+    subtitleColor = subtitleColor,
+    trailing = {
       if (opens) Icon(painterResource(Res.drawable.ic_edit), contentDescription = null, tint = s.onSurfaceVariant)
       else Icon(painterResource(Res.drawable.ic_add), contentDescription = null, tint = s.primary)
     },
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     modifier = Modifier.clickable(role = Role.Button, onClick = onEdit),
   )
 }
@@ -284,18 +280,20 @@ private fun CardRow(row: CardPasswordRow, onEdit: () -> Unit) {
 @Composable
 private fun OtherRow(row: OtherPasswordRow, onEdit: () -> Unit, onDelete: (id: String) -> Unit) {
   val s = MaterialTheme.colorScheme
-  ListItem(
-    headlineContent = { Text(row.label, fontWeight = FontWeight.Medium) },
-    supportingContent = {
-      when {
-        row.locked != null -> Text(stringResource(Res.string.stmt_pw_locked, row.locked.count.toString()), color = s.error)
-        row.opens.isNotEmpty() -> Text(stringResource(Res.string.stmt_pw_opens, row.opens.joinToString(", ")), color = s.primary)
-        else -> Text(stringResource(Res.string.stmt_pw_saved), color = s.primary)
-      }
-    },
-    trailingContent = {
+  val subtitle =
+    when {
+      row.locked != null -> stringResource(Res.string.stmt_pw_locked, row.locked.count.toString())
+      row.opens.isNotEmpty() -> stringResource(Res.string.stmt_pw_opens, row.opens.joinToString(", "))
+      else -> stringResource(Res.string.stmt_pw_saved)
+    }
+  val subtitleColor = if (row.locked != null) s.error else s.primary
+  EnergyRow(
+    title = row.label,
+    subtitle = subtitle,
+    subtitleColor = subtitleColor,
+    trailing = {
       if (row.entryId != null) {
-        IconButton(onClick = { onDelete(row.entryId) }) {
+        EnergyIconButton(onClick = { onDelete(row.entryId) }, hue = EnergyHue.Coral) {
           Icon(
             painterResource(Res.drawable.ic_delete),
             contentDescription = stringResource(Res.string.settings_stmt_pw_delete_cd, row.label),
@@ -306,7 +304,6 @@ private fun OtherRow(row: OtherPasswordRow, onEdit: () -> Unit, onDelete: (id: S
         Icon(painterResource(Res.drawable.ic_add), contentDescription = null, tint = s.primary)
       }
     },
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     modifier = Modifier.clickable(role = Role.Button, onClick = onEdit),
   )
 }

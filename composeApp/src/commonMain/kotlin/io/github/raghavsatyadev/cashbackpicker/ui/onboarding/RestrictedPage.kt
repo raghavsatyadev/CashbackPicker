@@ -13,12 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,8 +46,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.restricted_step_3
 import io.github.raghavsatyadev.cashbackpicker.resources.restricted_step_4
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 
@@ -109,7 +107,7 @@ fun RestrictedPageContent(
         ) {
           Text(stringResource(Res.string.restricted_check))
         }
-        TextButton(onClick = onOpenAppInfo, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.restricted_open)) }
+        EnergyGhostButton(onClick = onOpenAppInfo) { Text(stringResource(Res.string.restricted_open)) }
         Text(
           stringResource(Res.string.restricted_later),
           style = MaterialTheme.typography.bodySmall,

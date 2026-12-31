@@ -9,11 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -24,7 +20,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.insights.CardInsight
@@ -43,11 +38,12 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.text
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyBar
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyHue
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.rewardNumerals
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.rewardNumerals
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardBadge
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
@@ -86,7 +82,7 @@ internal fun ShelfCardDetails(
   }
 }
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ShelfSummaryCard(
   card: WalletDeckCard,
@@ -98,7 +94,6 @@ private fun ShelfSummaryCard(
   onDetails: () -> Unit,
   onEdit: () -> Unit,
 ) {
-  val s = MaterialTheme.colorScheme
   val headline = product?.let { cardRateParts(it, spent, owned).first }
   GlassPanel {
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -119,14 +114,10 @@ private fun ShelfSummaryCard(
       CardEarned(earned, insight)
       FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        FilledTonalButton(onClick = onDetails) { Text(stringResource(Res.string.wallet_view_details)) }
-        OutlinedButton(
-          onClick = onEdit,
-          border = controlBorder(),
-          shapes = ButtonDefaults.shapes(),
-        ) {
+        EnergyButton(onClick = onDetails) { Text(stringResource(Res.string.wallet_view_details)) }
+        EnergySecondaryButton(onClick = onEdit) {
           Text(
             stringResource(
               if (card.custom) Res.string.wallet_action_edit else Res.string.wallet_manage_short
@@ -155,7 +146,6 @@ internal fun CardEarned(earned: Double, insight: CardInsight?, modifier: Modifie
 }
 
 /** The monthly cap, or else the next milestone, as a bar. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ShelfLimit(insight: CardInsight?) {
   if (insight == null) return

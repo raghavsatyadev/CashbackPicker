@@ -10,7 +10,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -60,8 +59,8 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Trust
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -178,7 +177,7 @@ internal fun RuleSection(
       if (rule.tiersRetroactive) Fact(stringResource(Res.string.detail_tier_retro))
       rule.note?.let { Fact(it) }
       TrustRow(Trust.of(rule, card), onSource)
-      TextButton(onClick = { onReport(index) }, modifier = Modifier.heightIn(min = 48.dp)) {
+      EnergyGhostButton(onClick = { onReport(index) }, modifier = Modifier.heightIn(min = 48.dp)) {
         Icon(painterResource(Res.drawable.ic_error_outline_filled), null, Modifier.padding(end = 4.dp))
         Text(stringResource(Res.string.detail_report))
       }

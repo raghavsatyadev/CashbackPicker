@@ -45,10 +45,10 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.iconRes
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyIcon
 import io.github.raghavsatyadev.cashbackpicker.ui.energy.energy
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.pressScale
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.rememberGlidingHue
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.rememberPress
+import io.github.raghavsatyadev.appkit.energy.fill
+import io.github.raghavsatyadev.appkit.energy.pressScale
+import io.github.raghavsatyadev.appkit.energy.rememberGlidingHue
+import io.github.raghavsatyadev.appkit.energy.rememberPress
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.painterResource

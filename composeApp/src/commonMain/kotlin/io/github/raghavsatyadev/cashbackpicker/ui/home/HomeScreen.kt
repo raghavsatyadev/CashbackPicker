@@ -3,10 +3,10 @@ package io.github.raghavsatyadev.cashbackpicker.ui.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -28,8 +28,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyThemeToggleButton
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
-import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStage
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
@@ -56,9 +57,9 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction
 import io.github.raghavsatyadev.cashbackpicker.surfaces.PasteCheck
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncCard
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.PanelGap
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.PanelGap
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.cashbackpicker.ui.lookup.LookupBar
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -266,16 +267,17 @@ fun HomeContent(
           colors = energyTopBarColors(),
           title = { Text(stringResource(Res.string.app_name), fontWeight = FontWeight.SemiBold) },
           actions = {
-            ExpressiveThemeToggleButton(
+            EnergyThemeToggleButton(
               mode = themeMode,
               onModeChange = onThemeMode,
               toLightLabel = stringResource(Res.string.theme_switch_to_light),
               toDarkLabel = stringResource(Res.string.theme_switch_to_dark),
+              modifier = Modifier.padding(end = 6.dp),
             )
             val settingsLabel = stringResource(Res.string.settings_open)
             IconTooltip(settingsLabel) {
-              IconButton(onClick = onSettings, modifier = Modifier.padding(end = 4.dp)) {
-                Icon(painterResource(Res.drawable.ic_settings_outline), settingsLabel)
+              EnergyIconButton(onClick = onSettings, size = 40.dp, modifier = Modifier.padding(end = 8.dp)) {
+                Icon(painterResource(Res.drawable.ic_settings_outline), settingsLabel, Modifier.size(20.dp))
               }
             }
           },

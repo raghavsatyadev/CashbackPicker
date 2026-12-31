@@ -9,11 +9,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -61,10 +58,13 @@ import io.github.raghavsatyadev.cashbackpicker.resources.vault_save
 import io.github.raghavsatyadev.cashbackpicker.resources.vault_save_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.vault_title
 import io.github.raghavsatyadev.cashbackpicker.resources.vault_view
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyBar
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyHue
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -176,10 +176,10 @@ private fun SavedDetails(
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      TextButton(onHide, Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.vault_hide)) }
+      EnergyGhostButton(onHide, Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.vault_hide)) }
     }
     Spacer(Modifier.weight(1f))
-    TextButton(onEdit, Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.vault_edit)) }
+    EnergyGhostButton(onEdit, Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.vault_edit)) }
   }
 }
 
@@ -198,7 +198,7 @@ private fun DetailRow(label: String, value: String, copy: String?, spoken: Strin
       )
     }
     if (!copy.isNullOrEmpty()) {
-      IconButton({ onCopy(label, copy) }) {
+      EnergyIconButton(onClick = { onCopy(label, copy) }) {
         Icon(painterResource(Res.drawable.ic_content_copy), stringResource(Res.string.vault_copy, label), tint = s.primary)
       }
     }
@@ -233,9 +233,9 @@ private fun EditDetails(
   if (saveFailed) Text(stringResource(Res.string.vault_save_failed), style = MaterialTheme.typography.bodyMedium, color = s.error)
   Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     EnergyButton(onSave, enabled = draft.numberOk && draft.expiryOk && draft.cvvOk) { Text(stringResource(Res.string.vault_save)) }
-    TextButton(onCancel, Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.vault_cancel)) }
+    EnergyGhostButton(onCancel, Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.vault_cancel)) }
     Spacer(Modifier.weight(1f))
-    if (saved) TextButton(onForget, Modifier.heightIn(min = 48.dp)) { Text(stringResource(Res.string.vault_forget), color = s.error) }
+    if (saved) EnergyGhostButton(onForget, Modifier.heightIn(min = 48.dp), danger = true) { Text(stringResource(Res.string.vault_forget)) }
   }
 }
 
@@ -251,17 +251,16 @@ private fun DigitsField(
   hint: String? = null,
   onDigits: (String) -> Unit,
 ) {
-  OutlinedTextField(
+  EnergyTextField(
     value = value,
     onValueChange = { raw -> onDigits(raw.filter { it in '0'..'9' }.take(max)) },
-    label = { Text(label) },
-    placeholder = hint?.let { { Text(it) } },
+    label = label,
+    placeholder = hint,
     isError = error != null,
-    supportingText = error?.let { { Text(it) } },
+    supportingText = error,
     singleLine = true,
     visualTransformation = groups,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Next, autoCorrectEnabled = false),
-    shape = MaterialTheme.shapes.medium,
     modifier = modifier,
   )
 }

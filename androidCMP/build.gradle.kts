@@ -75,13 +75,12 @@ android {
       resValue("string", "app_name", libs.versions.releaseAppName.get())
       buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
     }
-    // The GitHub Releases APK on master; on this branch the side-by-side "Cashback Lab" build.
+    // The GitHub Releases APK: same app as Prod, plus the in-app self-updater (src/Git).
     create("Git") {
       dimension = "isPlayStoreVersion"
-      // Redesign experiment: its own id and name, so it installs beside the real release app.
-      applicationId = "${libs.versions.appIdProd.get()}.lab"
-      resValue("string", "app_name", "Cashback Lab")
-      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
+      applicationId = libs.versions.appIdProd.get()
+      resValue("string", "app_name", libs.versions.releaseAppName.get())
+      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
       // No Git flavor in :baselineprofile: GitRelease is the same code, so it uses Prod's profile.
       matchingFallbacks += "Prod"
     }

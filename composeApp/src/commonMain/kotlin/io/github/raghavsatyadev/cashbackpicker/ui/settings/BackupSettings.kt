@@ -1,9 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,8 +51,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.backup_delete_offer_loc
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_file_delete_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_file_deleted
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_keep_file
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.rememberCoroutineScope
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -63,7 +62,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 
 /** What the result dialog says; an enum so it survives a rotation. */
 private enum class BackupResult(val message: StringResource) {
@@ -242,14 +240,13 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
 
 @Composable
 fun RestoreConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-  AlertDialog(
-      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-      properties = DialogProperties(usePlatformDefaultWidth = false),
+  EnergyDialog(
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.backup_restore_confirm)) },
     text = { Text(stringResource(Res.string.backup_restore_confirm_body)) },
-    confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(Res.string.backup_restore_go)) } },
-    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_cancel)) } },
+    confirmButton = { EnergyGhostButton(onClick = onConfirm) { Text(stringResource(Res.string.backup_restore_go)) } },
+    dismissButton = { EnergyGhostButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_cancel)) } },
   )
 }
 
@@ -272,23 +269,22 @@ fun BackupResultDialog(
   offer: StringResource = Res.string.backup_delete_offer,
   onDismiss: () -> Unit,
 ) {
-  AlertDialog(
-      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-      properties = DialogProperties(usePlatformDefaultWidth = false),
+  EnergyDialog(
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.backup_done)) },
     text = {
       Text(if (onDelete == null) message else message + "\n\n" + stringResource(offer))
     },
     confirmButton = {
-      if (onDelete == null) TextButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_ok)) }
+      if (onDelete == null) EnergyGhostButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_ok)) }
       else
-        TextButton(onClick = onDelete) {
-          Text(stringResource(Res.string.backup_delete_file), color = MaterialTheme.colorScheme.error)
+        EnergyGhostButton(onClick = onDelete, danger = true) {
+          Text(stringResource(Res.string.backup_delete_file))
         }
     },
     dismissButton =
-      if (onDelete == null) null else ({ TextButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_keep_file)) } }),
+      if (onDelete == null) null else ({ EnergyGhostButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_keep_file)) } }),
   )
 }
 

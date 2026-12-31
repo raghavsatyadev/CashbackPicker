@@ -14,8 +14,8 @@ import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_entry_body
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_entry_title
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CONTAINER_KEY
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CORNER
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer

@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalLayoutApi::class)
 
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
@@ -16,16 +16,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,8 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -44,7 +37,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -82,8 +74,13 @@ import io.github.raghavsatyadev.cashbackpicker.track.OtherPasswordRow
 import io.github.raghavsatyadev.cashbackpicker.track.PasswordCheck
 import io.github.raghavsatyadev.cashbackpicker.track.PasswordResult
 import io.github.raghavsatyadev.cashbackpicker.track.StatementCard
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyBlob
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -116,8 +113,8 @@ internal fun CardPasswordDialog(row: CardPasswordRow, onSave: suspend (String) -
       Text(stringResource(Res.string.stmt_pw_also_opens, row.alsoOpens.joinToString(", ")), style = MaterialTheme.typography.bodyMedium)
     }
     if (saved) {
-      TextButton(onClick = onClear, enabled = !busy, shapes = ButtonDefaults.shapes()) {
-        Text(stringResource(Res.string.detail_pdf_pw_clear), color = if (busy) Color.Unspecified else MaterialTheme.colorScheme.error)
+      EnergyGhostButton(onClick = onClear, enabled = !busy, danger = true) {
+        Text(stringResource(Res.string.detail_pdf_pw_clear))
       }
     }
   }
@@ -139,14 +136,14 @@ internal fun BankPasswordDialog(row: OtherPasswordRow?, onDismiss: () -> Unit, o
     if (row == null) {
       FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         COMMON_INDIAN_BANKS.forEach { preset ->
-          FilterChip(selected = bank.equals(preset, ignoreCase = true), onClick = { bank = preset }, enabled = !busy, label = { Text(preset) })
+          EnergyChip(selected = bank.equals(preset, ignoreCase = true), onClick = { bank = preset }, enabled = !busy, label = { Text(preset) })
         }
       }
-      OutlinedTextField(
+      EnergyTextField(
         value = bank,
         onValueChange = { bank = it },
-        label = { Text(stringResource(Res.string.settings_stmt_pw_custom_bank_label)) },
-        placeholder = { Text(stringResource(Res.string.stmt_pw_label_placeholder)) },
+        label = stringResource(Res.string.settings_stmt_pw_custom_bank_label),
+        placeholder = stringResource(Res.string.stmt_pw_label_placeholder),
         singleLine = true,
         enabled = !busy,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -188,9 +185,8 @@ private fun PasswordDialog(
     }
   }
   val done = result?.takeIf { it.check != PasswordCheck.WRONG && it.check != PasswordCheck.SAVE_FAILED }
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-    properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
     title = { Text(title) },
     text = {
@@ -215,8 +211,13 @@ private fun PasswordDialog(
               },
           )
           if (busy) {
-            LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(stringResource(Res.string.stmt_pw_testing), style = MaterialTheme.typography.bodyMedium)
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+              EnergyBlob(size = 24.dp, hue = EnergyHue.Emerald)
+              Text(stringResource(Res.string.stmt_pw_testing), style = MaterialTheme.typography.bodyMedium)
+            }
           }
         }
       }
@@ -230,7 +231,7 @@ private fun PasswordDialog(
         }
       }
     },
-    dismissButton = if (done != null) null else ({ TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } }),
+    dismissButton = if (done != null) null else ({ EnergyGhostButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } }),
   )
 }
 
@@ -279,19 +280,19 @@ internal fun StatementPasswordField(
   error: String? = null,
 ) {
   var visible by remember { mutableStateOf(false) }
-  OutlinedTextField(
+  EnergyTextField(
     value = value,
     onValueChange = onValueChange,
-    label = { Text(stringResource(Res.string.stmt_pw_password_label)) },
+    label = stringResource(Res.string.stmt_pw_password_label),
     singleLine = true,
     enabled = enabled,
     isError = error != null,
-    supportingText = error?.let { { Text(it) } },
+    supportingText = error,
     visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
     keyboardActions = KeyboardActions(onDone = { onDone() }),
     trailingIcon = {
-      TextButton(onClick = { visible = !visible }) {
+      EnergyGhostButton(onClick = { visible = !visible }) {
         Text(stringResource(if (visible) Res.string.stmt_pw_hide else Res.string.stmt_pw_show))
       }
     },

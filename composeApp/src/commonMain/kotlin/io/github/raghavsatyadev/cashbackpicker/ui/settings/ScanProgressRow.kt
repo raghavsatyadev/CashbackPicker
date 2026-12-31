@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
@@ -8,12 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +14,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyBlob
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpoint
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanStatus
@@ -108,9 +105,9 @@ fun ScanProgressRow(
       if (status == ScanStatus.RUNNING || (status == ScanStatus.PAUSED && !askSignIn)) {
         if (total > 0) {
           val progress = (scanned.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-          LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+          EnergyBar(progress = { progress }, hue = EnergyHue.Emerald, modifier = Modifier.fillMaxWidth())
         } else if (status == ScanStatus.RUNNING) {
-          LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+          EnergyBlob(size = 24.dp, hue = EnergyHue.Emerald)
         }
       }
 
@@ -120,9 +117,8 @@ fun ScanProgressRow(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         if (status == ScanStatus.RUNNING) {
-          OutlinedButton(
+          EnergySecondaryButton(
             onClick = onPause,
-            shapes = ButtonDefaults.shapes(),
             modifier = Modifier.heightIn(min = 40.dp),
           ) {
             Text(stringResource(Res.string.scan_full_pause))
@@ -137,10 +133,9 @@ fun ScanProgressRow(
               ScanStatus.IDLE,
               ScanStatus.RUNNING -> stringResource(Res.string.scan_full_start)
             }
-          FilledTonalButton(
+          EnergySecondaryButton(
             onClick = onStartOrResume,
             enabled = enabled,
-            shapes = ButtonDefaults.shapes(),
             modifier = Modifier.heightIn(min = 40.dp),
           ) {
             Text(actionLabel)

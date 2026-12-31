@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -12,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_check_filled
@@ -37,12 +37,13 @@ internal fun NetworkPicker(card: CardProduct, owned: OwnedCard, onSelect: (List<
       else stringResource(Res.string.wallet_networks_pick, card.maxNetworks.toString()),
       style = MaterialTheme.typography.bodyLarge,
     )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
       card.availableNetworks.forEach { network ->
         val picked = network in selected
-        FilterChip(
-          selected = picked,
-          enabled = single || picked || selected.size < card.maxNetworks,
+        EnergyChip(
           onClick = {
             when {
               single -> if (!picked) onSelect(listOf(network))
@@ -50,11 +51,13 @@ internal fun NetworkPicker(card: CardProduct, owned: OwnedCard, onSelect: (List<
               selected.size > 1 -> onSelect(selected - network)
             }
           },
-          label = { Text(network) },
+          selected = picked,
+          enabled = single || picked || selected.size < card.maxNetworks,
           leadingIcon =
             if (picked) {
               { Icon(painterResource(Res.drawable.ic_check_filled), null, Modifier.padding(start = 2.dp)) }
             } else null,
+          label = { Text(network) },
         )
       }
     }

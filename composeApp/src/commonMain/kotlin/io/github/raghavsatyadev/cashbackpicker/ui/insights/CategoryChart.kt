@@ -23,12 +23,12 @@ import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.barColors
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.barColors
 import io.github.raghavsatyadev.cashbackpicker.ui.energy.energy
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyBar
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.isDarkEnergy
+import io.github.raghavsatyadev.appkit.energy.energyBar
+import io.github.raghavsatyadev.appkit.energy.fill
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import org.jetbrains.compose.resources.stringResource

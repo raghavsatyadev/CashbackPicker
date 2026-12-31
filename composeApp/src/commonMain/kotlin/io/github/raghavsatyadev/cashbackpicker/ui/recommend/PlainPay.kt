@@ -9,21 +9,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -48,9 +40,13 @@ import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.cashbackpicker.ui.components.payLabel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyRadio
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
 import kotlinx.collections.immutable.ImmutableList
@@ -159,14 +155,13 @@ fun PlainPayCard(
       }
       val wide = Modifier.fillMaxWidth().padding(top = 2.dp)
       if (secondary) {
-        FilledTonalButton(onPay, shapes = ButtonDefaults.shapes(), modifier = wide, enabled = hasAmount) { label() }
+        EnergySecondaryButton(onPay, modifier = wide, enabled = hasAmount) { label() }
       } else {
         EnergyButton(onPay, wide, enabled = hasAmount) { label() }
       }
       if (plain.app != null) {
-        TextButton(
+        EnergyGhostButton(
           onClick = onChange,
-          colors = ButtonDefaults.textButtonColors(contentColor = content),
           modifier = Modifier.align(Alignment.CenterHorizontally),
         ) {
           Text(stringResource(Res.string.pay_app_change))
@@ -179,12 +174,13 @@ fun PlainPayCard(
 /** Shown only with no card in the wallet: adding one is what makes this screen useful. */
 @Composable
 internal fun OpenWalletButton(onWallet: () -> Unit, modifier: Modifier = Modifier) {
-  TextButton(onClick = onWallet, shapes = ButtonDefaults.shapes(), modifier = modifier) {
+  EnergyGhostButton(onClick = onWallet, modifier = modifier) {
     Text(stringResource(Res.string.recommend_open_wallet))
   }
 }
 
 /** Picks the preferred payment app. [onClear], when given, adds an "ask me each time" row. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PayAppSheet(
   plain: PlainPay,
@@ -192,10 +188,7 @@ fun PayAppSheet(
   onDismiss: () -> Unit,
   onClear: (() -> Unit)? = null,
 ) {
-  ModalBottomSheet(
-    onDismissRequest = onDismiss,
-    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-  ) {
+  EnergySheet(onDismissRequest = onDismiss) {
     PayAppSheetContent(plain, onPick, onClear)
   }
 }
@@ -230,10 +223,9 @@ internal fun PayAppSheetContent(plain: PlainPay, onPick: (String) -> Unit, onCle
 
 @Composable
 private fun PayAppRow(label: String, selected: Boolean, onClick: () -> Unit) {
-  ListItem(
-    headlineContent = { Text(label) },
-    leadingContent = { RadioButton(selected = selected, onClick = null) },
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+  EnergyRow(
+    title = label,
+    leading = { EnergyRadio(selected = selected, onClick = null) },
     modifier =
       Modifier.padding(horizontal = 8.dp).selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
   )

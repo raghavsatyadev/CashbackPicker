@@ -12,16 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
@@ -50,8 +45,10 @@ import io.github.raghavsatyadev.cashbackpicker.track.CycleCashbackPlan
 import io.github.raghavsatyadev.cashbackpicker.track.ImportedTxn
 import io.github.raghavsatyadev.cashbackpicker.track.ReconcileMatch
 import io.github.raghavsatyadev.cashbackpicker.track.StatementReadFailure
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
@@ -122,9 +119,8 @@ fun StatementImportSheet(
   onApply: () -> Unit,
   onDismiss: () -> Unit,
 ) {
-  ModalBottomSheet(
+  EnergySheet(
     onDismissRequest = onDismiss,
-    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
   ) {
     StatementImportSheetContent(
       state = state,
@@ -215,7 +211,7 @@ fun StatementImportSheetContent(
           onPickFile()
         },
         enabled = !busy,
-        modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
       ) {
         Icon(painterResource(Res.drawable.ic_upload), contentDescription = null, Modifier.size(18.dp))
         Spacer(Modifier.size(8.dp))
@@ -242,13 +238,12 @@ fun StatementImportSheetContent(
           modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.size(8.dp))
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = {
             haptics.tick()
             onPickFile()
           },
           enabled = !busy,
-          shapes = ButtonDefaults.shapes(),
         ) {
           Text(stringResource(Res.string.import_pick_another))
         }
@@ -350,7 +345,7 @@ fun StatementImportSheetContent(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      TextButton(onClick = onClose, shapes = ButtonDefaults.shapes()) {
+      EnergyGhostButton(onClick = onClose) {
         Text(stringResource(Res.string.import_close))
       }
       if (state.matches.isNotEmpty() || state.newPayments.isNotEmpty() || state.cycleCashbackPlans.isNotEmpty()) {
@@ -360,7 +355,7 @@ fun StatementImportSheetContent(
             onApply()
           },
           enabled = totalSelected > 0 && !busy,
-          modifier = Modifier.weight(1f).heightIn(min = ButtonDefaults.MediumContainerHeight),
+          modifier = Modifier.weight(1f).heightIn(min = 52.dp),
         ) {
           Text(stringResource(Res.string.import_apply, totalSelected.toString()))
         }

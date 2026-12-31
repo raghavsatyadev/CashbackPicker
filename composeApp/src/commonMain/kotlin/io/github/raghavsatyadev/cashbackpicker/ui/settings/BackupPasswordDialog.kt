@@ -9,11 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +21,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.cashbackpicker.data.BackupLock
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_cancel
@@ -58,9 +56,8 @@ fun BackupPasswordDialog(
   var typedSince by remember(wrong, busy) { mutableStateOf(false) }
   val ready = !busy && if (saving) password.length >= BackupLock.MIN_PASSWORD && password == again else password.isNotEmpty()
   val showWrong = wrong && !busy && !typedSince
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-    properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = { if (!busy) onDismiss() },
     title = { Text(stringResource(if (saving) Res.string.backup_pw_title_save else Res.string.backup_pw_title_open)) },
     text = {
@@ -97,11 +94,11 @@ fun BackupPasswordDialog(
       }
     },
     confirmButton = {
-      TextButton({ onPassword(password) }, enabled = ready) {
+      EnergyGhostButton({ onPassword(password) }, enabled = ready) {
         Text(stringResource(if (saving) Res.string.backup_pw_go_save else Res.string.backup_pw_go_open))
       }
     },
-    dismissButton = { TextButton(onDismiss, enabled = !busy) { Text(stringResource(Res.string.backup_cancel)) } },
+    dismissButton = { EnergyGhostButton(onDismiss, enabled = !busy) { Text(stringResource(Res.string.backup_cancel)) } },
   )
 }
 
@@ -116,19 +113,18 @@ private fun PasswordBox(
   onDone: () -> Unit,
   onValue: (String) -> Unit,
 ) {
-  OutlinedTextField(
+  EnergyTextField(
     value = value,
     onValueChange = onValue,
-    label = { Text(label) },
+    label = label,
     enabled = enabled,
     isError = error,
-    supportingText = note?.let { { Text(it) } },
+    supportingText = note,
     singleLine = true,
     visualTransformation = PasswordVisualTransformation(),
     keyboardOptions =
       KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = if (last) ImeAction.Done else ImeAction.Next),
     keyboardActions = KeyboardActions(onDone = { onDone() }),
-    shape = MaterialTheme.shapes.medium,
     modifier = Modifier.fillMaxWidth(),
   )
 }

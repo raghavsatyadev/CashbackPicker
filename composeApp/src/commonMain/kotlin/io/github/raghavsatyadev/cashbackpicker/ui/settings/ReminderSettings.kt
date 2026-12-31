@@ -3,7 +3,6 @@ package io.github.raghavsatyadev.cashbackpicker.ui.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
 import io.github.raghavsatyadev.cashbackpicker.data.ReminderPrefs
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
@@ -175,10 +175,7 @@ private fun ReminderSettingsCard(
     }
     groups.forEachIndexed { index, group ->
       if (index > 0) {
-        HorizontalDivider(
-          modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-          color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-        )
+        EnergyDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
       }
       Text(
         text = stringResource(group.heading),
@@ -195,10 +192,7 @@ private fun ReminderSettingsCard(
         )
       }
     }
-    HorizontalDivider(
-      modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-      color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-    )
+    EnergyDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
     if (reminders.anyOn && allowed) {
       LinkRow(
         title = stringResource(Res.string.reminder_disable_all),

@@ -26,11 +26,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -65,18 +63,19 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.AuroraShape
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyBar
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyHue
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyKey
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.PanelGap
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.aurora
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyKey
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.PanelGap
+import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.cashbackpicker.ui.energy.energy
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyNumerals
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.rememberEnergyTime
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.rememberGlidingHue
+import io.github.raghavsatyadev.appkit.energy.energyNumerals
+import io.github.raghavsatyadev.appkit.energy.fill
+import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
+import io.github.raghavsatyadev.appkit.energy.rememberGlidingHue
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
@@ -150,11 +149,8 @@ private fun HeroHeader(categoryName: String, onCompareAll: () -> Unit) {
       overflow = TextOverflow.Ellipsis,
       modifier = Modifier.weight(1f).alignByBaseline(),
     )
-    // The button's own side padding hangs over the edge, so its text ends where the card below ends.
-    TextButton(
+    EnergyGhostButton(
       onClick = onCompareAll,
-      shapes = ButtonDefaults.shapes(),
-      contentPadding = PaddingValues(horizontal = 12.dp),
       modifier = Modifier.alignByBaseline(),
     ) {
       Text(
@@ -347,11 +343,10 @@ internal fun HomePendingBanner(
   onReview: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val s = MaterialTheme.colorScheme
   GlassPanel(
     shape = RoundedCornerShape(24.dp),
-    color = s.tertiaryContainer,
-    contentColor = s.onTertiaryContainer,
+    hue = EnergyHue.Gold,
+    glow = { 0.6f },
     modifier = modifier.fillMaxWidth(),
   ) {
     Row(
@@ -365,10 +360,9 @@ internal fun HomePendingBanner(
         fontWeight = FontWeight.Medium,
         modifier = Modifier.weight(1f),
       )
-      TextButton(onClick = onReview, shapes = ButtonDefaults.shapes()) {
+      EnergyGhostButton(onClick = onReview, hue = EnergyHue.Gold) {
         Text(
           text = stringResource(Res.string.home_review_action),
-          color = s.onTertiaryContainer,
           fontWeight = FontWeight.Bold,
         )
       }

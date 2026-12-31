@@ -1,10 +1,9 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,17 +15,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,8 +44,10 @@ import io.github.raghavsatyadev.cashbackpicker.resources.recommend_swipe_pick_ca
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_swipe_save
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_swipe_title
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.cashbackpicker.ui.home.CardChoice
 import io.github.raghavsatyadev.cashbackpicker.ui.home.CardPicker
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -69,13 +64,11 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun CardSwipeQuickAction(onClick: () -> Unit, modifier: Modifier = Modifier) {
   val haptics = rememberAppHaptics()
-  TextButton(
+  EnergyGhostButton(
     onClick = {
       haptics.tick()
       onClick()
     },
-    shapes = ButtonDefaults.shapes(),
-    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
     modifier = modifier,
   ) {
     Icon(painterResource(Res.drawable.ic_payments_filled), contentDescription = null, modifier = Modifier.size(16.dp))
@@ -96,10 +89,7 @@ fun CardSwipeLogSheet(
   onLog: (cardId: String, amount: Double) -> Unit,
   onClose: () -> Unit,
 ) {
-  ModalBottomSheet(
-    onDismissRequest = onClose,
-    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-  ) {
+  EnergySheet(onDismissRequest = onClose) {
     CardSwipeLogSheetContent(
       payeeLabel = payeeLabel,
       category = category,
@@ -171,20 +161,15 @@ internal fun CardSwipeLogSheetContent(
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     CardPicker(cards, picked, Res.string.recommend_swipe_pick_card) { picked = it }
-    OutlinedTextField(
+    EnergyTextField(
       value = amountText,
       onValueChange = { raw -> if (!amountFixed) amountText = raw.filter { it.isDigit() || it == '.' }.take(10) },
+      modifier = Modifier.fillMaxWidth(),
+      label = stringResource(if (amountFixed) Res.string.recommend_amount_fixed else Res.string.recommend_amount),
+      prefix = "₹",
       readOnly = amountFixed,
-      label = {
-        Text(
-          stringResource(if (amountFixed) Res.string.recommend_amount_fixed else Res.string.recommend_amount)
-        )
-      },
-      prefix = { Text("₹") },
       singleLine = true,
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-      shape = MaterialTheme.shapes.medium,
-      modifier = Modifier.fillMaxWidth(),
     )
     if (!amountFixed) {
       AmountPresetRow(amount, onPick = { amountText = it.toLong().toString() })
@@ -197,7 +182,7 @@ internal fun CardSwipeLogSheetContent(
         onLog(card, value)
       },
       enabled = picked != null && amount != null,
-      modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
+      modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
       Text(stringResource(Res.string.recommend_swipe_save))
     }

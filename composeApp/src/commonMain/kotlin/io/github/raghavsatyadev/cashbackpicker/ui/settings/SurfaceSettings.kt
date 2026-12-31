@@ -2,14 +2,12 @@ package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalSurfaceAccess
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -32,11 +30,7 @@ import org.koin.compose.koinInject
 /** Steps the user follows by hand, so nothing to tap. */
 @Composable
 private fun HowToRow(title: String, body: String) {
-  ListItem(
-    headlineContent = { Text(title) },
-    supportingContent = { Text(body) },
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-  )
+  EnergyRow(title = title, subtitle = body)
 }
 
 /** Hands [content] the "Quick access" rows: add the tile, pin the widget, and a shortcuts tip. */

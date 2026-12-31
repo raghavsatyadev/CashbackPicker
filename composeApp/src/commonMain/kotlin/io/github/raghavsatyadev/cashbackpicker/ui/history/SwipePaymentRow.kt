@@ -30,8 +30,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.history_delete
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_action
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_delete
 import io.github.raghavsatyadev.cashbackpicker.ui.components.PaymentRow
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.fill
 import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource

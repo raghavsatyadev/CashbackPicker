@@ -1,21 +1,21 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.home
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.home_pick_image
 import io.github.raghavsatyadev.cashbackpicker.resources.home_setup_action
@@ -27,18 +27,14 @@ import io.github.raghavsatyadev.cashbackpicker.resources.scanner_unavailable_bod
 import io.github.raghavsatyadev.cashbackpicker.resources.scanner_unavailable_title
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SetupCard(onWallet: () -> Unit) {
-  val s = MaterialTheme.colorScheme
   GlassPanel(
-    color = s.tertiaryContainer,
-    contentColor = s.onTertiaryContainer,
-    // 48dp button (24dp radius) set 16dp in.
-    shape = RoundedCornerShape(40.dp),
+    hue = EnergyHue.Gold,
+    glow = { 0.7f },
+    shape = RoundedCornerShape(32.dp),
     modifier = Modifier.fillMaxWidth(),
   ) {
     Row(
@@ -49,14 +45,11 @@ internal fun SetupCard(onWallet: () -> Unit) {
       Text(
         stringResource(Res.string.home_setup_hint),
         style = MaterialTheme.typography.bodyLarge,
-        color = s.onTertiaryContainer,
         modifier = Modifier.weight(1f),
       )
-      OutlinedButton(
+      EnergyButton(
         onClick = onWallet,
-        shapes = ButtonDefaults.shapes(),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = s.onTertiaryContainer),
-        border = BorderStroke(1.dp, s.onTertiaryContainer),
+        hue = EnergyHue.Gold,
         modifier = Modifier.heightIn(min = 48.dp),
       ) {
         Text(stringResource(Res.string.home_setup_action))
@@ -67,7 +60,7 @@ internal fun SetupCard(onWallet: () -> Unit) {
 
 @Composable
 internal fun ScannerUnavailableSheet(onDismiss: () -> Unit, onPickImage: () -> Unit) {
-  ModalBottomSheet(onDismissRequest = onDismiss) {
+  EnergySheet(onDismissRequest = onDismiss) {
     EmptyState(
       lottie = LottieFiles.SCANNER_UNAVAILABLE,
       title = stringResource(Res.string.scanner_unavailable_title),
@@ -82,7 +75,7 @@ internal fun ScannerUnavailableSheet(onDismiss: () -> Unit, onPickImage: () -> U
 /** Shown once before the first scan, ahead of the system camera prompt. */
 @Composable
 internal fun ScanExplainSheet(onDismiss: () -> Unit, onOpen: () -> Unit) {
-  ModalBottomSheet(onDismissRequest = onDismiss) {
+  EnergySheet(onDismissRequest = onDismiss) {
     EmptyState(
       lottie = LottieFiles.ONBOARD_SCAN,
       title = stringResource(Res.string.scan_explain_title),

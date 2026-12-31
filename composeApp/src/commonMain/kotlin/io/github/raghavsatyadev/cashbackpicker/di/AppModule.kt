@@ -14,6 +14,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsTransfer
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
+import io.github.raghavsatyadev.cashbackpicker.data.createWalletSecretStore
 import io.github.raghavsatyadev.cashbackpicker.data.createCatalogClient
 import io.github.raghavsatyadev.cashbackpicker.data.createCatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.data.db.CashbackDatabase
@@ -57,7 +58,7 @@ val appModule = module {
   single { get<CashbackDatabase>().alertEvidenceDao() }
   single { get<CashbackDatabase>().scanCheckpointDao() }
   single { get<CashbackDatabase>().catalogDao() }
-  single { WalletStore(get()) }
+  single { WalletStore(get(), createWalletSecretStore()) }
   single { PaymentLog(get(), get()) }
   single { CatalogRepository(get(), get(), get<WalletStore>().wallet) }
   // CatalogConfig comes from the app module (BuildConfig URL + public key).

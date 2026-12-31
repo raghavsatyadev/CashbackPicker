@@ -1,54 +1,52 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
-import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
-import io.github.raghavsatyadev.cashbackpicker.resources.payee_based_on
-import io.github.raghavsatyadev.cashbackpicker.resources.payee_change
-import io.github.raghavsatyadev.cashbackpicker.resources.payee_done
-import androidx.compose.ui.graphics.Color
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonShapes
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySegmentedRow
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.OnEnergy
+import io.github.raghavsatyadev.appkit.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.Confidence
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_payments
+import io.github.raghavsatyadev.cashbackpicker.resources.payee_based_on
+import io.github.raghavsatyadev.cashbackpicker.resources.payee_change
+import io.github.raghavsatyadev.cashbackpicker.resources.payee_done
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_amount
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_amount_fixed
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_amount_hint
@@ -57,17 +55,17 @@ import io.github.raghavsatyadev.cashbackpicker.resources.recommend_shop
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_shop_no_credit
 import io.github.raghavsatyadev.cashbackpicker.resources.rounded_person_24
 import io.github.raghavsatyadev.cashbackpicker.resources.smart_category_yours
+import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.upi.UpiQr
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 
 /**
- * Who is being paid, on one line: a shape-coded avatar (cookie for a shop, clover for a person), the
- * name, the VPA and what we took it for. "Change" opens the corrections; a weak guess shows the
- * shop/person switch straight away.
+ * Who is being paid, on one line: a glowing circular hue-coded avatar (Emerald for a shop, Violet
+ * for a person), the name, the VPA and what we took it for. "Change" opens the corrections; a weak
+ * guess shows the shop/person switch straight away.
  */
 @Composable
 fun PayeeHeader(
@@ -87,17 +85,28 @@ fun PayeeHeader(
   val shop = guess.kind == PayeeKind.SHOP
   val weak = guess.confidence == Confidence.GUESS
   var open by rememberSaveable(qr.payeeVpa) { mutableStateOf(startOpen) }
+  val badgeHue = if (shop) EnergyHue.Emerald else EnergyHue.Violet
+  val badgeFill = remember(badgeHue) { badgeHue.fill() }
   Column(modifier.animateContentSize(AppMotion.spatial()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      val shape = (if (shop) MaterialShapes.Cookie9Sided else MaterialShapes.Clover4Leaf).toShape()
       Box(
-        Modifier.size(40.dp).background(if (shop) s.primaryContainer else s.tertiaryContainer, shape),
+        Modifier.size(40.dp)
+          .drawBehind {
+            val r = size.minDimension * 0.85f
+            drawCircle(
+              Brush.radialGradient(listOf(badgeHue.core.copy(alpha = 0.36f), Color.Transparent), center, r),
+              radius = r,
+            )
+          }
+          .clip(CircleShape)
+          .background(Brush.linearGradient(badgeFill), CircleShape)
+          .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape),
         contentAlignment = Alignment.Center,
       ) {
         Icon(
           painterResource(if (shop) Res.drawable.ic_payments else Res.drawable.rounded_person_24),
           contentDescription = null,
-          tint = if (shop) s.onPrimaryContainer else s.onTertiaryContainer,
+          tint = OnEnergy,
           modifier = Modifier.size(20.dp),
         )
       }
@@ -124,27 +133,34 @@ fun PayeeHeader(
           color = if (weak) s.tertiary else s.primary,
         )
       }
-      TextButton(onClick = { open = !open }, shapes = ButtonDefaults.shapes()) {
+      EnergyGhostButton(onClick = { open = !open }) {
         Text(stringResource(if (open) Res.string.payee_done else Res.string.payee_change))
       }
     }
     if (open || weak) {
-      // Compact and left-aligned: it sets the payee type, it is not a headline control.
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
-        KindButton(Res.string.recommend_shop, shop && !refusesCredit, ButtonGroupDefaults.connectedLeadingButtonShapes()) {
-          onKind(PayeeKind.SHOP, false)
+      val kindOptions =
+        listOf(
+          stringResource(Res.string.recommend_shop),
+          stringResource(Res.string.recommend_shop_no_credit),
+          stringResource(Res.string.recommend_person),
+        )
+      val selectedKind =
+        when {
+          !shop -> 2
+          refusesCredit -> 1
+          else -> 0
         }
-        KindButton(
-          Res.string.recommend_shop_no_credit,
-          shop && refusesCredit,
-          ButtonGroupDefaults.connectedMiddleButtonShapes(),
-        ) {
-          onKind(PayeeKind.SHOP, true)
-        }
-        KindButton(Res.string.recommend_person, !shop, ButtonGroupDefaults.connectedTrailingButtonShapes()) {
-          onKind(PayeeKind.PERSON, false)
-        }
-      }
+      EnergySegmentedRow(
+        options = kindOptions,
+        selectedIndex = selectedKind,
+        onSelect = { index ->
+          when (index) {
+            0 -> onKind(PayeeKind.SHOP, false)
+            1 -> onKind(PayeeKind.SHOP, true)
+            else -> onKind(PayeeKind.PERSON, false)
+          }
+        },
+      )
     }
     if (open) {
       val from = buildList {
@@ -182,20 +198,6 @@ private fun summary(guess: PayeeGuess, category: Category?, refusesCredit: Boole
     }
     .joinToString(" · ")
 
-@Composable
-private fun KindButton(label: StringResource, checked: Boolean, shapes: ToggleButtonShapes, onClick: () -> Unit) {
-  ToggleButton(
-    checked = checked,
-    onCheckedChange = { onClick() },
-    border = if (checked) null else controlBorder(),
-    shapes = shapes,
-    modifier = Modifier.heightIn(min = 36.dp),
-    contentPadding = PaddingValues(horizontal = 14.dp),
-  ) {
-    Text(stringResource(label), style = MaterialTheme.typography.labelLarge, maxLines = 1)
-  }
-}
-
 /** The amount as the biggest thing on the screen: plain text when the QR sets it, a field otherwise. */
 @Composable
 fun AmountField(
@@ -217,22 +219,13 @@ fun AmountField(
     }
     return
   }
-  TextField(
+  EnergyTextField(
     value = text,
     onValueChange = onChange,
     modifier = modifier.fillMaxWidth(),
-    label = { Text(stringResource(if (text.isEmpty()) Res.string.recommend_amount_hint else Res.string.recommend_amount)) },
-    prefix = { Text("₹", style = figure) },
+    label = stringResource(if (text.isEmpty()) Res.string.recommend_amount_hint else Res.string.recommend_amount),
+    prefix = "₹",
     singleLine = true,
-    textStyle = figure,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-    shape = MaterialTheme.shapes.large,
-    colors =
-      TextFieldDefaults.colors(
-        focusedContainerColor = s.surfaceContainerHigh,
-        unfocusedContainerColor = s.surfaceContainerHigh,
-        focusedIndicatorColor = Color.Transparent,
-        unfocusedIndicatorColor = Color.Transparent,
-      ),
   )
 }

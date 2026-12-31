@@ -9,18 +9,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.OnEnergy
+import io.github.raghavsatyadev.appkit.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStage
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -32,9 +41,6 @@ import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_stage_fetc
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_stage_save
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_stage_verify
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_title
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
-import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 
@@ -107,9 +113,11 @@ fun CatalogSyncCard(
         textAlign = TextAlign.Center,
       )
       if (!failed) {
-        LinearProgressIndicator(
+        EnergyBar(
           progress = { progress },
+          hue = EnergyHue.Emerald,
           modifier = Modifier.fillMaxWidth(),
+          thickness = 8.dp,
         )
         FlowRow(
           Modifier.fillMaxWidth(),
@@ -135,15 +143,19 @@ fun CatalogSyncCard(
 @Composable
 private fun SyncStagePill(label: String, active: Boolean) {
   val s = MaterialTheme.colorScheme
-  Surface(
-    shape = MaterialTheme.shapes.small,
-    color = if (active) s.tertiaryContainer else s.surfaceContainerHigh,
+  Box(
+    modifier =
+      Modifier.clip(CircleShape)
+        .let { m ->
+          if (active) m.background(Brush.horizontalGradient(EnergyHue.Emerald.fill()))
+          else m.background(s.surfaceContainerLow).border(1.dp, s.outlineVariant.copy(alpha = 0.55f), CircleShape)
+        }
   ) {
     Text(
       label,
       style = MaterialTheme.typography.labelMedium,
-      color = if (active) s.onTertiaryContainer else s.onSurfaceVariant,
-      modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+      color = if (active) OnEnergy else s.onSurfaceVariant,
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
     )
   }
 }
