@@ -169,11 +169,17 @@ fun MacrobenchmarkScope.paymentsFilterJourney() {
   openTab("Home")
 }
 
-/** CUJ 3: Insights (charts + per-card analytics), then Settings. */
+/** CUJ 3: Insights (charts + per-card analytics), then Settings (Home top-bar action on phone). */
 fun MacrobenchmarkScope.insightsAndSettingsJourney() {
   openTab("Insights")
   scrollScreen()
+  openTab("Home")
   openTab("Settings")
   scrollScreen(repeats = 3)
-  openTab("Home")
+  if (!device.hasObject(By.desc("Home"))) {
+    device.pressBack()
+    device.waitForIdle()
+  } else {
+    openTab("Home")
+  }
 }
