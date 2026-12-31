@@ -104,13 +104,9 @@ internal fun OwnedCardSettings(
         CardProgressPanel(Fees.apply(card, owned), owned, spent, onEvent)
       }
       if (card.kind == CardKind.CREDIT) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          AmountField(Res.string.wallet_statement_day, owned.statementDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
-            onEvent(WalletEvent.StatementDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
-          }
-          AmountField(Res.string.wallet_due_day, owned.dueDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
-            onEvent(WalletEvent.DueDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
-          }
+        Column {
+          DayField(Res.string.wallet_statement_day, owned.statementDay) { onEvent(WalletEvent.StatementDay(card.id, it)) }
+          DayField(Res.string.wallet_due_day, owned.dueDay) { onEvent(WalletEvent.DueDay(card.id, it)) }
         }
         if (card.upiRules.any { it.monthlyCapPercentOfLimit != null }) {
           AmountField(Res.string.wallet_credit_limit, owned.creditLimit, supporting = Res.string.wallet_credit_limit_hint) {

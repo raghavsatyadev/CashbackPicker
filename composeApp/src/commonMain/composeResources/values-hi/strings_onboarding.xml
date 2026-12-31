@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="wallet_statement_day">स्टेटमेंट की तारीख (1-28)</string>
+  <string name="wallet_statement_day">स्टेटमेंट की तारीख</string>
   <string name="scan_explain_title">स्कैन करने के लिए कैमरा चाहिए</string>
   <string name="scan_explain_body">कैमरा सिर्फ़ तब तक चालू रहता है जब तक स्कैनर खुला है। तस्वीर इसी फ़ोन पर पढ़ी जाती है, न सेव होती है न कहीं भेजी जाती है। अगर आप कैमरे की इजाज़त नहीं देते, तो Google का स्कैनर खुलेगा।</string>
   <string name="scan_explain_ok">स्कैनर खोलें</string>

@@ -37,4 +37,9 @@
 
   <string name="nav_home">होम</string>
   <string name="list_detail_empty">कोई कार्ड चुनें और देखें कि वह कैसे कमाता है</string>
+  <string name="backup_delete_offer">बैकअप फ़ाइल अब भी आपके फ़ोन में है। जो भी इसे खोलेगा, वह आपके कार्ड और भुगतान देख सकता है। अभी हटाएँ?</string>
+  <string name="backup_delete_file">फ़ाइल हटाएँ</string>
+  <string name="backup_keep_file">रहने दें</string>
+  <string name="backup_file_deleted">बैकअप फ़ाइल हटा दी गई।</string>
+  <string name="backup_file_delete_failed">यहाँ से फ़ाइल नहीं हट सकी। इसे अपने Files ऐप में हटाएँ।</string>
 </resources>

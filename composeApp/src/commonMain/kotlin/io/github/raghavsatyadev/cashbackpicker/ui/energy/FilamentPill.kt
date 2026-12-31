@@ -5,12 +5,15 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.FloatState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -37,7 +40,7 @@ fun Modifier.filamentPill(): Modifier {
     opened = true
     if (open.value < 1f) open.animateTo(1f, tween(1_100, easing = CubicBezierEasing(0.3f, 0f, 0.1f, 1f)))
   }
-  val time = rememberEnergyTime()
+  val time = rememberFilamentTime()
   val dark = isDarkEnergy
   val fill = MaterialTheme.colorScheme.surfaceContainerLowest
   return drawBehind {
@@ -57,4 +60,29 @@ fun Modifier.filamentPill(): Modifier {
       shader.set("uDark", if (dark) 1f else 0f)
       translate(-pad, -pad) { drawRect(shader.brush, size = area) }
     }
+}
+
+/** One trip of the colours round the pill, in seconds: the shader turns by a tenth each second. */
+private const val LAP = 10f
+
+/**
+ * The filament never rests while it is on screen. It moves slowly, so 60 steps a second are plenty
+ * even on a 120 Hz screen, and it wraps after a whole lap, where the colours meet themselves.
+ */
+@Composable
+private fun rememberFilamentTime(): FloatState {
+  val time = remember { mutableFloatStateOf(4f) }
+  val motion = LocalAnimationsEnabled.current
+  LaunchedEffect(motion) {
+    if (!motion) return@LaunchedEffect
+    var last = withFrameNanos { it }
+    while (true) {
+      val now = withFrameNanos { it }
+      val dt = (now - last) / 1e9f
+      if (dt < 0.015f) continue
+      last = now
+      time.floatValue = (time.floatValue + dt.coerceAtMost(0.05f)) % LAP
+    }
+  }
+  return time
 }

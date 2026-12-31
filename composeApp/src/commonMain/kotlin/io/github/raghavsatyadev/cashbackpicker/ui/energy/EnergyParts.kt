@@ -80,9 +80,9 @@ fun EnergyButton(
   }
 }
 
-/** An icon drawn in its hue with a soft pool of light behind it. On a filled key it takes the key's ink. */
+/** An icon drawn in its hue, with a soft [pool] of light behind it unless turned off. On a filled key it takes the key's ink. */
 @Composable
-fun EnergyIcon(painter: Painter, hue: EnergyHue, onKey: Boolean, modifier: Modifier = Modifier, size: Dp = 24.dp) {
+fun EnergyIcon(painter: Painter, hue: EnergyHue, onKey: Boolean, modifier: Modifier = Modifier, size: Dp = 24.dp, pool: Boolean = true) {
   val dark = isDarkEnergy
   val level = animateFloatAsState(if (onKey) 0f else 1f, AppMotion.effects(), label = "icon-level")
   val colors = if (dark) listOf(hue.core, hue.high) else listOf(hue.core, hue.ink)
@@ -90,6 +90,7 @@ fun EnergyIcon(painter: Painter, hue: EnergyHue, onKey: Boolean, modifier: Modif
   Box(
     modifier
       .drawBehind {
+        if (!pool) return@drawBehind
         val reach = this.size.width * 1.15f
         drawCircle(
           Brush.radialGradient(listOf(hue.core.copy(alpha = if (dark) 0.42f else 0.26f), Color.Transparent), center, reach),

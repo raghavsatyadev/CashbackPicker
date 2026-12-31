@@ -61,6 +61,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyBlob
 import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyHue
 import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
 import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
 import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
@@ -205,6 +207,11 @@ fun CardDetailContent(
           CardDetailSheetHeader(base, card, state, onEvent, contentFade = contentFade)
         }
         if (owned != null) {
+          item(key = "earned") {
+            GlassPanel(sheetItem.then(contentFade), hue = EnergyHue.Gold, glow = { if (state.earnedThisMonth > 0.0) 0.7f else 0f }) {
+              CardEarned(state.earnedThisMonth, state.insight, Modifier.padding(18.dp))
+            }
+          }
           item(key = "owned") {
             Box(sheetItem.then(contentFade)) {
               OwnedCardSettings(
@@ -406,6 +413,8 @@ fun sampleCardDetailState() =
     catalogVersion = PreviewFixtures.catalog.version,
     feeValue = PreviewFixtures.sampleFeeValue,
     yearSpend = 142_000.0,
+    earnedThisMonth = 612.5,
+    insight = PreviewFixtures.sampleCardInsights.firstOrNull { it.capTotal != null },
   )
 
 /** The multi-rule card, owned lifetime free (the default) or at the full fee with no limit yet. */

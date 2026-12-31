@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="wallet_statement_day">Statement day (1-28)</string>
+  <string name="wallet_statement_day">Statement day</string>
   <string name="scan_explain_title">Scanning needs the camera</string>
   <string name="scan_explain_body">The camera is on only while the scanner is open. The picture is read on this phone and is never saved or sent. If you don't allow the camera, Google's scanner opens instead.</string>
   <string name="scan_explain_ok">Open scanner</string>

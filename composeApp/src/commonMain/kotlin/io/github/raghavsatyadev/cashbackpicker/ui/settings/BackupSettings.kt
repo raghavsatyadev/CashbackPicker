@@ -47,6 +47,14 @@ import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import org.jetbrains.compose.resources.StringResource
+import io.github.raghavsatyadev.cashbackpicker.resources.backup_delete_file
+import io.github.raghavsatyadev.cashbackpicker.resources.backup_delete_offer
+import io.github.raghavsatyadev.cashbackpicker.resources.backup_file_delete_failed
+import io.github.raghavsatyadev.cashbackpicker.resources.backup_file_deleted
+import io.github.raghavsatyadev.cashbackpicker.resources.backup_keep_file
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,6 +72,8 @@ private enum class BackupResult(val message: StringResource) {
   RESTORED(Res.string.backup_result_restored),
   WRONG_FILE(Res.string.backup_result_wrong_file),
   TOO_NEW(Res.string.backup_result_too_new),
+  FILE_DELETED(Res.string.backup_file_deleted),
+  DELETE_FAILED(Res.string.backup_file_delete_failed),
 }
 
 /**
@@ -88,6 +98,7 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   val checkpoints by scanCoordinator.checkpoints.collectAsStateWithLifecycle()
 
   val haptics = rememberAppHaptics()
+  val scope = rememberCoroutineScope()
   var confirmRestore by rememberSaveable { mutableStateOf(false) }
   var result by rememberSaveable { mutableStateOf<BackupResult?>(null) }
   // The file picker is open, or its file is being read or written.
@@ -184,10 +195,25 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
       onDismiss = { confirmRestore = false },
     )
   }
-  result?.let { BackupResultDialog(stringResource(it.message)) {
-      result = null
-      restoreRunner.consume()
-    }
+  result?.let { shown ->
+    BackupResultDialog(
+      stringResource(shown.message),
+      // The file holds everything in plain text, so once it has done its job, offer to remove it.
+      onDelete =
+        if (shown != BackupResult.RESTORED) null
+        else
+          ({
+            result = null
+            restoreRunner.consume()
+            scope.launch {
+              result = if (bridge.deleteOpenedFile(FileOwner.BACKUP)) BackupResult.FILE_DELETED else BackupResult.DELETE_FAILED
+            }
+          }),
+      onDismiss = {
+        result = null
+        restoreRunner.consume()
+      },
+    )
   }
 }
 
@@ -217,14 +243,24 @@ private fun RestoreConfirmDialogDarkPreview() {
 }
 
 @Composable
-fun BackupResultDialog(message: String, onDismiss: () -> Unit) {
+fun BackupResultDialog(message: String, onDelete: (() -> Unit)? = null, onDismiss: () -> Unit) {
   AlertDialog(
       modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
       properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.backup_done)) },
-    text = { Text(message) },
-    confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_ok)) } },
+    text = {
+      Text(if (onDelete == null) message else message + "\n\n" + stringResource(Res.string.backup_delete_offer))
+    },
+    confirmButton = {
+      if (onDelete == null) TextButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_ok)) }
+      else
+        TextButton(onClick = onDelete) {
+          Text(stringResource(Res.string.backup_delete_file), color = MaterialTheme.colorScheme.error)
+        }
+    },
+    dismissButton =
+      if (onDelete == null) null else ({ TextButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_keep_file)) } }),
   )
 }
 
@@ -237,5 +273,5 @@ private fun BackupResultDialogLightPreview() {
 @Preview
 @Composable
 private fun BackupResultDialogDarkPreview() {
-  PreviewHost(dark = true) { BackupResultDialog("Backup saved.", onDismiss = {}) }
+  PreviewHost(dark = true) { BackupResultDialog("Restored.", onDelete = {}, onDismiss = {}) }
 }

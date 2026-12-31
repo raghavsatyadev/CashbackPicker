@@ -32,7 +32,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_via_card
 import io.github.raghavsatyadev.cashbackpicker.resources.home_recent
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_cap
-import io.github.raghavsatyadev.cashbackpicker.resources.insights_earned
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_earned_month
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_no_cap
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_action_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_manage_short
@@ -116,18 +116,7 @@ private fun ShelfSummaryCard(
           RatePill(headline, Modifier.sharedCardBadge(card.id))
         }
       }
-      Column {
-        Text(
-          stringResource(Res.string.insights_earned),
-          style = MaterialTheme.typography.labelLarge,
-          color = s.onSurfaceVariant,
-        )
-        Text(
-          formatRupees(earned),
-          style = rewardNumerals(48.sp),
-        )
-      }
-      ShelfLimit(insight)
+      CardEarned(earned, insight)
       FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -146,6 +135,22 @@ private fun ShelfSummaryCard(
         }
       }
     }
+  }
+}
+
+/** What the card has paid back this month, and how much of its cap that has used. Shared by the shelf and the detail page. */
+@Composable
+internal fun CardEarned(earned: Double, insight: CardInsight?, modifier: Modifier = Modifier) {
+  Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column {
+      Text(
+        stringResource(Res.string.wallet_earned_month),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Text(formatRupees(earned), style = rewardNumerals(48.sp))
+    }
+    ShelfLimit(insight)
   }
 }
 

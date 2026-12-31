@@ -37,4 +37,9 @@
 
   <string name="nav_home">Home</string>
   <string name="list_detail_empty">Pick a card to see how it earns</string>
+  <string name="backup_delete_offer">The backup file is still on your phone. Anyone who opens it can read your cards and payments. Delete it now?</string>
+  <string name="backup_delete_file">Delete file</string>
+  <string name="backup_keep_file">Keep it</string>
+  <string name="backup_file_deleted">Backup file deleted.</string>
+  <string name="backup_file_delete_failed">Couldn't delete the file from here. Delete it in your Files app.</string>
 </resources>

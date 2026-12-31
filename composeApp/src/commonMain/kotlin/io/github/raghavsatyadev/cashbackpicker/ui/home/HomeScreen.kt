@@ -72,7 +72,7 @@ import org.koin.compose.koinInject
 
 /**
  * Focused Hero Home screen answering one question fast: "Which card should I pay with right now?"
- * Merchant/category search + 1-tap Scan QR + quick category chips + instant #1 Best Card result.
+ * Merchant/category search + category keys + instant #1 Best Card result. Scanning lives in the floating bar.
  * Full wallet management, history ledger, analytics, and statement import live in their dedicated tabs.
  */
 @Composable
@@ -162,9 +162,6 @@ fun HomeScreen(
   HomeContent(
     state = state,
     snackbar = snackbar,
-    onScan = onScan,
-    onPickImage = bridge::pickQrImage,
-    onPaste = onPaste,
     onWallet = onWallet,
     onHistory = onHistory,
     onInsights = onInsights,
@@ -240,9 +237,6 @@ fun HomeScreen(
 fun HomeContent(
   state: HomeUiState,
   snackbar: SnackbarHostState,
-  onScan: () -> Unit,
-  onPickImage: () -> Unit,
-  onPaste: () -> Unit,
   onWallet: () -> Unit,
   onHistory: () -> Unit,
   onInsights: () -> Unit = {},
@@ -263,8 +257,8 @@ fun HomeContent(
   onCoinLanded: (Long) -> Unit = {},
 ) {
   val listState = rememberLazyListState()
-  // Prompt, lookup bar when shown, scan actions and category chips come before the best card.
-  val bestCardItem = if (onLookup != null) 4 else 3
+  // Prompt, lookup bar when shown and category keys come before the best card.
+  val bestCardItem = if (onLookup != null) 3 else 2
   HomeCoinHost(state, sheetOpen, listState, bestCardItem, onCoinLanded) { earnedThisMonth, topPick ->
     EnergyScaffold(
       topBar = {
@@ -312,20 +306,18 @@ fun HomeContent(
         if (onLookup != null) {
           item(key = "lookup") { LookupBar(onClick = { onLookup(null) }) }
         }
-        item(key = "actions") { ScanActions(onScan, onPickImage) }
         if (state.walletEmpty) {
           item(key = "setup") { SetupCard(onWallet) }
         } else if (state.catalogMissing) {
           item(key = "card-list") { CatalogSyncCard(syncStatus, onRetrySync, Modifier.animateItem()) }
         } else {
           item(key = "categories") {
-            HomeCategoryKeys(selected = state.selectedCategory, onSelect = onCategory)
+            HomeCategoryKeys(selected = state.selectedCategory, onSelect = onCategory, Modifier.padding(vertical = 12.dp))
           }
           item(key = "best-card") {
             HomeBestCardHero(
               category = state.selectedCategory,
               topPick = topPick,
-              runnerUpCount = state.runnerUpCount,
               onCard = onCard,
               onCompareAll = { onLookup?.invoke(state.selectedCategory) ?: onWallet() },
             )
@@ -360,9 +352,6 @@ private fun HomeLightPreview() {
     HomeContent(
       state = sampleHomeState(),
       snackbar = remember { SnackbarHostState() },
-      onScan = {},
-      onPickImage = {},
-      onPaste = {},
       onWallet = {},
       onHistory = {},
       onLookup = {},
@@ -377,9 +366,6 @@ private fun HomeDarkPreview() {
     HomeContent(
       state = sampleHomeState(),
       snackbar = remember { SnackbarHostState() },
-      onScan = {},
-      onPickImage = {},
-      onPaste = {},
       onWallet = {},
       onHistory = {},
       onLookup = {},
@@ -394,9 +380,6 @@ private fun HomeEmptyWalletPreview() {
     HomeContent(
       state = HomeUiState(walletEmpty = true),
       snackbar = remember { SnackbarHostState() },
-      onScan = {},
-      onPickImage = {},
-      onPaste = {},
       onWallet = {},
       onHistory = {},
     )
@@ -410,9 +393,6 @@ private fun HomeNoCardListPreview() {
     HomeContent(
       state = HomeUiState(walletEmpty = false, catalogMissing = true),
       snackbar = remember { SnackbarHostState() },
-      onScan = {},
-      onPickImage = {},
-      onPaste = {},
       onWallet = {},
       onHistory = {},
       onLookup = {},

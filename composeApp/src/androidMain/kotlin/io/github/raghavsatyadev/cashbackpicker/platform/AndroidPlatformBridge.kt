@@ -381,6 +381,7 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
       results.trySend(BridgeEvent.TextOpenCancelled)
       return
     }
+    FileResultBus.opened[getFileOwner()] = uri
     io.launch {
       val text =
         runCatching {
@@ -400,6 +401,12 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
       results.trySend(BridgeEvent.TextOpened(text))
     }
   }
+
+  override suspend fun deleteOpenedFile(owner: FileOwner): Boolean =
+    withContext(Dispatchers.IO) {
+      val uri = FileResultBus.opened.remove(owner) ?: return@withContext false
+      runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }.getOrDefault(false)
+    }
 
   /** Size of the picked document, or null when the provider does not say. */
   private fun documentSize(uri: Uri): Long? =
@@ -440,6 +447,9 @@ private object PaymentResultBus {
 /** Process-scoped file picker results: they wait here while the activity is being recreated. */
 private object FileResultBus {
   private val channels = FileOwner.entries.associateWith { Channel<BridgeEvent>(Channel.BUFFERED) }
+
+  /** The last file read for each screen, in case the user wants it gone. */
+  val opened = ConcurrentHashMap<FileOwner, Uri>()
 
   fun channel(owner: FileOwner): Channel<BridgeEvent> = channels.getValue(owner)
 }
