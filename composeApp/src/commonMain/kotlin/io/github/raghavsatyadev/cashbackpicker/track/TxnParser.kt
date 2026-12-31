@@ -92,6 +92,12 @@ object TxnParser {
   /** "THE MITHAI COMPANY" and "The Body Shop" are shops, "the merchant" is not. */
   private val shopWithThe =
     Regex("""^(?:THE|The) (?!(?i:merchant|bank|card|account|customer|user|transaction|amount)\b)[A-Z0-9][A-Za-z0-9]""")
+  /** The bank talking, not a shop: "We wish to inform you that Rs. 325", "Paid to HDFC Bank. That was fast". */
+  private val proseRx =
+    Regex(
+      """\b(?:inform|notify|advise|let|remind|update|tell)\s+you\b|\byou that\b|\bthat (?:was|is|has|were|your|rs|inr)\b|\s(?:rs|inr)$""",
+      RegexOption.IGNORE_CASE,
+    )
   private val phoneOrDigitsRx = Regex("""^\d{5,}""")
   private val fraudKeywordRx =
     Regex(
@@ -178,6 +184,7 @@ object TxnParser {
     val trimmed = candidate.trim()
     if (trimmed.isEmpty()) return false
     if (notMerchant.containsMatchIn(trimmed) && !shopWithThe.containsMatchIn(trimmed)) return false
+    if (proseRx.containsMatchIn(trimmed)) return false
     if (phoneOrDigitsRx.containsMatchIn(trimmed)) return false
     if (fraudKeywordRx.containsMatchIn(trimmed)) return false
     val digits = trimmed.count { it.isDigit() }
