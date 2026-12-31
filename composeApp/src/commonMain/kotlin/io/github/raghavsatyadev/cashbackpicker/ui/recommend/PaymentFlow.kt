@@ -1,48 +1,54 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
-import io.github.raghavsatyadev.appkit.motion.flySource
-import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieLine
-import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.motion.flySource
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_content_copy
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_help_outline
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_card_prompt
-import io.github.raghavsatyadev.cashbackpicker.resources.pay_could_not_open
-import io.github.raghavsatyadev.cashbackpicker.resources.pay_did_it_go
-import io.github.raghavsatyadev.cashbackpicker.resources.pay_dismiss
-import io.github.raghavsatyadev.cashbackpicker.resources.pay_failed
-import io.github.raghavsatyadev.cashbackpicker.resources.pay_i_paid
-import io.github.raghavsatyadev.cashbackpicker.resources.pay_not_paid
-import io.github.raghavsatyadev.cashbackpicker.resources.ic_content_copy
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_choose_bank
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_choose_card
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_choose_other_app
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_copy_amount
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_copy_upi_id
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_could_not_open
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_could_not_open_app
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_did_it_go
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_dismiss
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_failed
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_i_paid
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_inside_help
-import io.github.raghavsatyadev.cashbackpicker.resources.pay_no_answer_help
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_link_not_taken
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_no_answer_help
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_no_app
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_not_paid
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_open_again
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_open_app
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_photo_again
@@ -52,26 +58,21 @@ import io.github.raghavsatyadev.cashbackpicker.resources.pay_simulate
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_waiting
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieLine
+import io.github.raghavsatyadev.cashbackpicker.ui.components.appLabel
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
 import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
-import io.github.raghavsatyadev.cashbackpicker.ui.components.appLabel
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import org.jetbrains.compose.resources.DrawableResource
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.tooling.preview.Preview
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyBlob
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The pinned panel for a payment in progress: what to do in the UPI app, whether it went through, or
@@ -93,13 +94,12 @@ fun PaymentPanel(
 ) {
   val s = MaterialTheme.colorScheme
   val failed = pending.stage == PayStage.FAILED || pending.stage == PayStage.COULD_NOT_OPEN
-  Surface(
+  GlassPanel(
     modifier = modifier.fillMaxWidth(),
     // 40dp buttons (20dp radius), 24dp in counting their touch-target slack.
     shape = RoundedCornerShape(44.dp),
     color = if (failed) s.errorContainer else s.secondaryContainer,
     contentColor = if (failed) s.onErrorContainer else s.onSecondaryContainer,
-    tonalElevation = 2.dp,
   ) {
     // Scrolls when large text makes it taller than the screen.
     Column(
@@ -112,7 +112,7 @@ fun PaymentPanel(
       when (pending.stage) {
         PayStage.WAITING -> {
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LoadingIndicator(Modifier.size(40.dp))
+            EnergyBlob(Modifier.size(40.dp))
             Text(stringResource(Res.string.pay_waiting, app), style = MaterialTheme.typography.titleMedium)
           }
           ConfirmButtons(onEvent)
@@ -161,7 +161,7 @@ fun PaymentPanel(
             Text(stringResource(Res.string.pay_inside_help), style = MaterialTheme.typography.bodyMedium)
             PayInsideButtons(option, onEvent, primary = true)
           } else if (onChooseApp != null) {
-            Button(onChooseApp, shapes = ButtonDefaults.shapes(), modifier = Modifier.fillMaxWidth()) {
+            EnergyButton(onChooseApp, modifier = Modifier.fillMaxWidth()) {
               Text(stringResource(Res.string.pay_choose_other_app), textAlign = TextAlign.Center)
             }
           }
@@ -214,7 +214,7 @@ private fun PayInsideButtons(option: PayOption, onEvent: (RecommendEvent) -> Uni
     if (option.appPackage != null) {
       val label = stringResource(Res.string.pay_open_app, option.appLabel())
       if (primary) {
-        Button({ onEvent(RecommendEvent.OpenPayApp) }, shapes = ButtonDefaults.shapes()) {
+        EnergyButton({ onEvent(RecommendEvent.OpenPayApp) }) {
           Text(label, textAlign = TextAlign.Center)
         }
       } else {
@@ -285,9 +285,8 @@ private fun PanelOutlinedButton(
 @Composable
 private fun ConfirmButtons(onEvent: (RecommendEvent) -> Unit) {
   Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    Button(
+    EnergyButton(
       onClick = { onEvent(RecommendEvent.ConfirmPaid) },
-      shapes = ButtonDefaults.shapes(),
       modifier = Modifier.weight(1f).flySource(PAY_CONFIRM_SOURCE),
     ) {
       Text(stringResource(Res.string.pay_i_paid), textAlign = TextAlign.Center)

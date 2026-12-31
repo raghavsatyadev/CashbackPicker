@@ -1,14 +1,13 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.home
 
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -22,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,11 +30,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
-import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncCard
-import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
-import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
-import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStage
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStage
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.lookup.LookupMode
 import io.github.raghavsatyadev.cashbackpicker.lookup.MerchantLookupEngine
@@ -56,6 +55,10 @@ import io.github.raghavsatyadev.cashbackpicker.resources.theme_switch_to_light
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction
 import io.github.raghavsatyadev.cashbackpicker.surfaces.PasteCheck
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncCard
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.PanelGap
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
 import io.github.raghavsatyadev.cashbackpicker.ui.lookup.LookupBar
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -263,9 +266,10 @@ fun HomeContent(
   // Prompt, lookup bar when shown, scan actions and category chips come before the best card.
   val bestCardItem = if (onLookup != null) 4 else 3
   HomeCoinHost(state, sheetOpen, listState, bestCardItem, onCoinLanded) { earnedThisMonth, topPick ->
-    Scaffold(
+    EnergyScaffold(
       topBar = {
         TopAppBar(
+          colors = energyTopBarColors(),
           title = { Text(stringResource(Res.string.app_name), fontWeight = FontWeight.SemiBold) },
           actions = {
             ExpressiveThemeToggleButton(
@@ -289,32 +293,33 @@ fun HomeContent(
         state = listState,
         contentPadding =
           PaddingValues(
-            start = 20.dp,
-            end = 20.dp,
+            start = 12.dp,
+            end = 12.dp,
             top = padding.calculateTopPadding() + 4.dp,
             bottom = padding.calculateBottomPadding() + 24.dp + LocalTabBarInset.current,
           ),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(PanelGap),
       ) {
         item(key = "prompt") {
           Text(
             text = stringResource(Res.string.home_hero_prompt),
             // Balanced lines: no single word left on the second line.
             style = MaterialTheme.typography.headlineSmall.copy(lineBreak = LineBreak.Heading),
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(start = 6.dp, end = 6.dp, bottom = 8.dp),
           )
         }
         if (onLookup != null) {
           item(key = "lookup") { LookupBar(onClick = { onLookup(null) }) }
         }
-        item(key = "actions") { ScanActions(onScan, onPickImage, onPaste) }
+        item(key = "actions") { ScanActions(onScan, onPickImage) }
         if (state.walletEmpty) {
           item(key = "setup") { SetupCard(onWallet) }
         } else if (state.catalogMissing) {
           item(key = "card-list") { CatalogSyncCard(syncStatus, onRetrySync, Modifier.animateItem()) }
         } else {
           item(key = "categories") {
-            HomeCategoryChips(selected = state.selectedCategory, onSelect = onCategory)
+            HomeCategoryKeys(selected = state.selectedCategory, onSelect = onCategory)
           }
           item(key = "best-card") {
             HomeBestCardHero(

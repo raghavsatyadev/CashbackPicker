@@ -17,7 +17,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
@@ -67,10 +66,10 @@ import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_password_label
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_left
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_none_waiting
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_not_for
-import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_tested_on
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_offline
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_save_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_signed_out
+import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_tested_on
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_untested
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_works
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_result_wrong
@@ -83,6 +82,8 @@ import io.github.raghavsatyadev.cashbackpicker.track.OtherPasswordRow
 import io.github.raghavsatyadev.cashbackpicker.track.PasswordCheck
 import io.github.raghavsatyadev.cashbackpicker.track.PasswordResult
 import io.github.raghavsatyadev.cashbackpicker.track.StatementCard
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -222,9 +223,9 @@ private fun PasswordDialog(
     },
     confirmButton = {
       if (done != null) {
-        Button(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.action_done)) }
+        EnergyButton(onClick = onDismiss) { Text(stringResource(Res.string.action_done)) }
       } else {
-        Button(onClick = submit, enabled = canSave && password.isNotBlank() && !busy, shapes = ButtonDefaults.shapes()) {
+        EnergyButton(onClick = submit, enabled = canSave && password.isNotBlank() && !busy) {
           Text(stringResource(if (saved) Res.string.detail_pdf_pw_update else Res.string.settings_stmt_pw_save))
         }
       }

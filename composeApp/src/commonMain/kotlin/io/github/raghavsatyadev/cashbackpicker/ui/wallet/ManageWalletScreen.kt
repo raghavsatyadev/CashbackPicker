@@ -4,15 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -22,13 +18,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_search_wallet
@@ -41,12 +39,12 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_cards_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_credit_cards
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_debit_cards
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
-import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
-import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
-import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncEmptyContent
-import org.koin.compose.koinInject
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.NoMatch
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletQuery
@@ -54,6 +52,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 /** Stateful shell: wires the view model and the installed UPI apps into [ManageWalletContent]. */
 @Composable
@@ -94,9 +93,10 @@ fun ManageWalletContent(
   syncStatus: CatalogSyncStatus = CatalogSyncStatus(),
   onRetrySync: () -> Unit = {},
 ) {
-  Scaffold(
+  EnergyScaffold(
     topBar = {
       TopAppBar(
+        colors = energyTopBarColors(),
         title = { Text(stringResource(Res.string.wallet_manage_title)) },
         navigationIcon = { BackArrow(onBack) },
       )
@@ -109,7 +109,7 @@ fun ManageWalletContent(
         onRetry = onRetrySync,
         modifier = Modifier.padding(padding),
       )
-      return@Scaffold
+      return@EnergyScaffold
     }
     val q = state.query
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
@@ -307,7 +307,7 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun WalletCardsEmptyNote() {
   val s = MaterialTheme.colorScheme
-  Surface(
+  GlassPanel(
     shape = MaterialTheme.shapes.extraLarge,
     color = s.surfaceContainerLow,
     modifier = Modifier.fillMaxWidth(),

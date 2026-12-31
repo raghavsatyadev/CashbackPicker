@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,6 +32,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_stage_fetc
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_stage_save
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_stage_verify
 import io.github.raghavsatyadev.cashbackpicker.resources.catalog_sync_title
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 
@@ -83,7 +84,7 @@ fun CatalogSyncCard(
       else -> 0f
     }
 
-  Surface(
+  GlassPanel(
     shape = MaterialTheme.shapes.extraLarge,
     color = s.surfaceContainerLow,
     modifier = modifier.fillMaxWidth(),
@@ -120,9 +121,8 @@ fun CatalogSyncCard(
           SyncStagePill(stringResource(Res.string.catalog_sync_stage_save), active = stepIndex >= 2)
         }
       } else {
-        Button(
+        EnergyButton(
           onClick = onRetry,
-          shapes = ButtonDefaults.shapes(),
           modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(CATALOG_SYNC_RETRY_TAG),
         ) {
           Text(stringResource(Res.string.catalog_sync_retry))

@@ -1,9 +1,5 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
-import io.github.raghavsatyadev.cashbackpicker.ui.components.opensCard
-import io.github.raghavsatyadev.cashbackpicker.ui.components.sharedArt
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,8 +59,14 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.WarningChips
 import io.github.raghavsatyadev.cashbackpicker.ui.components.appLabel
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.headline
+import io.github.raghavsatyadev.cashbackpicker.ui.components.opensCard
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
+import io.github.raghavsatyadev.cashbackpicker.ui.components.sharedArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
@@ -113,7 +113,7 @@ fun CardGroupCard(
       .filter { it != OptionWarning.NOT_INSTALLED }
       .distinct()
       .toPersistentList()
-  Card(
+  GlassPanel(
     modifier =
       modifier
         .fillMaxWidth()
@@ -122,8 +122,8 @@ fun CardGroupCard(
         )
         .opensCard(first.cardId, onCard, shape),
     shape = shape,
-    colors =
-      CardDefaults.cardColors(containerColor = s.surfaceContainer, contentColor = s.onSurface),
+    color = s.surfaceContainerLow,
+    contentColor = s.onSurface,
   ) {
     Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
       val cardName = first.cardName

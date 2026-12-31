@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +42,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_trending_up
 import io.github.raghavsatyadev.cashbackpicker.resources.import_close
 import io.github.raghavsatyadev.cashbackpicker.rules.CatalogDiff
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -57,7 +59,7 @@ internal fun CatalogBanner(diff: CatalogDiff, onOpen: () -> Unit, modifier: Modi
     pop.snapTo(0.6f)
     pop.animateTo(1f, spring)
   }
-  Surface(onClick = onOpen, shape = MaterialTheme.shapes.extraLarge, color = s.tertiaryContainer, modifier = modifier.fillMaxWidth()) {
+  GlassPanel(onClick = onOpen, shape = MaterialTheme.shapes.extraLarge, color = s.tertiaryContainer, modifier = modifier.fillMaxWidth()) {
     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
       Icon(
         painterResource(Res.drawable.ic_trending_up),
@@ -167,7 +169,7 @@ internal fun CatalogDiffSheet(diff: CatalogDiff, onClose: () -> Unit) {
           }
         }
       }
-      Button(onClick = onClose, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+      EnergyButton(onClick = onClose, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
         Text(stringResource(Res.string.catalog_diff_ok))
       }
     }

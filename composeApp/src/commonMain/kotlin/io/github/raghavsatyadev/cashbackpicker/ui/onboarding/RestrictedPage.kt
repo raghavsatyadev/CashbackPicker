@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalTrackingAccess
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.restricted_allowed_body
@@ -48,8 +48,9 @@ import io.github.raghavsatyadev.cashbackpicker.resources.restricted_step_3
 import io.github.raghavsatyadev.cashbackpicker.resources.restricted_step_4
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -100,12 +101,11 @@ fun RestrictedPageContent(
             .forEachIndexed { i, step -> Step(i + 1, stringResource(step)) }
         }
         // In step order: App info has no ⋮ menu until Android has blocked the switch once.
-        Button(
+        EnergyButton(
           onClick = {
             haptics.tick()
             onCheck()
           },
-          shapes = ButtonDefaults.shapes(),
         ) {
           Text(stringResource(Res.string.restricted_check))
         }

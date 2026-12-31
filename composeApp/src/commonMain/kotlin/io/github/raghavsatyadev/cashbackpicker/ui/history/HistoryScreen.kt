@@ -2,12 +2,9 @@ package io.github.raghavsatyadev.cashbackpicker.ui.history
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,13 +12,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -34,11 +27,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -61,13 +55,21 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.track.rememberStatementPicker
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
-import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowLoader
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowVariant
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
 import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.AuroraShape
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyHue
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.aurora
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.rememberEnergyTime
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.rewardNumerals
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ChipRow
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.HistoryQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.HistorySort
@@ -190,10 +192,11 @@ fun HistoryContent(
     }
   val itemFade = AppMotion.effects<Float>()
   val itemPlace = AppMotion.spatial<IntOffset>()
-  Scaffold(
+  EnergyScaffold(
     snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalTabBarInset.current)) },
     topBar = {
       TopAppBar(
+        colors = energyTopBarColors(),
         title = { Text(stringResource(Res.string.history_title)) },
         navigationIcon = { BackArrow(onBack) },
         actions = {
@@ -218,12 +221,14 @@ fun HistoryContent(
         EnergyFlowLoader(Modifier.padding(padding), EnergyFlowVariant.HISTORY)
         return@Crossfade
       }
+      val topReward = remember(state.payments) { state.payments.maxOfOrNull { it.earned } ?: 0.0 }
       LazyColumn(
+        // Real padding, not content padding: day headers pin below the bar instead of under it.
+        Modifier.padding(top = padding.calculateTopPadding()),
         contentPadding =
           PaddingValues(
             start = 16.dp,
             end = 16.dp,
-            top = padding.calculateTopPadding(),
             bottom = padding.calculateBottomPadding() + 24.dp + LocalTabBarInset.current,
           ),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -284,6 +289,7 @@ fun HistoryContent(
                 fadeOutSpec = itemFade,
               ),
               onClick = { editingId = it.id },
+              share = p.shareOf(topReward),
             )
           }
         }
@@ -299,6 +305,7 @@ fun HistoryContent(
               fadeOutSpec = itemFade,
             ),
             onClick = { editingId = it.id },
+              share = p.shareOf(topReward),
           )
         }
       }
@@ -366,19 +373,26 @@ private fun FundingChip(
   ToggleChip(on, label) { onQuery(q.copy(funding = if (on) null else funding)) }
 }
 
+/** This reward beside the largest one listed. */
+private fun LoggedPayment.shareOf(top: Double): Float =
+  if (top <= 0.0) 0f else (earned / top).toFloat().coerceIn(0f, 1f)
+
 @Composable
 private fun Summary(state: HistoryUiState) {
   val animatedSpent by animateCountUp(state.totalSpent)
   val animatedEarned by animateCountUp(state.totalEarned)
-  Surface(
-    color = MaterialTheme.colorScheme.primaryContainer,
+  val time = rememberEnergyTime(state.payments.size)
+  GlassPanel(
     shape = MaterialTheme.shapes.extraLarge,
+    hue = EnergyHue.Gold,
     modifier = Modifier.fillMaxWidth(),
   ) {
     val largeText = LocalDensity.current.fontScale >= 1.5f
     // Side by side the amount leaves too little width for "payments" once the text is large.
     FlowRow(
-      modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+      modifier =
+        Modifier.aurora({ EnergyHue.Gold }, AuroraShape.ARC, time, lift = 0.95f, gain = { 0.6f })
+          .padding(horizontal = 20.dp, vertical = 16.dp),
       horizontalArrangement = Arrangement.spacedBy(12.dp),
       verticalArrangement = Arrangement.spacedBy(4.dp),
       itemVerticalAlignment = Alignment.CenterVertically,
@@ -392,16 +406,14 @@ private fun Summary(state: HistoryUiState) {
           formatRupees(animatedSpent.toDouble(), paise = false),
         ),
         style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = if (largeText) 3 else 2,
         modifier = Modifier.weight(1f),
       )
       Text(
         "+" + formatRupees(animatedEarned.toDouble()),
         Modifier.spokenAs("+" + rememberRupeeSpeech().speak(state.totalEarned)),
-        style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        style = rewardNumerals(34.sp),
         maxLines = 1,
         softWrap = false,
       )

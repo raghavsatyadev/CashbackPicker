@@ -16,7 +16,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +43,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.cardPress
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.shortIssuer
 import io.github.raghavsatyadev.cashbackpicker.ui.components.text
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
@@ -64,7 +65,7 @@ import org.jetbrains.compose.resources.stringResource
 fun CardAnalyticsRow(card: CardInsight, onCard: (String) -> Unit, modifier: Modifier = Modifier) {
   val s = MaterialTheme.colorScheme
   val press = remember { MutableInteractionSource() }
-  Surface(
+  GlassPanel(
     onClick = { onCard(card.cardId) },
     interactionSource = press,
     shape = MaterialTheme.shapes.extraLarge,

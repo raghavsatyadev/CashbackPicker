@@ -3,21 +3,19 @@ package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -50,6 +48,9 @@ import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.cashbackpicker.ui.components.payLabel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
 import kotlinx.collections.immutable.ImmutableList
@@ -134,24 +135,18 @@ fun PlainPayCard(
   reusePhoto: Boolean = false,
 ) {
   val s = MaterialTheme.colorScheme
-  val content = if (secondary) s.onSurface else s.onPrimaryContainer
-  Surface(
+  val content = s.onSurface
+  GlassPanel(
     modifier = modifier.fillMaxWidth(),
     // Concentric with the pay button, like the best-pick card.
     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 36.dp, bottomEnd = 36.dp),
-    color = if (secondary) s.surfaceContainer else s.primaryContainer,
+    color = s.surfaceContainerLow,
     contentColor = content,
   ) {
     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
       Text(stringResource(Res.string.pay_plain_title), style = MaterialTheme.typography.titleMedium)
       Text(reason ?: stringResource(Res.string.pay_plain_body), style = MaterialTheme.typography.bodySmall)
-      Button(
-        onClick = onPay,
-        enabled = hasAmount,
-        shapes = ButtonDefaults.shapes(),
-        colors = if (secondary) ButtonDefaults.filledTonalButtonColors() else ButtonDefaults.buttonColors(),
-        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-      ) {
+      val label: @Composable () -> Unit = {
         Text(
           when {
             !hasAmount -> stringResource(Res.string.pay_plain_amount)
@@ -161,6 +156,12 @@ fun PlainPayCard(
           },
           textAlign = TextAlign.Center,
         )
+      }
+      val wide = Modifier.fillMaxWidth().padding(top = 2.dp)
+      if (secondary) {
+        FilledTonalButton(onPay, shapes = ButtonDefaults.shapes(), modifier = wide, enabled = hasAmount) { label() }
+      } else {
+        EnergyButton(onPay, wide, enabled = hasAmount) { label() }
       }
       if (plain.app != null) {
         TextButton(

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -27,6 +26,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieLine
 import io.github.raghavsatyadev.cashbackpicker.ui.components.RupeeText
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.text
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 
@@ -35,9 +36,9 @@ import org.jetbrains.compose.resources.stringResource
 fun FeeValuePanel(value: FeeValue, modifier: Modifier = Modifier) {
   val s = MaterialTheme.colorScheme
   val negative = value.net < 0.0
-  Surface(
+  GlassPanel(
     shape = MaterialTheme.shapes.extraLarge,
-    color = s.surfaceContainerHigh,
+    color = s.surfaceContainerLow,
     contentColor = s.onSurface,
     modifier = modifier.fillMaxWidth(),
   ) {

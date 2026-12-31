@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -35,6 +36,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.payment_fallback_payee
 import io.github.raghavsatyadev.cashbackpicker.resources.payment_refunded_full
 import io.github.raghavsatyadev.cashbackpicker.resources.payment_refunded_part
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.energy
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.isDarkEnergy
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.painterResource
@@ -49,7 +52,12 @@ fun Catalog.paymentNames(): Map<String, String> =
  * the card and app used, and the reward on the right. Rows are read as one item by TalkBack.
  */
 @Composable
-fun PaymentRow(p: LoggedPayment, names: Map<String, String>, modifier: Modifier = Modifier) {
+fun PaymentRow(
+  p: LoggedPayment,
+  names: Map<String, String>,
+  modifier: Modifier = Modifier,
+  container: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+) {
   val via =
     listOfNotNull(p.cardId?.let { names[it] ?: it }, p.appId?.let { names[it] ?: it })
       .ifEmpty { listOf(stringResource(Res.string.option_any_app)) }
@@ -79,7 +87,7 @@ fun PaymentRow(p: LoggedPayment, names: Map<String, String>, modifier: Modifier 
         fontWeight = FontWeight.SemiBold,
       )
     },
-    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    colors = ListItemDefaults.colors(containerColor = container),
   )
 }
 
@@ -95,20 +103,24 @@ internal fun refundLabel(p: LoggedPayment): String? =
 /** The category as a small round icon; a generic payment icon when the payee has no category. */
 @Composable
 private fun CategoryIcon(category: Category?) {
+  // The same hue as this kind of spend has on Home, so a list can be read by colour.
+  val hue = category?.energy()
+  val dark = isDarkEnergy
   Box(
-    Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+    Modifier.size(40.dp).clip(CircleShape)
+      .background(hue?.core?.copy(alpha = if (dark) 0.18f else 0.14f) ?: MaterialTheme.colorScheme.surfaceContainerHighest),
     contentAlignment = Alignment.Center,
   ) {
     Icon(
       painterResource(category.iconRes()),
       contentDescription = null,
       modifier = Modifier.size(20.dp),
-      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      tint = hue?.let { if (dark) it.mid else it.ink } ?: MaterialTheme.colorScheme.onSurfaceVariant,
     )
   }
 }
 
-private fun Category?.iconRes() =
+internal fun Category?.iconRes() =
   when (this) {
     Category.FUEL -> Res.drawable.ic_cat_fuel
     Category.TRAVEL -> Res.drawable.ic_cat_travel

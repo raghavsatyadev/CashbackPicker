@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 import io.github.raghavsatyadev.cashbackpicker.data.appJson
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -79,14 +80,14 @@ import io.github.raghavsatyadev.cashbackpicker.rules.CapPeriod
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ToggleChip
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlin.time.Clock
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
-import androidx.compose.foundation.shape.RoundedCornerShape
 
 /** "Card not listed?" tile at the end of a card list; opens [CustomCardSheet]. */
 @Composable
@@ -292,7 +293,7 @@ internal fun CustomCardForm(
           )
         }
       }
-      Button(onClick = onSave, enabled = draft.canSave, modifier = Modifier.heightIn(min = 48.dp)) {
+      EnergyButton(onClick = onSave, enabled = draft.canSave, modifier = Modifier.heightIn(min = 48.dp)) {
         Text(stringResource(if (isAccount) Res.string.custom_save_account else Res.string.custom_save))
       }
     }

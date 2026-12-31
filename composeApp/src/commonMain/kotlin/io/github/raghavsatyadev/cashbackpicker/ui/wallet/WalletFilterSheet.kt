@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,8 +19,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -59,6 +56,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.filter_show_results
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_upi_capable
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_verified
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.CardFormFilter
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletFacets
@@ -284,9 +283,8 @@ fun WalletFilterSheetContent(
       horizontalArrangement = Arrangement.spacedBy(12.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      Button(
+      EnergyButton(
         onClick = onApply,
-        shapes = ButtonDefaults.shapes(),
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
       ) {
         Text(

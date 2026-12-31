@@ -5,13 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.common_cancel
@@ -49,12 +50,12 @@ import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_show
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_skip_locked
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_unlock_cta
 import io.github.raghavsatyadev.cashbackpicker.resources.stmt_pw_wrong_error
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.window.DialogProperties
 
 /**
  * In-sheet M3 dialog for unlocking password-protected bank/card PDF statements on-device.
@@ -179,10 +180,9 @@ fun StatementPasswordDialog(
       }
     },
     confirmButton = {
-      Button(
+      EnergyButton(
         onClick = submit,
         enabled = password.isNotBlank() && !busy,
-        shapes = ButtonDefaults.shapes(),
       ) {
         Text(stringResource(Res.string.stmt_pw_unlock_cta))
       }

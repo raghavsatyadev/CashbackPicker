@@ -2,20 +2,14 @@ package io.github.raghavsatyadev.cashbackpicker.ui.insights
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -27,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.FileOwner
@@ -46,10 +41,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.insights_prev
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_title
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
-import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowLoader
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowVariant
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -105,10 +101,11 @@ fun InsightsContent(
   onCard: (String) -> Unit = {},
   onScan: (() -> Unit)? = null,
 ) {
-  Scaffold(
+  EnergyScaffold(
     snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalTabBarInset.current)) },
     topBar = {
       TopAppBar(
+        colors = energyTopBarColors(),
         title = { Text(stringResource(Res.string.insights_title)) },
         navigationIcon = { BackArrow(onBack) },
         actions = {

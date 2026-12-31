@@ -1,27 +1,19 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -43,47 +35,23 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.ArtColors
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.entryContentFade
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyHue
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.StageLight
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.entryFadeColor
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardBadge
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 
-/** How far the card's bottom edge tucks over the details sheet. */
-private val SheetTuck = 12.dp
-
-/** The details sheet's top corner radius. */
-private val SheetCorner = 28.dp
-
-/**
- * Space under the card inside the hero band; the sheet's rounded cap starts [SheetTuck] above it.
- */
+/** Space under the card, where its light falls on the floor. */
 private val HeroBottom = 24.dp
 
-/** Room above the sheet strip for its shadow. */
-private val SheetShadowRoom = 24.dp
-
-/** The band behind the hero card, washed with the card's own colour. */
-@Composable
-internal fun detailHeroColor(card: CardProduct): Color {
-  val s = MaterialTheme.colorScheme
-  val tint =
-    remember(card.artColor, card.issuer) {
-      Color(ArtColors.forCard(card.artColor, card.issuer).toInt())
-    }
-  return remember(s.surfaceContainer, tint) { lerp(s.surfaceContainer, tint, 0.14f) }
-}
-
-/** The details sheet colour every item below the hero sits on. */
-@Composable internal fun detailSheetColor(): Color = MaterialTheme.colorScheme.surface
-
 /**
- * The full-width card at the top of Card Details, the same 1.586 art every screen shows. Its bottom
- * [SheetTuck] overlaps the rounded cap of the details sheet that rises below it. [topInset] keeps
- * the art clear of the top bar. [band] (read while drawing) is the tint behind the card, the card's
- * own wash when null; Card Details passes one that fades to the sheet colour while the screen
- * leaves, so no tinted band lingers around the card.
+ * The full-width card at the top of Card Details, the same 1.586 art every screen shows. It is this
+ * screen's lamp: everything below catches the card's own colour. The light goes out as the screen
+ * leaves, so the card flies back alone. [topInset] keeps the art clear of the top bar.
  */
 @Composable
 internal fun CardDetailHeroArt(
@@ -91,34 +59,14 @@ internal fun CardDetailHeroArt(
   owned: Boolean,
   modifier: Modifier = Modifier,
   topInset: Dp = 0.dp,
-  band: (() -> Color)? = null,
   last4: String? = null,
   network: String = card.network,
 ) {
-  val sheet = detailSheetColor()
-  val wash = detailHeroColor(card)
-  val tint = band ?: { wash }
-  Box(
-    modifier.fillMaxWidth().drawBehind { drawRect(tint()) }.padding(top = topInset),
-    contentAlignment = Alignment.TopCenter,
-  ) {
-    Box(
-      Modifier.align(Alignment.BottomCenter)
-        .fillMaxWidth()
-        .height(HeroBottom + SheetTuck)
-        // Same colour as the leaving band, so fading it only removes the shadow line.
-        .entryContentFade()
-        // The sheet goes on below this strip, so no shadow may fall under it.
-        .drawWithContent {
-          clipRect(top = -SheetShadowRoom.toPx()) { this@drawWithContent.drawContent() }
-        }
-        .shadow(
-          6.dp,
-          RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner),
-          clip = false,
-        )
-        .background(sheet, RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner))
-    )
+  val hue =
+    remember(card.artColor, card.issuer) { EnergyHue.from(Color(ArtColors.forCard(card.artColor, card.issuer).toInt())) }
+  val shown = entryFadeColor(visible = hue.core, leaving = hue.core.copy(alpha = 0f))
+  StageLight({ hue }, gain = { shown().alpha })
+  Box(modifier.fillMaxWidth().padding(top = topInset), contentAlignment = Alignment.TopCenter) {
     val isPortrait =
       card.kind != CardKind.BANK_ACCOUNT &&
         io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages.effectivePortrait(card.id, card.portrait)
@@ -212,7 +160,7 @@ private fun HeroPreviewBody() {
   val base = state.card ?: return
   val card =
     remember(base, state.owned) { Fees.apply(PointValues.apply(base, state.owned), state.owned) }
-  Column(Modifier.background(detailSheetColor()).padding(bottom = 16.dp)) {
+  Column(Modifier.padding(bottom = 16.dp)) {
     CardDetailHeroArt(card, owned = true)
     CardDetailSheetHeader(base, card, state, onEvent = {})
   }

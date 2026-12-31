@@ -1,10 +1,10 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.history
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
@@ -18,21 +18,26 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.history_delete
 import io.github.raghavsatyadev.cashbackpicker.resources.history_edit_action
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_delete
 import io.github.raghavsatyadev.cashbackpicker.ui.components.PaymentRow
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.shape.RoundedCornerShape
+
+/** 40dp category circle (20dp radius) about 8dp in. */
+private val RowShape = RoundedCornerShape(28.dp)
 
 /** A [PaymentRow] you can tap to edit or swipe left (or use the "Delete payment" accessibility action) to delete it. */
 @Composable
@@ -42,6 +47,8 @@ internal fun SwipePaymentRow(
   onDelete: (LoggedPayment) -> Unit,
   modifier: Modifier = Modifier,
   onClick: ((LoggedPayment) -> Unit)? = null,
+  /** 0 to 1: this reward beside the largest one in the list. Its light is as strong. */
+  share: Float = 0f,
 ) {
   val haptics = rememberAppHaptics()
   val delete by rememberUpdatedState(onDelete)
@@ -68,8 +75,7 @@ internal fun SwipePaymentRow(
     state = state,
     enableDismissFromStartToEnd = false,
     modifier =
-      // 40dp category circle (20dp radius) about 16dp in.
-      modifier.clip(RoundedCornerShape(36.dp)).semantics {
+      modifier.clip(RowShape).semantics {
         customActions = listOf(CustomAccessibilityAction(label) {
           delete(p)
           true
@@ -84,9 +90,12 @@ internal fun SwipePaymentRow(
       }
     },
   ) {
-    val rowModifier =
-      if (onClick == null) Modifier
-      else Modifier.clickable(onClickLabel = stringResource(Res.string.history_edit_action)) { onClick(p) }
-    PaymentRow(p, names, rowModifier)
+    GlassPanel(
+      shape = RowShape,
+      onClick = onClick?.let { edit -> { edit(p) } },
+      onClickLabel = stringResource(Res.string.history_edit_action),
+    ) {
+      PaymentRow(p, names, container = Color.Transparent)
+    }
   }
 }

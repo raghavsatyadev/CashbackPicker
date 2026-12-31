@@ -1,7 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
-import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toImmutableMap
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,11 +15,7 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.animation.Crossfade
-import androidx.compose.material3.ContainedLoadingIndicator
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
@@ -31,7 +26,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -41,6 +35,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_add
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_add_cards
@@ -52,28 +52,27 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_tab_debit_count
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_title
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
-import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
-import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
-import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
-import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowLoader
-import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowVariant
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncEmptyContent
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
-import org.koin.compose.koinInject
-import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowLoader
+import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowVariant
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletFacets
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
+import org.koin.compose.koinInject
 
 @Composable
 fun WalletScreen(
@@ -138,9 +137,10 @@ fun WalletContent(
       onDismiss = { editingCustomId = null },
     )
   }
-  Scaffold(
+  EnergyScaffold(
     topBar = {
       TopAppBar(
+        colors = energyTopBarColors(),
         title = { Text(stringResource(Res.string.wallet_title)) },
         navigationIcon = { BackArrow(onBack) },
         actions = {

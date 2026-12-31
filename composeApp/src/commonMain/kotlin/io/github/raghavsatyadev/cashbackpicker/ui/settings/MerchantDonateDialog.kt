@@ -14,8 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -55,6 +53,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
@@ -261,7 +261,7 @@ private fun Actions(canOpen: Boolean, onOpen: () -> Unit, onCopy: () -> Unit, on
   ) {
     TextButton(onClick = onDismiss) { Text(stringResource(Res.string.donate_cancel)) }
     TextButton(onClick = onCopy, enabled = canOpen) { Text(stringResource(Res.string.donate_copy)) }
-    Button(onClick = onOpen, enabled = canOpen, shapes = ButtonDefaults.shapes()) {
+    EnergyButton(onClick = onOpen, enabled = canOpen) {
       Text(stringResource(Res.string.donate_open))
     }
   }

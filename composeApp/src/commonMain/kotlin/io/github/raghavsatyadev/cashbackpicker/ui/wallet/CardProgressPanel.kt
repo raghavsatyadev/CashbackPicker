@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.theme.ui.assistChipEdge
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -49,13 +50,14 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieLine
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.text
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ChipRow
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.assistChipEdge
 
 /**
  * This card year's spend against the card's rate tiers and milestones. The app only sees payments
@@ -79,8 +81,8 @@ internal fun CardProgressPanel(
   val animatedSpent by animateCountUp(spent)
   val rule = remember(card) { card.upiRules.firstOrNull { it.tiers.isNotEmpty() } }
   val next = remember(card, rule, spent) { Milestones.next(card, rule, spent) }
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+  GlassPanel(
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
     shape = MaterialTheme.shapes.large,
   ) {
     Column(

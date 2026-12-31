@@ -177,6 +177,8 @@ android {
   // AGP's defaults, which setting this replaces.
   androidResources {
     localeFilters += listOf("en", "hi")
+    // Read in place from the APK. Compressed, every weight of the variable font takes 4 MB of heap.
+    noCompress += "ttf"
     ignoreAssetsPattern =
       "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:" +
         "<file>UniCNS*:<file>UniGB*:<file>UniJIS*:<file>UniKS*:" +

@@ -26,8 +26,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_matches
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_multiplier
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_shared
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_cap_window
-import io.github.raghavsatyadev.cashbackpicker.resources.detail_card_only
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_card_online_only
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_card_only
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_card_pos_only
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_handoff_only
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_mcc_count
@@ -60,6 +60,8 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Trust
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -140,7 +142,7 @@ internal fun RuleSection(
   onReport: (Int) -> Unit,
 ) {
   val s = MaterialTheme.colorScheme
-  Surface(shape = MaterialTheme.shapes.extraLarge, color = s.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+  GlassPanel(shape = MaterialTheme.shapes.extraLarge, color = s.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
     Column(
       Modifier.animateContentSize(AppMotion.effects()).padding(16.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),

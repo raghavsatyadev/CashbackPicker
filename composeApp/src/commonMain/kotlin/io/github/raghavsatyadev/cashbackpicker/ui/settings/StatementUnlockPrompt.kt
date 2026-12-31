@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,6 +47,8 @@ import io.github.raghavsatyadev.cashbackpicker.track.StatementCards
 import io.github.raghavsatyadev.cashbackpicker.track.StatementUnlocker
 import io.github.raghavsatyadev.cashbackpicker.track.UnlockError
 import io.github.raghavsatyadev.cashbackpicker.track.UnlockState
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -173,7 +173,7 @@ private fun StatementUnlockDialog(
       }
     },
     confirmButton = {
-      Button(onClick = submit, enabled = password.isNotBlank() && !state.busy, shapes = ButtonDefaults.shapes()) {
+      EnergyButton(onClick = submit, enabled = password.isNotBlank() && !state.busy) {
         Text(stringResource(Res.string.stmt_locked_action))
       }
     },

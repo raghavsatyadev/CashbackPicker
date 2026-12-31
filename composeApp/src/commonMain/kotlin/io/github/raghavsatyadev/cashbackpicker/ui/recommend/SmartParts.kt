@@ -12,7 +12,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,6 +21,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.theme.ui.filterChipEdge
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_check_filled
@@ -38,10 +39,10 @@ import io.github.raghavsatyadev.cashbackpicker.smart.AmountPresets
 import io.github.raghavsatyadev.cashbackpicker.smart.LastTime
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.filterChipEdge
 
 /** "Last time: Axis via super.money, ₹12 back", sitting on top of the hero option. */
 @Composable
@@ -51,7 +52,7 @@ fun LastTimeLine(last: LastTime, modifier: Modifier = Modifier) {
   val text =
     last.appName?.let { stringResource(Res.string.smart_last_time, payWith, it, back) }
       ?: stringResource(Res.string.smart_last_time_one, payWith, back)
-  Surface(
+  GlassPanel(
     color = MaterialTheme.colorScheme.tertiaryContainer,
     contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
     shape = MaterialTheme.shapes.large,
@@ -101,7 +102,7 @@ fun AmountPresetRow(amount: Double?, onPick: (Double) -> Unit, modifier: Modifie
 @Composable
 fun CategoryAskCard(ask: CategoryAsk, onPick: (Category) -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
   val haptics = rememberAppHaptics()
-  Surface(
+  GlassPanel(
     color = MaterialTheme.colorScheme.secondaryContainer,
     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     shape = MaterialTheme.shapes.extraLarge,

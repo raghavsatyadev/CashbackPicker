@@ -27,7 +27,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -51,7 +50,6 @@ import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_add
-import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_delete
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
@@ -79,6 +77,11 @@ import io.github.raghavsatyadev.cashbackpicker.track.StatementCard
 import io.github.raghavsatyadev.cashbackpicker.track.StatementCards
 import io.github.raghavsatyadev.cashbackpicker.track.StatementPasswordStore
 import io.github.raghavsatyadev.cashbackpicker.track.StatementUnlocker
+import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -131,9 +134,10 @@ fun StatementPasswordsScreenContent(
   var editingOther by remember { mutableStateOf<OtherPasswordRow?>(null) }
   var adding by rememberSaveable { mutableStateOf(false) }
 
-  Scaffold(
+  EnergyScaffold(
     topBar = {
       TopAppBar(
+        colors = energyTopBarColors(),
         title = { Text(stringResource(Res.string.settings_stmt_pw_title)) },
         navigationIcon = { BackArrow(onBack) },
       )
@@ -238,7 +242,7 @@ private fun GroupHeader(title: String) {
 @Composable
 private fun <T> RowGroup(rows: ImmutableList<T>, row: @Composable (T) -> Unit) {
   val s = MaterialTheme.colorScheme
-  Surface(color = s.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+  GlassPanel(color = s.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
     Column(Modifier.fillMaxWidth()) {
       rows.forEachIndexed { idx, item ->
         row(item)

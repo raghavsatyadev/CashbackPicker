@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -14,6 +13,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,26 +30,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.ShelfPager
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_deck_position
+import io.github.raghavsatyadev.cashbackpicker.ui.components.ArtColors
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CARD_ASPECT
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardArtSize
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CardImages
 import io.github.raghavsatyadev.cashbackpicker.ui.components.PORTRAIT_CARD_ASPECT
 import io.github.raghavsatyadev.cashbackpicker.ui.components.cardPress
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyHue
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.StageLight
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.lerp
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
@@ -90,6 +97,13 @@ fun WalletCardShelf(
       derivedStateOf { cards[pagerState.currentPage.coerceIn(0, cards.lastIndex)] }
     }
   val motion = LocalAnimationsEnabled.current
+  val hues = remember(cards) { cards.map { EnergyHue.from(Color(ArtColors.forCard(it.artColor, it.issuer).toInt())) } }
+  // Between two cards the light is a mix of both, so a swipe carries it across.
+  StageLight({
+    val at = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, cards.lastIndex.toFloat())
+    val from = at.toInt()
+    lerp(hues[from], hues[minOf(from + 1, hues.lastIndex)], at - from)
+  })
   LazyColumn(
     modifier.fillMaxSize(),
     contentPadding = PaddingValues(bottom = bottomInset + 24.dp),

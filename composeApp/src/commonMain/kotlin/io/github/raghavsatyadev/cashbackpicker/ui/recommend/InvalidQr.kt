@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -23,22 +22,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.home_paste
 import io.github.raghavsatyadev.cashbackpicker.resources.home_pick_image
 import io.github.raghavsatyadev.cashbackpicker.resources.home_scan
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_link_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_qr_code_scanner_filled
-import io.github.raghavsatyadev.cashbackpicker.resources.recover_body
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_missing_payee
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_not_upi
+import io.github.raghavsatyadev.cashbackpicker.resources.recover_body
 import io.github.raghavsatyadev.cashbackpicker.resources.rounded_image_24
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 
 /** How the user can get a readable QR back on the Recommend screen. */
 enum class QrRecovery {
@@ -83,11 +84,9 @@ fun InvalidQrContent(
     )
     Spacer(Modifier.height(20.dp))
     Column(Modifier.widthIn(max = 320.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-      Button(
+      EnergyButton(
         onClick = { onRecover(QrRecovery.SCAN) },
-        shapes = ButtonDefaults.shapes(),
         modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
-        contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
       ) {
         Icon(
           painterResource(Res.drawable.ic_qr_code_scanner_filled),

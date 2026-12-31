@@ -1,16 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.components
 
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
-import io.github.raghavsatyadev.cashbackpicker.resources.detail_open
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
-import io.github.raghavsatyadev.appkit.components.IconTooltip
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -18,14 +9,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,17 +24,26 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.detail_open
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_open_in_new
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_star_filled
@@ -70,18 +68,25 @@ import io.github.raghavsatyadev.cashbackpicker.resources.option_pay_photo
 import io.github.raghavsatyadev.cashbackpicker.resources.option_pay_scan
 import io.github.raghavsatyadev.cashbackpicker.resources.option_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.option_source
-import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.AuroraShape
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyButton
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyHue
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.aurora
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.rememberEnergyTime
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.rewardNumerals
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
-import io.github.raghavsatyadev.appkit.theme.ui.mutedOn
-import androidx.compose.foundation.shape.RoundedCornerShape
 
 /** The app's display name, or "any UPI app" for the system chooser. */
 @Composable fun PayOption.appLabel(): String = appName ?: stringResource(Res.string.option_any_app)
@@ -139,8 +144,8 @@ internal fun PayOption.headline(): String =
       ?: stringResource(Res.string.option_rate, formatRate(ratePercent)))
 
 /**
- * One way to pay. The top pick ([hero]) is a large primary-container card with its full card name,
- * the reward and a full-width pay button; the rest are compact tonal rows.
+ * One way to pay. The top pick ([hero]) is lit by its own card and by its reward, with the full card
+ * name and a full-width pay button; the rest are compact rows that only catch that light.
  */
 @Composable
 fun OptionCard(
@@ -164,7 +169,13 @@ fun OptionCard(
   val shape =
     if (hero) RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 36.dp, bottomEnd = 36.dp)
     else RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 32.dp, bottomEnd = 32.dp)
-  Card(
+  val cardHue =
+    remember(option.cardArtColor, option.cardIssuer) {
+      option.cardIssuer?.let { EnergyHue.from(Color(ArtColors.forCard(option.cardArtColor, it).toInt())) } ?: EnergyHue.Emerald
+    }
+  val time = rememberEnergyTime(option.cardId)
+  GlassPanel(
+    hue = if (hero) cardHue else null,
     modifier =
       modifier
         .fillMaxWidth()
@@ -177,14 +188,13 @@ fun OptionCard(
         )
         .opensCard(option.cardId, onCard, shape),
     shape = shape,
-    colors =
-      CardDefaults.cardColors(
-        containerColor = if (hero) s.primaryContainer else s.surfaceContainer,
-        contentColor = if (hero) s.onPrimaryContainer else s.onSurface,
-      ),
+    color = s.surfaceContainerLow,
+    contentColor = s.onSurface,
   ) {
     Column(
-      modifier = Modifier.padding(if (hero) 14.dp else 12.dp),
+      modifier =
+        (if (hero) Modifier.aurora({ cardHue }, AuroraShape.HORIZON, time, lift = 0.75f, gain = { 0.8f }) else Modifier)
+          .padding(if (hero) 14.dp else 12.dp),
       verticalArrangement = Arrangement.spacedBy(if (hero) 8.dp else 6.dp),
     ) {
       if (hero) {
@@ -204,9 +214,8 @@ fun OptionCard(
             payLabel(option.appLabel(), option.mode, reusePhoto)
           }
         if (hero) {
-          Button(
+          EnergyButton(
             onClick = onPay,
-            shapes = ButtonDefaults.shapes(),
             modifier = Modifier.weight(1f),
           ) {
             Text(
@@ -355,7 +364,7 @@ private fun HeroHeader(option: PayOption, sharedId: String?, reusePhoto: Boolean
       Text(
         option.modeLine(reusePhoto),
         style = MaterialTheme.typography.bodySmall,
-        color = s.onPrimaryContainer.mutedOn(s.primaryContainer, 0.8f),
+        color = s.onSurfaceVariant,
       )
     }
     Spacer(Modifier.width(10.dp))
@@ -363,11 +372,7 @@ private fun HeroHeader(option: PayOption, sharedId: String?, reusePhoto: Boolean
       Text(
         option.headline(),
         Modifier.spokenAs(rememberRupeeSpeech().speakIn(option.headline())),
-        style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
-        fontWeight = FontWeight.Bold,
-        // onPrimaryContainer: primary-on-primaryContainer misses AA (4.5:1) in some dynamic
-        // schemes.
-        color = s.onPrimaryContainer,
+        style = rewardNumerals(34.sp),
       )
       if (option.rewardRupees != null) {
         Text(

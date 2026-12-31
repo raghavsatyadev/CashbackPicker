@@ -1,11 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.insights
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
-import kotlinx.coroutines.delay
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,16 +9,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.raghavsatyadev.cashbackpicker.insights.Insights
 import io.github.raghavsatyadev.cashbackpicker.insights.MonthSummary
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -43,16 +42,23 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
 import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.AuroraShape
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyHue
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.aurora
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.rememberEnergyTime
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.rewardNumerals
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.shape.RoundedCornerShape
 
 /**
- * Earned counts up while its weight swells from regular to heavy and it grows a touch, settling
- * once the count lands. Missed and hit rate sit below it, rolling smoothly when months change.
+ * Earned counts up while a gold light rises behind it, and both settle together. Missed and hit rate sit below it, rolling smoothly when months change.
  */
 @Composable
 internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifier) {
@@ -68,28 +74,25 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
   val spoken = rememberRupeeSpeech().speak(summary.earned)
   val progress =
     if (summary.earned <= 0.0) 1f else (counted / summary.earned.toFloat()).coerceIn(0f, 1f)
-  // Swell: weight 400 -> 800 with the count; size peaks mid-way and settles.
-  val weight = FontWeight(400 + (400 * progress).toInt())
-  val swell = 1f + 0.08f * (1f - (2f * progress - 1f) * (2f * progress - 1f))
-  Surface(
-    color = MaterialTheme.colorScheme.primaryContainer,
-    // The 24dp stat tiles sit 20dp in.
-    shape = RoundedCornerShape(44.dp),
+  val time = rememberEnergyTime(summary)
+  GlassPanel(
+    hue = EnergyHue.Gold,
+    glow = { progress },
+    shape = RoundedCornerShape(36.dp),
     modifier = modifier.fillMaxWidth(),
   ) {
-    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(
+      Modifier.aurora({ EnergyHue.Gold }, AuroraShape.ARC, time, lift = 0.95f, gain = { progress }).padding(20.dp),
+      verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
       Text(stringResource(Res.string.insights_earned), style = MaterialTheme.typography.titleSmall)
       Text(
         formatRupees(counted.toDouble()),
-        style = MaterialTheme.typography.displaySmall.copy(fontFeatureSettings = "tnum"),
-        fontWeight = weight,
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        style = rewardNumerals(60.sp),
+        maxLines = 1,
+        softWrap = false,
         modifier =
-          Modifier.spokenAs(spoken).graphicsLayer {
-            scaleX = swell
-            scaleY = swell
-            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
-          },
+          Modifier.spokenAs(spoken),
       )
       Text(
         pluralStringResource(
@@ -124,7 +127,7 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
 /** Cashback that needed apps this phone didn't have, with their names. */
 @Composable
 internal fun MissingAppsCard(extra: Double, apps: List<String>, modifier: Modifier = Modifier) {
-  Surface(
+  GlassPanel(
     color = MaterialTheme.colorScheme.secondaryContainer,
     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     shape = MaterialTheme.shapes.extraLarge,
@@ -147,8 +150,8 @@ internal fun MissingAppsCard(extra: Double, apps: List<String>, modifier: Modifi
 @Composable
 private fun Stat(label: String, value: String, modifier: Modifier, isNumber: Boolean = true) {
   val s = MaterialTheme.colorScheme
-  Surface(
-    color = s.surfaceContainerLowest.copy(alpha = 0.72f),
+  GlassPanel(
+    color = s.surfaceContainerHigh,
     contentColor = s.onSurface,
     shape = MaterialTheme.shapes.large,
     modifier = modifier,
@@ -208,8 +211,12 @@ internal fun StreakCard(
   onCelebrated: (Int) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+  // A longer streak burns brighter.
+  val heat = if (streak == 0) 0f else 0.55f + 0.45f * (streak / 25f).coerceAtMost(1f)
+  GlassPanel(
+    hue = EnergyHue.Amber,
+    glow = { heat },
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
     shape = MaterialTheme.shapes.extraLarge,
     modifier = modifier.fillMaxWidth(),
   ) {

@@ -1,24 +1,20 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
-import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -30,11 +26,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.EcosystemApps
+import io.github.raghavsatyadev.appkit.components.RelatedAppsSection
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
 import io.github.raghavsatyadev.cashbackpicker.data.AppSettings
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalAppUpdates
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.theme_dark
-import io.github.raghavsatyadev.cashbackpicker.resources.theme_dark_title
-import io.github.raghavsatyadev.cashbackpicker.resources.theme_light
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_chevron_right
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_edit_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_haptics
@@ -47,13 +45,17 @@ import io.github.raghavsatyadev.cashbackpicker.resources.settings_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_wallpaper
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_wallpaper_body
-import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
+import io.github.raghavsatyadev.cashbackpicker.resources.theme_dark
+import io.github.raghavsatyadev.cashbackpicker.resources.theme_dark_title
+import io.github.raghavsatyadev.cashbackpicker.resources.theme_light
+import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.EnergyScaffold
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.energyTopBarColors
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.appkit.components.EcosystemApps
-import io.github.raghavsatyadev.appkit.components.RelatedAppsSection
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
-import io.github.raghavsatyadev.cashbackpicker.platform.LocalAppUpdates
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.wallpaperColorsSupported
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -84,9 +86,10 @@ fun SettingsContent(
   extra: LazyListScope.() -> Unit = {},
 ) {
   val haptics = rememberAppHaptics()
-  Scaffold(
+  EnergyScaffold(
     topBar = {
       TopAppBar(
+        colors = energyTopBarColors(),
         title = { Text(stringResource(Res.string.settings_title)) },
         navigationIcon = { BackArrow(onBack) },
       )
@@ -181,7 +184,7 @@ fun SettingsCategoryCard(
   modifier: Modifier = Modifier,
   content: @Composable ColumnScope.() -> Unit,
 ) {
-  Surface(
+  GlassPanel(
     shape = MaterialTheme.shapes.extraLarge,
     color = MaterialTheme.colorScheme.surfaceContainerLow,
     modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),

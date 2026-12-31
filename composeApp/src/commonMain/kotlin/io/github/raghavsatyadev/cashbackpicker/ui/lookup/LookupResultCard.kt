@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -38,11 +37,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.lookup_bonus_plain
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_boost
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_cycle
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_fallback
-import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_used
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_month
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_over
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_quarter
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_reached
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_used
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_year
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cash_value
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cashback
@@ -66,6 +65,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.RupeeText
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.fill
 import kotlin.math.roundToLong
 import org.jetbrains.compose.resources.stringResource
 
@@ -75,7 +76,7 @@ internal fun LookupResultCard(result: LookupCardResult, onClick: () -> Unit, mod
   val s = MaterialTheme.colorScheme
   val card = result.card
   val option = result.option
-  Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+  GlassPanel(modifier.fillMaxWidth(), onClick = onClick) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         CardArt(
