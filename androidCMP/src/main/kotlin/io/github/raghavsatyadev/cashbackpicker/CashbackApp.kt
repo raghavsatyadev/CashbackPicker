@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker
 
 import android.app.Application
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogClient
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogConfig
 import io.github.raghavsatyadev.cashbackpicker.devserver.DevServerHost
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncWorker
@@ -44,6 +45,7 @@ class CashbackApp : Application() {
       single { io.github.raghavsatyadev.cashbackpicker.track.MailConfig(DevServerHost.resolve(BuildConfig.GMAIL_API_URL), BuildConfig.GMAIL_OAUTH_CLIENT_ID) }
       // Dev/Git: GitHub Releases self-updater; Prod (Play): no-op. See src/{Dev,Git,Prod}/.../AppUpdatesFactory.kt.
       single<AppUpdates> { createAppUpdates(androidContext()) }
+      if (LabCatalogClient.isPacked(this@CashbackApp)) single<CatalogClient> { LabCatalogClient(androidContext()) }
     }
     startKoin {
       androidContext(this@CashbackApp)
