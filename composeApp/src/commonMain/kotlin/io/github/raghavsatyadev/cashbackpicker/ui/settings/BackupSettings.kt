@@ -49,6 +49,7 @@ import kotlin.time.ExperimentalTime
 import org.jetbrains.compose.resources.StringResource
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_delete_file
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_delete_offer
+import io.github.raghavsatyadev.cashbackpicker.resources.backup_delete_offer_locked
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_file_delete_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_file_deleted
 import io.github.raghavsatyadev.cashbackpicker.resources.backup_keep_file
@@ -99,6 +100,8 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
 
   val haptics = rememberAppHaptics()
   val scope = rememberCoroutineScope()
+  val locked by restoreRunner.locked.collectAsStateWithLifecycle()
+  var askPassword by rememberSaveable { mutableStateOf(false) }
   var confirmRestore by rememberSaveable { mutableStateOf(false) }
   var result by rememberSaveable { mutableStateOf<BackupResult?>(null) }
   // The file picker is open, or its file is being read or written.
@@ -173,7 +176,7 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
         LinkRow(exportTitle, exportBody, actionLabel = backupAction, actionEnabled = !busy) {
           if (busy) return@LinkRow
           haptics.tick()
-          exportRunner.start(Clock.System.now().toEpochMilliseconds())
+          askPassword = true
         }
         LinkRow(restoreTitle, restoreBody, actionLabel = restoreAction, actionEnabled = !busy) {
           if (busy) return@LinkRow
@@ -184,6 +187,25 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
     }
   }
 
+  if (askPassword) {
+    BackupPasswordDialog(
+      saving = true,
+      onPassword = {
+        askPassword = false
+        exportRunner.start(Clock.System.now().toEpochMilliseconds(), it)
+      },
+      onDismiss = { askPassword = false },
+    )
+  }
+  locked?.let { ask ->
+    BackupPasswordDialog(
+      saving = false,
+      wrong = ask.wrong,
+      busy = restoring,
+      onPassword = restoreRunner::unlock,
+      onDismiss = restoreRunner::forgetLocked,
+    )
+  }
   if (confirmRestore) {
     RestoreConfirmDialog(
       onConfirm = {
@@ -198,7 +220,8 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   result?.let { shown ->
     BackupResultDialog(
       stringResource(shown.message),
-      // The file holds everything in plain text, so once it has done its job, offer to remove it.
+      // The file has done its job, and one from before passwords holds everything in plain text.
+      offer = if (restoreRunner.wasLocked) Res.string.backup_delete_offer_locked else Res.string.backup_delete_offer,
       onDelete =
         if (shown != BackupResult.RESTORED) null
         else
@@ -243,14 +266,19 @@ private fun RestoreConfirmDialogDarkPreview() {
 }
 
 @Composable
-fun BackupResultDialog(message: String, onDelete: (() -> Unit)? = null, onDismiss: () -> Unit) {
+fun BackupResultDialog(
+  message: String,
+  onDelete: (() -> Unit)? = null,
+  offer: StringResource = Res.string.backup_delete_offer,
+  onDismiss: () -> Unit,
+) {
   AlertDialog(
       modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
       properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.backup_done)) },
     text = {
-      Text(if (onDelete == null) message else message + "\n\n" + stringResource(Res.string.backup_delete_offer))
+      Text(if (onDelete == null) message else message + "\n\n" + stringResource(offer))
     },
     confirmButton = {
       if (onDelete == null) TextButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_ok)) }

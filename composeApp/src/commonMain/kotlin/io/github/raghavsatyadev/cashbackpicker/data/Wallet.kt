@@ -34,7 +34,7 @@ data class OwnedCard(
   /** The user's card is lifetime free: its annual fee counts as nil everywhere (see `Fees`). */
   val lifetimeFree: Boolean = false,
   val nickname: String? = null,
-  /** Last four digits printed on the card, only to match bank alerts. Never the full number. */
+  /** Last four digits printed on the card, only to match bank alerts. The full number is only ever in [CardVault]. */
   val last4: String? = null,
   /** Additional last four digits for multi-variant cards (e.g. ICICI Sapphiro Mastercard + Amex). */
   val extraLast4s: List<String> = emptyList(),

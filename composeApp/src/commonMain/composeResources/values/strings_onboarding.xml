@@ -32,14 +32,14 @@
   <string name="onboard_feat_caps_title">Cap and milestone tracking</string>
   <string name="onboard_feat_caps_desc">Tracks monthly reward limits and yearly spend targets on your phone.</string>
   <string name="onboard_feat_redirect_title">You pay in your own UPI app</string>
-  <string name="onboard_feat_redirect_desc">We open the app for you. Your card numbers and UPI PIN never come here.</string>
+  <string name="onboard_feat_redirect_desc">We open the app for you. Your UPI PIN never comes here.</string>
 
   <!-- Step 2: Add your cards -->
   <string name="onboard_wallet_eyebrow">Your wallet</string>
   <string name="onboard_wallet_title">Add your cards</string>
-  <string name="onboard_wallet_subtitle">Pick the RuPay cards and UPI apps you use. We never ask for card numbers.</string>
+  <string name="onboard_wallet_subtitle">Pick the RuPay cards and UPI apps you use. No card numbers needed.</string>
   <string name="onboard_cards_title">Add your cards</string>
-  <string name="onboard_cards_body">Tap the RuPay cards you own, or add a custom card at the bottom. We never ask for card numbers.</string>
+  <string name="onboard_cards_body">Tap the RuPay cards you own, or add a custom card at the bottom. No card numbers needed.</string>
   <string name="onboard_cards_search">Search cards or banks</string>
   <string name="onboard_all_banks">All banks</string>
   <string name="onboard_wallet_browse_all">Browse all %1$s cards</string>

@@ -18,6 +18,8 @@
 
   <!-- In-app QR scanner: frames are read on the phone and dropped. Without it Google's scanner opens. -->
   <uses-permission android:name="android.permission.CAMERA" />
+  <!-- The fingerprint or screen lock prompt before saved card details are shown. -->
+  <uses-permission android:name="android.permission.USE_BIOMETRIC" />
   <uses-feature
     android:name="android.hardware.camera"
     android:required="false" />

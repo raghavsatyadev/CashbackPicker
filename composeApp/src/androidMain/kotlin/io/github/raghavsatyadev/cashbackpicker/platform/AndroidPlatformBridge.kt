@@ -461,7 +461,8 @@ private val copyingSaves: MutableSet<String> = ConcurrentHashMap.newKeySet()
 private const val SCAN_TAP_GAP_MS = 800L
 /** Temp file names of exports waiting for the user to pick a place. */
 private const val SAVE_PREFIX = "pending_save_"
-private const val MAX_OPEN_BYTES = 50 * 1024 * 1024
+/** A 50 MB backup, a third bigger once encrypted. */
+private const val MAX_OPEN_BYTES = 70 * 1024 * 1024
 
 /** CreateDocument whose MIME type comes with each launch: input is (suggested file name, MIME type). */
 private class CreateTypedDocument : ActivityResultContract<Pair<String, String>, Uri?>() {

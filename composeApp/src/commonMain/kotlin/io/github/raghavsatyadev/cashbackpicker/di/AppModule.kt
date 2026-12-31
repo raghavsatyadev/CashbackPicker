@@ -2,6 +2,8 @@ package io.github.raghavsatyadev.cashbackpicker.di
 
 import com.russhwolf.settings.Settings
 import io.github.raghavsatyadev.cashbackpicker.data.BackupService
+import io.github.raghavsatyadev.cashbackpicker.data.CardVault
+import io.github.raghavsatyadev.cashbackpicker.data.createCardSecretStore
 import io.github.raghavsatyadev.cashbackpicker.data.ExportRunner
 import io.github.raghavsatyadev.cashbackpicker.data.RestoreRunner
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogClient
@@ -42,6 +44,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.onboarding.OnboardingViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.RecommendViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.settings.SettingsViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CardDetailViewModel
+import io.github.raghavsatyadev.cashbackpicker.ui.wallet.CardVaultViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.wallet.WalletViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.whatif.WhatIfViewModel
 import org.koin.core.module.dsl.viewModel
@@ -67,6 +70,8 @@ val appModule = module {
   single { ReminderLog(get()) }
   single { Tracker(get(), get(), get(), get(), get(), get(), get()) }
   single<StatementPasswordStore> { createStatementPasswordStore() }
+  // At start: it wipes the details of a card the moment it leaves the wallet, on any screen.
+  single(createdAtStart = true) { CardVault(createCardSecretStore(), get<WalletStore>().wallet) }
   single<MailClient> { createMailClient(get(), get()) }
   single { LockedStatements(get()) }
   single { StatementCards(get(), get()) }
@@ -85,6 +90,7 @@ val appModule = module {
   viewModel { HomeViewModel(get(), get(), get(), get(), get()) }
   viewModel { WalletViewModel(get(), get(), get()) }
   viewModel { params -> CardDetailViewModel(params.get(), get(), get(), get(), get(), get(), get(), get()) }
+  viewModel { CardVaultViewModel(get()) }
   viewModel { WhatIfViewModel(get(), get(), get()) }
   viewModel { HistoryViewModel(get(), get(), get(), get()) }
   viewModel { InsightsViewModel(get(), get(), get(), get()) }

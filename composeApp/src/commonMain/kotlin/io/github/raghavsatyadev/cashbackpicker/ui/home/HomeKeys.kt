@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,11 +29,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
@@ -63,6 +66,8 @@ internal val HOME_QUICK_CATEGORIES =
   )
 
 private val DiscSize = 54.dp
+private val LabelGap = 5.dp
+private const val MIN_LABEL_SP = 7f
 
 /**
  * The kinds of spend: one row of round keys with their names underneath. A single body of light sits
@@ -81,32 +86,57 @@ internal fun HomeCategoryKeys(
   val lead = animateFloatAsState(target, AppMotion.spatial(fast = true), label = "category-lead")
   val follow = animateFloatAsState(target, AppMotion.spatial(), label = "category-follow")
   val hue = rememberGlidingHue(selected.energy())
-  Row(
-    modifier
-      .fillMaxWidth()
-      .widthIn(max = 560.dp)
-      .drawBehind {
-        discs(scheme.surfaceContainerLow, scheme.outlineVariant.copy(alpha = 0.55f))
-        if (at >= 0) discLight(lead.value, follow.value, hue().fill())
+  val names = HOME_QUICK_CATEGORIES.map { c -> stringResource(c.label()).replaceFirstChar { it.uppercase() } }
+  val style = labelStyle()
+  val measurer = rememberTextMeasurer()
+  val density = LocalDensity.current
+  BoxWithConstraints(modifier.widthIn(max = 560.dp).fillMaxWidth()) {
+    val column = constraints.maxWidth / names.size - with(density) { LabelGap.toPx() }
+    // One size for all six, small enough for the longest name to fit its column.
+    val labelSize =
+      remember(names, style, column, density) {
+        val widest = names.maxOf { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width }
+        (style.fontSize.value * minOf(1f, column / widest)).coerceAtLeast(MIN_LABEL_SP).sp
       }
-      .selectableGroup()
-  ) {
-    HOME_QUICK_CATEGORIES.forEach { category ->
-      CategoryKey(
-        category,
-        on = category == selected,
-        onClick = {
-          haptics.tick()
-          onSelect(category)
-        },
-        modifier = Modifier.weight(1f),
-      )
+    Row(
+      Modifier
+        .fillMaxWidth()
+        .drawBehind {
+          discs(scheme.surfaceContainerLow, scheme.outlineVariant.copy(alpha = 0.55f))
+          if (at >= 0) discLight(lead.value, follow.value, hue().fill())
+        }
+        .selectableGroup()
+    ) {
+      HOME_QUICK_CATEGORIES.forEachIndexed { i, category ->
+        CategoryKey(
+          names[i],
+          category,
+          labelSize,
+          on = category == selected,
+          onClick = {
+            haptics.tick()
+            onSelect(category)
+          },
+          modifier = Modifier.weight(1f),
+        )
+      }
     }
   }
 }
 
 @Composable
-private fun CategoryKey(category: Category, on: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun labelStyle() =
+  MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, letterSpacing = 0.sp)
+
+@Composable
+private fun CategoryKey(
+  name: String,
+  category: Category,
+  labelSize: TextUnit,
+  on: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
   val scheme = MaterialTheme.colorScheme
   val press = remember { MutableInteractionSource() }
   val ink by
@@ -119,21 +149,11 @@ private fun CategoryKey(category: Category, on: Boolean, onClick: () -> Unit, mo
     Box(Modifier.size(DiscSize).pressScale(rememberPress(press), 0.1f), contentAlignment = Alignment.Center) {
       EnergyIcon(painterResource(category.iconRes()), category.energy(), on, pool = false)
     }
-    val style = MaterialTheme.typography.labelMedium
     BasicText(
-      stringResource(category.label()).replaceFirstChar { it.uppercase() },
-      style =
-        style.copy(
-          color = ink,
-          fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
-          textAlign = TextAlign.Center,
-          letterSpacing = 0.sp,
-        ),
+      name,
+      style = labelStyle().copy(color = ink, fontSize = labelSize, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium),
       maxLines = 1,
       softWrap = false,
-      // Long names and large text shrink to their column instead of being cut.
-      autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
-      modifier = Modifier.padding(horizontal = 1.dp),
     )
   }
 }

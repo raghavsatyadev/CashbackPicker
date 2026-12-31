@@ -35,6 +35,7 @@ kotlin {
       api(appkit.bundles.appkit.diagnostics)
       api(appkit.bundles.appkit.updater.play.clean)
       api(appkit.appkit.settings.transfer)
+      implementation(appkit.appkit.backup.crypto)
       implementation(appkit.bundles.appkit.theme)
       implementation(appkit.bundles.appkit.ui)
       implementation(appkit.appkit.onboarding)

@@ -38,6 +38,7 @@ import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiValidator
 import io.github.raghavsatyadev.cashbackpicker.a2ui.LocalA2uiBundle
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
+import io.github.raghavsatyadev.cashbackpicker.data.allIds
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_add_to_wallet
@@ -87,6 +88,7 @@ fun CardDetailScreen(
   val bridge = LocalPlatformBridge.current
   val state by viewModel.state.collectAsStateWithLifecycle()
   val importViewModel: HistoryViewModel = koinViewModel()
+  val vaultViewModel: CardVaultViewModel = koinViewModel(key = "vault-$fallbackCardId")
   val snackbar = remember { SnackbarHostState() }
   var showImport by rememberSaveable { mutableStateOf(false) }
   var showPasswordDialog by rememberSaveable { mutableStateOf(false) }
@@ -101,6 +103,8 @@ fun CardDetailScreen(
     snackbar = snackbar,
     onImportStatements = activeCardId?.let { { showImport = true } },
     onManagePdfPassword = state.statementPassword?.let { { showPasswordDialog = true } },
+    vault =
+      state.owned?.takeIf { state.card?.kind != CardKind.BANK_ACCOUNT }?.let { owned -> { mod -> CardVaultHost(owned.allIds, vaultViewModel, mod) } },
   )
   if (activeCardId != null) {
     CardStatementOverlayHost(
@@ -135,6 +139,7 @@ fun CardDetailContent(
   snackbar: SnackbarHostState = remember { SnackbarHostState() },
   onImportStatements: (() -> Unit)? = null,
   onManagePdfPassword: (() -> Unit)? = null,
+  vault: (@Composable (Modifier) -> Unit)? = null,
 ) {
   val base = state.card
   val sharedId = base?.id ?: fallbackCardId
@@ -212,6 +217,7 @@ fun CardDetailContent(
               CardEarned(state.earnedThisMonth, state.insight, Modifier.padding(18.dp))
             }
           }
+          if (vault != null) item(key = "vault") { vault(sheetItem.then(contentFade)) }
           item(key = "owned") {
             Box(sheetItem.then(contentFade)) {
               OwnedCardSettings(

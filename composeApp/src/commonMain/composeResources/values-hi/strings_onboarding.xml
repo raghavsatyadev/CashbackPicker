@@ -32,14 +32,14 @@
   <string name="onboard_feat_caps_title">सीमा और माइलस्टोन पर नज़र</string>
   <string name="onboard_feat_caps_desc">आपके फ़ोन पर ही मासिक कैशबैक सीमा और सालाना खर्च लक्ष्य का हिसाब रखता है।</string>
   <string name="onboard_feat_redirect_title">भुगतान आपके अपने UPI ऐप में</string>
-  <string name="onboard_feat_redirect_desc">हम सिर्फ़ आपका ऐप खोलते हैं। कार्ड नंबर और UPI PIN यहाँ कभी नहीं आते।</string>
+  <string name="onboard_feat_redirect_desc">हम सिर्फ़ आपका ऐप खोलते हैं। आपका UPI PIN यहाँ कभी नहीं आता।</string>
 
   <!-- Step 2: Add your cards -->
   <string name="onboard_wallet_eyebrow">आपका वॉलेट</string>
   <string name="onboard_wallet_title">अपने कार्ड जोड़ें</string>
-  <string name="onboard_wallet_subtitle">अपने RuPay कार्ड और UPI ऐप चुनें। हम कभी कार्ड नंबर नहीं माँगते।</string>
+  <string name="onboard_wallet_subtitle">अपने RuPay कार्ड और UPI ऐप चुनें। कार्ड नंबर की ज़रूरत नहीं।</string>
   <string name="onboard_cards_title">अपने कार्ड जोड़ें</string>
-  <string name="onboard_cards_body">अपने RuPay कार्ड पर टैप करें, या नीचे कस्टम कार्ड जोड़ें। हम कभी कार्ड नंबर नहीं माँगते।</string>
+  <string name="onboard_cards_body">अपने RuPay कार्ड पर टैप करें, या नीचे कस्टम कार्ड जोड़ें। कार्ड नंबर की ज़रूरत नहीं।</string>
   <string name="onboard_cards_search">कार्ड या बैंक खोजें</string>
   <string name="onboard_all_banks">सभी बैंक</string>
   <string name="onboard_wallet_browse_all">सभी %1$s कार्ड देखें</string>

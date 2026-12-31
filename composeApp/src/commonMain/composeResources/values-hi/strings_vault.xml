@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="vault_title">कार्ड का विवरण</string>
+  <string name="vault_add_body">भुगतान के समय कॉपी करने के लिए पूरा नंबर, एक्सपायरी और CVV यहाँ रखें। ये इसी फ़ोन पर एन्क्रिप्ट होकर रहते हैं, सिर्फ़ आपके फ़िंगरप्रिंट या स्क्रीन लॉक से खुलते हैं और बैकअप में कभी नहीं जाते।</string>
+  <string name="vault_add">विवरण जोड़ें</string>
+  <string name="vault_number">कार्ड नंबर</string>
+  <string name="vault_number_ends">%1$s पर खत्म होने वाला कार्ड नंबर</string>
+  <string name="vault_expiry">एक्सपायरी</string>
+  <string name="vault_cvv">CVV</string>
+  <string name="vault_view">देखें</string>
+  <string name="vault_hide">छिपाएँ</string>
+  <string name="vault_hides_in">%1$d सेकंड में छिपेगा</string>
+  <string name="vault_edit">बदलें</string>
+  <string name="vault_save">सहेजें</string>
+  <string name="vault_cancel">रद्द करें</string>
+  <string name="vault_forget">हटाएँ</string>
+  <string name="vault_copy">%1$s कॉपी करें</string>
+  <string name="vault_auth_title">कार्ड का विवरण दिखाएँ</string>
+  <string name="vault_number_wrong">नंबर जाँचें, कोई अंक गलत लगता है</string>
+  <string name="vault_expiry_wrong">महीना 01 से 12 के बीच होना चाहिए</string>
+  <string name="vault_no_lock">पहले अपने फ़ोन पर स्क्रीन लॉक लगाएँ। इसके बिना फ़ोन पकड़ने वाला कोई भी आपके कार्ड का विवरण देख सकता है।</string>
+  <string name="vault_save_failed">आपका फ़ोन इसे एन्क्रिप्ट नहीं कर सका, इसलिए कुछ सहेजा नहीं गया। फिर कोशिश करें।</string>
+  <string name="backup_pw_title_save">अपना बैकअप लॉक करें</string>
+  <string name="backup_pw_title_open">यह बैकअप लॉक है</string>
+  <string name="backup_pw_body_save">फ़ाइल इसी पासवर्ड से एन्क्रिप्ट होती है। इसके बिना बैकअप कोई नहीं खोल सकता, आप भी नहीं, इसलिए इसे सुरक्षित रखें।</string>
+  <string name="backup_pw_body_open">बैकअप बनाते समय चुना गया पासवर्ड डालें।</string>
+  <string name="backup_pw_label">पासवर्ड</string>
+  <string name="backup_pw_again">पासवर्ड दोबारा डालें</string>
+  <string name="backup_pw_short">कम से कम %1$d अक्षर</string>
+  <string name="backup_pw_differs">पासवर्ड मेल नहीं खाते</string>
+  <string name="backup_pw_wrong">पासवर्ड गलत है या फ़ाइल खराब है</string>
+  <string name="backup_pw_go_save">एन्क्रिप्ट करके सहेजें</string>
+  <string name="backup_pw_go_open">खोलें</string>
+  <string name="backup_delete_offer_locked">लॉक की गई बैकअप फ़ाइल अब भी आपके फ़ोन में है। इसे बैकअप के तौर पर रखें या अभी हटाएँ?</string>
+</resources>
