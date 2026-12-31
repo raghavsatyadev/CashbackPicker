@@ -68,12 +68,14 @@ import io.github.raghavsatyadev.appkit.energy.EnergyBar
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyKey
+import io.github.raghavsatyadev.appkit.energy.FourPointSparkIcon
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.PanelGap
 import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.cashbackpicker.ui.energy.energy
 import io.github.raghavsatyadev.appkit.energy.energyNumerals
 import io.github.raghavsatyadev.appkit.energy.fill
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.appkit.energy.rememberGlidingHue
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
@@ -343,21 +345,27 @@ internal fun HomePendingBanner(
   onReview: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val dark = isDarkEnergy
   GlassPanel(
     shape = RoundedCornerShape(24.dp),
     hue = EnergyHue.Gold,
-    glow = { 0.6f },
+    glow = { 0.8f },
     modifier = modifier.fillMaxWidth(),
   ) {
     Row(
       modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+      FourPointSparkIcon(
+        size = 18.dp,
+        spectral = false,
+        tint = if (dark) EnergyHue.Gold.high else EnergyHue.Gold.ink,
+      )
       Text(
         text = pluralStringResource(Res.plurals.home_pending_compact, pendingCount, pendingCount.toString()),
         style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         modifier = Modifier.weight(1f),
       )
       EnergyGhostButton(onClick = onReview, hue = EnergyHue.Gold) {

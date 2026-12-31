@@ -25,6 +25,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_import_statements
@@ -89,26 +91,16 @@ internal fun CardStatementActionsRow(
       Text(stringResource(Res.string.detail_pdf_password))
       if (hasSavedPassword) {
         Spacer(Modifier.size(6.dp))
-        Surface(
-          shape = MaterialTheme.shapes.small,
-          color = s.primaryContainer,
-          contentColor = s.onPrimaryContainer,
-        ) {
-          Row(
-            Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-          ) {
-            Icon(
-              painterResource(Res.drawable.ic_check_circle_filled),
-              contentDescription = null,
-              Modifier.size(12.dp),
-            )
-            Text(
-              stringResource(Res.string.detail_pdf_password_saved),
-              style = MaterialTheme.typography.labelSmall,
-            )
-          }
+        EnergyBadge(hue = EnergyHue.Emerald) {
+          Icon(
+            painterResource(Res.drawable.ic_check_circle_filled),
+            contentDescription = null,
+            Modifier.size(12.dp),
+          )
+          Text(
+            stringResource(Res.string.detail_pdf_password_saved),
+            style = MaterialTheme.typography.labelSmall,
+          )
         }
       }
     }

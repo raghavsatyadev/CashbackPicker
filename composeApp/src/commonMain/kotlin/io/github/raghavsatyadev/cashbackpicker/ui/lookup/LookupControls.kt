@@ -29,6 +29,7 @@ import io.github.raghavsatyadev.appkit.energy.EnergyChip
 import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
 import io.github.raghavsatyadev.appkit.energy.EnergySegmentedRow
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.FourPointSparkIcon
 import io.github.raghavsatyadev.appkit.energy.filamentPill
 import io.github.raghavsatyadev.cashbackpicker.lookup.LookupMode
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -51,7 +52,7 @@ fun LookupBar(onClick: () -> Unit, modifier: Modifier = Modifier) {
     modifier
       .fillMaxWidth()
       .padding(vertical = 4.dp)
-      .filamentPill()
+      .filamentPill(continuous = true)
       .clip(CircleShape)
       .clickable(role = Role.Button, onClick = onClick)
       .heightIn(min = 56.dp)
@@ -59,11 +60,18 @@ fun LookupBar(onClick: () -> Unit, modifier: Modifier = Modifier) {
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Icon(painterResource(Res.drawable.ic_search), null, Modifier.size(24.dp))
+    FourPointSparkIcon(size = 20.dp, spectral = true)
     Text(
       stringResource(Res.string.lookup_home_bar),
       style = MaterialTheme.typography.bodyLarge,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.weight(1f),
+    )
+    Icon(
+      painterResource(Res.drawable.ic_search),
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.size(20.dp),
     )
   }
 }

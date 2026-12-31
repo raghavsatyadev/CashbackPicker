@@ -17,9 +17,9 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,7 +42,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.russhwolf.settings.Settings
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanStatus
@@ -201,9 +203,11 @@ private fun GmailBanner(
   onAction: () -> Unit,
   onDismiss: () -> Unit,
 ) {
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    contentColor = MaterialTheme.colorScheme.onSurface,
+  GlassPanel(
+    shape = RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp),
+    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    hue = EnergyHue.Coral,
+    glow = { 0.72f },
     modifier = Modifier.fillMaxWidth(),
   ) {
     Row(

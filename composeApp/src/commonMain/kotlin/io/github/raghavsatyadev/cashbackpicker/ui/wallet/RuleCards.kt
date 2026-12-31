@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -59,7 +58,9 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Trust
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import org.jetbrains.compose.resources.StringResource
@@ -188,13 +189,8 @@ internal fun RuleSection(
 /** The only networks this rate is paid on. */
 @Composable
 private fun NetworkBadge(networks: List<String>) {
-  val s = MaterialTheme.colorScheme
-  Surface(shape = MaterialTheme.shapes.small, color = s.secondaryContainer, contentColor = s.onSecondaryContainer) {
-    Text(
-      networks.joinToString(" / "),
-      style = MaterialTheme.typography.labelMedium,
-      modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-    )
+  EnergyBadge(hue = EnergyHue.Cobalt) {
+    Text(networks.joinToString(" / "), style = MaterialTheme.typography.labelMedium)
   }
 }
 

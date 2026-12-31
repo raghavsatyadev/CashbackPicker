@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,7 +51,9 @@ import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
 import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 
 /** Test tag (exposed as a resource id on Android) of every "add or remove cards" entry point. */
@@ -81,7 +82,11 @@ internal fun WalletCardDock(
   modifier: Modifier = Modifier,
   bottomInset: Dp = 0.dp,
 ) {
-  Surface(modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+  GlassPanel(
+    modifier = modifier.fillMaxWidth(),
+    shape = RoundedCornerShape(0.dp),
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
+  ) {
     Column {
       EnergyDivider()
       Row(
@@ -111,37 +116,23 @@ internal fun WalletCardDock(
 
 @Composable
 private fun AllCardsChip(count: Int, selected: Boolean, onClick: () -> Unit) {
-  val colors = MaterialTheme.colorScheme
-  val container by
-    animateColorAsState(
-      if (selected) colors.secondaryContainer else colors.surfaceContainerHighest,
-      AppMotion.effects(fast = true),
-    )
-  val content by
-    animateColorAsState(
-      if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-      AppMotion.effects(fast = true),
-    )
   val label = pluralStringResource(Res.plurals.wallet_all_cards_label, count, count.toString())
-  Surface(
+  EnergyChip(
     onClick = onClick,
+    selected = selected,
     modifier =
       Modifier.semantics {
         contentDescription = label
         this.selected = selected
       },
-    shape = CircleShape,
-    color = container,
-    contentColor = content,
-    border = controlBorder(),
-  ) {
-    Text(
-      stringResource(Res.string.wallet_all_cards, count),
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-      style = MaterialTheme.typography.labelLarge,
-      fontWeight = FontWeight.SemiBold,
-    )
-  }
+    label = {
+      Text(
+        stringResource(Res.string.wallet_all_cards, count),
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.SemiBold,
+      )
+    },
+  )
 }
 
 /**
@@ -206,12 +197,11 @@ private fun AddMiniCard(onClick: () -> Unit) {
       },
     contentAlignment = Alignment.Center,
   ) {
-    Surface(
+    GlassPanel(
       modifier = Modifier.size(width = CardArtSize.XS.width, height = 30.dp),
       shape = RoundedCornerShape(CardArtSize.XS.corner),
       color = Color.Transparent,
       contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
       Box(contentAlignment = Alignment.Center) {
         Icon(painterResource(Res.drawable.ic_add), contentDescription = null, Modifier.size(18.dp))

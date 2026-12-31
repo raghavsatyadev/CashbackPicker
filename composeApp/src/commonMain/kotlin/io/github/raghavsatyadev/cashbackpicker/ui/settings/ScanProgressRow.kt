@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -15,9 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.energy.EnergyBar
-import io.github.raghavsatyadev.appkit.energy.EnergyBlob
+import io.github.raghavsatyadev.appkit.energy.EnergyCometPill
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
 import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpoint
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanStatus
@@ -84,30 +85,47 @@ fun ScanProgressRow(
       baseText
     }
 
-  Surface(
+  val scanHue =
+    when {
+      status == ScanStatus.FAILED && !askSignIn -> EnergyHue.Coral
+      status == ScanStatus.RUNNING -> EnergyHue.Emerald
+      status == ScanStatus.COMPLETED -> EnergyHue.Gold
+      else -> null
+    }
+  GlassPanel(
     shape = MaterialTheme.shapes.large,
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    hue = scanHue,
+    glow = { if (status == ScanStatus.RUNNING) 0.85f else if (scanHue != null) 0.45f else 0f },
     modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
   ) {
     Column(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      Text(
-        text = statusText,
-        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-        color =
-          if (status == ScanStatus.FAILED && !askSignIn) MaterialTheme.colorScheme.error
-          else MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.fillMaxWidth(),
-      )
+      if (status == ScanStatus.RUNNING) {
+        EnergyCometPill(
+          text = statusText,
+          active = true,
+          hue = EnergyHue.Emerald,
+        )
+      } else {
+        Text(
+          text = statusText,
+          style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+          color =
+            if (status == ScanStatus.FAILED && !askSignIn) MaterialTheme.colorScheme.error
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.fillMaxWidth(),
+        )
+      }
 
       if (status == ScanStatus.RUNNING || (status == ScanStatus.PAUSED && !askSignIn)) {
         if (total > 0) {
           val progress = (scanned.toFloat() / total.toFloat()).coerceIn(0f, 1f)
           EnergyBar(progress = { progress }, hue = EnergyHue.Emerald, modifier = Modifier.fillMaxWidth())
         } else if (status == ScanStatus.RUNNING) {
-          EnergyBlob(size = 24.dp, hue = EnergyHue.Emerald)
+          EnergyOpenRing(size = 24.dp, strokeWidth = 3.dp, hue = EnergyHue.Emerald)
         }
       }
 

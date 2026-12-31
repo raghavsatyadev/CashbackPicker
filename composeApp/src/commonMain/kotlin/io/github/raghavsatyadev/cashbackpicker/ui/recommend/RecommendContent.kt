@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -56,6 +55,8 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
 import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.EnergySnackbarHost
 import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.NoMatch
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.OptionQuery
@@ -116,7 +117,7 @@ fun RecommendContent(
   ) {
     Box(Modifier.fillMaxSize()) {
       EnergyScaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { EnergySnackbarHost(snackbar) },
         topBar = {
           TopAppBar(
             colors = energyTopBarColors(),
@@ -269,10 +270,8 @@ fun RecommendContent(
               }
               if (others.isNotEmpty()) {
                 item(key = "others-header") {
-                  Text(
-                    stringResource(Res.string.recommend_other_options),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  EnergySectionHeader(
+                    title = stringResource(Res.string.recommend_other_options),
                     modifier = Modifier.padding(top = 8.dp, start = 4.dp),
                   )
                 }

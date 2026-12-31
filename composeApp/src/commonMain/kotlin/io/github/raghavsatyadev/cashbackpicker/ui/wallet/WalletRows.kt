@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,11 +52,14 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_credit_limit_hin
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_due_day
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_installed
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
 import io.github.raghavsatyadev.appkit.energy.EnergySwitch
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_own_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_people_too
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_statement_day
@@ -229,17 +231,13 @@ private fun ToggleTile(
   extra: @Composable () -> Unit,
 ) {
   val s = MaterialTheme.colorScheme
-  val corner by animateDpAsState(if (checked) 36.dp else 32.dp, AppMotion.effects(), label = "app-tile-corner")
-  val container by
-    animateColorAsState(
-      if (checked) s.secondaryContainer else s.surfaceContainerLow,
-      AppMotion.effects(),
-      label = "app-tile-bg",
-    )
-  Surface(
+  val corner by animateDpAsState(if (checked) 30.dp else 24.dp, AppMotion.effects(), label = "app-tile-corner")
+  GlassPanel(
     onClick = onToggle,
     shape = RoundedCornerShape(corner),
-    color = container,
+    color = s.surfaceContainerLow,
+    hue = if (checked) EnergyHue.Emerald else null,
+    glow = { if (checked) 0.65f else 0f },
     modifier = Modifier.fillMaxWidth(),
   ) {
     Column(
@@ -283,14 +281,10 @@ private fun ToggleTile(
 private fun SourceLine(source: Source, onSource: (String) -> Unit) {
   val s = MaterialTheme.colorScheme
   Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-    Surface(
-      shape = MaterialTheme.shapes.small,
-      color = if (source.verified) s.primaryContainer else s.tertiaryContainer,
-    ) {
+    EnergyBadge(hue = if (source.verified) EnergyHue.Emerald else EnergyHue.Gold) {
       Text(
         stringResource(if (source.verified) Res.string.wallet_verified else Res.string.wallet_unverified),
         style = MaterialTheme.typography.labelSmall,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
       )
     }
     Text(

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,28 +39,27 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 
 /** Verified/Unverified, "Checked YYYY-MM" and a chip that opens the bank's page. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TrustRow(trust: RuleTrust, onSource: (String) -> Unit) {
-  val s = MaterialTheme.colorScheme
-  FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+  FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
     TrustPill(
       text = stringResource(if (trust.verified) Res.string.wallet_verified else Res.string.wallet_unverified),
       icon = if (trust.verified) Res.drawable.ic_check_circle_filled else Res.drawable.ic_warning_amber_filled,
-      container = if (trust.verified) s.primaryContainer else s.tertiaryContainer,
-      content = if (trust.verified) s.onPrimaryContainer else s.onTertiaryContainer,
+      hue = if (trust.verified) EnergyHue.Emerald else EnergyHue.Gold,
     )
     TrustPill(
       text =
         trust.checkedMonth?.let { stringResource(Res.string.detail_checked, it) }
           ?: stringResource(Res.string.detail_not_checked),
       icon = null,
-      container = s.surfaceContainerHighest,
-      content = s.onSurfaceVariant,
+      hue = null,
     )
     trust.sourceUrl?.let { url ->
       EnergyChip(
@@ -76,19 +74,12 @@ internal fun TrustRow(trust: RuleTrust, onSource: (String) -> Unit) {
 @Composable
 private fun TrustPill(
   text: String,
-  icon: org.jetbrains.compose.resources.DrawableResource?,
-  container: Color,
-  content: Color,
+  icon: DrawableResource?,
+  hue: EnergyHue?,
 ) {
-  Surface(shape = MaterialTheme.shapes.small, color = container, contentColor = content) {
-    Row(
-      Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-      icon?.let { Icon(painterResource(it), null, Modifier.size(14.dp)) }
-      Text(text, style = MaterialTheme.typography.labelMedium)
-    }
+  EnergyBadge(hue = hue) {
+    icon?.let { Icon(painterResource(it), null, Modifier.size(14.dp)) }
+    Text(text, style = MaterialTheme.typography.labelMedium)
   }
 }
 

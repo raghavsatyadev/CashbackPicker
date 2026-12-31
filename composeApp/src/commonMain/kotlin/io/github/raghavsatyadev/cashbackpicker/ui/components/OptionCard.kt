@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -67,6 +66,7 @@ import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
@@ -437,32 +437,21 @@ private fun BestPickLabel() {
   }
 }
 
-/** Small pills for what could stop the reward; serious ones use the error colours. */
+/** Small pills for what could stop the reward; serious ones glow coral. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WarningChips(warnings: ImmutableList<OptionWarning>, modifier: Modifier = Modifier) {
-  val s = MaterialTheme.colorScheme
   FlowRow(
     modifier = modifier,
     horizontalArrangement = Arrangement.spacedBy(6.dp),
     verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
     for (w in warnings) {
-      Surface(
-        shape = MaterialTheme.shapes.small,
-        color = if (w.isSerious) s.errorContainer else s.secondaryContainer,
-        contentColor = if (w.isSerious) s.onErrorContainer else s.onSecondaryContainer,
-      ) {
-        Row(
-          modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-          if (w.isSerious) {
-            Icon(painterResource(Res.drawable.ic_warning_amber_filled), null, Modifier.size(14.dp))
-          }
-          Text(stringResource(w.label()), style = MaterialTheme.typography.labelMedium)
+      EnergyBadge(hue = if (w.isSerious) EnergyHue.Coral else EnergyHue.Amber) {
+        if (w.isSerious) {
+          Icon(painterResource(Res.drawable.ic_warning_amber_filled), null, Modifier.size(14.dp))
         }
+        Text(stringResource(w.label()), style = MaterialTheme.typography.labelMedium)
       }
     }
   }

@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,6 +60,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.RupeeText
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyBar
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
@@ -107,8 +108,7 @@ internal fun LookupResultCard(result: LookupCardResult, onClick: () -> Unit, mod
         val left = formatRupees(option.capLeft ?: 0.0)
         Pill(
           stringResource(Res.string.lookup_cap_over, left, formatRupees(covers, paise = false)),
-          s.errorContainer,
-          s.onErrorContainer,
+          EnergyHue.Coral,
         )
       }
       Redemption(result.redemption)
@@ -116,15 +116,15 @@ internal fun LookupResultCard(result: LookupCardResult, onClick: () -> Unit, mod
       val warnings = option.warnings.filter { it !in SAID_ELSEWHERE }
       if (warnings.isNotEmpty()) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          warnings.forEach { Pill(stringResource(it.label()), s.surfaceContainerHighest, s.onSurfaceVariant) }
+          warnings.forEach { Pill(stringResource(it.label()), null) }
         }
       }
       result.perks.forEach { perk ->
         val title =
           if (perk.verified) perk.title else "${perk.title} · ${stringResource(Res.string.lookup_unverified)}"
-        Note(title, perk.detail, s.tertiaryContainer, s.onTertiaryContainer)
+        Note(title, perk.detail, EnergyHue.Gold)
       }
-      result.voucher?.let { Note(it.title, it.detail, s.secondaryContainer, s.onSecondaryContainer) }
+      result.voucher?.let { Note(it.title, it.detail, EnergyHue.Cobalt) }
     }
   }
 }
@@ -141,8 +141,7 @@ private fun CapLine(cap: CapStatus) {
     Pill(
       if (fallback > 0.0) stringResource(Res.string.lookup_cap_fallback, formatRate(fallback))
       else stringResource(Res.string.lookup_cap_reached),
-      s.errorContainer,
-      s.onErrorContainer,
+      EnergyHue.Coral,
     )
     return
   }
@@ -222,22 +221,22 @@ private fun MilestoneLine(m: MilestoneBoost) {
       else -> stringResource(Res.string.lookup_bonus_plain, left)
     }
   val boost = m.boostPercent?.let { stringResource(Res.string.lookup_boost, formatRate(it)) }
-  Pill(listOfNotNull(text, boost).joinToString(" · "), s.primaryContainer, s.onPrimaryContainer)
+  Pill(listOfNotNull(text, boost).joinToString(" · "), EnergyHue.Emerald)
 }
 
 @Composable
-private fun Pill(text: String, color: Color, content: Color) {
-  Surface(color = color, contentColor = content, shape = MaterialTheme.shapes.large) {
-    Text(text, Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium)
+private fun Pill(text: String, hue: EnergyHue?) {
+  EnergyBadge(hue = hue) {
+    Text(text, style = MaterialTheme.typography.labelMedium)
   }
 }
 
 @Composable
-private fun Note(title: String, detail: String, color: Color, content: Color) {
-  Surface(color = color, contentColor = content, shape = MaterialTheme.shapes.medium) {
-    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+private fun Note(title: String, detail: String, hue: EnergyHue) {
+  GlassPanel(hue = hue, glow = { 0.45f }, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-      Text(detail, style = MaterialTheme.typography.bodySmall)
+      Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
   }
 }

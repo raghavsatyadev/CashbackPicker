@@ -20,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,9 +55,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.history_source_sms
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.refundLabel
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.appkit.energy.EnergyChip
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergySheet
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -309,17 +310,11 @@ private fun PaymentEditSheetDarkPreview() {
 
 @Composable
 private fun SourceBadge(source: PaymentSource) {
-  val s = MaterialTheme.colorScheme
   val isInApp = source == PaymentSource.IN_APP
-  Surface(
-    color = if (isInApp) s.secondaryContainer else s.surfaceContainerHighest,
-    shape = CircleShape,
-  ) {
+  EnergyBadge(hue = if (isInApp) EnergyHue.Emerald else null) {
     Text(
       stringResource(source.editCaption()),
       style = MaterialTheme.typography.labelMedium,
-      color = if (isInApp) s.onSecondaryContainer else s.onSurfaceVariant,
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
     )
   }
 }

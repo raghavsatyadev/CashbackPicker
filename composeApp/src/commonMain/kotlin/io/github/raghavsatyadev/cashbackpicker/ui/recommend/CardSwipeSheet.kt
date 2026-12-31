@@ -18,7 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +47,7 @@ import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.appkit.energy.EnergySheet
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.home.CardChoice
 import io.github.raghavsatyadev.cashbackpicker.ui.home.CardPicker
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -128,7 +128,7 @@ internal fun CardSwipeLogSheetContent(
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     Text(stringResource(Res.string.recommend_swipe_title), style = MaterialTheme.typography.headlineSmall)
-    Surface(
+    GlassPanel(
       color = MaterialTheme.colorScheme.surfaceContainerHigh,
       shape = MaterialTheme.shapes.large,
       modifier = Modifier.fillMaxWidth(),

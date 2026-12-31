@@ -15,7 +15,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -28,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyBar
 import io.github.raghavsatyadev.appkit.energy.EnergyChip
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
@@ -108,32 +108,21 @@ internal fun CardProgressPanel(
       }
       ChipRow {
         progress.steps.forEach { step ->
-          // A read-only milestone, so a plain pill rather than a chip that looks tappable.
-          Surface(
-            // The same 48dp row the chip took.
-            modifier = Modifier.padding(vertical = 8.dp),
-            shape = MaterialTheme.shapes.small,
-            color = Color.Transparent,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.58f)),
+          EnergyBadge(
+            hue = if (step.reached) EnergyHue.Emerald else null,
+            modifier = Modifier.padding(vertical = 6.dp),
           ) {
-            Row(
-              Modifier.heightIn(min = 32.dp).padding(horizontal = 12.dp),
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              if (step.reached) {
-                Icon(
-                  painterResource(Res.drawable.ic_check_filled),
-                  null,
-                  Modifier.size(18.dp),
-                  tint = MaterialTheme.colorScheme.primary,
-                )
-              }
-              Text(
-                step.text(),
-                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+            if (step.reached) {
+              Icon(
+                painterResource(Res.drawable.ic_check_filled),
+                null,
+                Modifier.size(15.dp),
               )
             }
+            Text(
+              step.text(),
+              style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+            )
           }
         }
       }

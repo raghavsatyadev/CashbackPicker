@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -33,9 +32,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.EnergySheet
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.data.appJson
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -90,11 +91,11 @@ import org.jetbrains.compose.resources.stringResource
 /** "Card not listed?" tile at the end of a card list; opens [CustomCardSheet]. */
 @Composable
 internal fun AddCardTile(onAdd: () -> Unit, modifier: Modifier = Modifier) {
-  Surface(
+  GlassPanel(
     onClick = onAdd,
-    // 48dp tonal button (24dp radius) set 16dp in.
-    shape = RoundedCornerShape(40.dp),
-    color = MaterialTheme.colorScheme.tertiaryContainer,
+    shape = RoundedCornerShape(32.dp),
+    hue = EnergyHue.Gold,
+    glow = { 0.65f },
     modifier = modifier.fillMaxWidth(),
   ) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -102,9 +103,9 @@ internal fun AddCardTile(onAdd: () -> Unit, modifier: Modifier = Modifier) {
       Text(
         stringResource(Res.string.custom_add_body),
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onTertiaryContainer,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      EnergySecondaryButton(onClick = onAdd, modifier = Modifier.heightIn(min = 48.dp)) {
+      EnergySecondaryButton(onClick = onAdd, hue = EnergyHue.Gold, modifier = Modifier.heightIn(min = 48.dp)) {
         Icon(painterResource(Res.drawable.ic_credit_card_add), null, Modifier.padding(end = 8.dp))
         Text(stringResource(Res.string.custom_add_button))
       }

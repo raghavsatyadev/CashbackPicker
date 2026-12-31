@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -61,7 +60,8 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 
 /** Share of the card width the hero slides left to uncover its quick actions. */
 internal const val QUICK_SHIFT = 0.46f
@@ -301,14 +301,13 @@ internal fun ViewDetailsPill(
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
 ) {
-  Surface(
-    onClick = onClick,
-    enabled = enabled,
+  GlassPanel(
+    onClick = if (enabled) onClick else null,
     modifier = if (enabled) modifier else modifier.clearAndSetSemantics {},
     shape = CircleShape,
     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    contentColor = MaterialTheme.colorScheme.onSurface,
-    border = controlBorder(),
+    hue = EnergyHue.Emerald,
+    glow = { if (enabled) 0.45f else 0f },
   ) {
     Row(
       Modifier.padding(start = 16.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),

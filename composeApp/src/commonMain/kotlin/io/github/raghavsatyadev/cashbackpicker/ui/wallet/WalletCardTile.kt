@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,7 +42,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.theme.ui.mutedOn
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -129,7 +130,9 @@ internal fun WalletCardTile(
     },
     // Top hugs the card art (12dp, 10dp in); bottom hugs the 48dp Add pill (24dp, 10dp in).
     shape = RoundedCornerShape(topStart = corner, topEnd = corner, bottomStart = 34.dp, bottomEnd = 34.dp),
-    color = container,
+    color = s.surfaceContainerLow,
+    hue = if (owned) EnergyHue.Emerald else null,
+    glow = { if (owned) 0.58f else 0f },
     interactionSource = press,
     modifier =
       Modifier.fillMaxWidth()
@@ -227,22 +230,15 @@ internal fun WalletCardTile(
   }
 }
 
-/** Shared marigold headline rate badge used across Wallet tiles, Owned rows, and Card Details. */
+/** Shared luminous gold headline rate badge used across Wallet tiles, Owned rows, and Card Details. */
 @Composable
 internal fun RatePill(text: String, modifier: Modifier = Modifier) {
-  val s = MaterialTheme.colorScheme
-  Surface(
-    shape = PillShape,
-    color = s.tertiaryContainer,
-    contentColor = s.onTertiaryContainer,
-    modifier = modifier,
-  ) {
+  EnergyBadge(hue = EnergyHue.Gold, filled = true, modifier = modifier) {
     Text(
       text,
       style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
       fontWeight = FontWeight.Bold,
       maxLines = 1,
-      modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
     )
   }
 }
@@ -271,31 +267,20 @@ private fun StageCardArt(card: CardProduct, owned: Boolean, network: String) {
 
 @Composable
 private fun VerifiedPill(verified: Boolean) {
-  val s = MaterialTheme.colorScheme
-  Surface(
-    shape = PillShape,
-    color = if (verified) s.primaryContainer.copy(alpha = 0.85f) else s.surfaceContainerHighest,
-    contentColor = if (verified) s.onPrimaryContainer else s.onSurfaceVariant,
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-      if (verified) {
-        Icon(
-          painterResource(Res.drawable.ic_check_filled),
-          contentDescription = null,
-          modifier = Modifier.size(12.dp),
-        )
-      }
-      Text(
-        stringResource(if (verified) Res.string.wallet_verified else Res.string.wallet_unverified),
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.Medium,
-        maxLines = 1,
+  EnergyBadge(hue = if (verified) EnergyHue.Emerald else null) {
+    if (verified) {
+      Icon(
+        painterResource(Res.drawable.ic_check_filled),
+        contentDescription = null,
+        modifier = Modifier.size(12.dp),
       )
     }
+    Text(
+      stringResource(if (verified) Res.string.wallet_verified else Res.string.wallet_unverified),
+      style = MaterialTheme.typography.labelSmall,
+      fontWeight = FontWeight.Medium,
+      maxLines = 1,
+    )
   }
 }
 

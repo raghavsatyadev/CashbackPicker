@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -64,6 +63,7 @@ import io.github.raghavsatyadev.appkit.energy.AuroraShape
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
 import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.EnergySnackbarHost
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
@@ -192,7 +192,7 @@ fun HistoryContent(
   val itemFade = AppMotion.effects<Float>()
   val itemPlace = AppMotion.spatial<IntOffset>()
   EnergyScaffold(
-    snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalTabBarInset.current)) },
+    snackbarHost = { EnergySnackbarHost(snackbar, Modifier.padding(bottom = LocalTabBarInset.current)) },
     topBar = {
       TopAppBar(
         colors = energyTopBarColors(),

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,8 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergySegmentedRow
 import io.github.raghavsatyadev.appkit.energy.EnergySwitch
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_variant
@@ -86,17 +87,11 @@ internal fun VariantPicker(kind: VariantKind, variants: List<CardProduct>, selec
   if (kind == VariantKind.ADD_ON && variants.size == 2) {
     val (base, addOn) = variants
     val on = selectedId == addOn.id
-    val s = MaterialTheme.colorScheme
-    val bg by
-      animateColorAsState(
-        if (on) s.tertiaryContainer else s.surfaceContainerHigh,
-        AppMotion.effects(fast = true),
-        label = "addon-bg",
-      )
-    Surface(
+    GlassPanel(
       onClick = { pick(if (on) base.id else addOn.id) },
       shape = MaterialTheme.shapes.large,
-      color = bg,
+      hue = if (on) EnergyHue.Gold else null,
+      glow = { if (on) 0.65f else 0f },
       modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
     ) {
       Row(
@@ -108,7 +103,7 @@ internal fun VariantPicker(kind: VariantKind, variants: List<CardProduct>, selec
           style = MaterialTheme.typography.titleSmall,
           modifier = Modifier.weight(1f),
         )
-        EnergySwitch(checked = on, onCheckedChange = null)
+        EnergySwitch(checked = on, onCheckedChange = null, hue = EnergyHue.Gold)
       }
     }
     return

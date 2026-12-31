@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -58,8 +57,12 @@ import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction
 import io.github.raghavsatyadev.cashbackpicker.surfaces.PasteCheck
 import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncCard
 import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.EnergySnackbarHost
 import io.github.raghavsatyadev.appkit.energy.PanelGap
+import io.github.raghavsatyadev.appkit.energy.StageLight
 import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
+import io.github.raghavsatyadev.appkit.energy.rememberGlidingHue
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.energy
 import io.github.raghavsatyadev.cashbackpicker.ui.lookup.LookupBar
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -258,6 +261,7 @@ fun HomeContent(
   onCoinLanded: (Long) -> Unit = {},
 ) {
   val listState = rememberLazyListState()
+  val stageHue = rememberGlidingHue(state.selectedCategory.energy())
   // Prompt, lookup bar when shown and category keys come before the best card.
   val bestCardItem = if (onLookup != null) 3 else 2
   HomeCoinHost(state, sheetOpen, listState, bestCardItem, onCoinLanded) { earnedThisMonth, topPick ->
@@ -283,8 +287,9 @@ fun HomeContent(
           },
         )
       },
-      snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = LocalTabBarInset.current)) },
+      snackbarHost = { EnergySnackbarHost(snackbar, Modifier.padding(bottom = LocalTabBarInset.current)) },
     ) { padding ->
+      StageLight(hue = stageHue, gain = { 0.36f })
       LazyColumn(
         state = listState,
         contentPadding =

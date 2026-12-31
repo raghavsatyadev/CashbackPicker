@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,7 +22,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -51,12 +51,15 @@ import io.github.raghavsatyadev.cashbackpicker.resources.filter_show_results
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_upi_capable
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_verified
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
 import io.github.raghavsatyadev.appkit.energy.EnergyDivider
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyRadio
 import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.CardFormFilter
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.SearchField
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.WalletFacets
@@ -125,32 +128,37 @@ fun WalletFilterSheetContent(
 
     Row(Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 420.dp)) {
       Column(Modifier.width(134.dp).fillMaxHeight().verticalScroll(rememberScrollState()).selectableGroup()) {
+        val dark = isDarkEnergy
         FilterTab.entries.forEach { t ->
           val selected = tab == t
           val activeInTab = query.activeCountFor(t)
-          Surface(
-            color = if (selected) s.secondaryContainer else s.surfaceContainerLow,
-            contentColor = if (selected) s.onSecondaryContainer else s.onSurfaceVariant,
-            modifier = Modifier.fillMaxWidth().selectable(selected = selected, role = Role.Tab, onClick = { tab = t }),
-          ) {
-            Row(
-              Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              Text(
-                stringResource(t.titleRes),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected || activeInTab > 0) FontWeight.Bold else FontWeight.Medium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+          Row(
+            Modifier.fillMaxWidth()
+              .background(
+                if (selected) EnergyHue.Emerald.core.copy(alpha = if (dark) 0.18f else 0.12f)
+                else s.surfaceContainerLow
               )
-              if (activeInTab > 0) {
+              .selectable(selected = selected, role = Role.Tab, onClick = { tab = t })
+              .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+          ) {
+            Text(
+              stringResource(t.titleRes),
+              style = MaterialTheme.typography.labelLarge,
+              color =
+                if (selected) (if (dark) EnergyHue.Emerald.high else EnergyHue.Emerald.ink)
+                else s.onSurfaceVariant,
+              fontWeight = if (selected || activeInTab > 0) FontWeight.Bold else FontWeight.Medium,
+              maxLines = 2,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.weight(1f),
+            )
+            if (activeInTab > 0) {
+              EnergyBadge(hue = EnergyHue.Emerald) {
                 Text(
                   activeInTab.toString(),
                   style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                  color = s.primary,
                   fontWeight = FontWeight.Bold,
                 )
               }
@@ -352,17 +360,11 @@ private fun RadioFacetRow(label: String, count: Int, selected: Boolean, onClick:
 
 @Composable
 private fun FacetCountBadge(count: Int, highlighted: Boolean) {
-  val s = MaterialTheme.colorScheme
-  Surface(
-    shape = MaterialTheme.shapes.small,
-    color = if (highlighted) s.primaryContainer else s.surfaceContainerHigh,
-    contentColor = if (highlighted) s.onPrimaryContainer else s.onSurfaceVariant,
-  ) {
+  EnergyBadge(hue = if (highlighted) EnergyHue.Emerald else null) {
     Text(
       count.toString(),
       style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
       fontWeight = FontWeight.SemiBold,
-      modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
     )
   }
 }

@@ -17,7 +17,7 @@ import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.appkit.energy.EnergyDockItem
 import io.github.raghavsatyadev.appkit.energy.EnergyFloatingDock
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
-import io.github.raghavsatyadev.appkit.energy.EnergyKey
+import io.github.raghavsatyadev.appkit.energy.EnergyVolumetricOrb
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.home_scan
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_qr_code_scanner_filled
@@ -57,19 +57,20 @@ fun FloatingTabBar(
 
 private val BarTabs = listOf(RailTab.HOME, RailTab.WALLET, RailTab.HISTORY, RailTab.INSIGHTS)
 
-/** The scan button beside the spectral dock: a glowing round orb of energy. */
+/** The scan button beside the spectral dock: a living volumetric energy orb. */
 @Composable
 private fun FloatingScanFab(onClick: () -> Unit) {
   val label = stringResource(Res.string.home_scan)
   val haptics = rememberAppHaptics()
-  EnergyKey(
+  EnergyVolumetricOrb(
     onClick = {
       haptics.tick()
       onClick()
     },
-    on = true,
+    active = true,
     hue = EnergyHue.Emerald,
-    modifier = Modifier.size(56.dp).semantics { contentDescription = label },
+    size = 58.dp,
+    modifier = Modifier.semantics { contentDescription = label },
   ) {
     Icon(
       painterResource(Res.drawable.ic_qr_code_scanner_filled),

@@ -22,12 +22,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -46,6 +44,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.appkit.energy.EnergyChip
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
@@ -185,15 +184,10 @@ fun ReviewSheetBody(
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       if (lastTrainedCleared > 1) {
-        Surface(
-          color = MaterialTheme.colorScheme.secondaryContainer,
-          shape = MaterialTheme.shapes.small,
-        ) {
+        EnergyBadge(hue = EnergyHue.Cobalt) {
           Text(
             stringResource(Res.string.track_review_learned_cleared, lastTrainedCleared.toString()),
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
           )
         }
       }
@@ -211,15 +205,10 @@ fun ReviewSheetBody(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
           )
-          Surface(
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            shape = MaterialTheme.shapes.small,
-          ) {
+          EnergyBadge {
             Text(
               stringResource(txn.source.label()),
               style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             )
           }
         }
@@ -237,16 +226,11 @@ fun ReviewSheetBody(
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f),
           )
-          Surface(
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            shape = CircleShape,
-          ) {
+          EnergyBadge(hue = if (txn.last4 != null) EnergyHue.Emerald else null) {
             Text(
               txn.last4?.let { stringResource(Res.string.track_review_ending, it) }
                 ?: stringResource(Res.string.track_review_unknown_card),
               style = MaterialTheme.typography.labelMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             )
           }
         }
@@ -303,7 +287,7 @@ private fun ReviewPrimaryActions(
     EnergyButton(
       onClick = onConfirm,
       enabled = canConfirm,
-      modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
+      modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
     ) {
       Text(stringResource(Res.string.track_review_confirm))
     }
@@ -389,8 +373,8 @@ private fun DismissTagPicker(
 /** The alert as it arrived, so the user can tell what it was. */
 @Composable
 private fun AlertTextBox(txn: PendingTxn) {
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+  GlassPanel(
+    color = MaterialTheme.colorScheme.surfaceContainerHigh,
     shape = MaterialTheme.shapes.medium,
     modifier = Modifier.fillMaxWidth(),
   ) {

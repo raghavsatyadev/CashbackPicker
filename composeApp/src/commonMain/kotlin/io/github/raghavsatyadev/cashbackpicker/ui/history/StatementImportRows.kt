@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,12 +20,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyBar
-import io.github.raghavsatyadev.appkit.energy.EnergyBlob
 import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
 import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyCometPill
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_error_outline_filled
@@ -116,17 +117,11 @@ internal fun ImportProgressBlock(state: StatementImportUiState) {
           color = variant,
         )
       } else {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-          EnergyBlob(size = 24.dp, hue = EnergyHue.Emerald)
-          Text(
-            stringResource(Res.string.import_downloading_ocr),
-            style = MaterialTheme.typography.bodySmall,
-            color = variant,
-          )
-        }
+        EnergyCometPill(
+          text = stringResource(Res.string.import_downloading_ocr),
+          active = true,
+          hue = EnergyHue.Emerald,
+        )
       }
     }
   } else if (state.reading) {
@@ -141,17 +136,11 @@ internal fun ImportProgressBlock(state: StatementImportUiState) {
           color = variant,
         )
       } else {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-          EnergyBlob(size = 24.dp, hue = EnergyHue.Emerald)
-          Text(
-            stringResource(Res.string.import_reading),
-            style = MaterialTheme.typography.bodySmall,
-            color = variant,
-          )
-        }
+        EnergyCometPill(
+          text = stringResource(Res.string.import_reading),
+          active = true,
+          hue = EnergyHue.Emerald,
+        )
       }
     }
   }
@@ -163,10 +152,9 @@ internal fun ImportFailureBanner(
   canRetry: Boolean,
   onRetry: () -> Unit,
 ) {
-  val s = MaterialTheme.colorScheme
-  Surface(
-    color = s.errorContainer,
-    contentColor = s.onErrorContainer,
+  GlassPanel(
+    hue = EnergyHue.Coral,
+    glow = { 0.72f },
     shape = MaterialTheme.shapes.medium,
     modifier = Modifier.fillMaxWidth(),
   ) {
@@ -225,8 +213,9 @@ internal fun ReconcileMatchRow(
 ) {
   val s = MaterialTheme.colorScheme
   val shape = MaterialTheme.shapes.large
-  Surface(
-    color = if (checked) s.secondaryContainer.copy(alpha = 0.65f) else s.surfaceContainerLow,
+  GlassPanel(
+    hue = if (checked) EnergyHue.Emerald else null,
+    glow = { if (checked) 0.55f else 0f },
     shape = shape,
     modifier =
       Modifier.fillMaxWidth()
@@ -312,8 +301,9 @@ internal fun NewImportedPaymentRow(
     item.txn.merchant?.takeIf { it.isNotBlank() }
       ?: stringResource(Res.string.import_unnamed_payee)
 
-  Surface(
-    color = if (checked) s.secondaryContainer.copy(alpha = 0.65f) else s.surfaceContainerLow,
+  GlassPanel(
+    hue = if (checked) EnergyHue.Emerald else null,
+    glow = { if (checked) 0.55f else 0f },
     shape = shape,
     modifier =
       Modifier.fillMaxWidth()
@@ -375,10 +365,9 @@ internal fun NewImportedPaymentRow(
 
 @Composable
 internal fun CycleCashbackCard(plan: CycleCashbackPlan) {
-  val s = MaterialTheme.colorScheme
-  Surface(
-    color = s.tertiaryContainer,
-    contentColor = s.onTertiaryContainer,
+  GlassPanel(
+    hue = EnergyHue.Gold,
+    glow = { 0.72f },
     shape = MaterialTheme.shapes.medium,
     modifier = Modifier.fillMaxWidth(),
   ) {
@@ -396,6 +385,7 @@ internal fun CycleCashbackCard(plan: CycleCashbackPlan) {
           formatRupees(plan.actualCashback),
         ),
         style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
   }
@@ -403,23 +393,12 @@ internal fun CycleCashbackCard(plan: CycleCashbackPlan) {
 
 @Composable
 internal fun AiCashbackBadge(count: Int) {
-  val s = MaterialTheme.colorScheme
-  Surface(
-    color = s.tertiaryContainer,
-    contentColor = s.onTertiaryContainer,
-    shape = MaterialTheme.shapes.small,
-  ) {
-    Row(
-      Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-      Icon(painterResource(Res.drawable.ic_star_filled), contentDescription = null, Modifier.size(14.dp))
-      Text(
-        stringResource(Res.string.import_ai_cashback_badge, count.toString()),
-        style = MaterialTheme.typography.labelMedium,
-      )
-    }
+  EnergyBadge(hue = EnergyHue.Gold) {
+    Icon(painterResource(Res.drawable.ic_star_filled), contentDescription = null, Modifier.size(14.dp))
+    Text(
+      stringResource(Res.string.import_ai_cashback_badge, count.toString()),
+      style = MaterialTheme.typography.labelMedium,
+    )
   }
 }
 

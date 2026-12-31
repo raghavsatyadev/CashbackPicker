@@ -49,6 +49,7 @@ import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
@@ -270,7 +271,7 @@ fun StatementImportSheetContent(
       }
 
       if (state.matches.isEmpty() && state.newPayments.isEmpty() && state.cycleCashbackPlans.isEmpty()) {
-        Surface(
+        GlassPanel(
           color = s.surfaceContainerHigh,
           shape = MaterialTheme.shapes.medium,
           modifier = Modifier.fillMaxWidth(),

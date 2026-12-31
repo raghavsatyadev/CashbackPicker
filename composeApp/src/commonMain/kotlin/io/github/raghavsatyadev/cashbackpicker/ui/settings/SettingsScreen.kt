@@ -45,6 +45,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.appkit.energy.EnergyRow
 import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
 import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
 import io.github.raghavsatyadev.appkit.energy.EnergySwitch
 import io.github.raghavsatyadev.appkit.energy.EnergyThemeSwitchRow
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
@@ -186,10 +187,8 @@ fun SettingsCategoryCard(
     modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
   ) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-      Text(
-        title,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+      EnergySectionHeader(
+        title = title,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
       )
       if (subtitle != null) {
@@ -207,10 +206,8 @@ fun SettingsCategoryCard(
 
 @Composable
 fun Header(text: String) {
-  Text(
-    text,
-    style = MaterialTheme.typography.titleSmall,
-    color = MaterialTheme.colorScheme.primary,
+  EnergySectionHeader(
+    title = text,
     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp),
   )
 }

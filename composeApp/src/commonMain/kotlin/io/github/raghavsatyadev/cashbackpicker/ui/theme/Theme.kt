@@ -15,6 +15,8 @@ import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.material3.dynamicColorScheme
 import com.materialkolor.material3.rememberDynamicColorScheme
 import io.github.raghavsatyadev.appkit.components.LocalHapticsOn
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
 import io.github.raghavsatyadev.appkit.motion.LocalReduceMotion
 import io.github.raghavsatyadev.appkit.theme.ui.expressiveTypography
 import io.github.raghavsatyadev.appkit.theme.ui.withContrastFloor
@@ -98,6 +100,7 @@ fun CashbackTheme(
     )?.withContrastFloor() ?: brand.withContrastFloor()
   val typography = expressiveTypography(darkTheme = dark)
   CompositionLocalProvider(
+    LocalAppEnergyHue provides EnergyHue.Emerald,
     LocalAnimationsEnabled provides animationsEnabled,
     // AppKit components (shelf pager, flying tokens) follow the same switch.
     LocalReduceMotion provides !animationsEnabled,

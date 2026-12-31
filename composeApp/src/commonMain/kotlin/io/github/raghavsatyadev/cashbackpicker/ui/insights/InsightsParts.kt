@@ -131,8 +131,8 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
 @Composable
 internal fun MissingAppsCard(extra: Double, apps: List<String>, modifier: Modifier = Modifier) {
   GlassPanel(
-    color = MaterialTheme.colorScheme.secondaryContainer,
-    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    hue = EnergyHue.Amber,
+    glow = { 0.65f },
     shape = MaterialTheme.shapes.extraLarge,
     modifier = modifier.fillMaxWidth(),
   ) {
@@ -145,6 +145,7 @@ internal fun MissingAppsCard(extra: Double, apps: List<String>, modifier: Modifi
       Text(
         stringResource(Res.string.insights_missing_body, apps.joinToString(", ")),
         style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
   }

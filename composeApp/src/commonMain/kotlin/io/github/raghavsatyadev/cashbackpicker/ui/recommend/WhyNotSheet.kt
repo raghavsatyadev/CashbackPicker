@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_help_outline
 import io.github.raghavsatyadev.cashbackpicker.resources.why_app_credit
@@ -75,7 +75,7 @@ internal fun WhyNotSheet(items: List<WhyNotItem>, onDismiss: () -> Unit) {
 @Composable
 private fun WhyRow(item: WhyNotItem, modifier: Modifier) {
   val s = MaterialTheme.colorScheme
-  Surface(shape = MaterialTheme.shapes.large, color = s.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
+  GlassPanel(shape = MaterialTheme.shapes.large, color = s.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(item.name, style = MaterialTheme.typography.titleSmall)

@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -60,13 +58,15 @@ import io.github.raghavsatyadev.cashbackpicker.smart.FeeValue
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyBlob
 import io.github.raghavsatyadev.appkit.energy.EnergyButton
-import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.EnergySnackbarHost
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
-import io.github.raghavsatyadev.appkit.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.entryContentFade
@@ -153,7 +153,7 @@ fun CardDetailContent(
   val contentFade = Modifier.entryContentFade()
   Box(containerMod) {
     EnergyScaffold(
-      snackbarHost = { SnackbarHost(snackbar) },
+      snackbarHost = { EnergySnackbarHost(snackbar) },
       topBar = {
         TopAppBar(
           title = {
@@ -456,12 +456,7 @@ fun sampleUnownedDetailState(card: io.github.raghavsatyadev.cashbackpicker.rules
 
 @Composable
 private fun Title(text: String) =
-  Text(
-    text,
-    style = MaterialTheme.typography.titleMedium,
-    fontWeight = FontWeight.SemiBold,
-    modifier = Modifier.padding(start = 4.dp),
-  )
+  EnergySectionHeader(title = text, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
 
 @Composable
 private fun Body(text: String) =
@@ -473,14 +468,6 @@ private fun Body(text: String) =
 
 @Composable
 private fun ExcludedPill(text: String) =
-  Surface(
-    shape = MaterialTheme.shapes.small,
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-  ) {
-    Text(
-      text,
-      style = MaterialTheme.typography.labelLarge,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-    )
+  EnergyBadge {
+    Text(text, style = MaterialTheme.typography.labelMedium)
   }

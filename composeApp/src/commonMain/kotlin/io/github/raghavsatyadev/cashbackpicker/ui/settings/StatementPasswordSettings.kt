@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -75,6 +74,7 @@ import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
 import io.github.raghavsatyadev.appkit.energy.EnergyRow
 import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
 import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
@@ -161,9 +161,9 @@ fun StatementPasswordsScreenContent(
 
       if (lockedCount > 0) {
         item(key = "locked-banner") {
-          Surface(
-            color = s.tertiaryContainer,
-            contentColor = s.onTertiaryContainer,
+          GlassPanel(
+            hue = EnergyHue.Amber,
+            glow = { 0.7f },
             shape = MaterialTheme.shapes.large,
             modifier = Modifier.fillMaxWidth(),
           ) {
@@ -230,7 +230,7 @@ fun StatementPasswordsScreenContent(
 
 @Composable
 private fun GroupHeader(title: String) {
-  Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+  EnergySectionHeader(title = title)
 }
 
 @Composable

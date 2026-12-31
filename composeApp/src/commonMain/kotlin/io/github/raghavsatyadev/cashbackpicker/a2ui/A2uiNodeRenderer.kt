@@ -1,6 +1,8 @@
 package io.github.raghavsatyadev.cashbackpicker.a2ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -12,21 +14,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 
 private val CardInk = Color(0xFFF3F3F7)
@@ -111,18 +116,20 @@ fun RenderA2uiNode(
     }
 
     is A2uiNode.CardNode -> {
-      val container =
+      val (hue, container) =
         when (node.tone) {
-          A2uiTone.PRIMARY -> s.primaryContainer
-          A2uiTone.SECONDARY -> s.secondaryContainer
-          A2uiTone.TERTIARY -> s.tertiaryContainer
-          A2uiTone.NEUTRAL -> s.surfaceContainerLow
-          A2uiTone.ON_CARD, A2uiTone.ON_CARD_MUTED -> Color(0xFF1B1B1F).copy(alpha = 0.72f)
-          A2uiTone.ON_LIGHT_CARD, A2uiTone.ON_LIGHT_CARD_MUTED -> Color(0xFF11140E).copy(alpha = 0.10f)
+          A2uiTone.PRIMARY -> EnergyHue.Emerald to s.surfaceContainerLow
+          A2uiTone.SECONDARY -> EnergyHue.Cobalt to s.surfaceContainerLow
+          A2uiTone.TERTIARY -> EnergyHue.Gold to s.surfaceContainerLow
+          A2uiTone.NEUTRAL -> null to s.surfaceContainerLow
+          A2uiTone.ON_CARD, A2uiTone.ON_CARD_MUTED -> null to Color(0xFF1B1B1F).copy(alpha = 0.72f)
+          A2uiTone.ON_LIGHT_CARD, A2uiTone.ON_LIGHT_CARD_MUTED -> null to Color(0xFF11140E).copy(alpha = 0.10f)
         }
-      Surface(
+      GlassPanel(
         shape = RoundedCornerShape(node.cornerDp.dp),
         color = container,
+        hue = hue,
+        glow = { if (hue != null) 0.55f else 0f },
         modifier = modifier.fillMaxWidth(),
       ) {
         Column(Modifier.padding(node.paddingDp.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -184,24 +191,35 @@ fun RenderA2uiNode(
       if (node.hideCompact && context.compact) return
       val resolved = context.resolve(node.label)
       if (resolved.isBlank()) return
-      val (bg, fg) =
-        when (node.tone) {
-          A2uiTone.PRIMARY -> s.primaryContainer to s.onPrimaryContainer
-          A2uiTone.SECONDARY -> s.secondaryContainer to s.onSecondaryContainer
-          A2uiTone.TERTIARY -> Color(0xFFE0A100).copy(alpha = 0.94f) to Color(0xFF1B1B1F)
-          A2uiTone.NEUTRAL -> s.surfaceContainerHigh to s.onSurfaceVariant
-          A2uiTone.ON_CARD, A2uiTone.ON_CARD_MUTED -> Color(0xFF1B1B1F).copy(alpha = 0.72f) to CardInk
-          A2uiTone.ON_LIGHT_CARD, A2uiTone.ON_LIGHT_CARD_MUTED -> Color(0xFF11140E).copy(alpha = 0.14f) to LightCardInk
+      when (node.tone) {
+        A2uiTone.ON_CARD, A2uiTone.ON_CARD_MUTED -> {
+          Box(
+            modifier = modifier.clip(RoundedCornerShape(999.dp)).background(Color(0xFF1B1B1F).copy(alpha = 0.72f))
+              .padding(horizontal = 8.dp, vertical = 3.dp)
+          ) {
+            Text(resolved, color = CardInk, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+          }
         }
-      Surface(shape = RoundedCornerShape(999.dp), color = bg, modifier = modifier) {
-        Text(
-          resolved,
-          color = fg,
-          style = MaterialTheme.typography.labelSmall,
-          fontWeight = FontWeight.SemiBold,
-          maxLines = 1,
-          modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-        )
+        A2uiTone.ON_LIGHT_CARD, A2uiTone.ON_LIGHT_CARD_MUTED -> {
+          Box(
+            modifier = modifier.clip(RoundedCornerShape(999.dp)).background(Color(0xFF11140E).copy(alpha = 0.14f))
+              .padding(horizontal = 8.dp, vertical = 3.dp)
+          ) {
+            Text(resolved, color = LightCardInk, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+          }
+        }
+        else -> {
+          val badgeHue =
+            when (node.tone) {
+              A2uiTone.PRIMARY -> EnergyHue.Emerald
+              A2uiTone.SECONDARY -> EnergyHue.Cobalt
+              A2uiTone.TERTIARY -> EnergyHue.Gold
+              else -> null
+            }
+          EnergyBadge(hue = badgeHue, filled = node.tone == A2uiTone.TERTIARY, modifier = modifier) {
+            Text(resolved, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+          }
+        }
       }
     }
 
@@ -212,13 +230,8 @@ fun RenderA2uiNode(
         verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         node.chips.forEach { chip ->
-          Surface(shape = MaterialTheme.shapes.small, color = s.surfaceContainerHigh) {
-            Text(
-              context.resolve(chip),
-              style = MaterialTheme.typography.labelLarge,
-              color = s.onSurfaceVariant,
-              modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            )
+          EnergyBadge {
+            Text(context.resolve(chip), style = MaterialTheme.typography.labelMedium)
           }
         }
       }
@@ -262,20 +275,18 @@ fun RenderA2uiNode(
             color = s.primary,
           )
         }
-        LinearProgressIndicator(progress = { node.progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+        EnergyBar(progress = { node.progress.coerceIn(0f, 1f) }, hue = EnergyHue.Emerald, modifier = Modifier.fillMaxWidth())
       }
     }
 
     is A2uiNode.EmvChipNode -> {
       if (node.hideCompact && context.compact) return
-      Surface(
-        shape = RoundedCornerShape(4.dp),
-        color = Color(0xFFD8B86A).copy(alpha = 0.88f),
-        modifier = modifier.width(34.dp).height(24.dp),
-      ) {}
+      Box(
+        modifier = modifier.width(34.dp).height(24.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFD8B86A).copy(alpha = 0.88f))
+      )
     }
 
-    A2uiNode.DividerNode -> HorizontalDivider(color = s.outlineVariant.copy(alpha = 0.5f), modifier = modifier)
+    A2uiNode.DividerNode -> EnergyDivider(modifier = modifier)
 
     is A2uiNode.SpacerNode -> Spacer(modifier.height(node.sizeDp.dp).width(node.sizeDp.dp))
   }

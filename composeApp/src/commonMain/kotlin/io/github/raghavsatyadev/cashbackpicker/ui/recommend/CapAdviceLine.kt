@@ -8,12 +8,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.cap_advice_better
 import io.github.raghavsatyadev.cashbackpicker.resources.cap_advice_line
@@ -63,9 +64,9 @@ fun CapUsedUpLine(cardName: String, ratePercent: Double, modifier: Modifier = Mo
 
 @Composable
 private fun CapNotice(line: String, detail: String, modifier: Modifier) {
-  Surface(
-    color = MaterialTheme.colorScheme.tertiaryContainer,
-    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+  GlassPanel(
+    hue = EnergyHue.Amber,
+    glow = { 0.72f },
     shape = MaterialTheme.shapes.large,
     modifier = modifier.fillMaxWidth().animateContentSize(AppMotion.spatial()),
   ) {
