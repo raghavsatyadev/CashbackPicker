@@ -26,13 +26,18 @@ import io.github.raghavsatyadev.cashbackpicker.insights.CardInsight
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_via_card
 import io.github.raghavsatyadev.cashbackpicker.resources.home_recent
-import io.github.raghavsatyadev.cashbackpicker.resources.insights_cap
+import io.github.raghavsatyadev.cashbackpicker.resources.insights_cap_window
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_cycle
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_month
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_quarter
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_year
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_earned_month
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_no_cap
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_action_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_manage_short
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_shelf_rules
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_view_details
+import io.github.raghavsatyadev.cashbackpicker.rules.CapPeriod
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
@@ -156,11 +161,21 @@ private fun ShelfLimit(insight: CardInsight?) {
   when {
     capTotal != null -> {
       val used = insight.capUsed ?: 0.0
+      val window =
+        stringResource(
+          when (insight.capPeriod) {
+            CapPeriod.MONTH -> Res.string.lookup_cap_month
+            CapPeriod.STATEMENT_CYCLE -> Res.string.lookup_cap_cycle
+            CapPeriod.QUARTER -> Res.string.lookup_cap_quarter
+            CapPeriod.CARD_YEAR -> Res.string.lookup_cap_year
+          }
+        )
       label =
         stringResource(
-          Res.string.insights_cap,
+          Res.string.insights_cap_window,
           formatRupees(used),
           formatRupees(capTotal, paise = false),
+          window,
         )
       fraction = (used / capTotal).toFloat().coerceIn(0f, 1f)
     }

@@ -12,7 +12,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -25,11 +24,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -51,6 +55,10 @@ val LocalSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?
 @Suppress("CompositionLocalAllowlist")
 val LocalEntryVisibilityScope = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
 
+/** Live predictive-back progress (`0f..1f`) for the active top entry; `0f` everywhere else. */
+@Suppress("CompositionLocalAllowlist")
+val LocalPredictiveBackProgress = staticCompositionLocalOf<() -> Float> { { 0f } }
+
 /**
  * Remembers the screen on the other side of the current move, so tab roots share cards only with the
  * screens their cards open: the same card sits on several screens, and matching it anywhere else
@@ -61,12 +69,14 @@ class TabCardSharing {
   private var top by mutableStateOf<NavKey?>(null)
   private var previous by mutableStateOf<NavKey?>(null)
   private var backInProgress = false
+  private var backProgress: () -> Float = { 0f }
 
   /**
    * [inProgress] is true while a back gesture is under the finger. From then on, even if it is
    * cancelled and settles back, the other screen is the one below the top, not the last one shown.
    */
-  fun update(stack: List<NavKey>, inProgress: Boolean) {
+  fun update(stack: List<NavKey>, inProgress: Boolean, progress: () -> Float = { 0f }) {
+    backProgress = progress
     val key = stack.lastOrNull()
     if (key != top) {
       previous = top
@@ -76,6 +86,9 @@ class TabCardSharing {
     }
     backInProgress = inProgress
   }
+
+  /** Live predictive-back progress (`0f..1f`) when [route] is the active top entry, else `0f`. */
+  fun progressFor(route: NavKey): () -> Float = { if (top == route) backProgress() else 0f }
 
   /**
    * [LocalNavAnimatedContentScope] for the payment screen [route], or null unless it stays put or
@@ -111,7 +124,14 @@ fun TrackCardSharing(
   backState: NavigationEventState<*>,
 ) {
   val inProgress by remember(backState) { derivedStateOf { backState.transitionState is InProgress } }
-  sharing.update(stack, inProgress)
+  val progress =
+    remember(backState) {
+      {
+        val ts = backState.transitionState
+        if (ts is InProgress) ts.latestEvent.progress.coerceIn(0f, 1f) else 0f
+      }
+    }
+  sharing.update(stack, inProgress, progress)
 }
 
 private const val GROWS = "cashback.containerTransform"
@@ -190,14 +210,37 @@ private val CardArtEnter = fadeIn(tween(CONTAINER_DURATION_MS / 2, easing = Emph
 private val CardArtExit = fadeOut(tween(1, delayMillis = CONTAINER_DURATION_MS - 1))
 
 /**
+ * Reads live predictive-back progress while [visibility] is still targeting [EnterExitState.Visible],
+ * and freezes the peak progress once the exit commits so releasing a back swipe never flashes
+ * content or square corners back in for a frame while `visibility.transition` takes over.
+ */
+@Composable
+private fun rememberLatchedBackProgress(visibility: AnimatedVisibilityScope): () -> Float {
+  val backProgress = LocalPredictiveBackProgress.current
+  val latched = remember(visibility) { FloatArray(1) }
+  return remember(visibility, backProgress) {
+    {
+      if (visibility.transition.targetState == EnterExitState.Visible) {
+        val live = backProgress().coerceIn(0f, 1f)
+        latched[0] = live
+        live
+      } else {
+        latched[0]
+      }
+    }
+  }
+}
+
+/**
  * A container transform: the wallet card and the detail screen mark their containers with the same
  * [key], and the screen grows out of the card. Back plays the same motion in reverse, for the back
  * arrow, the Back key and the edge swipe alike (NavDisplay seeks it under the finger).
  *
  * Each side keeps its own final layout, clipped by the moving bounds, so text never reflows
- * mid-flight. The [fullScreen] side rounds its corners from [corner] to square as it opens. Never
- * suppresses shared bounds during predictive back; does nothing outside the nav host, in the
- * two-pane layout, or with animations off.
+ * mid-flight. The [fullScreen] side rounds its corners from [corner] to square as it opens. Under
+ * Nav3 1.3 `DeferredAnimatedContent`, `visibility.transition` stays at `Visible` during a live
+ * predictive-back drag while `SeekToTarget` shrinks `bounds`, so the overlay clip also reads live
+ * back progress and shrink ratio in the draw phase to keep all four corners rounded throughout.
  */
 @Composable
 fun Modifier.sharedContainer(
@@ -208,21 +251,35 @@ fun Modifier.sharedContainer(
   val transition = LocalSharedTransitionScope.current ?: return this
   val visibility = LocalEntryVisibilityScope.current ?: return this
   if (!LocalAnimationsEnabled.current) return this
-  val animatedCorner by
+  val animatedCornerState =
     visibility.transition.animateDp(
       transitionSpec = { tween(CONTAINER_DURATION_MS, easing = Emphasized) },
       label = "container-corner",
     ) {
       if (fullScreen && it == EnterExitState.Visible) 0.dp else corner
     }
-  // The screen side clips to the same moving corner and paints an opaque backdrop, so a predictive
-  // back gesture never shows the screen's square edges or the scene behind through gaps. The clip
-  // only applies while a matching card is on the other side; screen-to-screen and tab transitions
-  // keep square corners. Read in the draw phase, so the corner never recomposes the screen.
+  val latchedBack = rememberLatchedBackProgress(visibility)
+  val fullWidthPx = remember(key) { FloatArray(1) }
+  val overlayClip =
+    remember(transition, key, fullScreen, corner, animatedCornerState, latchedBack) {
+      if (!fullScreen) transition.OverlayClip(RoundedCornerShape(corner))
+      else
+        DynamicCornerClip { bounds, density ->
+          val animPx = with(density) { animatedCornerState.value.toPx() }
+          val targetPx = with(density) { corner.toPx() }
+          val backRamp = (latchedBack() / 0.14f).coerceIn(0f, 1f)
+          val fullW = fullWidthPx[0]
+          val shrinkRamp =
+            if (fullW > 1f) ((1f - bounds.width / fullW) / 0.08f).coerceIn(0f, 1f) else 0f
+          maxOf(animPx, targetPx * maxOf(backRamp, shrinkRamp))
+        }
+    }
   val backdrop = MaterialTheme.colorScheme.background
   return with(transition) {
     val sharedState = rememberSeekableSharedContentState(key = key)
-    this@sharedContainer.sharedBounds(
+    this@sharedContainer
+      .then(if (fullScreen) Modifier.onSizeChanged { if (it.width > fullWidthPx[0]) fullWidthPx[0] = it.width.toFloat() } else Modifier)
+      .sharedBounds(
         sharedContentState = sharedState,
         animatedVisibilityScope = visibility,
         enter = if (fullScreen) FullScreenEnter else CardEnter,
@@ -233,18 +290,24 @@ fun Modifier.sharedContainer(
             ContentScale.FillWidth,
             Alignment.TopCenter,
           ),
-        clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(animatedCorner)),
+        clipInOverlayDuringTransition = overlayClip,
       )
       .skipToLookaheadSize()
       .then(
         if (fullScreen) {
           Modifier.graphicsLayer {
-              if (sharedState.isMatchFound && animatedCorner > 0.dp) {
-                shape = RoundedCornerShape(animatedCorner)
+              val backCorner = corner * (latchedBack() / 0.14f).coerceIn(0f, 1f)
+              val effectiveCorner = maxOf(animatedCornerState.value, backCorner)
+              if (sharedState.isMatchFound && effectiveCorner > 0.dp) {
+                shape = RoundedCornerShape(effectiveCorner)
                 clip = true
               }
             }
-            .background(backdrop)
+            .drawBehind {
+              val p = latchedBack()
+              val backdropAlpha = (1f - ((p - 0.35f) / 0.45f).coerceIn(0f, 1f))
+              if (backdropAlpha > 0.01f) drawRect(backdrop.copy(alpha = backdrop.alpha * backdropAlpha))
+            }
         } else {
           Modifier
         }
@@ -253,9 +316,9 @@ fun Modifier.sharedContainer(
 }
 
 /**
- * Fades non-shared content (rows, captions, fee lines) out fast while its entry leaves, including a
- * predictive back gesture, so only the shared card art and badge are left flying home. Fades back
- * in on enter. Does nothing outside the nav host or with animations off.
+ * Fades non-shared content (back arrow, title, rows, captions, fee lines) out fast while its entry
+ * leaves, including during a live predictive back gesture, so only the shared card art and badge
+ * fly home. Fades back in on enter or cancel. Does nothing outside the nav host or with animations off.
  */
 @Composable
 fun Modifier.entryContentFade(): Modifier {
@@ -263,11 +326,15 @@ fun Modifier.entryContentFade(): Modifier {
   if (LocalSharedTransitionScope.current == null) return this
   if (!LocalAnimationsEnabled.current) return this
   val spec = tween<Float>(CONTENT_FADE_MS)
-  val alpha by
+  val alphaState =
     visibility.transition.animateFloat(transitionSpec = { spec }, label = "entry-content-fade") {
       if (it == EnterExitState.Visible) 1f else 0f
     }
-  return graphicsLayer { this.alpha = alpha }
+  val latchedBack = rememberLatchedBackProgress(visibility)
+  return graphicsLayer {
+    val gestureAlpha = (1f - latchedBack() / 0.22f).coerceIn(0f, 1f)
+    this.alpha = minOf(alphaState.value, gestureAlpha)
+  }
 }
 
 /**
@@ -287,7 +354,11 @@ fun entryFadeColor(visible: Color, leaving: Color): () -> Color {
     visibility.transition.animateColor(transitionSpec = { spec }, label = "entry-color-fade") {
       if (it == EnterExitState.Visible) visible else leaving
     }
-  return { color.value }
+  val latchedBack = rememberLatchedBackProgress(visibility)
+  return {
+    val p = (latchedBack() / 0.22f).coerceIn(0f, 1f)
+    if (p <= 0.001f) color.value else lerp(color.value, leaving, p)
+  }
 }
 
 /**
@@ -363,6 +434,26 @@ fun Modifier.sharedCardBadge(cardId: String, fadeWhenAlone: Boolean = false): Mo
       )
       .skipToLookaheadSize()
       .graphicsLayer { alpha = if (fadeWhenAlone && !state.isMatchFound) alone.value else 1f }
+  }
+}
+
+/** Zero-allocation draw-phase rounded overlay clip driven by live bounds and predictive-back progress. */
+private class DynamicCornerClip(
+  private val radiusPx: (bounds: Rect, density: Density) -> Float,
+) : SharedTransitionScope.OverlayClip {
+  private val path = Path()
+
+  override fun getClipPath(
+    sharedContentState: SharedTransitionScope.SharedContentState,
+    bounds: Rect,
+    layoutDirection: LayoutDirection,
+    density: Density,
+  ): Path? {
+    val r = radiusPx(bounds, density)
+    if (r <= 0.5f) return null
+    path.rewind()
+    path.addRoundRect(RoundRect(bounds, CornerRadius(r, r)))
+    return path
   }
 }
 

@@ -1,7 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -368,24 +368,35 @@ internal fun DrawScope.drawCachedLuminousLayers(layers: CachedCardLayers) {
   drawCircle(brush = layers.coolBrush, radius = layers.coolRadius, center = layers.coolCenter)
 }
 
-/** A diagonal highlight that sweeps across the card once when it appears (one-shot, linear). */
+/**
+ * A diagonal metallic highlight that sweeps completely from off the top-left corner to off the
+ * bottom-right corner once when the card appears. Uses unit-vector projection along a 30° axis so
+ * both landscape and portrait cards start and finish at 0 alpha with no abrupt cutoff.
+ */
 @Composable
 internal fun Modifier.sheen(): Modifier {
   if (!LocalAnimationsEnabled.current) return this
-  val sweep = remember { Animatable(-1f) }
+  val sweep = remember { Animatable(0f) }
   LaunchedEffect(Unit) {
-    sweep.animateTo(2.5f, tween(1400, delayMillis = 250, easing = LinearEasing))
+    sweep.animateTo(1f, tween(1050, delayMillis = 180, easing = FastOutSlowInEasing))
   }
   return drawWithContent {
     drawContent()
-    val t = sweep.value
-    if (t >= 2.5f) return@drawWithContent
-    val x = size.width * t
+    val progress = sweep.value
+    if (progress <= 0f || progress >= 1f) return@drawWithContent
+    // Unit vector along 30° diagonal: band runs perpendicular so it sweeps corner-to-corner.
+    val ux = 0.8660254f
+    val uy = 0.5f
+    val maxProj = ux * size.width + uy * size.height
+    val halfBand = size.minDimension * 0.36f
+    val center = -halfBand + (maxProj + 2f * halfBand) * progress
+    val startDist = center - halfBand
+    val endDist = center + halfBand
     drawRect(
       Brush.linearGradient(
         SheenColors,
-        start = Offset(x - size.width * 0.3f, 0f),
-        end = Offset(x + size.width * 0.3f, size.height),
+        start = Offset(ux * startDist, uy * startDist),
+        end = Offset(ux * endDist, uy * endDist),
       )
     )
   }

@@ -85,6 +85,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CONTAINER_K
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CORNER
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.entryContentFade
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -103,14 +104,15 @@ fun WhatIfScreen(viewModel: WhatIfViewModel, onBack: () -> Unit, onCard: (String
 @Composable
 fun WhatIfContent(state: WhatIfUiState, onBack: () -> Unit, onCard: (String) -> Unit) {
   var selectedCardId by remember { mutableStateOf<String?>(null) }
+  val contentFade = Modifier.entryContentFade()
   EnergyScaffold(
     modifier =
       Modifier.sharedContainer(WHAT_IF_CONTAINER_KEY, fullScreen = true, corner = WHAT_IF_CORNER),
     topBar = {
       TopAppBar(
         colors = energyTopBarColors(),
-        title = { Text(stringResource(Res.string.whatif_title)) },
-        navigationIcon = { BackArrow(onBack) },
+        title = { Text(stringResource(Res.string.whatif_title), modifier = contentFade) },
+        navigationIcon = { Box(contentFade) { BackArrow(onBack) } },
       )
     },
   ) { padding ->

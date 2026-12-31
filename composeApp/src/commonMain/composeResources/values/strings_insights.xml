@@ -12,6 +12,7 @@
   </plurals>
   <string name="insights_cards">Your cards right now</string>
   <string name="insights_cap">%1$s of %2$s cap</string>
+  <string name="insights_cap_window">Capped tier · %1$s of %2$s %3$s</string>
   <string name="insights_no_cap">No monthly cap</string>
   <string name="insights_all_reached">Every milestone reached</string>
   <string name="insights_waiver">Fee waiver %1$s of %2$s</string>

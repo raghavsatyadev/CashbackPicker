@@ -12,6 +12,7 @@
   </plurals>
   <string name="insights_cards">अभी आपके कार्ड</string>
   <string name="insights_cap">%2$s की सीमा में से %1$s</string>
+  <string name="insights_cap_window">सीमित श्रेणी · %3$s %2$s में से %1$s</string>
   <string name="insights_no_cap">कोई मासिक सीमा नहीं</string>
   <string name="insights_all_reached">हर माइलस्टोन पूरा</string>
   <string name="insights_waiver">फ़ीस माफ़ी: %2$s में से %1$s</string>

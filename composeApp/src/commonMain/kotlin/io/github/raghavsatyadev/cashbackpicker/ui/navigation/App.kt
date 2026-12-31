@@ -360,7 +360,8 @@ fun App(
                                 LocalEntryVisibilityScope provides
                                   LocalNavAnimatedContentScope.current.takeIf {
                                     route.fromTile && sharedScope != null
-                                  }
+                                  },
+                                LocalPredictiveBackProgress provides cardSharing.progressFor(route),
                               ) {
                                 CardDetailScreen(
                                   viewModel =
@@ -402,7 +403,9 @@ fun App(
                             entry<WhatIfRoute>(metadata = listPane + cardHost + growsFromWhatIf) {
                               CompositionLocalProvider(
                                 LocalEntryVisibilityScope provides
-                                  LocalNavAnimatedContentScope.current
+                                  LocalNavAnimatedContentScope.current,
+                                LocalPredictiveBackProgress provides
+                                  cardSharing.progressFor(WhatIfRoute),
                               ) {
                                 WhatIfScreen(
                                   koinViewModel(),
