@@ -1,34 +1,51 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.triStateToggleable
-import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.EnergyTriStateCheckbox
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.cashbackpicker.merchant.DonationRow
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.donate_cancel
 import io.github.raghavsatyadev.cashbackpicker.resources.donate_close
 import io.github.raghavsatyadev.cashbackpicker.resources.donate_copied
 import io.github.raghavsatyadev.cashbackpicker.resources.donate_copy
@@ -43,15 +60,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.donate_select_all
 import io.github.raghavsatyadev.cashbackpicker.resources.donate_selected
 import io.github.raghavsatyadev.cashbackpicker.resources.donate_too_long
 import io.github.raghavsatyadev.cashbackpicker.resources.donate_weak_hint
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_close_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
-import io.github.raghavsatyadev.appkit.energy.EnergyButton
-import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
-import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
-import io.github.raghavsatyadev.appkit.energy.EnergyRow
-import io.github.raghavsatyadev.appkit.energy.EnergyTriStateCheckbox
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
@@ -71,12 +84,23 @@ fun MerchantDonateDialog(
   onCopy: () -> Unit,
   onDismiss: () -> Unit,
 ) {
-  BasicAlertDialog(onDismissRequest = onDismiss) {
-    MerchantDonateContent(rows, checked, fits, copied, onToggle, onToggleAll, onOpen, onCopy, onDismiss)
+  EnergySheet(onDismissRequest = onDismiss, hue = EnergyHue.Emerald) {
+    MerchantDonateContent(
+      rows = rows,
+      checked = checked,
+      fits = fits,
+      copied = copied,
+      onToggle = onToggle,
+      onToggleAll = onToggleAll,
+      onOpen = onOpen,
+      onCopy = onCopy,
+      onDismiss = onDismiss,
+      inSheet = true,
+    )
   }
 }
 
-/** The dialog card itself, so previews and screenshots need no dialog window. */
+/** The donation sheet body; wrapped in a [GlassPanel] when rendered standalone in previews/tests. */
 @Composable
 fun MerchantDonateContent(
   rows: ImmutableList<DonationRow>,
@@ -89,44 +113,84 @@ fun MerchantDonateContent(
   onCopy: () -> Unit,
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
+  inSheet: Boolean = false,
 ) {
-  Surface(
-    shape = MaterialTheme.shapes.extraLarge,
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    modifier = modifier.fillMaxWidth(),
-  ) {
-    Column(Modifier.padding(vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-      Text(
-        stringResource(Res.string.donate_dialog_title),
-        style = MaterialTheme.typography.headlineSmall,
-        modifier = Modifier.padding(horizontal = 24.dp),
-      )
+  val body: @Composable () -> Unit = {
+    Column(
+      Modifier.fillMaxWidth()
+        .then(if (inSheet) Modifier.navigationBarsPadding() else Modifier)
+        .padding(top = if (inSheet) 4.dp else 18.dp, bottom = 18.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Row(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Text(
+          stringResource(Res.string.donate_dialog_title),
+          style = MaterialTheme.typography.titleLarge,
+          fontWeight = FontWeight.SemiBold,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.weight(1f),
+        )
+        EnergyIconButton(onClick = onDismiss, size = 38.dp) {
+          Icon(
+            painterResource(Res.drawable.ic_close_filled),
+            contentDescription = stringResource(Res.string.donate_close),
+            modifier = Modifier.size(18.dp),
+          )
+        }
+      }
       if (rows.isEmpty()) {
         EmptyRows(onDismiss)
       } else {
         PrivacyNote()
         SelectAllRow(checked.size, rows.size, onToggleAll)
-        // Shrinks first, so the buttons stay on screen at large font sizes.
-        LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = 320.dp)) {
-          items(rows, key = { it.key }) { row -> DonateRow(row, row.key in checked) { onToggle(row.key) } }
+        EnergyDivider(Modifier.padding(horizontal = 16.dp))
+        // Clipped cleanly between top and bottom hairlines so scrolled rows never float mid-cut.
+        LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = 360.dp)) {
+          items(rows, key = { it.key }) { row ->
+            DonateRow(row, row.key in checked) { onToggle(row.key) }
+          }
         }
-        Text(
-          stringResource(if (fits) Res.string.donate_fits else Res.string.donate_too_long),
-          style = MaterialTheme.typography.bodySmall,
-          color =
-            if (fits) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.tertiary,
-          modifier = Modifier.animateContentSize(AppMotion.spatial<IntSize>()).padding(horizontal = 24.dp),
-        )
-        if (copied) {
+        EnergyDivider(Modifier.padding(horizontal = 16.dp))
+        Row(
+          Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
           Text(
-            stringResource(Res.string.donate_copied),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 24.dp),
+            stringResource(if (fits) Res.string.donate_fits else Res.string.donate_too_long),
+            style = MaterialTheme.typography.bodySmall,
+            color =
+              if (fits) MaterialTheme.colorScheme.onSurfaceVariant
+              else if (isDarkEnergy) EnergyHue.Gold.core else EnergyHue.Gold.ink,
+            modifier = Modifier.animateContentSize(AppMotion.spatial<IntSize>()).weight(1f),
           )
+          if (copied) {
+            Text(
+              stringResource(Res.string.donate_copied),
+              style = MaterialTheme.typography.labelMedium,
+              fontWeight = FontWeight.SemiBold,
+              color = if (isDarkEnergy) EnergyHue.Emerald.high else EnergyHue.Emerald.ink,
+            )
+          }
         }
-        Actions(checked.isNotEmpty(), onOpen, onCopy, onDismiss)
+        Actions(checked.isNotEmpty(), onOpen, onCopy)
       }
+    }
+  }
+
+  if (inSheet) {
+    Box(modifier.fillMaxWidth()) { body() }
+  } else {
+    GlassPanel(
+      shape = RoundedCornerShape(28.dp),
+      modifier = modifier.fillMaxWidth(),
+    ) {
+      body()
     }
   }
 }
@@ -175,14 +239,27 @@ private fun MerchantDonateOverLimitPreview() = DonatePreview(dark = false, fits 
 
 @Composable
 private fun PrivacyNote() {
-  Surface(
-    shape = MaterialTheme.shapes.large,
-    color = MaterialTheme.colorScheme.secondaryContainer,
-    modifier = Modifier.padding(horizontal = 16.dp),
+  GlassPanel(
+    shape = RoundedCornerShape(18.dp),
+    color = MaterialTheme.colorScheme.surfaceContainer,
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
   ) {
-    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-      Icon(painterResource(Res.drawable.ic_info_outline), contentDescription = null, Modifier.size(20.dp))
-      Text(stringResource(Res.string.donate_privacy), style = MaterialTheme.typography.bodySmall)
+    Row(
+      Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
+      verticalAlignment = Alignment.Top,
+    ) {
+      Icon(
+        painterResource(Res.drawable.ic_info_outline),
+        contentDescription = null,
+        tint = if (isDarkEnergy) EnergyHue.Emerald.high else EnergyHue.Emerald.ink,
+        modifier = Modifier.padding(top = 1.dp).size(18.dp),
+      )
+      Text(
+        stringResource(Res.string.donate_privacy),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
     }
   }
 }
@@ -200,7 +277,7 @@ private fun SelectAllRow(selected: Int, total: Int, onToggleAll: (Boolean) -> Un
     subtitle = stringResource(Res.string.donate_selected, selected.toString(), total.toString()),
     leading = { EnergyTriStateCheckbox(state, onClick = null) },
     modifier =
-      Modifier.triStateToggleable(state, role = Role.Checkbox) {
+      Modifier.padding(horizontal = 4.dp).triStateToggleable(state, role = Role.Checkbox) {
         onToggleAll(state != ToggleableState.On)
       },
   )
@@ -219,7 +296,7 @@ private fun DonateRow(row: DonationRow, checked: Boolean, onToggle: () -> Unit) 
     subtitle = subtitle,
     leading = { EnergyCheckbox(checked, onCheckedChange = null) },
     trailing = if (row.correction) ({ CorrectionTag() }) else null,
-    modifier = Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() }),
+    modifier = Modifier.padding(horizontal = 4.dp).toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() }),
   )
 }
 
@@ -227,26 +304,42 @@ private fun String.capitalized() = replaceFirstChar { it.uppercase() }
 
 @Composable
 private fun CorrectionTag() {
-  Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.tertiaryContainer) {
+  val dark = isDarkEnergy
+  Box(
+    Modifier.clip(CircleShape)
+      .background(EnergyHue.Gold.core.copy(alpha = if (dark) 0.18f else 0.14f))
+      .border(1.dp, EnergyHue.Gold.core.copy(alpha = 0.4f), CircleShape)
+  ) {
     Text(
       stringResource(Res.string.donate_correction),
       style = MaterialTheme.typography.labelSmall,
-      modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+      fontWeight = FontWeight.Medium,
+      color = if (dark) EnergyHue.Gold.core else EnergyHue.Gold.ink,
+      modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
     )
   }
 }
 
 @Composable
-private fun Actions(canOpen: Boolean, onOpen: () -> Unit, onCopy: () -> Unit, onDismiss: () -> Unit) {
-  FlowRow(
-    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
-    itemVerticalAlignment = Alignment.CenterVertically,
+private fun Actions(canOpen: Boolean, onOpen: () -> Unit, onCopy: () -> Unit) {
+  Row(
+    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    horizontalArrangement = Arrangement.spacedBy(10.dp),
+    verticalAlignment = Alignment.CenterVertically,
   ) {
-    EnergyGhostButton(onClick = onDismiss) { Text(stringResource(Res.string.donate_cancel)) }
-    EnergyGhostButton(onClick = onCopy, enabled = canOpen) { Text(stringResource(Res.string.donate_copy)) }
-    EnergyButton(onClick = onOpen, enabled = canOpen) {
-      Text(stringResource(Res.string.donate_open))
+    EnergySecondaryButton(
+      onClick = onCopy,
+      enabled = canOpen,
+      modifier = Modifier.weight(1f),
+    ) {
+      Text(stringResource(Res.string.donate_copy), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    EnergyButton(
+      onClick = onOpen,
+      enabled = canOpen,
+      modifier = Modifier.weight(1.35f),
+    ) {
+      Text(stringResource(Res.string.donate_open), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
   }
 }

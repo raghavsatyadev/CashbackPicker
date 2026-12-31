@@ -70,13 +70,31 @@ fun CashbackTheme(
       specVersion = ColorSpec.SpecVersion.SPEC_2025,
     )
   val brand = rawBrand.harmonizeSurfaces(dark = dark)
-  // Rewards keep the marigold even on wallpaper colours, so earned money always reads the same.
+  // Pages and glass panels stay pure black/white obsidian/frost even when wallpaper colours are on;
+  // rewards always stay gold.
   val scheme =
     wallpaper?.copy(
       tertiary = brand.tertiary,
       onTertiary = brand.onTertiary,
       tertiaryContainer = brand.tertiaryContainer,
       onTertiaryContainer = brand.onTertiaryContainer,
+      secondaryContainer = brand.secondaryContainer,
+      onSecondaryContainer = brand.onSecondaryContainer,
+      background = brand.background,
+      onBackground = brand.onBackground,
+      surface = brand.surface,
+      onSurface = brand.onSurface,
+      surfaceVariant = brand.surfaceVariant,
+      onSurfaceVariant = brand.onSurfaceVariant,
+      outline = brand.outline,
+      outlineVariant = brand.outlineVariant,
+      surfaceDim = brand.surfaceDim,
+      surfaceBright = brand.surfaceBright,
+      surfaceContainerLowest = brand.surfaceContainerLowest,
+      surfaceContainerLow = brand.surfaceContainerLow,
+      surfaceContainer = brand.surfaceContainer,
+      surfaceContainerHigh = brand.surfaceContainerHigh,
+      surfaceContainerHighest = brand.surfaceContainerHighest,
     )?.withContrastFloor() ?: brand.withContrastFloor()
   val typography = expressiveTypography(darkTheme = dark)
   CompositionLocalProvider(
