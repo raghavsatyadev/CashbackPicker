@@ -1,9 +1,5 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
-import io.github.raghavsatyadev.cashbackpicker.ui.components.opensCard
-import io.github.raghavsatyadev.cashbackpicker.ui.components.sharedArt
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,11 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +31,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.IconTooltip
-import io.github.raghavsatyadev.appkit.theme.ui.filterChipEdge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_open_in_new
 import io.github.raghavsatyadev.cashbackpicker.resources.option_chip_card
@@ -65,8 +56,15 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.WarningChips
 import io.github.raghavsatyadev.cashbackpicker.ui.components.appLabel
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.headline
+import io.github.raghavsatyadev.cashbackpicker.ui.components.opensCard
 import io.github.raghavsatyadev.cashbackpicker.ui.components.rememberRupeeSpeech
+import io.github.raghavsatyadev.cashbackpicker.ui.components.sharedArt
 import io.github.raghavsatyadev.cashbackpicker.ui.components.spokenAs
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
@@ -113,7 +111,7 @@ fun CardGroupCard(
       .filter { it != OptionWarning.NOT_INSTALLED }
       .distinct()
       .toPersistentList()
-  Card(
+  GlassPanel(
     modifier =
       modifier
         .fillMaxWidth()
@@ -122,8 +120,8 @@ fun CardGroupCard(
         )
         .opensCard(first.cardId, onCard, shape),
     shape = shape,
-    colors =
-      CardDefaults.cardColors(containerColor = s.surfaceContainer, contentColor = s.onSurface),
+    color = s.surfaceContainerLow,
+    contentColor = s.onSurface,
   ) {
     Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
       val cardName = first.cardName
@@ -175,7 +173,7 @@ fun CardGroupCard(
         first.sourceUrl?.let { url ->
           val sourceLabel = stringResource(Res.string.option_source)
           IconTooltip(sourceLabel) {
-            IconButton(onClick = { onSource(url) }) {
+            EnergyIconButton(onClick = { onSource(url) }, size = 40.dp) {
               Icon(painterResource(Res.drawable.ic_open_in_new), sourceLabel)
             }
           }
@@ -185,20 +183,22 @@ fun CardGroupCard(
       MilestoneLine(first.next, first.milestoneBonus)
       meter?.invoke()
       FlowRow(
-        // Chips already keep a 48dp touch height, so wrapped lines need no extra gap.
         horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         for (option in group.options) {
-          FilterChip(
-            selected = false,
+          EnergyChip(
             onClick = { onPay(option) },
-            label = {
-              // The big amount is the first app's; an app that earns something else says so itself.
-              val earns = option.headline().takeIf { it != first.headline() }
-              Text(listOfNotNull(option.chipLabel(), earns).joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            },
-            border = filterChipEdge(selected = false),
-          )
+            selected = false,
+          ) {
+            // The big amount is the first app's; an app that earns something else says so itself.
+            val earns = option.headline().takeIf { it != first.headline() }
+            Text(
+              listOfNotNull(option.chipLabel(), earns).joinToString(" · "),
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
         }
       }
     }

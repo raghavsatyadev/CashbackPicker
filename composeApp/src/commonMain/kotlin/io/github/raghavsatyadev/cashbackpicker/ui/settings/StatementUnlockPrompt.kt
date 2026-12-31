@@ -7,13 +7,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -49,6 +43,11 @@ import io.github.raghavsatyadev.cashbackpicker.track.StatementCards
 import io.github.raghavsatyadev.cashbackpicker.track.StatementUnlocker
 import io.github.raghavsatyadev.cashbackpicker.track.UnlockError
 import io.github.raghavsatyadev.cashbackpicker.track.UnlockState
+import io.github.raghavsatyadev.appkit.energy.EnergyBlob
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -132,9 +131,8 @@ private fun StatementUnlockDialog(
       null -> null
     }
 
-  AlertDialog(
+  EnergyDialog(
     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-    properties = DialogProperties(usePlatformDefaultWidth = false),
     onDismissRequest = onClose,
     title = { Text(stringResource(Res.string.settings_stmt_pw_dialog_title, cards.singleOrNull()?.title ?: bank.title)) },
     text = {
@@ -169,19 +167,19 @@ private fun StatementUnlockDialog(
           enabled = !state.busy,
           error = error?.let { stringResource(it) },
         )
-        if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (state.busy) EnergyBlob(size = 24.dp, hue = EnergyHue.Emerald)
       }
     },
     confirmButton = {
-      Button(onClick = submit, enabled = password.isNotBlank() && !state.busy, shapes = ButtonDefaults.shapes()) {
+      EnergyButton(onClick = submit, enabled = password.isNotBlank() && !state.busy) {
         Text(stringResource(Res.string.stmt_locked_action))
       }
     },
     dismissButton = {
       if (canSkip) {
-        TextButton(onClick = onSkip, enabled = !state.busy) { Text(stringResource(Res.string.stmt_locked_skip)) }
+        EnergyGhostButton(onClick = onSkip, enabled = !state.busy) { Text(stringResource(Res.string.stmt_locked_skip)) }
       } else {
-        TextButton(onClick = onClose) { Text(stringResource(Res.string.common_cancel)) }
+        EnergyGhostButton(onClick = onClose) { Text(stringResource(Res.string.common_cancel)) }
       }
     },
   )
@@ -189,11 +187,11 @@ private fun StatementUnlockDialog(
 
 @Composable
 private fun StatementsOpenedDialog(state: UnlockState, onClose: () -> Unit) {
-  AlertDialog(
+  EnergyDialog(
     onDismissRequest = onClose,
     title = { Text(stringResource(Res.string.stmt_locked_done_title)) },
     text = { Text(stringResource(Res.string.stmt_locked_opened, state.opened.toString(), state.payments.toString())) },
-    confirmButton = { TextButton(onClick = onClose) { Text(stringResource(Res.string.action_done)) } },
+    confirmButton = { EnergyGhostButton(onClick = onClose) { Text(stringResource(Res.string.action_done)) } },
   )
 }
 

@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,10 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 
-/** An empty or failed screen: a themed Lottie scene, a title, a hint and an optional action. */
+/** An empty or failed screen: a themed Lottie scene, a title, a hint and an optional energy action. */
 @Composable
 fun EmptyState(
   lottie: String,
@@ -43,10 +41,8 @@ fun EmptyState(
       textAlign = TextAlign.Center,
     )
     if (action != null) {
-      FilledTonalButton(
+      EnergyButton(
         onClick = onAction,
-        border = controlBorder(),
-        shapes = ButtonDefaults.shapes(),
         modifier = Modifier.heightIn(min = 48.dp),
       ) {
         Text(action)
@@ -54,7 +50,6 @@ fun EmptyState(
     }
   }
 }
-
 
 @Preview(showBackground = true)
 @Composable

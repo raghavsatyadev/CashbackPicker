@@ -9,11 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -21,6 +18,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
@@ -28,6 +28,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.OnEnergy
+import io.github.raghavsatyadev.appkit.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
@@ -75,14 +80,13 @@ fun cardMetersOf(
  * [meter] changes. [landed] is the reward a coin just delivered. With no card ([meter] null) only
  * that landing shows.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CardMeterStrip(meter: CardMeter?, landed: Double?, modifier: Modifier = Modifier) {
   val s = MaterialTheme.colorScheme
-  Surface(
+  GlassPanel(
     modifier = modifier.fillMaxWidth(),
     shape = MaterialTheme.shapes.large,
-    color = s.surface,
+    color = s.surfaceContainerLow,
     contentColor = s.onSurface,
   ) {
     Column(
@@ -102,24 +106,24 @@ fun CardMeterStrip(meter: CardMeter?, landed: Double?, modifier: Modifier = Modi
               formatRupees(earned.toDouble()),
               style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
               fontWeight = FontWeight.Bold,
-              color = s.tertiary,
+              color = EnergyHue.Gold.core,
             )
           }
         }
         // Always laid out, so the strip doesn't grow when the coin lands.
-        Surface(
+        androidx.compose.foundation.layout.Box(
           modifier =
-            if (landed != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-            else Modifier.alpha(0f).clearAndSetSemantics {},
-          shape = MaterialTheme.shapes.extraLarge,
-          color = s.tertiaryContainer,
-          contentColor = s.onTertiaryContainer,
+            (if (landed != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+            else Modifier.alpha(0f).clearAndSetSemantics {})
+              .clip(CircleShape)
+              .background(Brush.linearGradient(EnergyHue.Gold.fill())),
         ) {
           Text(
             "+${formatRupees(landed ?: 0.0)}",
             Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.Bold,
+            color = OnEnergy,
           )
         }
       }
@@ -140,17 +144,12 @@ fun CardMeterStrip(meter: CardMeter?, landed: Double?, modifier: Modifier = Modi
             ((meter.capUsed ?: 0.0) / total).toFloat().coerceIn(0f, 1f),
             AppMotion.effects(),
           )
-        if (LocalAnimationsEnabled.current) {
-          LinearWavyProgressIndicator(
-            progress = { fraction.coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth(),
-          )
-        } else {
-          LinearProgressIndicator(
-            progress = { fraction.coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth(),
-          )
-        }
+        EnergyBar(
+          progress = { fraction.coerceIn(0f, 1f) },
+          hue = if (fraction >= 0.9f) EnergyHue.Coral else EnergyHue.Gold,
+          modifier = Modifier.fillMaxWidth(),
+          thickness = 8.dp,
+        )
       }
     }
   }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="vault_title">Card details</string>
+  <string name="vault_add_body">Keep the full number, expiry and CVV here to copy when you pay. They are encrypted on this phone, open only with your fingerprint or screen lock, and are never put in a backup.</string>
+  <string name="vault_add">Add details</string>
+  <string name="vault_number">Card number</string>
+  <string name="vault_number_ends">Card number ending %1$s</string>
+  <string name="vault_expiry">Expiry</string>
+  <string name="vault_cvv">CVV</string>
+  <string name="vault_view">View</string>
+  <string name="vault_hide">Hide</string>
+  <string name="vault_hides_in">Hides in %1$d s</string>
+  <string name="vault_edit">Edit</string>
+  <string name="vault_save">Save</string>
+  <string name="vault_cancel">Cancel</string>
+  <string name="vault_forget">Delete</string>
+  <string name="vault_copy">Copy %1$s</string>
+  <string name="vault_auth_title">Show card details</string>
+  <string name="vault_number_wrong">Check the number, a digit looks wrong</string>
+  <string name="vault_expiry_wrong">Month must be 01 to 12</string>
+  <string name="vault_no_lock">Set a screen lock on your phone first. Without one, anyone holding it could see your card details.</string>
+  <string name="vault_save_failed">Your phone couldn't encrypt this, so nothing was saved. Try again.</string>
+  <string name="backup_pw_title_save">Lock your backup</string>
+  <string name="backup_pw_title_open">This backup is locked</string>
+  <string name="backup_pw_body_save">The file is encrypted with this password. Without it nobody can open the backup, not even you, so keep it somewhere safe.</string>
+  <string name="backup_pw_body_open">Enter the password you chose when you made it.</string>
+  <string name="backup_pw_label">Password</string>
+  <string name="backup_pw_again">Repeat password</string>
+  <string name="backup_pw_short">At least %1$d characters</string>
+  <string name="backup_pw_differs">The passwords don't match</string>
+  <string name="backup_pw_wrong">Wrong password, or the file is damaged</string>
+  <string name="backup_pw_go_save">Encrypt and save</string>
+  <string name="backup_pw_go_open">Open</string>
+  <string name="backup_delete_offer_locked">The locked backup file is still on your phone. Keep it as your backup, or delete it now?</string>
+</resources>

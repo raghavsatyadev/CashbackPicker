@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.cashbackpicker.data
 
+import io.github.raghavsatyadev.appkit.crypto.BackupPasswordException
 import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidence
 import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidenceDao
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpoint
@@ -98,14 +99,60 @@ class RestoreRunner(private val service: BackupService) {
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
   private val _running = MutableStateFlow(false)
   private val _finished = MutableStateFlow<Result<Backup>?>(null)
+  private val _locked = MutableStateFlow<LockedAsk?>(null)
+  private var lockedText: String? = null
+  val locked: StateFlow<LockedAsk?> = _locked.asStateFlow()
+
+  /** Whether the last file needed a password. */
+  var wasLocked = false
+    private set
+
   val running: StateFlow<Boolean> = _running.asStateFlow()
   val finished: StateFlow<Result<Backup>?> = _finished.asStateFlow()
 
+  /** Restores [text], or keeps it here and asks for its password through [locked]. */
   fun start(text: String) {
+    if (BackupLock.isLocked(text)) {
+      lockedText = text
+      wasLocked = true
+      _locked.value = LockedAsk()
+      return
+    }
+    wasLocked = false
+    run { service.restore(text) }
+  }
+
+  /** Opens the waiting file with [password]; a wrong one asks again. */
+  fun unlock(password: String) {
+    val text = lockedText ?: return
+    run {
+      val plain =
+        try {
+          BackupLock.open(text, password)
+        } catch (e: CancellationException) {
+          throw e
+        } catch (_: BackupPasswordException) {
+          _locked.value = LockedAsk(wrong = true)
+          return@run null
+        } catch (_: Throwable) {
+          forgetLocked()
+          return@run Result.failure(RestoreException(RestoreError.UNREADABLE))
+        }
+      forgetLocked()
+      service.restore(plain)
+    }
+  }
+
+  fun forgetLocked() {
+    lockedText = null
+    _locked.value = null
+  }
+
+  private fun run(work: suspend () -> Result<Backup>?) {
     if (!_running.compareAndSet(expect = false, update = true)) return
     scope.launch {
       try {
-        _finished.value = service.restore(text)
+        work()?.let { _finished.value = it }
       } finally {
         _running.value = false
       }
@@ -116,6 +163,9 @@ class RestoreRunner(private val service: BackupService) {
     _finished.value = null
   }
 }
+
+/** A picked file waits for its password; [wrong] after one that didn't open it. */
+data class LockedAsk(val wrong: Boolean = false)
 
 /** A finished backup payload waiting for Settings to hand it to the platform save picker. */
 data class PreparedExport(val fileName: String, val payload: String)
@@ -131,11 +181,12 @@ class ExportRunner(private val service: BackupService) {
   val running: StateFlow<Boolean> = _running.asStateFlow()
   val finished: StateFlow<Result<PreparedExport>?> = _finished.asStateFlow()
 
-  fun start(nowMs: Long) {
+  /** The payload is encrypted before it leaves here, so no plain copy ever reaches a file. */
+  fun start(nowMs: Long, password: String) {
     if (!_running.compareAndSet(expect = false, update = true)) return
     scope.launch {
       try {
-        _finished.value = Result.success(PreparedExport(service.fileName(nowMs), service.export(nowMs)))
+        _finished.value = Result.success(PreparedExport(service.fileName(nowMs), BackupLock.lock(service.export(nowMs), password)))
       } catch (e: CancellationException) {
         throw e
       } catch (e: Throwable) {

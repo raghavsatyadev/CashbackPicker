@@ -9,17 +9,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,8 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.components.getSegmentedItemShape
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
+import androidx.compose.ui.unit.sp
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.insights.CardInsight
@@ -36,7 +27,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_via_card
 import io.github.raghavsatyadev.cashbackpicker.resources.home_recent
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_cap
-import io.github.raghavsatyadev.cashbackpicker.resources.insights_earned
+import io.github.raghavsatyadev.cashbackpicker.resources.wallet_earned_month
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_no_cap
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_action_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_manage_short
@@ -47,8 +38,13 @@ import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.text
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.rewardNumerals
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardBadge
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.stringResource
 
@@ -69,7 +65,7 @@ internal fun ShelfCardDetails(
         Fees.apply(PointValues.apply(it, owned), owned)
       }
     }
-  Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+  Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
     ShelfSummaryCard(
       card = card,
       product = product,
@@ -86,7 +82,7 @@ internal fun ShelfCardDetails(
   }
 }
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ShelfSummaryCard(
   card: WalletDeckCard,
@@ -98,9 +94,8 @@ private fun ShelfSummaryCard(
   onDetails: () -> Unit,
   onEdit: () -> Unit,
 ) {
-  val s = MaterialTheme.colorScheme
   val headline = product?.let { cardRateParts(it, spent, owned).first }
-  Surface(shape = MaterialTheme.shapes.extraLarge, color = s.surfaceContainerLow) {
+  GlassPanel {
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -116,30 +111,13 @@ private fun ShelfSummaryCard(
           RatePill(headline, Modifier.sharedCardBadge(card.id))
         }
       }
-      Column {
-        Text(
-          stringResource(Res.string.insights_earned),
-          style = MaterialTheme.typography.labelLarge,
-          color = s.onSurfaceVariant,
-        )
-        Text(
-          formatRupees(earned),
-          style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
-          fontWeight = FontWeight.Bold,
-          color = s.tertiary,
-        )
-      }
-      ShelfLimit(insight)
+      CardEarned(earned, insight)
       FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        FilledTonalButton(onClick = onDetails) { Text(stringResource(Res.string.wallet_view_details)) }
-        OutlinedButton(
-          onClick = onEdit,
-          border = controlBorder(),
-          shapes = ButtonDefaults.shapes(),
-        ) {
+        EnergyButton(onClick = onDetails) { Text(stringResource(Res.string.wallet_view_details)) }
+        EnergySecondaryButton(onClick = onEdit) {
           Text(
             stringResource(
               if (card.custom) Res.string.wallet_action_edit else Res.string.wallet_manage_short
@@ -151,8 +129,23 @@ private fun ShelfSummaryCard(
   }
 }
 
+/** What the card has paid back this month, and how much of its cap that has used. Shared by the shelf and the detail page. */
+@Composable
+internal fun CardEarned(earned: Double, insight: CardInsight?, modifier: Modifier = Modifier) {
+  Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column {
+      Text(
+        stringResource(Res.string.wallet_earned_month),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Text(formatRupees(earned), style = rewardNumerals(48.sp))
+    }
+    ShelfLimit(insight)
+  }
+}
+
 /** The monthly cap, or else the next milestone, as a bar. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ShelfLimit(insight: CardInsight?) {
   if (insight == null) return
@@ -187,11 +180,7 @@ private fun ShelfLimit(insight: CardInsight?) {
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     if (fraction != null) {
-      if (LocalAnimationsEnabled.current && capTotal != null) {
-        LinearWavyProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
-      } else {
-        LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
-      }
+      EnergyBar({ fraction }, if (capTotal != null && fraction >= 1f) EnergyHue.Coral else EnergyHue.Gold)
     }
   }
 }
@@ -204,8 +193,8 @@ private fun ShelfRules(card: CardProduct, owned: OwnedCard?, state: WalletUiStat
     card.upiRules.indices.filter { networks == null || card.upiRules[it].appliesToNetworks(networks) }
   if (active.isEmpty()) return
   ShelfSection(stringResource(Res.string.wallet_shelf_rules)) {
-    active.forEachIndexed { position, i ->
-      ShelfRow(position, active.size) {
+    active.forEach { i ->
+      ShelfRow {
         Column(Modifier.weight(1f)) {
           Text(
             titles[i],
@@ -225,8 +214,8 @@ private fun ShelfRules(card: CardProduct, owned: OwnedCard?, state: WalletUiStat
 @Composable
 private fun ShelfRecent(recent: List<LoggedPayment>, appNames: Map<String, String>) {
   ShelfSection(stringResource(Res.string.home_recent)) {
-    recent.forEachIndexed { index, payment ->
-      ShelfRow(index, recent.size) {
+    recent.forEach { payment ->
+      ShelfRow {
         Text(
           payment.payeeName?.takeIf { it.isNotBlank() }
             ?: payment.payeeVpa.ifBlank {
@@ -265,26 +254,19 @@ private fun ShelfSection(title: String, rows: @Composable () -> Unit) {
       style = MaterialTheme.typography.titleMedium,
       fontWeight = FontWeight.SemiBold,
     )
-    rows()
+    GlassPanel { Column(Modifier.padding(vertical = 6.dp)) { rows() } }
   }
 }
 
 @Composable
 private fun ShelfRow(
-  index: Int,
-  count: Int,
   content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
 ) {
-  Surface(
-    shape = getSegmentedItemShape(index, count),
-    color = MaterialTheme.colorScheme.surfaceContainer,
-  ) {
-    Row(
-      Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      content = content,
-    )
-  }
+  Row(
+    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    content = content,
+  )
 }
 
 @Composable

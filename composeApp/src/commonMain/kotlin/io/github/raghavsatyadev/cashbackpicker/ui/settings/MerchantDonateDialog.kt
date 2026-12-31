@@ -14,21 +14,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.Preview
@@ -55,6 +47,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_info_outline
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
+import io.github.raghavsatyadev.appkit.energy.EnergyTriStateCheckbox
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.collections.immutable.ImmutableList
@@ -198,13 +195,10 @@ private fun SelectAllRow(selected: Int, total: Int, onToggleAll: (Boolean) -> Un
       total -> ToggleableState.On
       else -> ToggleableState.Indeterminate
     }
-  ListItem(
-    headlineContent = { Text(stringResource(Res.string.donate_select_all)) },
-    supportingContent = {
-      Text(stringResource(Res.string.donate_selected, selected.toString(), total.toString()))
-    },
-    leadingContent = { TriStateCheckbox(state, onClick = null) },
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+  EnergyRow(
+    title = stringResource(Res.string.donate_select_all),
+    subtitle = stringResource(Res.string.donate_selected, selected.toString(), total.toString()),
+    leading = { EnergyTriStateCheckbox(state, onClick = null) },
     modifier =
       Modifier.triStateToggleable(state, role = Role.Checkbox) {
         onToggleAll(state != ToggleableState.On)
@@ -217,24 +211,14 @@ private fun DonateRow(row: DonationRow, checked: Boolean, onToggle: () -> Unit) 
   val category = row.merchant.category?.let { stringResource(it.label()).capitalized() }
   val mcc = row.merchant.mcc?.let { stringResource(Res.string.donate_mcc, it) }
   val details = listOfNotNull(category, mcc).joinToString(" · ")
-  // One TalkBack node for the row: the row toggles, the Checkbox only draws.
-  ListItem(
-    headlineContent = { Text(row.merchant.name.split(' ').joinToString(" ") { it.capitalized() }) },
-    supportingContent = {
-      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (details.isNotEmpty()) Text(details)
-        if (!row.strong) {
-          Text(
-            stringResource(Res.string.donate_weak_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        if (row.correction) CorrectionTag()
-      }
-    },
-    leadingContent = { Checkbox(checked, onCheckedChange = null) },
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+  val weakHint = if (!row.strong) stringResource(Res.string.donate_weak_hint) else null
+  val subtitle = listOfNotNull(details.ifEmpty { null }, weakHint).joinToString("\n").ifEmpty { null }
+  // One TalkBack node for the row: the row toggles, the checkbox only draws.
+  EnergyRow(
+    title = row.merchant.name.split(' ').joinToString(" ") { it.capitalized() },
+    subtitle = subtitle,
+    leading = { EnergyCheckbox(checked, onCheckedChange = null) },
+    trailing = if (row.correction) ({ CorrectionTag() }) else null,
     modifier = Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() }),
   )
 }
@@ -259,9 +243,9 @@ private fun Actions(canOpen: Boolean, onOpen: () -> Unit, onCopy: () -> Unit, on
     horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
     itemVerticalAlignment = Alignment.CenterVertically,
   ) {
-    TextButton(onClick = onDismiss) { Text(stringResource(Res.string.donate_cancel)) }
-    TextButton(onClick = onCopy, enabled = canOpen) { Text(stringResource(Res.string.donate_copy)) }
-    Button(onClick = onOpen, enabled = canOpen, shapes = ButtonDefaults.shapes()) {
+    EnergyGhostButton(onClick = onDismiss) { Text(stringResource(Res.string.donate_cancel)) }
+    EnergyGhostButton(onClick = onCopy, enabled = canOpen) { Text(stringResource(Res.string.donate_copy)) }
+    EnergyButton(onClick = onOpen, enabled = canOpen) {
       Text(stringResource(Res.string.donate_open))
     }
   }
@@ -276,7 +260,7 @@ private fun EmptyRows(onDismiss: () -> Unit) {
   ) {
     ThemedLottie(LottieFiles.EMPTY_HISTORY, Modifier.size(96.dp), loop = false)
     Text(stringResource(Res.string.donate_empty), style = MaterialTheme.typography.bodyMedium)
-    TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
+    EnergyGhostButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
       Text(stringResource(Res.string.donate_close))
     }
   }

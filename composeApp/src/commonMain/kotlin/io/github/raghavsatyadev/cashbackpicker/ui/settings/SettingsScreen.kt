@@ -1,25 +1,15 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
-import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -30,11 +20,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.EcosystemApps
+import io.github.raghavsatyadev.appkit.components.RelatedAppsSection
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.data.AppSettings
+import io.github.raghavsatyadev.cashbackpicker.platform.LocalAppUpdates
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.theme_dark
-import io.github.raghavsatyadev.cashbackpicker.resources.theme_dark_title
-import io.github.raghavsatyadev.cashbackpicker.resources.theme_light
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_chevron_right
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_edit_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_haptics
@@ -47,13 +38,20 @@ import io.github.raghavsatyadev.cashbackpicker.resources.settings_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_wallpaper
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_wallpaper_body
-import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
+import io.github.raghavsatyadev.cashbackpicker.resources.theme_dark
+import io.github.raghavsatyadev.cashbackpicker.resources.theme_dark_title
+import io.github.raghavsatyadev.cashbackpicker.resources.theme_light
+import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySwitch
+import io.github.raghavsatyadev.appkit.energy.EnergyThemeSwitchRow
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
+import io.github.raghavsatyadev.cashbackpicker.ui.navigation.LocalTabBarInset
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.appkit.components.EcosystemApps
-import io.github.raghavsatyadev.appkit.components.RelatedAppsSection
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
-import io.github.raghavsatyadev.cashbackpicker.platform.LocalAppUpdates
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.wallpaperColorsSupported
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -84,9 +82,10 @@ fun SettingsContent(
   extra: LazyListScope.() -> Unit = {},
 ) {
   val haptics = rememberAppHaptics()
-  Scaffold(
+  EnergyScaffold(
     topBar = {
       TopAppBar(
+        colors = energyTopBarColors(),
         title = { Text(stringResource(Res.string.settings_title)) },
         navigationIcon = { BackArrow(onBack) },
       )
@@ -95,7 +94,7 @@ fun SettingsContent(
     LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding() + 6.dp, bottom = padding.calculateBottomPadding() + 32.dp + LocalTabBarInset.current)) {
       item(key = "cat-look") {
         SettingsCategoryCard(title = stringResource(Res.string.settings_look)) {
-          ExpressiveThemeSwitchRow(
+          EnergyThemeSwitchRow(
             mode = state.themeMode,
             onModeChange = { onEvent(SettingsEvent.Theme(it)) },
             title = stringResource(Res.string.theme_dark_title),
@@ -181,7 +180,7 @@ fun SettingsCategoryCard(
   modifier: Modifier = Modifier,
   content: @Composable ColumnScope.() -> Unit,
 ) {
-  Surface(
+  GlassPanel(
     shape = MaterialTheme.shapes.extraLarge,
     color = MaterialTheme.colorScheme.surfaceContainerLow,
     modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
@@ -219,12 +218,13 @@ fun Header(text: String) {
 @Composable
 fun SwitchRow(title: String, body: String, checked: Boolean, error: Boolean = false, onChange: (Boolean) -> Unit) {
   val color = if (error) MaterialTheme.colorScheme.error else Color.Unspecified
-  ListItem(
-    headlineContent = { Text(title, color = color) },
-    supportingContent = { Text(body, color = color) },
-    // One TalkBack node for the row: the row toggles, the Switch only draws.
-    trailingContent = { Switch(checked = checked, onCheckedChange = null) },
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+  EnergyRow(
+    title = title,
+    subtitle = body,
+    titleColor = color,
+    subtitleColor = color,
+    // One TalkBack node for the row: the row toggles, the switch only draws.
+    trailing = { EnergySwitch(checked = checked, onCheckedChange = null) },
     modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
   )
 }
@@ -237,15 +237,14 @@ fun LinkRow(
   actionEnabled: Boolean = true,
   onClick: () -> Unit,
 ) {
-  ListItem(
-    headlineContent = { Text(title) },
-    supportingContent = body?.let { { Text(it) } },
-    trailingContent = {
+  EnergyRow(
+    title = title,
+    subtitle = body,
+    trailing = {
       if (actionLabel != null) {
-        FilledTonalButton(
+        EnergySecondaryButton(
           onClick = onClick,
           enabled = actionEnabled,
-          shapes = ButtonDefaults.shapes(),
         ) {
           Text(actionLabel)
         }
@@ -257,7 +256,6 @@ fun LinkRow(
         )
       }
     },
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    modifier = if (actionLabel == null) Modifier.clickable(onClick = onClick) else Modifier,
+    onClick = if (actionLabel == null) onClick else null,
   )
 }

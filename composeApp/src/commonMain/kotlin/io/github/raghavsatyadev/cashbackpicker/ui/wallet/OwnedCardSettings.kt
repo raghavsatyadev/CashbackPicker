@@ -8,10 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +34,9 @@ import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Fees
 import io.github.raghavsatyadev.cashbackpicker.rules.VariantKind
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergySwitch
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.recommend.AmountField
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewWalletFixtures
@@ -60,7 +60,7 @@ internal fun OwnedCardSettings(
   onManagePdfPassword: (() -> Unit)? = null,
 ) {
   val s = MaterialTheme.colorScheme
-  Surface(shape = MaterialTheme.shapes.extraLarge, color = s.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+  GlassPanel(shape = MaterialTheme.shapes.extraLarge, color = s.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
       val headingRes =
         when (card.kind) {
@@ -96,20 +96,16 @@ internal fun OwnedCardSettings(
               color = s.onSurfaceVariant,
             )
           }
-          Switch(checked = owned.lifetimeFree, onCheckedChange = null)
+          EnergySwitch(checked = owned.lifetimeFree, onCheckedChange = null)
         }
       }
       if (card.milestones.isNotEmpty() || card.upiRules.any { it.tiers.isNotEmpty() }) {
         CardProgressPanel(Fees.apply(card, owned), owned, spent, onEvent)
       }
       if (card.kind == CardKind.CREDIT) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          AmountField(Res.string.wallet_statement_day, owned.statementDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
-            onEvent(WalletEvent.StatementDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
-          }
-          AmountField(Res.string.wallet_due_day, owned.dueDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
-            onEvent(WalletEvent.DueDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
-          }
+        Column {
+          DayField(Res.string.wallet_statement_day, owned.statementDay) { onEvent(WalletEvent.StatementDay(card.id, it)) }
+          DayField(Res.string.wallet_due_day, owned.dueDay) { onEvent(WalletEvent.DueDay(card.id, it)) }
         }
         if (card.upiRules.any { it.monthlyCapPercentOfLimit != null }) {
           AmountField(Res.string.wallet_credit_limit, owned.creditLimit, supporting = Res.string.wallet_credit_limit_hint) {
@@ -131,11 +127,12 @@ internal fun OwnedCardSettings(
           onManagePdfPassword = onManagePdfPassword,
         )
       }
-      TextButton(
+      EnergyGhostButton(
         onClick = { onEvent(WalletEvent.ToggleCard(owned.cardId)) },
         modifier = Modifier.heightIn(min = 48.dp),
+        danger = true,
       ) {
-        Text(stringResource(Res.string.detail_remove), color = s.error)
+        Text(stringResource(Res.string.detail_remove))
       }
     }
   }

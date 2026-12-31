@@ -22,21 +22,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,11 +39,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_close_filled
@@ -93,7 +96,6 @@ import io.github.raghavsatyadev.cashbackpicker.track.DismissReason
 import io.github.raghavsatyadev.cashbackpicker.track.DismissTag
 import io.github.raghavsatyadev.cashbackpicker.track.PendingTxn
 import io.github.raghavsatyadev.cashbackpicker.ui.components.RupeeText
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlin.time.Clock
@@ -123,7 +125,7 @@ internal fun ReviewSheet(
   val slide = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
   val enter = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
   val exit = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-  ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+  EnergySheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
     AnimatedContent(
       targetState = first,
       contentKey = { it.id },
@@ -298,18 +300,15 @@ private fun ReviewPrimaryActions(
   onDismiss: () -> Unit,
 ) {
   Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Button(
+    EnergyButton(
       onClick = onConfirm,
       enabled = canConfirm,
-      shapes = ButtonDefaults.shapes(),
       modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
     ) {
       Text(stringResource(Res.string.track_review_confirm))
     }
-    OutlinedButton(
+    EnergySecondaryButton(
       onClick = onDismiss,
-      shapes = ButtonDefaults.shapes(),
-      contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
       modifier = Modifier.fillMaxWidth(),
     ) {
       Text(stringResource(Res.string.track_review_dismiss_single), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -327,8 +326,7 @@ private fun DismissTagPicker(
   val q = search.trim()
   val filtered =
     if (q.isEmpty()) labeled else labeled.filter { (_, label) -> label.contains(q, ignoreCase = true) }
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+  GlassPanel(
     shape = MaterialTheme.shapes.large,
     modifier = Modifier.fillMaxWidth(),
   ) {
@@ -340,23 +338,22 @@ private fun DismissTagPicker(
           fontWeight = FontWeight.SemiBold,
           modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = onBack, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
+        EnergyGhostButton(onClick = onBack) {
           Text(stringResource(Res.string.track_review_back))
         }
       }
-      OutlinedTextField(
+      EnergyTextField(
         value = search,
         onValueChange = { search = it },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        shape = CircleShape,
-        placeholder = { Text(stringResource(Res.string.track_review_search_reasons), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        placeholder = stringResource(Res.string.track_review_search_reasons),
         leadingIcon = { Icon(painterResource(Res.drawable.ic_search), null) },
         trailingIcon =
           if (search.isEmpty()) null
           else {
             {
-              IconButton(onClick = { search = "" }) {
+              EnergyIconButton(onClick = { search = "" }, size = 32.dp) {
                 Icon(painterResource(Res.drawable.ic_close_filled), stringResource(Res.string.lookup_clear))
               }
             }
@@ -373,21 +370,15 @@ private fun DismissTagPicker(
       ) {
         filtered.forEach { (tag, label) ->
           val isFalse = tag.reason == DismissReason.FALSE_DETECTION
-          AssistChip(
+          EnergyChip(
             onClick = { onPickTag(tag) },
-            label = { Text(label) },
-            colors =
-              if (isFalse) {
-                AssistChipDefaults.assistChipColors(labelColor = MaterialTheme.colorScheme.error)
-              } else {
-                AssistChipDefaults.assistChipColors()
-              },
-            border =
-              if (isFalse) {
-                BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f))
-              } else {
-                AssistChipDefaults.assistChipBorder(enabled = true)
-              },
+            hue = if (isFalse) EnergyHue.Coral else EnergyHue.Emerald,
+            label = {
+              Text(
+                label,
+                color = if (isFalse) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+              )
+            },
           )
         }
       }

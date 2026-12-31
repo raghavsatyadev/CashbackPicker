@@ -47,7 +47,7 @@ Tracks monthly reward caps, spend milestones, and annual fee waivers locally on 
 
 1. Open **[Releases](../../releases/latest)** on your Android phone (Android 8.0 or newer) and download the APK matching your phone architecture: `arm64-v8a` fits almost all modern phones; `armeabi-v7a` and `x86_64` are also attached alongside `SHA256SUMS.txt`.
 2. Install the APK and open **CashbackPicker**. On first launch the app downloads the Ed25519-signed card reward catalogue (204 cards, 11 UPI apps, and 171 merchants as of catalogue v32); no catalogue file is bundled in the APK.
-3. Follow or skip the setup guide to pick the RuPay credit cards and UPI apps you use. The app never asks for card numbers, CVVs, or UPI PINs; optional last-4 digits only help tell your own cards apart.
+3. Follow or skip the setup guide to pick the RuPay credit cards and UPI apps you use. The app never asks for UPI PINs. You can choose to keep a card's number, expiry and CVV in its details page: they are encrypted on the phone, open with your fingerprint or screen lock, hide after 60 seconds, and are never in a backup.
 4. Before paying at a shop, tap **Scan QR** (or use the Quick Settings tile or widget) and tap the top pick. The UPI app opens: scan the same code there, choose the card shown and pay.
 
 Tip: You can keep CashbackPicker updated automatically alongside other GitHub-released apps with [ReleaseDeck](https://github.com/raghavsatyadev/ReleaseDeck).

@@ -10,16 +10,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.russhwolf.settings.Settings
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
 import io.github.raghavsatyadev.cashbackpicker.platform.InstalledApp
 import io.github.raghavsatyadev.cashbackpicker.rules.PayApp
 import kotlinx.serialization.Serializable
@@ -152,9 +150,8 @@ internal fun DebugUpiLauncherSheet(
 
   LaunchedEffect(displayApps.size) { onSaveReport(buildReport()) }
 
-  ModalBottomSheet(
+  EnergySheet(
     onDismissRequest = onDismiss,
-    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
   ) {
     Column(
       Modifier.fillMaxWidth()
@@ -175,7 +172,7 @@ internal fun DebugUpiLauncherSheet(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilledTonalButton(
+        EnergySecondaryButton(
           onClick = {
             val report = buildReport()
             val path = onSaveReport(report)
@@ -186,12 +183,13 @@ internal fun DebugUpiLauncherSheet(
         ) {
           Text("Copy & save report")
         }
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = {
             marks.clear()
             persistMarks()
             lastStatus = "Cleared all marks."
           },
+          hue = EnergyHue.Coral,
         ) {
           Text("Clear")
         }
@@ -210,7 +208,7 @@ internal fun DebugUpiLauncherSheet(
           )
         }
       }
-      HorizontalDivider()
+      EnergyDivider()
       if (apps.isEmpty()) {
         Text(
           "Card list not synced yet — showing installed UPI apps with built-in deep links.",
@@ -296,7 +294,7 @@ internal fun DebugUpiLauncherSheet(
             )
           }
         }
-        HorizontalDivider()
+        EnergyDivider()
       }
     }
   }
@@ -311,8 +309,8 @@ private fun MethodRow(
   onCycleMark: () -> Unit,
 ) {
   FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-    AssistChip(onClick = onLaunch, label = { Text(label) })
-    FilterChip(
+    EnergyChip(onClick = onLaunch, label = { Text(label) })
+    EnergyChip(
       selected = mark != TestMark.UNTESTED,
       onClick = onCycleMark,
       label = { Text(mark.badge) },

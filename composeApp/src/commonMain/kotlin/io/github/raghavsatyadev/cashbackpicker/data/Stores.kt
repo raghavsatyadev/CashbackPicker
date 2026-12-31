@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.data
 
 import com.russhwolf.settings.Settings
+import io.github.raghavsatyadev.appkit.crypto.SecretStore
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
+import org.koin.core.scope.Scope
 
 internal val appJson = Json {
   ignoreUnknownKeys = true
@@ -47,8 +49,69 @@ internal class JsonSlot<T>(
   }
 }
 
-class WalletStore(settings: Settings) {
-  private val slot = JsonSlot(settings, "wallet.v1", Wallet.serializer(), Wallet())
+/** Encrypted platform store for [WalletStore] (card list, last-4 digits, limits, dates). */
+expect fun Scope.createWalletSecretStore(): SecretStore
+
+/**
+ * A JSON value encrypted at rest in [SecretStore], migrating any legacy plaintext value from
+ * [Settings] on first read and erasing the plaintext key once migrated. Falls back to [Settings]
+ * when [secretStore] is null (unit tests).
+ */
+internal class EncryptedJsonSlot<T>(
+  private val settings: Settings,
+  private val secretStore: SecretStore?,
+  private val legacyKey: String,
+  private val secretKey: String,
+  private val serializer: KSerializer<T>,
+  default: T,
+) {
+  private val state = MutableStateFlow(loadInitial(default))
+  val flow: StateFlow<T> = state.asStateFlow()
+
+  private fun loadInitial(default: T): T {
+    val store = secretStore
+    if (store == null) {
+      return settings.getStringOrNull(legacyKey)?.let { raw ->
+        runCatching { appJson.decodeFromString(serializer, raw) }.getOrNull()
+      } ?: default
+    }
+    val encrypted = runCatching { store.get(secretKey) }.getOrNull()
+    if (encrypted != null) {
+      return runCatching { appJson.decodeFromString(serializer, encrypted) }.getOrNull() ?: default
+    }
+    val legacy = settings.getStringOrNull(legacyKey) ?: return default
+    val decoded = runCatching { appJson.decodeFromString(serializer, legacy) }.getOrNull() ?: return default
+    if (runCatching { store.put(secretKey, appJson.encodeToString(serializer, decoded)) }.isSuccess) {
+      settings.remove(legacyKey)
+      settings.remove("$legacyKey.corrupt")
+    }
+    return decoded
+  }
+
+  fun update(transform: (T) -> T) {
+    state.update { old ->
+      transform(old).also { next ->
+        val encoded = appJson.encodeToString(serializer, next)
+        if (secretStore != null) {
+          secretStore.put(secretKey, encoded)
+        } else {
+          settings.putString(legacyKey, encoded)
+        }
+      }
+    }
+  }
+}
+
+class WalletStore(settings: Settings, secretStore: SecretStore? = null) {
+  private val slot =
+    EncryptedJsonSlot(
+      settings = settings,
+      secretStore = secretStore,
+      legacyKey = "wallet.v1",
+      secretKey = "wallet-v1",
+      serializer = Wallet.serializer(),
+      default = Wallet(),
+    )
   val wallet: StateFlow<Wallet> = slot.flow
 
   /** Restore: swaps the whole wallet. */

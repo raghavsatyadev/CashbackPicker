@@ -11,6 +11,9 @@ import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
+import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
+import io.github.raghavsatyadev.cashbackpicker.insights.CardInsight
+import io.github.raghavsatyadev.cashbackpicker.insights.CardInsights
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.Milestones
@@ -60,6 +63,10 @@ data class CardDetailUiState(
   val variantKind: VariantKind = VariantKind.ONE_OF,
   /** Spend on this card this card year, logged plus entered; 0 when not owned. */
   val yearSpend: Double = 0.0,
+  /** Cashback this card has earned this month. */
+  val earnedThisMonth: Double = 0.0,
+  /** Where its cap and next milestone stand; null when not owned, and for a bank account. */
+  val insight: CardInsight? = null,
   /** The statement password of this card; null when it isn't in the wallet. */
   val statementPassword: CardPasswordRow? = null,
 ) {
@@ -127,6 +134,9 @@ class CardDetailViewModel(
       variants = if (variants.size > 1) variants.toImmutableList() else persistentListOf(),
       variantKind = catalog.group(card?.group)?.kind ?: VariantKind.ONE_OF,
       yearSpend = if (owned != null) Milestones.yearSpend(listOf(owned), payments, now)[owned.cardId] ?: 0.0 else 0.0,
+      earnedThisMonth =
+        if (owned != null) payments.filter { it.cardId == owned.cardId && it.month == IndiaTime.monthKey(now) }.sumOf { it.earned } else 0.0,
+      insight = owned?.let { CardInsights.of(listOf(it), catalog, payments, now).firstOrNull() },
       statementPassword = passwordRow,
     )
   }

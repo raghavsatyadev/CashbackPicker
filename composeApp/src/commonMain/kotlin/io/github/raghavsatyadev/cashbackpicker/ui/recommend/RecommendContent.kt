@@ -1,48 +1,43 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
-import io.github.raghavsatyadev.appkit.components.LocalHapticsOn
-import io.github.raghavsatyadev.appkit.motion.FlyToTargetHost
-import androidx.compose.foundation.layout.FlowRow
-import io.github.raghavsatyadev.appkit.components.IconTooltip
-import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStage
-import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
-import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncCard
-import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
-import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.LocalHapticsOn
+import io.github.raghavsatyadev.appkit.motion.FlyToTargetHost
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStage
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.back
 import io.github.raghavsatyadev.cashbackpicker.resources.home_wallet
@@ -51,8 +46,17 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_other_options
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_skipped
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_title
+import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
+import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
+import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncCard
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.OptionCard
+import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.NoMatch
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.OptionQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
@@ -60,9 +64,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
-import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
-import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 
 @Composable
 fun RecommendContent(
@@ -114,15 +115,16 @@ fun RecommendContent(
     hapticsEnabled = LocalHapticsOn.current,
   ) {
     Box(Modifier.fillMaxSize()) {
-      Scaffold(
+      EnergyScaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
           TopAppBar(
+            colors = energyTopBarColors(),
             title = { Text(stringResource(Res.string.recommend_title)) },
             navigationIcon = {
               val backLabel = stringResource(Res.string.back)
               IconTooltip(backLabel) {
-                IconButton(onClick = onBack) {
+                EnergyIconButton(onClick = onBack) {
                   Icon(painterResource(Res.drawable.ic_arrow_back_filled), backLabel)
                 }
               }
@@ -130,7 +132,7 @@ fun RecommendContent(
             actions = {
               val walletLabel = stringResource(Res.string.home_wallet)
               IconTooltip(walletLabel) {
-                IconButton(onClick = onWallet) {
+                EnergyIconButton(onClick = onWallet) {
                   Icon(painterResource(Res.drawable.ic_edit), walletLabel)
                 }
               }
@@ -164,7 +166,7 @@ fun RecommendContent(
               ThemedLottie(LottieFiles.THINKING, Modifier.size(160.dp))
             }
           else -> {
-            val (best, others, shown, groups, flightGroup) = plan ?: return@Scaffold
+            val (best, others, shown, groups, flightGroup) = plan ?: return@EnergyScaffold
             LazyColumn(
               state = listState,
               contentPadding =

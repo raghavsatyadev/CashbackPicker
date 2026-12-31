@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
@@ -8,15 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,12 +23,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpoint
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalTrackingAccess
 import io.github.raghavsatyadev.cashbackpicker.platform.TrackingStatus
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.gmail_signin_needed
 import io.github.raghavsatyadev.cashbackpicker.resources.listener_body
 import io.github.raghavsatyadev.cashbackpicker.resources.listener_open
 import io.github.raghavsatyadev.cashbackpicker.resources.listener_title
@@ -47,37 +45,12 @@ import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_c
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
-import io.github.raghavsatyadev.cashbackpicker.resources.gmail_signin_needed
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_body
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_failed
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_local
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_local_body
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_off
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_count
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_empty
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_body_locked
-import io.github.raghavsatyadev.cashbackpicker.resources.settings_stmt_pw_title
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_gmail_signin_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_needs_access
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_notifications
@@ -86,15 +59,13 @@ import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_sms
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_sms_body
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_tracking
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_tracking_body
-import io.github.raghavsatyadev.cashbackpicker.track.LockedStatements
 import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
+import io.github.raghavsatyadev.cashbackpicker.track.LockedStatements
 import io.github.raghavsatyadev.cashbackpicker.track.ScanCoordinator
 import io.github.raghavsatyadev.cashbackpicker.track.StatementPasswordStore
-import kotlinx.collections.immutable.toImmutableList
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -328,10 +299,9 @@ private fun LazyListScope.trackingRows(
         notifications && status.listenerOn,
       ) { on -> if (on && needsAccess) onFixListener() else onNotifications(on) }
       if (gmail == null) {
-        ListItem(
-          headlineContent = { Text(stringResource(Res.string.settings_track_gmail)) },
-          supportingContent = { Text(stringResource(Res.string.settings_track_gmail_off)) },
-          colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+        EnergyRow(
+          title = stringResource(Res.string.settings_track_gmail),
+          subtitle = stringResource(Res.string.settings_track_gmail_off),
         )
       } else {
         val body =
@@ -392,7 +362,7 @@ private fun ExplainSheet(
   onSecondary: () -> Unit,
   onDismiss: () -> Unit,
 ) {
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+  EnergySheet(onDismissRequest = onDismiss) {
     EmptyState(
       lottie = LottieFiles.ONBOARD_WALLET,
       title = stringResource(title),
@@ -405,7 +375,7 @@ private fun ExplainSheet(
       horizontalArrangement = Arrangement.Center,
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      TextButton(onClick = onSecondary, shapes = ButtonDefaults.shapes()) { Text(stringResource(secondary)) }
+      EnergyGhostButton(onClick = onSecondary) { Text(stringResource(secondary)) }
     }
   }
 }

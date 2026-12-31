@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <!-- Phase 4: statement cycles, caps and reminders -->
-  <string name="wallet_due_day">बिल की आख़िरी तारीख (1–28)</string>
+  <string name="wallet_due_day">बिल की आख़िरी तारीख</string>
   <string name="wallet_credit_limit">क्रेडिट लिमिट</string>
   <string name="wallet_credit_limit_hint">Kiwi के 1% जैसी कैप इस लिमिट के हिस्से पर तय होती हैं। खाली छोड़ने पर वह कैप लागू नहीं होगी।</string>
 
@@ -82,4 +82,5 @@
   <string name="notif_cap_body">आपने अभी के लिए पूरे %1$s कमा लिए हैं। रीसेट होने तक दूसरे कार्ड या ऐप से भुगतान करें।</string>
   <string name="notif_nudge_title">अब तक का खर्च अपडेट करें</string>
   <string name="notif_nudge_body">ऐप के बाहर कार्ड पर किया खर्च जोड़ें, ताकि माइलस्टोन और फ़ीस माफ़ी सही रहें।</string>
+  <string name="wallet_earned_month">इस महीने की कमाई</string>
 </resources>

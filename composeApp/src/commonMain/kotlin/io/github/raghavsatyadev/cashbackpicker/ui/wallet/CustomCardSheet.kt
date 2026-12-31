@@ -10,18 +10,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +31,11 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.cashbackpicker.data.appJson
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -85,8 +86,6 @@ import kotlin.time.Clock
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
-import androidx.compose.foundation.shape.RoundedCornerShape
 
 /** "Card not listed?" tile at the end of a card list; opens [CustomCardSheet]. */
 @Composable
@@ -105,7 +104,7 @@ internal fun AddCardTile(onAdd: () -> Unit, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onTertiaryContainer,
       )
-      FilledTonalButton(border = controlBorder(), onClick = onAdd, modifier = Modifier.heightIn(min = 48.dp)) {
+      EnergySecondaryButton(onClick = onAdd, modifier = Modifier.heightIn(min = 48.dp)) {
         Icon(painterResource(Res.drawable.ic_credit_card_add), null, Modifier.padding(end = 8.dp))
         Text(stringResource(Res.string.custom_add_button))
       }
@@ -147,7 +146,7 @@ internal fun CustomCardSheet(
     rememberSaveable(initial?.id, stateSaver = DraftSaver) {
       mutableStateOf(initial?.let(CustomCardDraft::from) ?: CustomCardDraft())
     }
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+  EnergySheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
     CustomCardForm(
       draft = draft,
       banks = banks,
@@ -285,14 +284,11 @@ internal fun CustomCardForm(
     ) {
       val isAccount = draft.kind == CardKind.BANK_ACCOUNT
       if (onDelete != null) {
-        TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 48.dp)) {
-          Text(
-            stringResource(if (isAccount) Res.string.custom_delete_account else Res.string.custom_delete),
-            color = s.error,
-          )
+        EnergyGhostButton(onClick = onDelete, modifier = Modifier.heightIn(min = 48.dp), danger = true) {
+          Text(stringResource(if (isAccount) Res.string.custom_delete_account else Res.string.custom_delete))
         }
       }
-      Button(onClick = onSave, enabled = draft.canSave, modifier = Modifier.heightIn(min = 48.dp)) {
+      EnergyButton(onClick = onSave, enabled = draft.canSave, modifier = Modifier.heightIn(min = 48.dp)) {
         Text(stringResource(if (isAccount) Res.string.custom_save_account else Res.string.custom_save))
       }
     }
@@ -343,13 +339,12 @@ private fun CategoryChips(selected: Set<Category>, onChange: (Set<Category>) -> 
 
 @Composable
 private fun FormText(label: StringResource, value: String, words: Boolean = false, onChange: (String) -> Unit) {
-  OutlinedTextField(
+  EnergyTextField(
     value = value,
     onValueChange = { onChange(it.take(60)) },
-    label = { Text(stringResource(label)) },
+    label = stringResource(label),
     singleLine = true,
     keyboardOptions = KeyboardOptions(capitalization = if (words) KeyboardCapitalization.Words else KeyboardCapitalization.None),
-    shape = MaterialTheme.shapes.medium,
     modifier = Modifier.fillMaxWidth(),
   )
 }
@@ -364,15 +359,14 @@ private fun FormNumber(
   modifier: Modifier = Modifier.fillMaxWidth(),
   onChange: (String) -> Unit,
 ) {
-  OutlinedTextField(
+  EnergyTextField(
     value = value,
     onValueChange = { raw -> onChange(raw.filter { it.isDigit() || (decimal && it == '.') }.take(if (decimal) 5 else 8)) },
-    label = { Text(stringResource(label)) },
-    prefix = prefix?.let { { Text(it) } },
-    suffix = suffix?.let { { Text(it) } },
+    label = stringResource(label),
+    prefix = prefix,
+    suffix = suffix,
     singleLine = true,
     keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number),
-    shape = MaterialTheme.shapes.medium,
     modifier = modifier,
   )
 }

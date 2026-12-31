@@ -11,10 +11,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialShapes
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -174,7 +173,7 @@ fun ScanHero(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
       animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
       label = "scan-hero-press",
     )
-  val haloShape = MaterialShapes.Cookie9Sided.toShape()
+  val haloShape = CircleShape
   val scanLabel = stringResource(Res.string.home_scan)
   val interactive =
     if (onClick == null) Modifier
@@ -252,15 +251,15 @@ private fun ScanHeroHalo(showStaticEmblem: Boolean) {
   Box(
     modifier =
       Modifier.fillMaxSize(0.92f)
-        .clip(MaterialShapes.Cookie9Sided.toShape())
-        .background(s.primaryContainer.copy(alpha = 0.48f)),
+        .clip(CircleShape)
+        .background(s.primaryContainer.copy(alpha = 0.42f)),
     contentAlignment = Alignment.Center,
   ) {
     Box(
       modifier =
         Modifier.fillMaxSize(0.74f)
-          .clip(MaterialShapes.Sunny.toShape())
-          .background(s.secondaryContainer.copy(alpha = 0.62f)),
+          .clip(CircleShape)
+          .background(s.secondaryContainer.copy(alpha = 0.56f)),
       contentAlignment = Alignment.Center,
     ) {
       if (showStaticEmblem) {
@@ -393,14 +392,14 @@ private fun StaticEmblemBadge(modifier: Modifier = Modifier) {
   Box(
     modifier =
       modifier
-        .clip(MaterialShapes.Cookie9Sided.toShape())
-        .background(s.secondaryContainer.copy(alpha = 0.72f)),
+        .clip(CircleShape)
+        .background(s.secondaryContainer.copy(alpha = 0.65f)),
     contentAlignment = Alignment.Center,
   ) {
     Box(
       modifier =
         Modifier.fillMaxSize(0.54f)
-          .clip(MaterialShapes.Sunny.toShape())
+          .clip(CircleShape)
           .background(s.tertiaryContainer)
     )
   }

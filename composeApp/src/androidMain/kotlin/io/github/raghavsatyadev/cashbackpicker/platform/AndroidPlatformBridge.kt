@@ -381,6 +381,7 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
       results.trySend(BridgeEvent.TextOpenCancelled)
       return
     }
+    FileResultBus.opened[getFileOwner()] = uri
     io.launch {
       val text =
         runCatching {
@@ -400,6 +401,12 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
       results.trySend(BridgeEvent.TextOpened(text))
     }
   }
+
+  override suspend fun deleteOpenedFile(owner: FileOwner): Boolean =
+    withContext(Dispatchers.IO) {
+      val uri = FileResultBus.opened.remove(owner) ?: return@withContext false
+      runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }.getOrDefault(false)
+    }
 
   /** Size of the picked document, or null when the provider does not say. */
   private fun documentSize(uri: Uri): Long? =
@@ -441,6 +448,9 @@ private object PaymentResultBus {
 private object FileResultBus {
   private val channels = FileOwner.entries.associateWith { Channel<BridgeEvent>(Channel.BUFFERED) }
 
+  /** The last file read for each screen, in case the user wants it gone. */
+  val opened = ConcurrentHashMap<FileOwner, Uri>()
+
   fun channel(owner: FileOwner): Channel<BridgeEvent> = channels.getValue(owner)
 }
 
@@ -451,7 +461,8 @@ private val copyingSaves: MutableSet<String> = ConcurrentHashMap.newKeySet()
 private const val SCAN_TAP_GAP_MS = 800L
 /** Temp file names of exports waiting for the user to pick a place. */
 private const val SAVE_PREFIX = "pending_save_"
-private const val MAX_OPEN_BYTES = 50 * 1024 * 1024
+/** A 50 MB backup, a third bigger once encrypted. */
+private const val MAX_OPEN_BYTES = 70 * 1024 * 1024
 
 /** CreateDocument whose MIME type comes with each launch: input is (suggested file name, MIME type). */
 private class CreateTypedDocument : ActivityResultContract<Pair<String, String>, Uri?>() {

@@ -11,13 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -43,6 +39,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_trending_up
 import io.github.raghavsatyadev.cashbackpicker.resources.import_close
 import io.github.raghavsatyadev.cashbackpicker.rules.CatalogDiff
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -57,7 +58,7 @@ internal fun CatalogBanner(diff: CatalogDiff, onOpen: () -> Unit, modifier: Modi
     pop.snapTo(0.6f)
     pop.animateTo(1f, spring)
   }
-  Surface(onClick = onOpen, shape = MaterialTheme.shapes.extraLarge, color = s.tertiaryContainer, modifier = modifier.fillMaxWidth()) {
+  GlassPanel(onClick = onOpen, shape = MaterialTheme.shapes.extraLarge, hue = EnergyHue.Gold, glow = { 0.65f }, modifier = modifier.fillMaxWidth()) {
     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
       Icon(
         painterResource(Res.drawable.ic_trending_up),
@@ -87,14 +88,13 @@ internal fun CatalogDiffSheet(diff: CatalogDiff, onClose: () -> Unit) {
       confirmValueChange = { it != SheetValue.Hidden },
     )
   val expanded = remember(diff) { mutableStateMapOf<String, Boolean>() }
-  ModalBottomSheet(
+  EnergySheet(
     onDismissRequest = onClose,
     sheetState = sheetState,
-    sheetGesturesEnabled = false,
-    dragHandle = null,
+    hue = EnergyHue.Gold,
   ) {
     Column(
-      Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp).navigationBarsPadding(),
+      Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp).navigationBarsPadding(),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -106,7 +106,7 @@ internal fun CatalogDiffSheet(diff: CatalogDiff, onClose: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
-        IconButton(onClick = onClose) {
+        EnergyIconButton(onClick = onClose, size = 40.dp) {
           Icon(painterResource(Res.drawable.ic_close_filled), stringResource(Res.string.import_close))
         }
       }
@@ -116,11 +116,9 @@ internal fun CatalogDiffSheet(diff: CatalogDiff, onClose: () -> Unit) {
         items(diff.changed, key = { "ch-${it.cardId}" }) { c ->
           val hasDetails = c.details.isNotEmpty()
           val isExpanded = expanded[c.cardId] == true
-          Surface(
-            onClick = { if (hasDetails) expanded[c.cardId] = !isExpanded },
-            enabled = hasDetails,
+          GlassPanel(
+            onClick = if (hasDetails) ({ expanded[c.cardId] = !isExpanded }) else null,
             shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth().animateItem(),
           ) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -167,7 +165,7 @@ internal fun CatalogDiffSheet(diff: CatalogDiff, onClose: () -> Unit) {
           }
         }
       }
-      Button(onClick = onClose, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+      EnergyButton(onClick = onClose, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
         Text(stringResource(Res.string.catalog_diff_ok))
       }
     }

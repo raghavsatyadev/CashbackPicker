@@ -12,17 +12,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
-import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,7 +62,10 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 
 enum class FilterTab(val titleRes: StringResource) {
   BANK(Res.string.filter_tab_bank),
@@ -106,22 +103,18 @@ internal fun WalletFilterTriggerBar(
         if (activeCount > 0) stringResource(Res.string.filter_button_count, activeCount)
         else stringResource(Res.string.filter_button)
       if (activeCount > 0) {
-        FilledTonalButton(
+        EnergyButton(
           onClick = { onOpenSheet(FilterTab.BANK) },
-          border = controlBorder(),
-          shapes = ButtonDefaults.shapes(),
-          modifier = Modifier.weight(1f).heightIn(min = 44.dp),
+          modifier = Modifier.weight(1f).heightIn(min = 48.dp),
         ) {
           Icon(painterResource(Res.drawable.ic_tune), null, Modifier.size(18.dp))
           Spacer(Modifier.width(6.dp))
           Text(filterText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
       } else {
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = { onOpenSheet(FilterTab.BANK) },
-          shapes = ButtonDefaults.shapes(),
-          border = controlBorder(),
-          modifier = Modifier.weight(1f).heightIn(min = 44.dp),
+          modifier = Modifier.weight(1f).heightIn(min = 48.dp),
         ) {
           Icon(painterResource(Res.drawable.ic_tune), null, Modifier.size(18.dp))
           Spacer(Modifier.width(6.dp))
@@ -130,11 +123,9 @@ internal fun WalletFilterTriggerBar(
       }
 
       Box(Modifier.weight(1f)) {
-        OutlinedButton(
+        EnergySecondaryButton(
           onClick = { sortOpen = true },
-          shapes = ButtonDefaults.shapes(),
-          border = controlBorder(),
-          modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+          modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) {
           Icon(painterResource(Res.drawable.ic_sort), null, Modifier.size(18.dp))
           Spacer(Modifier.width(6.dp))
@@ -217,7 +208,7 @@ internal fun WalletFilterTriggerBar(
           }
         }
         if (activeCount > 1) {
-          TextButton(onClick = { onQuery(query.clearFilters()) }) {
+          EnergyGhostButton(onClick = { onQuery(query.clearFilters()) }) {
             Text(stringResource(Res.string.filter_clear_all))
           }
         }
@@ -228,12 +219,12 @@ internal fun WalletFilterTriggerBar(
 
 @Composable
 private fun AppliedFilterPill(label: String, onRemove: () -> Unit) {
-  InputChip(
-    selected = true,
+  EnergyChip(
     onClick = onRemove,
+    selected = true,
     label = { Text(label, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")) },
     trailingIcon = {
-      Icon(painterResource(Res.drawable.ic_close_filled), null, Modifier.size(InputChipDefaults.AvatarSize))
+      Icon(painterResource(Res.drawable.ic_close_filled), null, Modifier.size(16.dp))
     },
   )
 }

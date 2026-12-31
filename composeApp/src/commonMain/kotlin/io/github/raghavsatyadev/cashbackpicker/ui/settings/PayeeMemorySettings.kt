@@ -1,16 +1,12 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -50,17 +46,17 @@ fun PayeeMemorySettings(content: @Composable (LazyListScope.() -> Unit) -> Unit)
               else -> null
             }
           val categoryText = category?.let { stringResource(it.label()).replaceFirstChar { c -> c.uppercase() } }
-          ListItem(
-            headlineContent = { Text(vpa) },
-            supportingContent = { Text(listOfNotNull(kindText, categoryText).joinToString(" · ")) },
-            colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-            trailingContent = {
-              TextButton(
+          EnergyRow(
+            title = vpa,
+            subtitle = listOfNotNull(kindText, categoryText).joinToString(" · ").takeIf { it.isNotEmpty() },
+            trailing = {
+              EnergyGhostButton(
                 onClick = {
                   haptics.tick()
                   store.setPayeeOverride(vpa, null)
                   store.setCategoryOverride(vpa, null)
-                }
+                },
+                danger = true,
               ) {
                 Text(stringResource(Res.string.payees_forget))
               }

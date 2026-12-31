@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package io.github.raghavsatyadev.cashbackpicker.ui.history
 
@@ -18,19 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +33,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentSource
@@ -64,10 +56,13 @@ import io.github.raghavsatyadev.cashbackpicker.resources.history_source_sms
 import io.github.raghavsatyadev.cashbackpicker.rules.Funding
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.refundLabel
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.appkit.theme.ui.assistChipEdge
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import kotlin.math.roundToLong
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -85,9 +80,8 @@ internal fun PaymentEditSheet(
   var payee by rememberSaveable(payment.id) { mutableStateOf(payment.payeeName.orEmpty()) }
   var earned by rememberSaveable(payment.id) { mutableStateOf(formatEditableRupees(payment.earned)) }
   var selectedCardId by rememberSaveable(payment.id) { mutableStateOf(payment.cardId) }
-  ModalBottomSheet(
+  EnergySheet(
     onDismissRequest = onDismiss,
-    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
   ) {
     PaymentEditSheetContent(
       payment = payment,
@@ -169,33 +163,30 @@ internal fun PaymentEditSheetContent(
           Modifier.fillMaxWidth().background(s.secondaryContainer, MaterialTheme.shapes.large).padding(16.dp),
       )
     }
-    OutlinedTextField(
+    EnergyTextField(
       value = payee,
       onValueChange = onPayeeChange,
-      label = { Text(stringResource(Res.string.history_edit_payee)) },
-      placeholder = payment.payeeVpa.takeIf { it.isNotBlank() }?.let { vpa -> { Text(vpa) } },
+      label = stringResource(Res.string.history_edit_payee),
+      placeholder = payment.payeeVpa.takeIf { it.isNotBlank() },
       singleLine = true,
       keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-      shape = MaterialTheme.shapes.medium,
       modifier = Modifier.fillMaxWidth(),
     )
-    OutlinedTextField(
+    EnergyTextField(
       value = earned,
       onValueChange = onEarnedChange,
-      label = { Text(stringResource(Res.string.history_edit_earned)) },
-      prefix = { Text("₹") },
+      label = stringResource(Res.string.history_edit_earned),
+      prefix = "₹",
       singleLine = true,
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-      shape = MaterialTheme.shapes.medium,
       modifier = Modifier.fillMaxWidth(),
     )
-    AssistChip(
+    EnergyChip(
       onClick = {
         haptics.tick()
         onEarnedChange("0")
       },
       label = { Text(stringResource(Res.string.history_edit_no_cashback)) },
-      border = assistChipEdge(),
     )
     if (cards.isNotEmpty()) {
       Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -208,7 +199,7 @@ internal fun PaymentEditSheetContent(
           horizontalArrangement = Arrangement.spacedBy(8.dp),
           verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          FilterChip(
+          EnergyChip(
             selected = selectedCardId == null,
             onClick = {
               haptics.tick()
@@ -217,7 +208,7 @@ internal fun PaymentEditSheetContent(
             label = { Text(stringResource(Res.string.history_edit_card_none)) },
           )
           cards.forEach { card ->
-            FilterChip(
+            EnergyChip(
               selected = selectedCardId == card.id,
               onClick = {
                 haptics.tick()
@@ -234,35 +225,33 @@ internal fun PaymentEditSheetContent(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      TextButton(
+      EnergyGhostButton(
         onClick = onCancel,
-        shapes = ButtonDefaults.shapes(),
         modifier = Modifier.heightIn(min = 48.dp),
       ) {
         Text(stringResource(Res.string.common_cancel))
       }
-      Button(
+      EnergyButton(
         onClick = {
           haptics.confirm()
           onSave()
         },
         enabled = parsedEarned != null,
-        shapes = ButtonDefaults.shapes(),
-        modifier = Modifier.weight(1f).heightIn(min = ButtonDefaults.MediumContainerHeight),
+        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
       ) {
         Text(stringResource(Res.string.history_edit_save))
       }
     }
     if (onDelete != null) {
-      TextButton(
+      EnergyGhostButton(
         onClick = {
           haptics.reject()
           onDelete()
         },
-        shapes = ButtonDefaults.shapes(),
+        danger = true,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
       ) {
-        Text(stringResource(Res.string.history_edit_not_a_card), color = s.error)
+        Text(stringResource(Res.string.history_edit_not_a_card))
       }
     }
   }

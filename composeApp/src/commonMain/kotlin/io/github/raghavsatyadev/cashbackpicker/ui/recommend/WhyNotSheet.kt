@@ -9,17 +9,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_help_outline
 import io.github.raghavsatyadev.cashbackpicker.resources.why_app_credit
@@ -49,19 +49,17 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun WhyNotButton(onClick: () -> Unit) {
-  TextButton(
-    onClick = onClick,
-    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-  ) {
+  EnergyGhostButton(onClick = onClick) {
     Icon(painterResource(Res.drawable.ic_help_outline), null, Modifier.size(16.dp))
     Text(stringResource(Res.string.why_open), Modifier.padding(start = 6.dp), maxLines = 1)
   }
 }
 
 /** Each other owned card and app with the one reason it lost to the pick. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WhyNotSheet(items: List<WhyNotItem>, onDismiss: () -> Unit) {
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+  EnergySheet(onDismissRequest = onDismiss) {
     Column(Modifier.padding(horizontal = 20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
       Text(stringResource(Res.string.why_title), style = MaterialTheme.typography.headlineSmall)
       if (items.isEmpty()) Text(stringResource(Res.string.why_empty))

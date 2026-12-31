@@ -12,15 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,6 +53,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_credit_limit_hin
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_due_day
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_installed
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySwitch
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_own_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_people_too
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_statement_day
@@ -113,7 +113,7 @@ internal fun CardRow(
   ) {
     variants()
     if (card.custom) {
-      TextButton(onClick = { onEdit(card.id) }, modifier = Modifier.heightIn(min = 48.dp)) {
+      EnergyGhostButton(onClick = { onEdit(card.id) }, modifier = Modifier.heightIn(min = 48.dp)) {
         Icon(painterResource(Res.drawable.ic_edit), null, Modifier.padding(end = 8.dp))
         Text(stringResource(Res.string.custom_edit))
       }
@@ -129,13 +129,9 @@ internal fun CardRow(
       CardProgressPanel(Fees.apply(card, owned), owned, spent, onEvent)
     }
     if (card.kind == CardKind.CREDIT) {
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        AmountField(Res.string.wallet_statement_day, owned.statementDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
-          onEvent(WalletEvent.StatementDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
-        }
-        AmountField(Res.string.wallet_due_day, owned.dueDay?.toDouble(), rupees = false, Modifier.weight(1f)) {
-          onEvent(WalletEvent.DueDay(card.id, it?.toInt()?.takeIf { d -> d in 1..28 }))
-        }
+      Column {
+        DayField(Res.string.wallet_statement_day, owned.statementDay) { onEvent(WalletEvent.StatementDay(card.id, it)) }
+        DayField(Res.string.wallet_due_day, owned.dueDay) { onEvent(WalletEvent.DueDay(card.id, it)) }
       }
       if (card.upiRules.any { it.monthlyCapPercentOfLimit != null }) {
         AmountField(Res.string.wallet_credit_limit, owned.creditLimit, supporting = Res.string.wallet_credit_limit_hint) {
@@ -213,7 +209,7 @@ internal fun AppRow(
             }
             .padding(horizontal = 4.dp),
       ) {
-        Checkbox(checked = peopleToo, onCheckedChange = null)
+        EnergyCheckbox(checked = peopleToo, onCheckedChange = null)
         Text(stringResource(Res.string.wallet_people_too), style = MaterialTheme.typography.bodyMedium)
       }
     }
@@ -265,13 +261,13 @@ private fun ToggleTile(
         if (onDetails != null) {
           val detailsLabel = stringResource(Res.string.detail_open)
           IconTooltip(detailsLabel) {
-            IconButton(onClick = onDetails) {
+            EnergyIconButton(onClick = onDetails) {
               Icon(painterResource(Res.drawable.ic_info_outline), detailsLabel)
             }
           }
         }
         val switchLabel = stringResource(Res.string.wallet_use_item, title)
-        Switch(
+        EnergySwitch(
           checked = checked,
           onCheckedChange = { onToggle() },
           modifier = Modifier.semantics { contentDescription = switchLabel },
@@ -304,7 +300,7 @@ private fun SourceLine(source: Source, onSource: (String) -> Unit) {
     )
     val sourceLabel = stringResource(Res.string.option_source)
     IconTooltip(sourceLabel) {
-      IconButton(onClick = { onSource(source.url) }) {
+      EnergyIconButton(onClick = { onSource(source.url) }) {
         Icon(painterResource(Res.drawable.ic_open_in_new), sourceLabel)
       }
     }
@@ -315,18 +311,17 @@ private fun SourceLine(source: Source, onSource: (String) -> Unit) {
 @Composable
 internal fun RateField(label: StringResource, rate: Double?, onRate: (Double?) -> Unit) {
   var text by rememberSaveable { mutableStateOf(rate?.let(::formatRate).orEmpty()) }
-  OutlinedTextField(
+  EnergyTextField(
     value = text,
     onValueChange = { raw ->
       val clean = raw.filter { it.isDigit() || it == '.' }.take(5)
       text = clean
       onRate(clean.toDoubleOrNull()?.takeIf { it in 0.0..100.0 })
     },
-    label = { Text(stringResource(label)) },
-    suffix = { Text("%") },
+    label = stringResource(label),
+    suffix = "%",
     singleLine = true,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-    shape = MaterialTheme.shapes.medium,
     modifier = Modifier.fillMaxWidth(),
   )
 }
@@ -345,19 +340,18 @@ internal fun AmountField(
   var focused by remember { mutableStateOf(false) }
   // A statement read meanwhile can fill it in. Not while typing, when the text may not be a valid amount yet.
   LaunchedEffect(amount) { if (!focused && amount != null) text = amount.toLong().toString() }
-  OutlinedTextField(
+  EnergyTextField(
     value = text,
     onValueChange = { raw ->
       val clean = raw.filter { it.isDigit() }.take(8)
       text = clean
       onAmount(clean.toDoubleOrNull())
     },
-    label = { Text(stringResource(label)) },
-    prefix = if (rupees) ({ Text("₹") }) else null,
+    label = stringResource(label),
+    prefix = if (rupees) "₹" else null,
     singleLine = true,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-    shape = MaterialTheme.shapes.medium,
-    supportingText = if (supporting == null) null else ({ Text(stringResource(supporting)) }),
-    modifier = modifier.onFocusChanged { focused = it.isFocused },
+    supportingText = supporting?.let { stringResource(it) },
+    modifier = modifier.onFocusChanged { focused = it.hasFocus },
   )
 }

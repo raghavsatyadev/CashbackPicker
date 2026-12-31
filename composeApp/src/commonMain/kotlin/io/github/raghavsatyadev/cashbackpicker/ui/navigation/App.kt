@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.FloatingToolbarExitDirection
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -36,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -242,19 +239,10 @@ fun App(
                   onSelect = ::selectTab,
                 )
               // Clip so the outgoing screen slides under, not over, the rail.
-              // On phones the floating tab bar overlays the page and slides away while a list
-              // scrolls down.
-              val tabBarScroll =
-                FloatingToolbarDefaults.exitAlwaysScrollBehavior(
-                  FloatingToolbarExitDirection.Bottom
-                )
               val tabNow = RailTab.of(backStack)
               val cardSharing = remember { TabCardSharing() }
-              LaunchedEffect(tabNow, bottomBar) { tabBarScroll.state.offset = 0f }
               // Themed backdrop: during a tab fade-through the window background would show
               // through.
-              // Keep phone nested-scroll + tab-bar inset stable across detail pushes so Wallet
-              // never jumps mid-transition.
               val phoneChrome = !rail && !onboarding
               val backdrop =
                 Modifier.weight(1f)
@@ -263,7 +251,6 @@ fun App(
                   .background(MaterialTheme.colorScheme.background)
               val contentModifier =
                 when {
-                  phoneChrome -> backdrop.nestedScroll(tabBarScroll)
                   // The rail already pads the start edge (camera cutout), so top bars must not add it.
                   rail ->
                     backdrop.consumeWindowInsets(
@@ -495,7 +482,6 @@ fun App(
                     tabNow,
                     onSelect = ::selectTab,
                     onScan = startScan,
-                    scrollBehavior = tabBarScroll,
                   )
                 }
               }

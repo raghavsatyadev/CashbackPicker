@@ -13,10 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -36,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_actual
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_all_owned
@@ -63,6 +61,15 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.cardPress
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyBlob
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.aurora
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
+import io.github.raghavsatyadev.appkit.energy.fill
+import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CONTAINER_KEY
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CORNER
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
@@ -71,7 +78,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.staggerIn
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
@@ -85,11 +91,12 @@ fun WhatIfScreen(viewModel: WhatIfViewModel, onBack: () -> Unit, onCard: (String
 
 @Composable
 fun WhatIfContent(state: WhatIfUiState, onBack: () -> Unit, onCard: (String) -> Unit) {
-  Scaffold(
+  EnergyScaffold(
     modifier =
       Modifier.sharedContainer(WHAT_IF_CONTAINER_KEY, fullScreen = true, corner = WHAT_IF_CORNER),
     topBar = {
       TopAppBar(
+        colors = energyTopBarColors(),
         title = { Text(stringResource(Res.string.whatif_title)) },
         navigationIcon = { BackArrow(onBack) },
       )
@@ -118,9 +125,9 @@ fun WhatIfContent(state: WhatIfUiState, onBack: () -> Unit, onCard: (String) -> 
           },
         contentAlignment = Alignment.Center,
       ) {
-        if (showSpinner) LoadingIndicator()
+        if (showSpinner) EnergyBlob()
       }
-      return@Scaffold
+      return@EnergyScaffold
     }
     LazyColumn(
       contentPadding =
@@ -238,13 +245,16 @@ private fun WhatIfHeader(result: WhatIfResult, modifier: Modifier = Modifier) {
     } else {
       stringResource(Res.string.whatif_header_no_gain, result.days.toString())
     }
-  Surface(
+  val time = rememberEnergyTime(result)
+  GlassPanel(
+    hue = EnergyHue.Gold,
     shape = MaterialTheme.shapes.extraLarge,
-    color = MaterialTheme.colorScheme.primaryContainer,
-    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     modifier = modifier.fillMaxWidth(),
   ) {
-    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+      Modifier.aurora({ EnergyHue.Gold }, AuroraShape.HORIZON, time, lift = 0.7f, gain = { 0.8f }).padding(20.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
       Text(
         headline,
         style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
@@ -272,13 +282,13 @@ private fun WhatIfRow(
 ) {
   val haptics = rememberAppHaptics()
   val press = remember { MutableInteractionSource() }
-  Surface(
+  GlassPanel(
     onClick = {
       haptics.tick()
       onClick()
     },
     shape = MaterialTheme.shapes.large,
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
     interactionSource = press,
     modifier =
       modifier

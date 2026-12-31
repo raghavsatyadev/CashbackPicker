@@ -9,15 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +21,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyBlob
+import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_error_outline_filled
@@ -83,14 +84,14 @@ internal fun CardSelectorRow(
       Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      FilterChip(
+      EnergyChip(
         selected = selectedCardId == null,
         onClick = { onSelectCard(null) },
         enabled = enabled,
         label = { Text(stringResource(Res.string.import_card_auto)) },
       )
       cards.forEach { card ->
-        FilterChip(
+        EnergyChip(
           selected = selectedCardId == card.id,
           onClick = { onSelectCard(card.id) },
           enabled = enabled,
@@ -108,26 +109,31 @@ internal fun ImportProgressBlock(state: StatementImportUiState) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
       val pct = state.ocrDownloadPercent
       if (pct != null) {
-        LinearWavyProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth())
+        EnergyBar(progress = { pct / 100f }, hue = EnergyHue.Emerald, modifier = Modifier.fillMaxWidth())
         Text(
           stringResource(Res.string.import_downloading_ocr_pct, pct.toString()),
           style = MaterialTheme.typography.bodySmall,
           color = variant,
         )
       } else {
-        LinearWavyProgressIndicator(Modifier.fillMaxWidth())
-        Text(
-          stringResource(Res.string.import_downloading_ocr),
-          style = MaterialTheme.typography.bodySmall,
-          color = variant,
-        )
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          EnergyBlob(size = 24.dp, hue = EnergyHue.Emerald)
+          Text(
+            stringResource(Res.string.import_downloading_ocr),
+            style = MaterialTheme.typography.bodySmall,
+            color = variant,
+          )
+        }
       }
     }
   } else if (state.reading) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
       if (state.readingTotal > 1) {
         val fraction = (state.readingCompleted.toFloat() / state.readingTotal.toFloat()).coerceIn(0f, 1f)
-        LinearWavyProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+        EnergyBar(progress = { fraction }, hue = EnergyHue.Emerald, modifier = Modifier.fillMaxWidth())
         val currentIndex = (state.readingCompleted + 1).coerceAtMost(state.readingTotal)
         Text(
           stringResource(Res.string.import_reading_progress, currentIndex.toString(), state.readingTotal.toString()),
@@ -135,12 +141,17 @@ internal fun ImportProgressBlock(state: StatementImportUiState) {
           color = variant,
         )
       } else {
-        LinearWavyProgressIndicator(Modifier.fillMaxWidth())
-        Text(
-          stringResource(Res.string.import_reading),
-          style = MaterialTheme.typography.bodySmall,
-          color = variant,
-        )
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          EnergyBlob(size = 24.dp, hue = EnergyHue.Emerald)
+          Text(
+            stringResource(Res.string.import_reading),
+            style = MaterialTheme.typography.bodySmall,
+            color = variant,
+          )
+        }
       }
     }
   }
@@ -173,7 +184,7 @@ internal fun ImportFailureBanner(
       }
       if (reason == StatementReadFailure.OCR_MODEL_UNAVAILABLE && canRetry) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-          TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
+          EnergyGhostButton(onClick = onRetry) {
             Text(stringResource(Res.string.import_retry))
           }
         }
@@ -199,7 +210,7 @@ internal fun ImportSectionHeader(
       color = MaterialTheme.colorScheme.primary,
       fontWeight = FontWeight.SemiBold,
     )
-    TextButton(onClick = onToggleAll, shapes = ButtonDefaults.shapes()) {
+    EnergyGhostButton(onClick = onToggleAll) {
       Text(stringResource(if (allSelected) Res.string.import_clear_all else Res.string.import_select_all))
     }
   }
@@ -227,7 +238,7 @@ internal fun ReconcileMatchRow(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      Checkbox(checked = checked, onCheckedChange = null)
+      EnergyCheckbox(checked = checked, onCheckedChange = null)
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(
           "${IndiaTime.dayLabel(match.payment.atEpochMs)} · ${formatRupees(match.payment.amount)}",
@@ -314,7 +325,7 @@ internal fun NewImportedPaymentRow(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      Checkbox(checked = checked, onCheckedChange = null)
+      EnergyCheckbox(checked = checked, onCheckedChange = null)
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(
           "$dateText · ${formatRupees(item.txn.amount)}",

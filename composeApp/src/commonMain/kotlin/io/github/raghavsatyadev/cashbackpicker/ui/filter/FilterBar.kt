@@ -7,21 +7,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,8 +24,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyKey
+import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_clear
 import io.github.raghavsatyadev.cashbackpicker.resources.filter_no_match
@@ -40,21 +44,18 @@ import io.github.raghavsatyadev.cashbackpicker.resources.ic_check_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_close_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_search
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_sort
-import io.github.raghavsatyadev.appkit.components.IconTooltip
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.filterChipEdge
-import io.github.raghavsatyadev.appkit.theme.ui.assistChipEdge
 
-/** A pill-shaped search box with a clear button once there's text. */
+/** A smoked-glass search box with a clear button once there's text. */
 @Composable
 fun SearchField(text: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
-  OutlinedTextField(
+  EnergyTextField(
     value = text,
     onValueChange = onChange,
     modifier = modifier.fillMaxWidth(),
     singleLine = true,
-    placeholder = { Text(placeholder) },
+    placeholder = placeholder,
     leadingIcon = { Icon(painterResource(Res.drawable.ic_search), contentDescription = null) },
     trailingIcon =
       if (text.isEmpty()) null
@@ -62,13 +63,12 @@ fun SearchField(text: String, onChange: (String) -> Unit, placeholder: String, m
         {
           val clearLabel = stringResource(Res.string.filter_clear)
           IconTooltip(clearLabel) {
-            IconButton(onClick = { onChange("") }) {
+            EnergyIconButton(onClick = { onChange("") }, size = 32.dp) {
               Icon(painterResource(Res.drawable.ic_close_filled), clearLabel)
             }
           }
         }
       },
-    shape = MaterialTheme.shapes.extraLarge,
   )
 }
 
@@ -83,33 +83,34 @@ fun ChipRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> U
   )
 }
 
-/** An on/off filter chip that shows a tick while on. */
+/** An on/off filter chip that lights up with energy while on. */
 @Composable
 fun ToggleChip(selected: Boolean, label: String, onClick: () -> Unit) {
-  FilterChip(
-    selected = selected,
+  val isOn = selected
+  EnergyKey(
     onClick = onClick,
-    label = { Text(label) },
-    border = filterChipEdge(selected),
-    leadingIcon =
-      if (!selected) null
-      else {
-        { Icon(painterResource(Res.drawable.ic_check_filled), null, Modifier.size(FilterChipDefaults.IconSize)) }
-      },
-  )
+    modifier = Modifier.minimumInteractiveComponentSize().heightIn(min = 36.dp).semantics { this.selected = isOn },
+    on = selected,
+    role = Role.Checkbox,
+  ) {
+    Text(
+      label,
+      style = MaterialTheme.typography.labelLarge,
+      modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+    )
+  }
 }
 
-/** A chip that shows the current sort and opens a menu of the others. */
+/** A glass chip that shows the current sort and opens a menu of the others. */
 @Composable
 fun <T> SortChip(selected: T, options: List<T>, label: @Composable (T) -> String, onSelect: (T) -> Unit) {
   var open by remember { mutableStateOf(false) }
   Box {
-    AssistChip(
+    EnergyChip(
       onClick = { open = true },
       label = { Text(stringResource(Res.string.filter_sort, label(selected))) },
-      border = assistChipEdge(),
       leadingIcon = {
-        Icon(painterResource(Res.drawable.ic_sort), null, Modifier.size(AssistChipDefaults.IconSize))
+        Icon(painterResource(Res.drawable.ic_sort), null, Modifier.size(18.dp))
       },
     )
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -144,6 +145,6 @@ fun NoMatch(onReset: () -> Unit, modifier: Modifier = Modifier) {
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       textAlign = TextAlign.Center,
     )
-    TextButton(onClick = onReset) { Text(stringResource(Res.string.filter_reset)) }
+    EnergyGhostButton(onClick = onReset) { Text(stringResource(Res.string.filter_reset)) }
   }
 }

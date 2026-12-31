@@ -1,158 +1,89 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.FloatingToolbarScrollBehavior
-import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.EnergyDockItem
+import io.github.raghavsatyadev.appkit.energy.EnergyFloatingDock
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyKey
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.home_scan
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_qr_code_scanner_filled
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.mutedOn
-import io.github.raghavsatyadev.appkit.theme.ui.UiContrast
 
 /**
- * M3 Expressive floating tab bar for phone widths (< 600.dp), paired with [AdaptiveRail].
- * A vibrant [HorizontalFloatingToolbar] pill: the active tab grows into a labelled pill,
- * the rest stay icon-only, all springing with the theme's expressive motion scheme.
+ * Floating smoked-glass Spectral Dock for phone widths (< 600.dp), paired with [AdaptiveRail].
+ * Uses AppKit's [EnergyFloatingDock] with a stretch-and-settle glowing pill and circular Scan QR orb.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FloatingTabBar(
   selected: RailTab,
   onSelect: (RailTab) -> Unit,
   modifier: Modifier = Modifier,
   onScan: () -> Unit = {},
-  scrollBehavior: FloatingToolbarScrollBehavior? = null,
 ) {
-  // Floats over the page (no backdrop); tab screens pad their lists by [TabBarInset] so the last item clears it.
-  // The insets sit on the toolbar, not the Box: the scroll behavior hides it by the distance to its
-  // parent's bottom, so padding on the Box would leave the bar peeking above the navigation bar.
-  Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-    HorizontalFloatingToolbar(
-      expanded = true,
-      colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
-      scrollBehavior = scrollBehavior,
-      expandedShadowElevation = 6.dp,
-      floatingActionButton = { FloatingScanFab(onScan) },
-      modifier = Modifier.navigationBarsPadding().padding(bottom = TabBarBottomGap).selectableGroup(),
-    ) {
-      FloatingTab(RailTab.HOME, selected == RailTab.HOME, onClick = { onSelect(RailTab.HOME) })
-      FloatingTab(RailTab.WALLET, selected == RailTab.WALLET, onClick = { onSelect(RailTab.WALLET) })
-      FloatingTab(RailTab.HISTORY, selected == RailTab.HISTORY, onClick = { onSelect(RailTab.HISTORY) })
-      FloatingTab(RailTab.INSIGHTS, selected == RailTab.INSIGHTS, onClick = { onSelect(RailTab.INSIGHTS) })
+  val items =
+    BarTabs.map { tab ->
+      EnergyDockItem(
+        label = stringResource(tab.label),
+        hue = tab.hue,
+        icon = { isSelected -> tab.TabIcon(isSelected) },
+      )
     }
+  val selectedIndex = BarTabs.indexOf(selected).coerceAtLeast(0)
+  Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    EnergyFloatingDock(
+      items = items,
+      selectedIndex = selectedIndex,
+      onSelect = { idx -> onSelect(BarTabs[idx]) },
+      trailingOrb = { FloatingScanFab(onScan) },
+    )
   }
 }
 
-/** Detached circular QR scanner FAB beside the floating tab pill (M3 Expressive toolbar + FAB). */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private val BarTabs = listOf(RailTab.HOME, RailTab.WALLET, RailTab.HISTORY, RailTab.INSIGHTS)
+
+/** The scan button beside the spectral dock: a glowing round orb of energy. */
 @Composable
 private fun FloatingScanFab(onClick: () -> Unit) {
   val label = stringResource(Res.string.home_scan)
-  val colors = MaterialTheme.colorScheme
   val haptics = rememberAppHaptics()
-  FloatingToolbarDefaults.VibrantFloatingActionButton(
+  EnergyKey(
     onClick = {
       haptics.tick()
       onClick()
     },
-    containerColor = colors.tertiary,
-    contentColor = colors.onTertiary,
+    on = true,
+    hue = EnergyHue.Emerald,
+    modifier = Modifier.size(56.dp).semantics { contentDescription = label },
   ) {
     Icon(
       painterResource(Res.drawable.ic_qr_code_scanner_filled),
-      contentDescription = label,
+      contentDescription = null,
       modifier = Modifier.size(24.dp),
     )
   }
 }
 
-private val TabBarBottomGap = 12.dp
-
-/** Space the floating bar covers above the navigation bar: toolbar height, its gap, and breathing room. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-val TabBarInset: Dp = FloatingToolbarDefaults.ContainerSize + TabBarBottomGap + 8.dp
+/** Space the floating spectral dock covers above the navigation bar. */
+val TabBarInset: Dp = 84.dp
 
 /** Extra bottom list padding for screens under the floating bar; 0 where no bar is shown. */
 val LocalTabBarInset = staticCompositionLocalOf { 0.dp }
-
-@Composable
-private fun FloatingTab(tab: RailTab, selected: Boolean, onClick: () -> Unit) {
-  val label = stringResource(tab.label)
-  val colors = MaterialTheme.colorScheme
-  val fastEffects = AppMotion.effects<Color>(fast = true)
-  val container by animateColorAsState(if (selected) colors.primary else Color.Transparent, fastEffects, label = "tab-bg")
-  val content by animateColorAsState(
-    if (selected) colors.onPrimary else colors.onPrimaryContainer.mutedOn(colors.primaryContainer, 0.78f, UiContrast),
-    fastEffects,
-    label = "tab-fg",
-  )
-  val iconScale by animateFloatAsState(
-    if (selected) 1.08f else 1f,
-    AppMotion.spatial(fast = true),
-    label = "tab-icon-scale",
-  )
-  CompositionLocalProvider(LocalContentColor provides content) {
-    IconTooltip(label) {
-      Box(
-        Modifier.defaultMinSize(minWidth = 52.dp, minHeight = 48.dp)
-          .clip(CircleShape)
-          .background(container)
-          .selectable(selected = selected, onClick = onClick, role = Role.Tab, indication = ripple(), interactionSource = null)
-          .semantics { contentDescription = label }
-          .padding(horizontal = 14.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
-      ) {
-        Box(
-          Modifier.graphicsLayer {
-            scaleX = iconScale
-            scaleY = iconScale
-          }
-        ) {
-          tab.TabIcon(selected)
-        }
-      }
-    }
-  }
-}
 
 @Preview(showBackground = true, widthDp = 412)
 @Composable

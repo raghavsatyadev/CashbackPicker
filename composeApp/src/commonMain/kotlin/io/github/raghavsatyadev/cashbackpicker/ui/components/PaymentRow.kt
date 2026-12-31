@@ -2,22 +2,27 @@ package io.github.raghavsatyadev.cashbackpicker.ui.components
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
@@ -35,6 +40,8 @@ import io.github.raghavsatyadev.cashbackpicker.resources.payment_fallback_payee
 import io.github.raghavsatyadev.cashbackpicker.resources.payment_refunded_full
 import io.github.raghavsatyadev.cashbackpicker.resources.payment_refunded_part
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.energy
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import org.jetbrains.compose.resources.painterResource
@@ -49,7 +56,12 @@ fun Catalog.paymentNames(): Map<String, String> =
  * the card and app used, and the reward on the right. Rows are read as one item by TalkBack.
  */
 @Composable
-fun PaymentRow(p: LoggedPayment, names: Map<String, String>, modifier: Modifier = Modifier) {
+fun PaymentRow(
+  p: LoggedPayment,
+  names: Map<String, String>,
+  modifier: Modifier = Modifier,
+  container: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+) {
   val via =
     listOfNotNull(p.cardId?.let { names[it] ?: it }, p.appId?.let { names[it] ?: it })
       .ifEmpty { listOf(stringResource(Res.string.option_any_app)) }
@@ -59,28 +71,29 @@ fun PaymentRow(p: LoggedPayment, names: Map<String, String>, modifier: Modifier 
       ?: p.payeeVpa.takeIf { it.isNotBlank() }
       ?: stringResource(Res.string.payment_fallback_payee)
   val speech = rememberRupeeSpeech()
-  ListItem(
-    modifier = modifier,
-    leadingContent = { CategoryIcon(p.category) },
-    headlineContent = { Text(headline, maxLines = 1) },
-    supportingContent = {
+  Row(
+    modifier = modifier.fillMaxWidth().background(container).padding(horizontal = 16.dp, vertical = 12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    CategoryIcon(p.category)
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(headline, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
       Text(
         listOfNotNull(IndiaTime.dayLabel(p.atEpochMs), formatRupees(p.amount), refundLabel(p)).joinToString(" · ") + "\n$via",
-        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 3,
       )
-    },
-    trailingContent = {
-      Text(
-        "+" + formatRupees(p.earned),
-        Modifier.spokenAs("+" + speech.speak(p.earned)),
-        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-        color = MaterialTheme.colorScheme.tertiary,
-        fontWeight = FontWeight.SemiBold,
-      )
-    },
-    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-  )
+    }
+    Text(
+      "+" + formatRupees(p.earned),
+      Modifier.spokenAs("+" + speech.speak(p.earned)),
+      style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+      color = if (isDarkEnergy) EnergyHue.Gold.core else EnergyHue.Gold.ink,
+      fontWeight = FontWeight.SemiBold,
+    )
+  }
 }
 
 /** "Refunded" or "₹200 refunded"; null for a payment with no refund. */
@@ -95,20 +108,24 @@ internal fun refundLabel(p: LoggedPayment): String? =
 /** The category as a small round icon; a generic payment icon when the payee has no category. */
 @Composable
 private fun CategoryIcon(category: Category?) {
+  // The same hue as this kind of spend has on Home, so a list can be read by colour.
+  val hue = category?.energy()
+  val dark = isDarkEnergy
   Box(
-    Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+    Modifier.size(40.dp).clip(CircleShape)
+      .background(hue?.core?.copy(alpha = if (dark) 0.18f else 0.14f) ?: MaterialTheme.colorScheme.surfaceContainerHighest),
     contentAlignment = Alignment.Center,
   ) {
     Icon(
       painterResource(category.iconRes()),
       contentDescription = null,
       modifier = Modifier.size(20.dp),
-      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      tint = hue?.let { if (dark) it.mid else it.ink } ?: MaterialTheme.colorScheme.onSurfaceVariant,
     )
   }
 }
 
-private fun Category?.iconRes() =
+internal fun Category?.iconRes() =
   when (this) {
     Category.FUEL -> Res.drawable.ic_cat_fuel
     Category.TRAVEL -> Res.drawable.ic_cat_travel

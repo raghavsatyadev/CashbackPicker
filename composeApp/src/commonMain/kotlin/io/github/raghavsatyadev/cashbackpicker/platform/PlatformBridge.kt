@@ -110,6 +110,9 @@ interface PlatformBridge {
   /** Asks the user to pick a file of one of [mimeTypes] (no storage permission), then reads it as text. */
   fun openText(owner: FileOwner, mimeTypes: List<String>)
 
+  /** Deletes the file [openText] last read for [owner], for good. False when the place it is in doesn't allow that. */
+  suspend fun deleteOpenedFile(owner: FileOwner): Boolean = false
+
   /** Puts [text] on the clipboard; [label] describes it to the system. */
   fun copyText(label: String, text: String)
 

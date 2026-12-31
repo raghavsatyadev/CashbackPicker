@@ -1,9 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.settings
 
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +45,16 @@ import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import org.jetbrains.compose.resources.StringResource
+import io.github.raghavsatyadev.cashbackpicker.resources.backup_delete_file
+import io.github.raghavsatyadev.cashbackpicker.resources.backup_delete_offer
+import io.github.raghavsatyadev.cashbackpicker.resources.backup_delete_offer_locked
+import io.github.raghavsatyadev.cashbackpicker.resources.backup_file_delete_failed
+import io.github.raghavsatyadev.cashbackpicker.resources.backup_file_deleted
+import io.github.raghavsatyadev.cashbackpicker.resources.backup_keep_file
+import androidx.compose.runtime.rememberCoroutineScope
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,7 +62,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 
 /** What the result dialog says; an enum so it survives a rotation. */
 private enum class BackupResult(val message: StringResource) {
@@ -64,6 +71,8 @@ private enum class BackupResult(val message: StringResource) {
   RESTORED(Res.string.backup_result_restored),
   WRONG_FILE(Res.string.backup_result_wrong_file),
   TOO_NEW(Res.string.backup_result_too_new),
+  FILE_DELETED(Res.string.backup_file_deleted),
+  DELETE_FAILED(Res.string.backup_file_delete_failed),
 }
 
 /**
@@ -88,6 +97,9 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
   val checkpoints by scanCoordinator.checkpoints.collectAsStateWithLifecycle()
 
   val haptics = rememberAppHaptics()
+  val scope = rememberCoroutineScope()
+  val locked by restoreRunner.locked.collectAsStateWithLifecycle()
+  var askPassword by rememberSaveable { mutableStateOf(false) }
   var confirmRestore by rememberSaveable { mutableStateOf(false) }
   var result by rememberSaveable { mutableStateOf<BackupResult?>(null) }
   // The file picker is open, or its file is being read or written.
@@ -162,7 +174,7 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
         LinkRow(exportTitle, exportBody, actionLabel = backupAction, actionEnabled = !busy) {
           if (busy) return@LinkRow
           haptics.tick()
-          exportRunner.start(Clock.System.now().toEpochMilliseconds())
+          askPassword = true
         }
         LinkRow(restoreTitle, restoreBody, actionLabel = restoreAction, actionEnabled = !busy) {
           if (busy) return@LinkRow
@@ -173,6 +185,25 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
     }
   }
 
+  if (askPassword) {
+    BackupPasswordDialog(
+      saving = true,
+      onPassword = {
+        askPassword = false
+        exportRunner.start(Clock.System.now().toEpochMilliseconds(), it)
+      },
+      onDismiss = { askPassword = false },
+    )
+  }
+  locked?.let { ask ->
+    BackupPasswordDialog(
+      saving = false,
+      wrong = ask.wrong,
+      busy = restoring,
+      onPassword = restoreRunner::unlock,
+      onDismiss = restoreRunner::forgetLocked,
+    )
+  }
   if (confirmRestore) {
     RestoreConfirmDialog(
       onConfirm = {
@@ -184,23 +215,38 @@ fun BackupSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
       onDismiss = { confirmRestore = false },
     )
   }
-  result?.let { BackupResultDialog(stringResource(it.message)) {
-      result = null
-      restoreRunner.consume()
-    }
+  result?.let { shown ->
+    BackupResultDialog(
+      stringResource(shown.message),
+      // The file has done its job, and one from before passwords holds everything in plain text.
+      offer = if (restoreRunner.wasLocked) Res.string.backup_delete_offer_locked else Res.string.backup_delete_offer,
+      onDelete =
+        if (shown != BackupResult.RESTORED) null
+        else
+          ({
+            result = null
+            restoreRunner.consume()
+            scope.launch {
+              result = if (bridge.deleteOpenedFile(FileOwner.BACKUP)) BackupResult.FILE_DELETED else BackupResult.DELETE_FAILED
+            }
+          }),
+      onDismiss = {
+        result = null
+        restoreRunner.consume()
+      },
+    )
   }
 }
 
 @Composable
 fun RestoreConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-  AlertDialog(
-      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-      properties = DialogProperties(usePlatformDefaultWidth = false),
+  EnergyDialog(
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.backup_restore_confirm)) },
     text = { Text(stringResource(Res.string.backup_restore_confirm_body)) },
-    confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(Res.string.backup_restore_go)) } },
-    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_cancel)) } },
+    confirmButton = { EnergyGhostButton(onClick = onConfirm) { Text(stringResource(Res.string.backup_restore_go)) } },
+    dismissButton = { EnergyGhostButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_cancel)) } },
   )
 }
 
@@ -217,14 +263,28 @@ private fun RestoreConfirmDialogDarkPreview() {
 }
 
 @Composable
-fun BackupResultDialog(message: String, onDismiss: () -> Unit) {
-  AlertDialog(
-      modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-      properties = DialogProperties(usePlatformDefaultWidth = false),
+fun BackupResultDialog(
+  message: String,
+  onDelete: (() -> Unit)? = null,
+  offer: StringResource = Res.string.backup_delete_offer,
+  onDismiss: () -> Unit,
+) {
+  EnergyDialog(
+    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.backup_done)) },
-    text = { Text(message) },
-    confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_ok)) } },
+    text = {
+      Text(if (onDelete == null) message else message + "\n\n" + stringResource(offer))
+    },
+    confirmButton = {
+      if (onDelete == null) EnergyGhostButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_ok)) }
+      else
+        EnergyGhostButton(onClick = onDelete, danger = true) {
+          Text(stringResource(Res.string.backup_delete_file))
+        }
+    },
+    dismissButton =
+      if (onDelete == null) null else ({ EnergyGhostButton(onClick = onDismiss) { Text(stringResource(Res.string.backup_keep_file)) } }),
   )
 }
 
@@ -237,5 +297,5 @@ private fun BackupResultDialogLightPreview() {
 @Preview
 @Composable
 private fun BackupResultDialogDarkPreview() {
-  PreviewHost(dark = true) { BackupResultDialog("Backup saved.", onDismiss = {}) }
+  PreviewHost(dark = true) { BackupResultDialog("Restored.", onDelete = {}, onDismiss = {}) }
 }

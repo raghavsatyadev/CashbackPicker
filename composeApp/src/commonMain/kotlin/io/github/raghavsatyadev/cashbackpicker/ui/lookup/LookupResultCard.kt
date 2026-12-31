@@ -5,16 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,7 +17,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -38,11 +32,11 @@ import io.github.raghavsatyadev.cashbackpicker.resources.lookup_bonus_plain
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_boost
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_cycle
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_fallback
-import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_used
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_month
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_over
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_quarter
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_reached
+import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_used
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cap_year
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cash_value
 import io.github.raghavsatyadev.cashbackpicker.resources.lookup_cashback
@@ -66,6 +60,10 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.RupeeText
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import kotlin.math.roundToLong
 import org.jetbrains.compose.resources.stringResource
 
@@ -75,7 +73,7 @@ internal fun LookupResultCard(result: LookupCardResult, onClick: () -> Unit, mod
   val s = MaterialTheme.colorScheme
   val card = result.card
   val option = result.option
-  Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+  GlassPanel(modifier.fillMaxWidth(), onClick = onClick) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         CardArt(
@@ -159,11 +157,11 @@ private fun CapLine(cap: CapStatus) {
     )
   val used = (cap.limit - cap.remaining).coerceIn(0.0, cap.limit)
   Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    LinearProgressIndicator(
+    EnergyBar(
       progress = { if (cap.limit > 0.0) (used / cap.limit).toFloat().coerceIn(0f, 1f) else 0f },
-      modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)),
-      gapSize = 0.dp,
-      drawStopIndicator = {},
+      hue = EnergyHue.Emerald,
+      modifier = Modifier.fillMaxWidth(),
+      thickness = 6.dp,
     )
     Text(
       stringResource(
@@ -197,7 +195,7 @@ private fun Redemption(r: RedemptionBreakdown) {
     if (r.userValue) Text(stringResource(Res.string.lookup_your_value), style = MaterialTheme.typography.bodySmall)
     if (r.cashPerPoint == null && r.bestPerPoint == null && r.terms == null) return@Column
     var open by rememberSaveable { mutableStateOf(false) }
-    TextButton(onClick = { open = !open }, modifier = Modifier.heightIn(min = 48.dp)) {
+    EnergyGhostButton(onClick = { open = !open }, modifier = Modifier.heightIn(min = 48.dp)) {
       Text(stringResource(if (open) Res.string.lookup_redemption_less else Res.string.lookup_redemption_more))
     }
     if (open) {

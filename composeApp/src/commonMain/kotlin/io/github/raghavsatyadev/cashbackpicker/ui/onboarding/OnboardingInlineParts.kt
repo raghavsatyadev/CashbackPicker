@@ -2,7 +2,6 @@
 
 package io.github.raghavsatyadev.cashbackpicker.ui.onboarding
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -10,14 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,6 +22,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.EnergyCheckbox
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.onboard_all_banks
@@ -68,9 +67,10 @@ internal fun OnboardingInlineWalletPicker(
   val colors = MaterialTheme.colorScheme
 
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Surface(
-      shape = RoundedCornerShape(14.dp),
-      color = colors.primaryContainer,
+    GlassPanel(
+      shape = RoundedCornerShape(16.dp),
+      hue = EnergyHue.Emerald,
+      glow = { 0.45f },
       modifier = Modifier.fillMaxWidth(),
     ) {
       Text(
@@ -82,7 +82,6 @@ internal fun OnboardingInlineWalletPicker(
           ),
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.SemiBold,
-        color = colors.onPrimaryContainer,
         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
       )
     }
@@ -117,16 +116,14 @@ internal fun OnboardingInlineWalletPicker(
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         previewCards.forEach { card ->
           val owned = state.wallet.ownsCard(card.id)
-          Surface(
+          GlassPanel(
             onClick = {
               if (owned) haptics.reject() else haptics.confirm()
               onEvent(OnboardingEvent.Wallet(WalletEvent.ToggleCard(card.id)))
             },
             shape = RoundedCornerShape(16.dp),
-            color = if (owned) colors.secondaryContainer else colors.surfaceContainerLow,
-            border =
-              if (owned) BorderStroke(1.5.dp, colors.primary)
-              else BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.5f)),
+            hue = if (owned) EnergyHue.Emerald else null,
+            glow = { if (owned) 0.55f else 0f },
             modifier = Modifier.fillMaxWidth(),
           ) {
             Row(
@@ -163,7 +160,7 @@ internal fun OnboardingInlineWalletPicker(
                   overflow = TextOverflow.Ellipsis,
                 )
               }
-              Checkbox(checked = owned, onCheckedChange = null)
+              EnergyCheckbox(checked = owned, onCheckedChange = null)
             }
           }
         }
@@ -171,9 +168,8 @@ internal fun OnboardingInlineWalletPicker(
     }
 
     if (state.cards.size > previewCards.size || previewCards.isEmpty()) {
-      FilledTonalButton(
+      EnergySecondaryButton(
         onClick = onOpenFullPicker,
-        shapes = ButtonDefaults.shapes(),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Text(
@@ -189,10 +185,10 @@ internal fun OnboardingInlineWalletPicker(
         style = MaterialTheme.typography.labelLarge,
         color = colors.onSurfaceVariant,
       )
-      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         state.apps.take(8).forEach { app ->
           val owned = state.wallet.apps.any { it.appId == app.id }
-          FilterChip(
+          EnergyChip(
             selected = owned,
             onClick = {
               haptics.tick()

@@ -18,11 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -43,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.russhwolf.settings.Settings
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanSource
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanStatus
@@ -215,8 +215,8 @@ private fun GmailBanner(
         Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
         Text(body, style = MaterialTheme.typography.bodySmall)
       }
-      TextButton(onClick = onAction, enabled = !busy) { Text(action) }
-      IconButton(onClick = onDismiss) {
+      EnergyGhostButton(onClick = onAction, enabled = !busy) { Text(action) }
+      EnergyIconButton(onClick = onDismiss) {
         Icon(painterResource(Res.drawable.ic_close_filled), stringResource(Res.string.import_close))
       }
     }

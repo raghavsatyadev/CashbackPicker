@@ -8,15 +8,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +38,11 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.cardPress
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.shortIssuer
 import io.github.raghavsatyadev.cashbackpicker.ui.components.text
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyRingProgress
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
@@ -64,7 +63,7 @@ import org.jetbrains.compose.resources.stringResource
 fun CardAnalyticsRow(card: CardInsight, onCard: (String) -> Unit, modifier: Modifier = Modifier) {
   val s = MaterialTheme.colorScheme
   val press = remember { MutableInteractionSource() }
-  Surface(
+  GlassPanel(
     onClick = { onCard(card.cardId) },
     interactionSource = press,
     shape = MaterialTheme.shapes.extraLarge,
@@ -113,7 +112,7 @@ fun CardAnalyticsRow(card: CardInsight, onCard: (String) -> Unit, modifier: Modi
         }
         Icon(painterResource(Res.drawable.ic_chevron_right), null, tint = s.onSurfaceVariant)
       }
-      HorizontalDivider(color = s.outlineVariant.copy(alpha = 0.5f))
+      EnergyDivider()
       CardStats(card)
     }
   }
@@ -139,7 +138,6 @@ private fun CardAnalyticsPreviewBody() {
 }
 
 /** Cap ring, next milestone and fee waiver for one card this month. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CardStats(card: CardInsight, modifier: Modifier = Modifier) {
   val spatial = AppMotion.spatial<Float>()
@@ -156,7 +154,7 @@ internal fun CardStats(card: CardInsight, modifier: Modifier = Modifier) {
       val capUsed by animateCountUp(card.capUsed ?: 0.0)
       if (card.capTotal != null) {
         Box(contentAlignment = Alignment.Center) {
-          CircularWavyProgressIndicator(progress = { cap }, modifier = Modifier.size(44.dp))
+          EnergyRingProgress(progress = { cap }, size = 44.dp, hue = EnergyHue.Emerald)
           Text(
             "${(cap * 100f).roundToInt().coerceIn(0, 100)}%",
             style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
@@ -184,7 +182,7 @@ internal fun CardStats(card: CardInsight, modifier: Modifier = Modifier) {
           style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
           color = s.onSurfaceVariant,
         )
-        LinearWavyProgressIndicator(progress = { next }, modifier = Modifier.fillMaxWidth())
+        EnergyBar(progress = { next }, hue = EnergyHue.Gold, modifier = Modifier.fillMaxWidth(), thickness = 8.dp)
       }
     }
     val w = card.feeWaiver

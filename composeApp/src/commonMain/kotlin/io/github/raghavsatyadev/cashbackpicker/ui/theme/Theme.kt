@@ -1,12 +1,10 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.theme
 
-import io.github.raghavsatyadev.appkit.motion.LocalReduceMotion
-import io.github.raghavsatyadev.appkit.components.LocalHapticsOn
+import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,8 +14,11 @@ import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.material3.dynamicColorScheme
 import com.materialkolor.material3.rememberDynamicColorScheme
+import io.github.raghavsatyadev.appkit.components.LocalHapticsOn
+import io.github.raghavsatyadev.appkit.motion.LocalReduceMotion
 import io.github.raghavsatyadev.appkit.theme.ui.expressiveTypography
 import io.github.raghavsatyadev.appkit.theme.ui.withContrastFloor
+import io.github.raghavsatyadev.cashbackpicker.ui.energy.energy
 
 /** Card green, from the CashbackPicker logo. */
 private val Seed = Color(0xFF005D31)
@@ -86,7 +87,7 @@ fun CashbackTheme(
   ) {
     MaterialExpressiveTheme(
       colorScheme = scheme,
-      motionScheme = MotionScheme.expressive(),
+      motionScheme = EnergyMotion,
       shapes = AppShapes,
       typography = typography,
       content = content,
@@ -95,72 +96,82 @@ fun CashbackTheme(
 }
 
 /**
- * Pins the brand roles to the logo's card green and coin gold, with tinted surfaces that step evenly.
+ * Pins the brand roles to the logo's card green and coin gold on a pure black or pure white page.
+ * Panels stay quiet and nearly colourless: colour is energy, and it is spent on the few things
+ * that act or pay (see `ui/energy`).
  */
 private fun ColorScheme.harmonizeSurfaces(dark: Boolean): ColorScheme =
   if (dark) {
     copy(
-      primary = Color(0xFF79DA98),
-      onPrimary = Color(0xFF002F16),
-      primaryContainer = Color(0xFF004D28),
-      onPrimaryContainer = Color(0xFFB4F4C3),
-      inversePrimary = Color(0xFF005D31),
-      surfaceTint = Color(0xFF79DA98),
-      surfaceVariant = Color(0xFF303C34),
-      secondary = Color(0xFFB6CDB3),
-      onSecondary = Color(0xFF192C1B),
-      secondaryContainer = Color(0xFF334734),
-      onSecondaryContainer = Color(0xFFD4ECD1),
-      tertiary = Color(0xFFFFBB1A),
-      onTertiary = Color(0xFF362500),
-      tertiaryContainer = Color(0xFF583D00),
-      onTertiaryContainer = Color(0xFFFFE1B1),
-      background = Color(0xFF0F1611),
-      onBackground = Color(0xFFE3E6E1),
-      surface = Color(0xFF0F1611),
-      onSurface = Color(0xFFE3E6E1),
-      onSurfaceVariant = Color(0xFFBBC3BB),
-      outline = Color(0xFF858E86),
-      outlineVariant = Color(0xFF3C473F),
-      surfaceDim = Color(0xFF0C140F),
-      surfaceContainerLowest = Color(0xFF0A0F0C),
-      surfaceContainerLow = Color(0xFF151C17),
-      surfaceContainer = Color(0xFF19221B),
-      surfaceContainerHigh = Color(0xFF202A23),
-      surfaceContainerHighest = Color(0xFF29332B),
-      surfaceBright = Color(0xFF313C34),
+      primary = Color(0xFF4FE09A),
+      onPrimary = Color(0xFF00210F),
+      primaryContainer = Color(0xFF07341F),
+      onPrimaryContainer = Color(0xFFB4F7D0),
+      inversePrimary = Color(0xFF00713A),
+      surfaceTint = Color(0xFF4FE09A),
+      surfaceVariant = Color(0xFF1D2422),
+      secondary = Color(0xFF9CCFEA),
+      onSecondary = Color(0xFF04202D),
+      secondaryContainer = Color(0xFF16262B),
+      onSecondaryContainer = Color(0xFFD2ECF6),
+      tertiary = Color(0xFFFFD04A),
+      onTertiary = Color(0xFF2E1F00),
+      tertiaryContainer = Color(0xFF33270A),
+      onTertiaryContainer = Color(0xFFFFE9B0),
+      error = Color(0xFFFF8A94),
+      onError = Color(0xFF3A0008),
+      errorContainer = Color(0xFF3D0E16),
+      onErrorContainer = Color(0xFFFFD9DD),
+      background = Color(0xFF000000),
+      onBackground = Color(0xFFF4F9F6),
+      surface = Color(0xFF000000),
+      onSurface = Color(0xFFF4F9F6),
+      onSurfaceVariant = Color(0xFFB0BFB8),
+      outline = Color(0xFF7C8B84),
+      outlineVariant = Color(0xFF29322E),
+      surfaceDim = Color(0xFF000000),
+      surfaceContainerLowest = Color(0xFF060908),
+      surfaceContainerLow = Color(0xFF0C1110),
+      surfaceContainer = Color(0xFF111716),
+      surfaceContainerHigh = Color(0xFF171F1D),
+      surfaceContainerHighest = Color(0xFF212A27),
+      surfaceBright = Color(0xFF2B3532),
     )
   } else {
     copy(
-      primary = Color(0xFF005D31),
+      primary = Color(0xFF00713A),
       onPrimary = Color(0xFFFFFFFF),
-      primaryContainer = Color(0xFFB1F1C1),
-      onPrimaryContainer = Color(0xFF002A13),
-      inversePrimary = Color(0xFF79DA98),
-      surfaceTint = Color(0xFF005D31),
-      surfaceVariant = Color(0xFFE9E6D4),
-      secondary = Color(0xFF4F644F),
+      primaryContainer = Color(0xFFC4F6D8),
+      onPrimaryContainer = Color(0xFF00290F),
+      inversePrimary = Color(0xFF4FE09A),
+      surfaceTint = Color(0xFF00713A),
+      surfaceVariant = Color(0xFFE4ECE8),
+      secondary = Color(0xFF2F6479),
       onSecondary = Color(0xFFFFFFFF),
-      secondaryContainer = Color(0xFFD1E9CE),
-      onSecondaryContainer = Color(0xFF152817),
-      tertiary = Color(0xFF7C5800),
+      secondaryContainer = Color(0xFFE0F1F6),
+      onSecondaryContainer = Color(0xFF062A36),
+      tertiary = Color(0xFF8A5A00),
       onTertiary = Color(0xFFFFFFFF),
-      tertiaryContainer = Color(0xFFFFDEA7),
-      onTertiaryContainer = Color(0xFF312100),
-      background = Color(0xFFFDF9F0),
-      onBackground = Color(0xFF1E1E16),
-      surface = Color(0xFFFDF9F0),
-      onSurface = Color(0xFF1E1E16),
-      onSurfaceVariant = Color(0xFF48473A),
-      outline = Color(0xFF797869),
-      outlineVariant = Color(0xFFCAC7B6),
-      surfaceBright = Color(0xFFFDF9F0),
+      tertiaryContainer = Color(0xFFFFEFC7),
+      onTertiaryContainer = Color(0xFF382500),
+      error = Color(0xFFB3261E),
+      onError = Color(0xFFFFFFFF),
+      errorContainer = Color(0xFFFFE3E6),
+      onErrorContainer = Color(0xFF5E0A16),
+      background = Color(0xFFFFFFFF),
+      onBackground = Color(0xFF0D1A14),
+      surface = Color(0xFFFFFFFF),
+      onSurface = Color(0xFF0D1A14),
+      onSurfaceVariant = Color(0xFF47564F),
+      outline = Color(0xFF6C7B74),
+      outlineVariant = Color(0xFFD5DFDA),
+      surfaceBright = Color(0xFFFFFFFF),
       surfaceContainerLowest = Color(0xFFFFFFFF),
-      surfaceContainerLow = Color(0xFFF7F3EA),
-      surfaceContainer = Color(0xFFF1EEE3),
-      surfaceContainerHigh = Color(0xFFECE8DC),
-      surfaceContainerHighest = Color(0xFFE6E2D6),
-      surfaceDim = Color(0xFFDDDACE),
+      surfaceContainerLow = Color(0xFFF5F9F7),
+      surfaceContainer = Color(0xFFF0F5F3),
+      surfaceContainerHigh = Color(0xFFE9F0ED),
+      surfaceContainerHighest = Color(0xFFDFE8E4),
+      surfaceDim = Color(0xFFD5DFDA),
     )
   }
 

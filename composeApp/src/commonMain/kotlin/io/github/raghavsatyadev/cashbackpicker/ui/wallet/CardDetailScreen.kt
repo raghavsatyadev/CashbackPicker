@@ -12,17 +12,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,8 +26,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -45,6 +38,7 @@ import io.github.raghavsatyadev.cashbackpicker.a2ui.A2uiValidator
 import io.github.raghavsatyadev.cashbackpicker.a2ui.LocalA2uiBundle
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
+import io.github.raghavsatyadev.cashbackpicker.data.allIds
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.detail_add_to_wallet
@@ -66,10 +60,16 @@ import io.github.raghavsatyadev.cashbackpicker.smart.FeeValue
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.appkit.energy.EnergyBlob
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
+import io.github.raghavsatyadev.appkit.energy.fill
 import io.github.raghavsatyadev.cashbackpicker.ui.history.HistoryViewModel
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.entryContentFade
-import io.github.raghavsatyadev.cashbackpicker.ui.navigation.entryFadeColor
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -88,6 +88,7 @@ fun CardDetailScreen(
   val bridge = LocalPlatformBridge.current
   val state by viewModel.state.collectAsStateWithLifecycle()
   val importViewModel: HistoryViewModel = koinViewModel()
+  val vaultViewModel: CardVaultViewModel = koinViewModel(key = "vault-$fallbackCardId")
   val snackbar = remember { SnackbarHostState() }
   var showImport by rememberSaveable { mutableStateOf(false) }
   var showPasswordDialog by rememberSaveable { mutableStateOf(false) }
@@ -102,6 +103,8 @@ fun CardDetailScreen(
     snackbar = snackbar,
     onImportStatements = activeCardId?.let { { showImport = true } },
     onManagePdfPassword = state.statementPassword?.let { { showPasswordDialog = true } },
+    vault =
+      state.owned?.takeIf { state.card?.kind != CardKind.BANK_ACCOUNT }?.let { owned -> { mod -> CardVaultHost(owned.allIds, vaultViewModel, mod) } },
   )
   if (activeCardId != null) {
     CardStatementOverlayHost(
@@ -136,6 +139,7 @@ fun CardDetailContent(
   snackbar: SnackbarHostState = remember { SnackbarHostState() },
   onImportStatements: (() -> Unit)? = null,
   onManagePdfPassword: (() -> Unit)? = null,
+  vault: (@Composable (Modifier) -> Unit)? = null,
 ) {
   val base = state.card
   val sharedId = base?.id ?: fallbackCardId
@@ -147,17 +151,8 @@ fun CardDetailContent(
     else Modifier.fillMaxSize()
   // Everything but the hero art and badge fades fast on pop, so the shared elements fly alone.
   val contentFade = Modifier.entryContentFade()
-  // The band behind the hero card carries on under the top bar; everything below sits on the sheet.
-  // It eases to the sheet colour on exit, so a predictive back leaves no tinted band behind the
-  // card.
-  val heroColor =
-    entryFadeColor(
-      visible = base?.let { detailHeroColor(it) } ?: MaterialTheme.colorScheme.surfaceContainer,
-      leaving = detailSheetColor(),
-    )
   Box(containerMod) {
-    Scaffold(
-      containerColor = detailSheetColor(),
+    EnergyScaffold(
       snackbarHost = { SnackbarHost(snackbar) },
       topBar = {
         TopAppBar(
@@ -172,21 +167,15 @@ fun CardDetailContent(
             )
           },
           navigationIcon = { Box(contentFade) { BackArrow(onBack) } },
-          // Painted while drawing, so the exit fade of the band never recomposes the top bar.
-          colors =
-            TopAppBarDefaults.topAppBarColors(
-              containerColor = Color.Transparent,
-              scrolledContainerColor = Color.Transparent,
-            ),
-          modifier = Modifier.drawBehind { drawRect(heroColor()) },
+          colors = energyTopBarColors(),
         )
       },
     ) { padding ->
       if (base == null) {
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-          if (state.loading) LoadingIndicator()
+          if (state.loading) EnergyBlob()
         }
-        return@Scaffold
+        return@EnergyScaffold
       }
       // Rates and fees on screen use the user's point value and lifetime-free setting.
       val card =
@@ -205,7 +194,7 @@ fun CardDetailContent(
               }
           A2uiValidator.validateDetail(raw)
         }
-      // Every item below the hero sits on the sheet (the Scaffold colour) with the same gutter.
+      // Every item below the hero sits on the sheet (the stage floor) with the same gutter.
       val sheetItem = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
       LazyColumn(
         contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 24.dp)
@@ -215,7 +204,6 @@ fun CardDetailContent(
             card,
             owned = owned != null,
             topInset = padding.calculateTopPadding(),
-            band = heroColor,
             last4 = owned?.displayLast4,
             network = owned?.let { card.displayNetwork(it) } ?: card.network,
           )
@@ -224,6 +212,12 @@ fun CardDetailContent(
           CardDetailSheetHeader(base, card, state, onEvent, contentFade = contentFade)
         }
         if (owned != null) {
+          item(key = "earned") {
+            GlassPanel(sheetItem.then(contentFade), hue = EnergyHue.Gold, glow = { if (state.earnedThisMonth > 0.0) 0.7f else 0f }) {
+              CardEarned(state.earnedThisMonth, state.insight, Modifier.padding(18.dp))
+            }
+          }
+          if (vault != null) item(key = "vault") { vault(sheetItem.then(contentFade)) }
           item(key = "owned") {
             Box(sheetItem.then(contentFade)) {
               OwnedCardSettings(
@@ -255,9 +249,8 @@ fun CardDetailContent(
           }
         } else {
           item(key = "add") {
-            Button(
+            EnergyButton(
               onClick = { onEvent(WalletEvent.ToggleCard(base.id)) },
-              shapes = ButtonDefaults.shapes(),
               modifier = sheetItem.heightIn(min = 48.dp).then(contentFade),
             ) {
               Text(stringResource(Res.string.detail_add_to_wallet))
@@ -426,6 +419,8 @@ fun sampleCardDetailState() =
     catalogVersion = PreviewFixtures.catalog.version,
     feeValue = PreviewFixtures.sampleFeeValue,
     yearSpend = 142_000.0,
+    earnedThisMonth = 612.5,
+    insight = PreviewFixtures.sampleCardInsights.firstOrNull { it.capTotal != null },
   )
 
 /** The multi-rule card, owned lifetime free (the default) or at the full fee with no limit yet. */

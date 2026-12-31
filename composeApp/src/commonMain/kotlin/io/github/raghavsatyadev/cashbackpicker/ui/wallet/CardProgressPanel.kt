@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,17 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +28,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
@@ -55,7 +57,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.theme.animateCountUp
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.assistChipEdge
 
 /**
  * This card year's spend against the card's rate tiers and milestones. The app only sees payments
@@ -79,8 +80,8 @@ internal fun CardProgressPanel(
   val animatedSpent by animateCountUp(spent)
   val rule = remember(card) { card.upiRules.firstOrNull { it.tiers.isNotEmpty() } }
   val next = remember(card, rule, spent) { Milestones.next(card, rule, spent) }
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+  GlassPanel(
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
     shape = MaterialTheme.shapes.large,
   ) {
     Column(
@@ -95,7 +96,7 @@ internal fun CardProgressPanel(
         style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.SemiBold,
       )
-      LinearWavyProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+      EnergyBar(progress = { fraction }, hue = EnergyHue.Emerald, modifier = Modifier.fillMaxWidth())
       if (next == null) {
         LottieLine(LottieFiles.MILESTONE_UNLOCKED, stringResource(Res.string.wallet_all_reached))
       } else {
@@ -113,7 +114,7 @@ internal fun CardProgressPanel(
             modifier = Modifier.padding(vertical = 8.dp),
             shape = MaterialTheme.shapes.small,
             color = Color.Transparent,
-            border = assistChipEdge(),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.58f)),
           ) {
             Row(
               Modifier.heightIn(min = 32.dp).padding(horizontal = 12.dp),
@@ -124,7 +125,7 @@ internal fun CardProgressPanel(
                 Icon(
                   painterResource(Res.drawable.ic_check_filled),
                   null,
-                  Modifier.size(AssistChipDefaults.IconSize),
+                  Modifier.size(18.dp),
                   tint = MaterialTheme.colorScheme.primary,
                 )
               }
@@ -176,10 +177,9 @@ private fun YearStartChip(
   val formattedDate = "$startDay $monthName"
   val labelRes = if (isMembership) Res.string.wallet_membership_start else Res.string.wallet_year_start
   Box {
-    AssistChip(
+    EnergyChip(
       onClick = { open = true },
       label = { Text(stringResource(labelRes, formattedDate)) },
-      border = assistChipEdge(),
     )
     if (open) {
       val (initYear, initMonth, initDay) =
@@ -191,7 +191,7 @@ private fun YearStartChip(
       DatePickerDialog(
         onDismissRequest = { open = false },
         confirmButton = {
-          TextButton(
+          EnergyGhostButton(
             onClick = {
               pickerState.selectedDateMillis?.let { utcMs ->
                 val (_, pickedMonth, pickedDay) = IndiaTime.utcDate(utcMs)
@@ -204,7 +204,7 @@ private fun YearStartChip(
           }
         },
         dismissButton = {
-          TextButton(onClick = { open = false }) {
+          EnergyGhostButton(onClick = { open = false }) {
             Text(stringResource(Res.string.action_cancel))
           }
         },

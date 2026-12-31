@@ -41,9 +41,6 @@ private fun Home(state: HomeUiState, syncStatus: CatalogSyncStatus = CatalogSync
     HomeContent(
       state = state,
       snackbar = remember { SnackbarHostState() },
-      onScan = {},
-      onPickImage = {},
-      onPaste = {},
       onWallet = {},
       onHistory = {},
       syncStatus = syncStatus,

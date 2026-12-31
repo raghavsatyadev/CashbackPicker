@@ -4,19 +4,16 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,9 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,7 +35,6 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -49,6 +42,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.theme.ui.mutedOn
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_add
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_check_filled
@@ -69,17 +66,12 @@ import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardBadge
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
-import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
-import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import io.github.raghavsatyadev.appkit.theme.ui.mutedOn
-import io.github.raghavsatyadev.appkit.theme.ui.controlBorder
 
 private val PillShape = RoundedCornerShape(50)
-private val AddBtnPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
 
 /**
  * Showcase card tile for the Wallet catalogue: an ambient tinted card stage on top (handles both
@@ -130,7 +122,7 @@ internal fun WalletCardTile(
     remember(cardTint) { cardTint.shiftHueLuminance(hueDeltaDegrees = 16f, lightnessDelta = 0.12f) }
   val press = remember { MutableInteractionSource() }
 
-  Surface(
+  GlassPanel(
     onClick = {
       haptics.tick()
       onDetails()
@@ -308,80 +300,45 @@ private fun VerifiedPill(verified: Boolean) {
 }
 
 /**
- * Compact pill button switching between `+ Add` and `✓ Added` with Material 3 Expressive press
- * shape morphing ([ButtonDefaults.shapes]), a spring press scale, smooth animated colours (single
- * Button node so [AnimatedContent] never tears down), and a >= 48dp touch target.
+ * Compact AI-era energy pill switching between `+ Add` and `✓ Added` with smooth animated fill,
+ * spring press scale, and a >= 48dp touch target.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun AddToggleButton(added: Boolean, itemTitle: String, onToggle: () -> Unit) {
-  val s = MaterialTheme.colorScheme
-  val enabled = LocalAnimationsEnabled.current
-  val interaction = remember { MutableInteractionSource() }
-  val pressed by interaction.collectIsPressedAsState()
-  val pressScale by
-    animateFloatAsState(
-      targetValue = if (pressed && enabled) 0.94f else 1f,
-      animationSpec = AppMotion.spatial(fast = true),
-      label = "add-btn-scale",
-    )
-  val fastColorSpec = AppMotion.effects<Color>(fast = true)
-  val containerColor by
-    animateColorAsState(
-      if (added) s.primary else s.secondaryContainer,
-      fastColorSpec,
-      label = "add-btn-bg",
-    )
-  val contentColor by
-    animateColorAsState(
-      if (added) s.onPrimary else s.onSecondaryContainer,
-      fastColorSpec,
-      label = "add-btn-fg",
-    )
   val a11yLabel = stringResource(Res.string.wallet_use_item, itemTitle)
   val fastEffects = AppMotion.effects<Float>(fast = true)
   val fastSpatial = AppMotion.spatial<Float>(fast = true)
-  Button(
+  EnergyChip(
     onClick = onToggle,
-    shapes = ButtonDefaults.shapes(),
-    colors =
-      ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
-    border = if (added) null else controlBorder(),
-    interactionSource = interaction,
-    contentPadding = AddBtnPadding,
-    modifier =
-      Modifier.heightIn(min = 48.dp)
-        .graphicsLayer {
-          scaleX = pressScale
-          scaleY = pressScale
+    selected = added,
+    modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = a11yLabel },
+    label = {
+      AnimatedContent(
+        targetState = added,
+        transitionSpec = {
+          (fadeIn(fastEffects) +
+            scaleIn(initialScale = 0.88f, animationSpec = fastSpatial)) togetherWith
+            fadeOut(fastEffects)
+        },
+        label = "add-btn-content",
+      ) { isAdded ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Icon(
+            painterResource(if (isAdded) Res.drawable.ic_check_filled else Res.drawable.ic_add),
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+          )
+          Spacer(Modifier.width(5.dp))
+          Text(
+            stringResource(if (isAdded) Res.string.wallet_added else Res.string.wallet_add),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+          )
         }
-        .semantics { contentDescription = a11yLabel },
-  ) {
-    AnimatedContent(
-      targetState = added,
-      transitionSpec = {
-        (fadeIn(fastEffects) +
-          scaleIn(initialScale = 0.88f, animationSpec = fastSpatial)) togetherWith
-          fadeOut(fastEffects)
-      },
-      label = "add-btn-content",
-    ) { isAdded ->
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-          painterResource(if (isAdded) Res.drawable.ic_check_filled else Res.drawable.ic_add),
-          contentDescription = null,
-          modifier = Modifier.size(16.dp),
-        )
-        Spacer(Modifier.width(5.dp))
-        Text(
-          stringResource(if (isAdded) Res.string.wallet_added else Res.string.wallet_add),
-          style = MaterialTheme.typography.labelLarge,
-          fontWeight = FontWeight.SemiBold,
-          maxLines = 1,
-        )
       }
-    }
-  }
+    },
+  )
 }
 
 @Preview(showBackground = true)

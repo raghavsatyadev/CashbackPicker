@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <!-- Phase 4: statement cycles, caps and reminders -->
-  <string name="wallet_due_day">Bill due day (1–28)</string>
+  <string name="wallet_due_day">Bill due day</string>
   <string name="wallet_credit_limit">Credit limit</string>
   <string name="wallet_credit_limit_hint">Caps like Kiwi's 1% are a share of this limit. Leave it blank and that cap isn't applied.</string>
 
@@ -82,4 +82,5 @@
   <string name="notif_cap_body">You've earned the full %1$s for now. Pay with another card or app until it resets.</string>
   <string name="notif_nudge_title">Update spent so far</string>
   <string name="notif_nudge_body">Add what you spent on your cards outside the app, so milestones and fee waivers stay right.</string>
+  <string name="wallet_earned_month">Earned this month</string>
 </resources>

@@ -1,43 +1,41 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
-import io.github.raghavsatyadev.cashbackpicker.ui.components.spendContextLabelRes
-import io.github.raghavsatyadev.cashbackpicker.ui.components.SpendContextRow
-import io.github.raghavsatyadev.cashbackpicker.rules.Recommendation
-import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvisor
-import io.github.raghavsatyadev.cashbackpicker.merchant.Confidence
-import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_options
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_credit_note
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_card_list
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_person_note
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.cashbackpicker.merchant.Confidence
+import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_rate
 import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_rupees
 import io.github.raghavsatyadev.cashbackpicker.resources.missing_app_title
 import io.github.raghavsatyadev.cashbackpicker.resources.photo_qr_limit
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_merchant_code
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_person_guess_note
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_channel_instore
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_channel_online
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_card_list
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_credit_note
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_merchant_code
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_no_options
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_person_guess_note
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_person_note
+import io.github.raghavsatyadev.cashbackpicker.rules.CapAdvisor
 import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
+import io.github.raghavsatyadev.cashbackpicker.rules.Recommendation
 import io.github.raghavsatyadev.cashbackpicker.rules.SpendChannel
+import io.github.raghavsatyadev.cashbackpicker.ui.components.SpendContextRow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
+import io.github.raghavsatyadev.cashbackpicker.ui.components.spendContextLabelRes
+import io.github.raghavsatyadev.appkit.energy.EnergySegmentedRow
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
@@ -49,7 +47,7 @@ internal const val PHOTO_QR_LIMIT = 2000.0
 
 @Composable
 internal fun Note(text: String, modifier: Modifier = Modifier) {
-  Surface(
+  GlassPanel(
     color = MaterialTheme.colorScheme.surfaceContainer,
     shape = MaterialTheme.shapes.large,
     modifier = modifier.fillMaxWidth(),
@@ -125,25 +123,20 @@ internal fun Recommendation.noRewardReason(catalogMissing: Boolean): String? =
 @Composable
 internal fun SpendChannelToggle(selected: SpendChannel, onSelect: (SpendChannel) -> Unit) {
   val channels = SpendChannel.entries
-  SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-    channels.forEachIndexed { index, ch ->
-      SegmentedButton(
-        selected = selected == ch,
-        onClick = { onSelect(ch) },
-        shape = SegmentedButtonDefaults.itemShape(index = index, count = channels.size),
-      ) {
-        Text(
-          stringResource(
-            when (ch) {
-              SpendChannel.IN_STORE -> Res.string.recommend_channel_instore
-              SpendChannel.ONLINE -> Res.string.recommend_channel_online
-            }
-          ),
-          maxLines = 1,
-        )
-      }
+  val labels =
+    channels.map { ch ->
+      stringResource(
+        when (ch) {
+          SpendChannel.IN_STORE -> Res.string.recommend_channel_instore
+          SpendChannel.ONLINE -> Res.string.recommend_channel_online
+        }
+      )
     }
-  }
+  EnergySegmentedRow(
+    options = labels,
+    selectedIndex = channels.indexOf(selected),
+    onSelect = { onSelect(channels[it]) },
+  )
 }
 
 /**
@@ -155,7 +148,7 @@ internal fun MissingAppNote(missing: PayOption, best: PayOption?, modifier: Modi
   val app = missing.appName ?: return
   val with = missing.cardName ?: app
   val reward = missing.rewardRupees
-  Surface(
+  GlassPanel(
     color = MaterialTheme.colorScheme.secondaryContainer,
     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     shape = MaterialTheme.shapes.large,
