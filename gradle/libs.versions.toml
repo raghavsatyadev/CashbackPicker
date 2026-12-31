@@ -24,7 +24,7 @@ screenshot = "0.0.1-alpha16"
 
 # App-only libraries
 compottie = "2.4.0"
-camerax = "1.7.0"
+camerax = "1.8.0-alpha01"
 materialKolor = "6.1.0"
 play-services-mlkit-text-recognition = "19.0.2"
 play-services-mlkit-barcode-scanning = "18.3.1"
