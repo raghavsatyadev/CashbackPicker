@@ -5,8 +5,11 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -104,19 +107,19 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
         style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
       )
       Row(
-        Modifier.fillMaxWidth().padding(top = 8.dp),
+        Modifier.fillMaxWidth().padding(top = 8.dp).height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         Stat(
           stringResource(Res.string.insights_missed),
           formatRupees(animatedMissed.toDouble()),
-          Modifier.weight(1f),
+          Modifier.weight(1f).fillMaxHeight(),
         )
         Stat(
           stringResource(Res.string.insights_hit_rate),
           if (summary.hitRate != null) "${(animatedHitRate * 100f).roundToInt().coerceIn(0, 100)}%"
           else stringResource(Res.string.insights_no_rating),
-          Modifier.weight(1f),
+          Modifier.weight(1f).fillMaxHeight(),
           isNumber = summary.hitRate != null,
         )
       }
@@ -156,7 +159,7 @@ private fun Stat(label: String, value: String, modifier: Modifier, isNumber: Boo
     shape = MaterialTheme.shapes.large,
     modifier = modifier,
   ) {
-    Column(Modifier.padding(12.dp)) {
+    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
       Text(label, style = MaterialTheme.typography.labelMedium, color = s.onSurfaceVariant)
       Text(
         value,

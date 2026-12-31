@@ -108,11 +108,12 @@ class InsightsViewModel(
     val earliest = payments.minOfOrNull { it.month } ?: currentMonth
     val streak = Insights.streak(payments)
     val summary = Insights.monthSummary(payments, m)
+    val merchants = c?.merchants.orEmpty()
     return InsightsUiState(
       month = m,
       summary = summary,
       missingAppNames = summary.missingAppIds.map { c?.app(it)?.name ?: it }.toImmutableList(),
-      categories = Insights.byCategory(inMonth).toImmutableList(),
+      categories = Insights.byCategory(inMonth) { Insights.effectiveCategory(it, wallet, merchants) }.toImmutableList(),
       cards = c?.let { CardInsights.of(wallet.cards, it, payments, now) }.orEmpty().toImmutableList(),
       streak = streak,
       celebrate = Insights.streakToCelebrate(streak, s.streakCelebrated),

@@ -8,6 +8,7 @@ import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
 import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.data.WalletStore
+import io.github.raghavsatyadev.cashbackpicker.insights.Insights
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.rules.Catalog
 import io.github.raghavsatyadev.cashbackpicker.rules.PointValues
@@ -130,9 +131,15 @@ class HistoryViewModel(
   val state: StateFlow<HistoryUiState> =
     combine(paymentLog.payments, walletStore.wallet, catalog, query) { payments, wallet, c, q ->
         val names = c?.paymentNames().orEmpty()
+        val merchants = c?.merchants.orEmpty()
+        val categorized =
+          payments.map { p ->
+            if (p.category != null) p
+            else Insights.effectiveCategoryOrNull(p, wallet, merchants)?.let { p.copy(category = it) } ?: p
+          }
         HistoryUiState(
           query = q,
-          payments = q.apply(payments, names::get).toImmutableList(),
+          payments = q.apply(categorized, names::get).toImmutableList(),
           hasAny = payments.isNotEmpty(),
           months = payments.map { it.month }.distinct().sortedDescending().toImmutableList(),
           names = names.toImmutableMap(),

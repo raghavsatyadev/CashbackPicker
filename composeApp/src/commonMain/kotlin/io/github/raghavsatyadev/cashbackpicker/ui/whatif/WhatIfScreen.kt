@@ -4,15 +4,19 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -24,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -32,16 +37,27 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.rememberAppHaptics
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyBlob
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.HalftoneSparkleSurface
+import io.github.raghavsatyadev.appkit.energy.aurora
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
+import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
+import io.github.raghavsatyadev.appkit.energy.rewardNumerals
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
-import io.github.raghavsatyadev.cashbackpicker.resources.whatif_actual
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_all_owned
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_assumptions
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_empty_body
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_empty_title
-import io.github.raghavsatyadev.cashbackpicker.resources.whatif_header
-import io.github.raghavsatyadev.cashbackpicker.resources.whatif_header_no_gain
+import io.github.raghavsatyadev.cashbackpicker.resources.whatif_eyebrow
+import io.github.raghavsatyadev.cashbackpicker.resources.whatif_eyebrow_no_gain
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_loading
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_neutral
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_row_earned
@@ -50,6 +66,10 @@ import io.github.raghavsatyadev.cashbackpicker.resources.whatif_row_free
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_row_net
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_skipped_no_code
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_skipped_person
+import io.github.raghavsatyadev.cashbackpicker.resources.whatif_spend_line
+import io.github.raghavsatyadev.cashbackpicker.resources.whatif_stat_earned
+import io.github.raghavsatyadev.cashbackpicker.resources.whatif_stat_extra
+import io.github.raghavsatyadev.cashbackpicker.resources.whatif_stat_none
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_title
 import io.github.raghavsatyadev.cashbackpicker.smart.WhatIfCard
 import io.github.raghavsatyadev.cashbackpicker.smart.WhatIfResult
@@ -61,15 +81,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.cardPress
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
-import io.github.raghavsatyadev.appkit.energy.AuroraShape
-import io.github.raghavsatyadev.appkit.energy.EnergyBlob
-import io.github.raghavsatyadev.appkit.energy.EnergyHue
-import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
-import io.github.raghavsatyadev.appkit.energy.GlassPanel
-import io.github.raghavsatyadev.appkit.energy.aurora
-import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
-import io.github.raghavsatyadev.appkit.energy.fill
-import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CONTAINER_KEY
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.WHAT_IF_CORNER
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
@@ -91,6 +102,7 @@ fun WhatIfScreen(viewModel: WhatIfViewModel, onBack: () -> Unit, onCard: (String
 
 @Composable
 fun WhatIfContent(state: WhatIfUiState, onBack: () -> Unit, onCard: (String) -> Unit) {
+  var selectedCardId by remember { mutableStateOf<String?>(null) }
   EnergyScaffold(
     modifier =
       Modifier.sharedContainer(WHAT_IF_CONTAINER_KEY, fullScreen = true, corner = WHAT_IF_CORNER),
@@ -168,7 +180,10 @@ fun WhatIfContent(state: WhatIfUiState, onBack: () -> Unit, onCard: (String) -> 
             WhatIfRow(
               card,
               rank = i + 1,
-              onClick = { onCard(card.cardId) },
+              onClick = {
+                if (card.transactions.isNotEmpty()) selectedCardId = card.cardId
+                else onCard(card.cardId)
+              },
               modifier = Modifier.animateItem(placementSpec = place),
             )
           }
@@ -176,6 +191,18 @@ fun WhatIfContent(state: WhatIfUiState, onBack: () -> Unit, onCard: (String) -> 
           item(key = "assumptions") { Note(stringResource(Res.string.whatif_assumptions)) }
         }
       }
+    }
+    val breakdownCard = selectedCardId?.let { id -> result.cards.firstOrNull { it.cardId == id } }
+    if (breakdownCard != null) {
+      WhatIfBreakdownSheet(
+        card = breakdownCard,
+        actualTotal = result.actualEarned,
+        onOpenCard = {
+          selectedCardId = null
+          onCard(breakdownCard.cardId)
+        },
+        onDismiss = { selectedCardId = null },
+      )
     }
   }
 }
@@ -239,35 +266,98 @@ private fun LazyListScope.skipNotes(skipped: WhatIfSkips) {
 @Composable
 private fun WhatIfHeader(result: WhatIfResult, modifier: Modifier = Modifier) {
   val bestNet = result.cards.firstOrNull()?.net ?: 0.0
-  val headline =
-    if (bestNet > 0.0) {
-      stringResource(Res.string.whatif_header, formatRupees(bestNet), result.days.toString())
-    } else {
-      stringResource(Res.string.whatif_header_no_gain, result.days.toString())
-    }
+  val extraGain = (bestNet - result.actualEarned).coerceAtLeast(0.0)
+  val dark = isDarkEnergy
   val time = rememberEnergyTime(result)
+  val shape = RoundedCornerShape(32.dp)
   GlassPanel(
     hue = EnergyHue.Gold,
-    shape = MaterialTheme.shapes.extraLarge,
+    shape = shape,
     modifier = modifier.fillMaxWidth(),
   ) {
-    Column(
-      Modifier.aurora({ EnergyHue.Gold }, AuroraShape.HORIZON, time, lift = 0.7f, gain = { 0.8f }).padding(20.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      Text(
-        headline,
-        style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
-        fontWeight = FontWeight.SemiBold,
+    Box(Modifier.fillMaxWidth()) {
+      HalftoneSparkleSurface(
+        modifier =
+          Modifier.matchParentSize().graphicsLayer {
+            alpha = if (dark) 0.32f else 0.22f
+          },
+        shape = shape,
       )
+      Column(
+        Modifier.aurora({ EnergyHue.Gold }, AuroraShape.ARC, time, lift = 0.85f, gain = { 0.8f })
+          .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        Text(
+          stringResource(
+            if (bestNet > 0.0) Res.string.whatif_eyebrow else Res.string.whatif_eyebrow_no_gain,
+            result.days.toString(),
+          ),
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+          formatRupees(bestNet.coerceAtLeast(0.0)),
+          style = rewardNumerals(52.sp),
+          maxLines = 1,
+          softWrap = false,
+        )
+        Text(
+          stringResource(
+            Res.string.whatif_spend_line,
+            result.paymentsCounted.toString(),
+            formatRupees(result.spent, paise = false),
+          ),
+          style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+          Modifier.fillMaxWidth().padding(top = 6.dp).height(IntrinsicSize.Min),
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          WhatIfStatTile(
+            label = stringResource(Res.string.whatif_stat_earned),
+            value = formatRupees(result.actualEarned),
+            accent = null,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+          )
+          WhatIfStatTile(
+            label = stringResource(Res.string.whatif_stat_extra),
+            value =
+              if (extraGain >= 0.01) "+${formatRupees(extraGain)}"
+              else stringResource(Res.string.whatif_stat_none),
+            accent = if (extraGain >= 0.01) EnergyHue.Emerald else null,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun WhatIfStatTile(
+  label: String,
+  value: String,
+  accent: EnergyHue?,
+  modifier: Modifier = Modifier,
+) {
+  val s = MaterialTheme.colorScheme
+  val dark = isDarkEnergy
+  GlassPanel(
+    color = s.surfaceContainerHigh,
+    contentColor = s.onSurface,
+    shape = MaterialTheme.shapes.large,
+    modifier = modifier,
+  ) {
+    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      Text(label, style = MaterialTheme.typography.labelMedium, color = s.onSurfaceVariant)
       Text(
-        stringResource(
-          Res.string.whatif_actual,
-          formatRupees(result.actualEarned),
-          result.paymentsCounted.toString(),
-          formatRupees(result.spent, paise = false),
-        ),
-        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+        value,
+        style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+        fontWeight = FontWeight.SemiBold,
+        color = accent?.let { if (dark) it.high else it.ink } ?: s.onSurface,
+        maxLines = 1,
       )
     }
   }

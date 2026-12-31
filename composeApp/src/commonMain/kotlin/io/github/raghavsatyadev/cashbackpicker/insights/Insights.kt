@@ -3,7 +3,12 @@ package io.github.raghavsatyadev.cashbackpicker.insights
 import androidx.compose.runtime.Immutable
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
+import io.github.raghavsatyadev.cashbackpicker.data.Wallet
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
+import io.github.raghavsatyadev.cashbackpicker.merchant.MccCategories
+import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantClassifier
+import io.github.raghavsatyadev.cashbackpicker.merchant.MerchantEntry
+import io.github.raghavsatyadev.cashbackpicker.smart.CategoryMemory
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -93,13 +98,49 @@ object Insights {
     STREAK_MILESTONES.lastOrNull { streak >= it }?.takeIf { it > celebrated }
 
   /**
+   * Infers the best category for a logged payment when [LoggedPayment.category] was not explicitly
+   * stored (e.g. bank SMS, notification, Gmail, or PDF statement rows). Order: explicit category,
+   * real QR MCC, spend-context / brand default, remembered VPA override, then brand or shop-word
+   * match from [MerchantClassifier]. Returns null if genuinely unknown.
+   */
+  fun effectiveCategoryOrNull(
+    p: LoggedPayment,
+    wallet: Wallet,
+    merchants: List<MerchantEntry>,
+  ): Category? {
+    p.category?.let { return it }
+    MccCategories.of(p.mcc?.takeIf { it.isNotBlank() })?.let { return it }
+    val match = MerchantClassifier.classify(p.payeeName, p.payeeVpa, merchants)
+    val k = CategoryMemory.key(p.payeeVpa)
+    if (match != null && match.isBrand) {
+      val entry = MerchantClassifier.entryById(match.entryId, merchants)
+      val ctxId = p.spendContextId ?: if (k.isEmpty()) null else wallet.contextOverrides[k]
+      val ctx = entry?.contextById(ctxId) ?: entry?.defaultContext()
+      ctx?.category?.let { return it }
+    }
+    if (k.isNotEmpty()) wallet.categoryOverrides[k]?.let { return it }
+    return match?.category
+  }
+
+  /** Same as [effectiveCategoryOrNull], folding unknown payees into [Category.OTHER]. */
+  fun effectiveCategory(
+    p: LoggedPayment,
+    wallet: Wallet,
+    merchants: List<MerchantEntry>,
+  ): Category = effectiveCategoryOrNull(p, wallet, merchants) ?: Category.OTHER
+
+  /**
    * Earned by category, highest first. Unknown category goes to [Category.OTHER]; anything past
    * [top] categories folds into it too, so the chart never needs more than [top] + 1 bars.
    */
-  fun byCategory(payments: List<LoggedPayment>, top: Int = 6): List<Pair<Category, Double>> {
+  fun byCategory(
+    payments: List<LoggedPayment>,
+    top: Int = 6,
+    categoryOf: (LoggedPayment) -> Category = { it.category ?: Category.OTHER },
+  ): List<Pair<Category, Double>> {
     val sums =
       payments
-        .groupBy { it.category ?: Category.OTHER }
+        .groupBy(categoryOf)
         .mapValues { (_, list) -> list.sumOf { it.earned } }
         .filterValues { it > 0.0 }
     val named = sums.filterKeys { it != Category.OTHER }.toList().sortedByDescending { it.second }

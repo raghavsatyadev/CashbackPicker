@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,6 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -65,6 +67,8 @@ import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.HalftoneSparkleSurface
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -126,18 +130,31 @@ fun CardVaultPanel(
   noLock: Boolean = false,
 ) {
   val s = MaterialTheme.colorScheme
+  val dark = isDarkEnergy
+  val lockedShield = state.draft == null && state.last4 != null && state.shown == null
   GlassPanel(modifier.fillMaxWidth(), hue = EnergyHue.Emerald, glow = { if (state.shown != null) 0.7f else 0f }) {
-    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-      Text(stringResource(Res.string.vault_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-      when {
-        state.draft != null -> EditDetails(state.draft, state.last4 != null, state.saveFailed, onType, onSave, onCancel, onForget)
-        state.last4 == null -> {
-          Text(stringResource(Res.string.vault_add_body), style = MaterialTheme.typography.bodyMedium, color = s.onSurfaceVariant)
-          EnergyButton(onEdit) { Text(stringResource(Res.string.vault_add)) }
-        }
-        else -> SavedDetails(state, state.last4, onView, onHide, onEdit, onCopy)
+    Box(Modifier.fillMaxWidth()) {
+      if (lockedShield) {
+        HalftoneSparkleSurface(
+          modifier =
+            Modifier.matchParentSize().graphicsLayer {
+              alpha = if (dark) 0.34f else 0.24f
+            },
+          shape = MaterialTheme.shapes.extraLarge,
+        )
       }
-      if (noLock) Text(stringResource(Res.string.vault_no_lock), style = MaterialTheme.typography.bodyMedium, color = s.error)
+      Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(Res.string.vault_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        when {
+          state.draft != null -> EditDetails(state.draft, state.last4 != null, state.saveFailed, onType, onSave, onCancel, onForget)
+          state.last4 == null -> {
+            Text(stringResource(Res.string.vault_add_body), style = MaterialTheme.typography.bodyMedium, color = s.onSurfaceVariant)
+            EnergyButton(onEdit) { Text(stringResource(Res.string.vault_add)) }
+          }
+          else -> SavedDetails(state, state.last4, onView, onHide, onEdit, onCopy)
+        }
+        if (noLock) Text(stringResource(Res.string.vault_no_lock), style = MaterialTheme.typography.bodyMedium, color = s.error)
+      }
     }
   }
 }

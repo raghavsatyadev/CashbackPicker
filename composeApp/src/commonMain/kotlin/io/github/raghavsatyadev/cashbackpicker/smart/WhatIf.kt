@@ -24,6 +24,22 @@ import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.RewardEngine
 import io.github.raghavsatyadev.cashbackpicker.rules.SpendChannel
 
+/** One simulated payment on a hypothetical [WhatIfCard], comparing against what it actually earned. */
+@Immutable
+data class WhatIfTxn(
+  val paymentId: String,
+  val atEpochMs: Long,
+  val payee: String,
+  val amount: Double,
+  val actualEarned: Double,
+  val wouldEarn: Double,
+  val category: Category? = null,
+  val actualCardName: String? = null,
+) {
+  val delta: Double
+    get() = wouldEarn - actualEarned
+}
+
 /** One catalogue card the user doesn't hold, replayed over their recent shop payments. */
 @Immutable
 data class WhatIfCard(
@@ -45,6 +61,8 @@ data class WhatIfCard(
   val paymentsEarning: Int,
   /** True when part of the value is reward points converted at the catalogue's rupee value. */
   val approx: Boolean,
+  /** Per-transaction breakdown (biggest gains first) so the user can inspect each simulated payment. */
+  val transactions: List<WhatIfTxn> = emptyList(),
 ) {
   val net: Double
     get() = wouldEarn - feeForPeriod
@@ -179,6 +197,7 @@ object WhatIf {
     // Assume the partner apps would be installed: the question is what the card can earn.
     val installed = catalog.apps.associate { it.id to (it.packages.firstOrNull() ?: it.id) }
     val simulated = ArrayList<LoggedPayment>(eligible.size)
+    val txns = ArrayList<WhatIfTxn>(eligible.size)
     var earned = 0.0
     var earning = 0
     var approx = false
@@ -208,6 +227,21 @@ object WhatIf {
         earning++
         if (best?.approx == true) approx = true
       }
+      val payeeLabel =
+        p.payeeName?.takeIf { it.isNotBlank() }
+          ?: p.payeeVpa.takeIf { it.isNotBlank() }
+          ?: ""
+      txns +=
+        WhatIfTxn(
+          paymentId = p.id,
+          atEpochMs = p.atEpochMs,
+          payee = payeeLabel,
+          amount = p.netAmount,
+          actualEarned = p.earned,
+          wouldEarn = reward,
+          category = category,
+          actualCardName = p.cardId?.let { catalog.card(it)?.name },
+        )
       simulated +=
         p.copy(
           month = IndiaTime.monthKey(p.atEpochMs),
@@ -217,6 +251,12 @@ object WhatIf {
           capKey = best?.capKey,
         )
     }
+    val orderedTxns =
+      txns.sortedWith(
+        compareByDescending<WhatIfTxn> { it.delta }
+          .thenByDescending { it.wouldEarn }
+          .thenByDescending { it.atEpochMs }
+      )
     return WhatIfCard(
       cardId = card.id,
       name = card.name,
@@ -231,6 +271,7 @@ object WhatIf {
       feeForPeriod = (card.feeWithGst ?: 0.0) * days / 365.0,
       paymentsEarning = earning,
       approx = approx,
+      transactions = orderedTxns,
     )
   }
 }

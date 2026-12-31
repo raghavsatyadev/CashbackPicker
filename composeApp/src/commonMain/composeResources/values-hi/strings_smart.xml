@@ -27,6 +27,15 @@
   <string name="whatif_entry_body">आपके पिछले 90 दिनों के दुकान भुगतानों को उन कार्ड से दोहराता है जो आपके पास नहीं हैं।</string>
   <string name="whatif_header">जो कार्ड आपके पास नहीं हैं, वे पिछले %2$s दिनों में फ़ीस के बाद %1$s तक शुद्ध कमा सकते थे</string>
   <string name="whatif_header_no_gain">जो कार्ड आपके पास नहीं हैं, उनमें से कोई भी पिछले %1$s दिनों में फ़ीस के बाद फ़ायदे में नहीं रहता</string>
+  <string name="whatif_eyebrow">पिछले %1$s दिन · फ़ीस के बाद सर्वश्रेष्ठ शुद्ध</string>
+  <string name="whatif_eyebrow_no_gain">पिछले %1$s दिन · सर्वश्रेष्ठ शुद्ध</string>
+  <string name="whatif_stat_earned">आपने कमाए</string>
+  <string name="whatif_stat_extra">अतिरिक्त लाभ</string>
+  <string name="whatif_stat_none">कोई लाभ नहीं</string>
+  <string name="whatif_spend_line">%1$s दुकान भुगतान · %2$s खर्च</string>
+  <string name="whatif_breakdown_on_card">इस कार्ड पर</string>
+  <string name="whatif_breakdown_already">कमाए</string>
+  <string name="whatif_breakdown_view_card">कार्ड विवरण देखें</string>
   <string name="whatif_loading">कार्ड अनुमान निकाले जा रहे हैं</string>
   <string name="whatif_actual">आपने %2$s दुकान भुगतानों पर %1$s कमाए (%3$s खर्च)।</string>
   <plurals name="whatif_row_earned">
