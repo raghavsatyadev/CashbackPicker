@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,12 +33,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergySegmentedRow
 import io.github.raghavsatyadev.appkit.energy.EnergyTextField
-import io.github.raghavsatyadev.appkit.energy.OnEnergy
-import io.github.raghavsatyadev.appkit.energy.fill
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.Confidence
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeGuess
@@ -85,56 +87,73 @@ fun PayeeHeader(
   val shop = guess.kind == PayeeKind.SHOP
   val weak = guess.confidence == Confidence.GUESS
   var open by rememberSaveable(qr.payeeVpa) { mutableStateOf(startOpen) }
+  val dark = isDarkEnergy
   val badgeHue = if (shop) EnergyHue.Emerald else EnergyHue.Violet
-  val badgeFill = remember(badgeHue) { badgeHue.fill() }
-  Column(modifier.animateContentSize(AppMotion.spatial()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      Box(
-        Modifier.size(40.dp)
-          .drawBehind {
-            val r = size.minDimension * 0.85f
-            drawCircle(
-              Brush.radialGradient(listOf(badgeHue.core.copy(alpha = 0.36f), Color.Transparent), center, r),
-              radius = r,
-            )
-          }
-          .clip(CircleShape)
-          .background(Brush.linearGradient(badgeFill), CircleShape)
-          .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape),
-        contentAlignment = Alignment.Center,
+  val avatarInk = if (dark) badgeHue.darkInk else badgeHue.ink
+  Column(modifier.animateContentSize(AppMotion.spatial()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    GlassPanel(
+      shape = RoundedCornerShape(24.dp),
+      hue = badgeHue,
+      glow = { 0.55f },
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        Icon(
-          painterResource(if (shop) Res.drawable.ic_payments else Res.drawable.rounded_person_24),
-          contentDescription = null,
-          tint = OnEnergy,
-          modifier = Modifier.size(20.dp),
-        )
-      }
-      Column(Modifier.weight(1f)) {
-        Text(
-          qr.payeeName ?: qr.payeeVpa,
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.SemiBold,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-        if (qr.payeeName != null) {
-          Text(
-            qr.payeeVpa,
-            style = MaterialTheme.typography.bodySmall,
-            color = s.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.MiddleEllipsis,
+        Box(
+          Modifier.size(42.dp)
+            .drawBehind {
+              val r = size.minDimension * 0.85f
+              drawCircle(
+                Brush.radialGradient(listOf(badgeHue.core.copy(alpha = if (dark) 0.28f else 0.16f), Color.Transparent), center, r),
+                radius = r,
+              )
+            }
+            .clip(CircleShape)
+            .background(badgeHue.core.copy(alpha = if (dark) 0.18f else 0.12f), CircleShape)
+            .border(1.dp, avatarInk.copy(alpha = 0.45f), CircleShape),
+          contentAlignment = Alignment.Center,
+        ) {
+          Icon(
+            painterResource(if (shop) Res.drawable.ic_payments else Res.drawable.rounded_person_24),
+            contentDescription = null,
+            tint = avatarInk,
+            modifier = Modifier.size(20.dp),
           )
         }
-        Text(
-          summary(guess, category, refusesCredit, extras),
-          style = MaterialTheme.typography.labelMedium,
-          color = if (weak) s.tertiary else s.primary,
-        )
-      }
-      EnergyGhostButton(onClick = { open = !open }) {
-        Text(stringResource(if (open) Res.string.payee_done else Res.string.payee_change))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+          Text(
+            qr.payeeName ?: qr.payeeVpa,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+          if (qr.payeeName != null) {
+            Text(
+              qr.payeeVpa,
+              style = MaterialTheme.typography.bodySmall,
+              color = s.onSurfaceVariant,
+              maxLines = 1,
+              overflow = TextOverflow.MiddleEllipsis,
+            )
+          }
+          EnergyBadge(
+            hue = if (weak) EnergyHue.Gold else badgeHue,
+            modifier = Modifier.padding(top = 2.dp),
+          ) {
+            Text(
+              summary(guess, category, refusesCredit, extras),
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
+        }
+        EnergyGhostButton(onClick = { open = !open }) {
+          Text(stringResource(if (open) Res.string.payee_done else Res.string.payee_change))
+        }
       }
     }
     if (open || weak) {
@@ -224,8 +243,10 @@ fun AmountField(
     onValueChange = onChange,
     modifier = modifier.fillMaxWidth(),
     label = stringResource(if (text.isEmpty()) Res.string.recommend_amount_hint else Res.string.recommend_amount),
+    placeholder = "0",
     prefix = "₹",
     singleLine = true,
+    textStyle = figure,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
   )
 }

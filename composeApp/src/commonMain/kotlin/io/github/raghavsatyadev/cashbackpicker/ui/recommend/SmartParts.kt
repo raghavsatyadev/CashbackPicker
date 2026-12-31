@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -72,7 +73,7 @@ fun AmountPresetRow(amount: Double?, onPick: (Double) -> Unit, modifier: Modifie
   val selected = AmountPresets.selected(amount)
   val label = stringResource(Res.string.smart_presets)
   Row(
-    modifier.fillMaxWidth().semantics { contentDescription = label },
+    modifier.fillMaxWidth().padding(top = 8.dp).semantics { contentDescription = label },
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     AmountPresets.values.forEach { value ->
@@ -83,12 +84,20 @@ fun AmountPresetRow(amount: Double?, onPick: (Double) -> Unit, modifier: Modifie
           onPick(value)
         },
         selected = on,
+        modifier = Modifier.weight(1f),
         leadingIcon =
           if (on) {
-            { Icon(painterResource(Res.drawable.ic_check_filled), null, Modifier.size(18.dp)) }
+            { Icon(painterResource(Res.drawable.ic_check_filled), null, Modifier.size(16.dp)) }
           } else null,
       ) {
-        Text(formatRupees(value, paise = false))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+          Text(
+            formatRupees(value, paise = false),
+            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+          )
+        }
       }
     }
   }

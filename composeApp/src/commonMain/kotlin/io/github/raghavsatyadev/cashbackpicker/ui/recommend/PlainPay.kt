@@ -40,13 +40,17 @@ import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
 import io.github.raghavsatyadev.cashbackpicker.ui.components.payLabel
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
 import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyRadio
 import io.github.raghavsatyadev.appkit.energy.EnergyRow
 import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.EnergySheet
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.aurora
+import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
 import kotlinx.collections.immutable.ImmutableList
@@ -132,16 +136,33 @@ fun PlainPayCard(
 ) {
   val s = MaterialTheme.colorScheme
   val content = s.onSurface
+  val cardHue = EnergyHue.Gold
+  val cardTime = rememberEnergyTime(plain.app?.packageName ?: "plain")
   GlassPanel(
     modifier = modifier.fillMaxWidth(),
     // Concentric with the pay button, like the best-pick card.
-    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 36.dp, bottomEnd = 36.dp),
+    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 32.dp, bottomEnd = 32.dp),
     color = s.surfaceContainerLow,
     contentColor = content,
+    hue = if (secondary) null else cardHue,
+    glow = { if (secondary) 0f else 0.65f },
   ) {
-    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(
+      Modifier
+        .fillMaxWidth()
+        .then(
+          if (secondary) Modifier
+          else Modifier.aurora(hue = { cardHue }, shape = AuroraShape.HORIZON, time = cardTime, gain = { 0.48f })
+        )
+        .padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
       Text(stringResource(Res.string.pay_plain_title), style = MaterialTheme.typography.titleMedium)
-      Text(reason ?: stringResource(Res.string.pay_plain_body), style = MaterialTheme.typography.bodySmall)
+      Text(
+        reason ?: stringResource(Res.string.pay_plain_body),
+        style = MaterialTheme.typography.bodySmall,
+        color = s.onSurfaceVariant,
+      )
       val label: @Composable () -> Unit = {
         Text(
           when {
@@ -153,16 +174,16 @@ fun PlainPayCard(
           textAlign = TextAlign.Center,
         )
       }
-      val wide = Modifier.fillMaxWidth().padding(top = 2.dp)
+      val wide = Modifier.fillMaxWidth().padding(top = 4.dp)
       if (secondary) {
         EnergySecondaryButton(onPay, modifier = wide, enabled = hasAmount) { label() }
       } else {
         EnergyButton(onPay, wide, enabled = hasAmount) { label() }
       }
       if (plain.app != null) {
-        EnergyGhostButton(
+        EnergySecondaryButton(
           onClick = onChange,
-          modifier = Modifier.align(Alignment.CenterHorizontally),
+          modifier = Modifier.fillMaxWidth(),
         ) {
           Text(stringResource(Res.string.pay_app_change))
         }

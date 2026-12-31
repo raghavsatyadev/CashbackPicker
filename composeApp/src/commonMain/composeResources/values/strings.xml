@@ -47,7 +47,7 @@
   <string name="recommend_person_note">Credit cards can't pay people over UPI. Only bank-account cashback applies.</string>
   <string name="recommend_person_guess_note">This looks like a personal QR: it has no merchant code. Credit cards on UPI work only at shops. If this is a shop, change it above.</string>
   <string name="recommend_no_merchant_code">This QR has no merchant code, so it may be a personal one. Credit cards on UPI work only at shops. If the app doesn't offer your card, pay from your bank account.</string>
-  <string name="recommend_shop_no_credit">Shop, no credit</string>
+  <string name="recommend_shop_no_credit">No credit</string>
   <string name="recommend_no_credit_note">This shop doesn't take credit cards on UPI. Bank-account UPI and card swipes still work.</string>
   <string name="pay_plain_title">Pay without a reward</string>
   <string name="pay_plain_body">Straight from your bank account, in your usual payment app.</string>

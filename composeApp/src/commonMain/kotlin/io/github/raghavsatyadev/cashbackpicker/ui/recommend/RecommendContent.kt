@@ -37,14 +37,20 @@ import io.github.raghavsatyadev.appkit.components.LocalHapticsOn
 import io.github.raghavsatyadev.appkit.motion.FlyToTargetHost
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStage
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
+import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.back
 import io.github.raghavsatyadev.cashbackpicker.resources.home_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_arrow_back_filled
 import io.github.raghavsatyadev.cashbackpicker.resources.ic_edit
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_help_outline
+import io.github.raghavsatyadev.cashbackpicker.resources.ic_payments_filled
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_open_wallet
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_other_options
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_skipped
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_swipe_action
 import io.github.raghavsatyadev.cashbackpicker.resources.recommend_title
+import io.github.raghavsatyadev.cashbackpicker.resources.why_open
 import io.github.raghavsatyadev.cashbackpicker.rules.OptionWarning
 import io.github.raghavsatyadev.cashbackpicker.rules.PayMode
 import io.github.raghavsatyadev.cashbackpicker.rules.PayOption
@@ -53,11 +59,18 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
 import io.github.raghavsatyadev.cashbackpicker.ui.components.OptionCard
 import io.github.raghavsatyadev.cashbackpicker.ui.components.ThemedLottie
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
+import io.github.raghavsatyadev.appkit.energy.EnergyDivider
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyRow
 import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
 import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
 import io.github.raghavsatyadev.appkit.energy.EnergySnackbarHost
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.StageLight
 import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.NoMatch
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.OptionQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
@@ -110,6 +123,8 @@ fun RecommendContent(
     if (option.needsApp && state.plainPay.apps.isNotEmpty()) payAppSheet = option.key
     else onEvent(RecommendEvent.Pay(option))
   }
+  val stageHue =
+    if (shownRec?.guess?.kind == PayeeKind.PERSON) EnergyHue.Violet else LocalAppEnergyHue.current
   FlyToTargetHost(
     modifier = Modifier.fillMaxSize().onGloballyPositioned { paySource.host = it.boundsInRoot() },
     state = paySource.state,
@@ -158,6 +173,7 @@ fun RecommendContent(
           }
         },
       ) { padding ->
+        StageLight(hue = { stageHue }, gain = { 0.34f })
         val qr = state.qr
         val rec = shownRec
         when {
@@ -258,13 +274,64 @@ fun RecommendContent(
               }
               item(key = "notes-actions") {
                 // One item: with no notes it adds no empty gap.
-                Column(Modifier.animateItem()) {
+                val hasSwipe = state.walletCards.isNotEmpty()
+                val hasOpenWallet = !hasSwipe && !state.catalogMissing
+                val hasWhy = state.whyNot.isNotEmpty()
+                val actionTint = if (isDarkEnergy) LocalAppEnergyHue.current.darkInk else LocalAppEnergyHue.current.ink
+                Column(Modifier.animateItem(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                   RecommendNotes(state)
-                  FlowRow {
-                    // Without the card list every wallet looks empty, so don't ask for cards.
-                    if (state.walletCards.isNotEmpty()) CardSwipeQuickAction(onClick = { showCardSwipe = true })
-                    else if (!state.catalogMissing) OpenWalletButton(onWallet)
-                    if (state.whyNot.isNotEmpty()) WhyNotButton(onClick = { showWhy = true })
+                  if (hasSwipe || hasOpenWallet || hasWhy) {
+                    GlassPanel(
+                      shape = MaterialTheme.shapes.extraLarge,
+                      modifier = Modifier.padding(top = 4.dp),
+                    ) {
+                      Column {
+                        if (hasSwipe) {
+                          EnergyRow(
+                            title = stringResource(Res.string.recommend_swipe_action),
+                            leading = {
+                              Icon(
+                                painterResource(Res.drawable.ic_payments_filled),
+                                contentDescription = null,
+                                tint = actionTint,
+                                modifier = Modifier.size(20.dp),
+                              )
+                            },
+                            onClick = { showCardSwipe = true },
+                          )
+                        } else if (hasOpenWallet) {
+                          EnergyRow(
+                            title = stringResource(Res.string.recommend_open_wallet),
+                            leading = {
+                              Icon(
+                                painterResource(Res.drawable.ic_edit),
+                                contentDescription = null,
+                                tint = actionTint,
+                                modifier = Modifier.size(20.dp),
+                              )
+                            },
+                            onClick = onWallet,
+                          )
+                        }
+                        if ((hasSwipe || hasOpenWallet) && hasWhy) {
+                          EnergyDivider(Modifier.padding(horizontal = 16.dp))
+                        }
+                        if (hasWhy) {
+                          EnergyRow(
+                            title = stringResource(Res.string.why_open),
+                            leading = {
+                              Icon(
+                                painterResource(Res.drawable.ic_help_outline),
+                                contentDescription = null,
+                                tint = actionTint,
+                                modifier = Modifier.size(20.dp),
+                              )
+                            },
+                            onClick = { showWhy = true },
+                          )
+                        }
+                      }
+                    }
                   }
                 }
               }
