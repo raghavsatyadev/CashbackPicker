@@ -281,6 +281,15 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
   override fun openWardenPlusSetup(packages: List<String>): Boolean =
     UpiAppLauncher.openWardenPlusSetup(context, packages)
 
+  override fun resolveScannerDeepLinks(packageName: String, serverLinks: List<String>): List<String> =
+    UpiAppLauncher.effectiveDeepLinks(packageName, serverLinks)
+
+  override fun testLaunchViaWardenPlus(
+    packageName: String,
+    scannerDeepLinks: List<String>,
+    scannerActivities: List<String>,
+  ): Boolean = UpiAppLauncher.openViaWardenPlusOnly(context, packageName, scannerDeepLinks, scannerActivities)
+
   override fun testLaunchDeepLink(packageName: String, uri: String): Boolean =
     UpiAppLauncher.openDeepLink(context, packageName, uri)
 
@@ -479,15 +488,8 @@ private class CreateTypedDocument : ActivityResultContract<Pair<String, String>,
 /** Catalogue app packages (rules.json `packages`); keep in step with the manifest's <queries>. */
 internal val KNOWN_UPI_PACKAGES =
   listOf(
-    "com.google.android.apps.nbu.paisa.user",
-    "com.phonepe.app",
-    "net.one97.paytm",
-    "in.org.npci.upiapp",
-    "com.dreamplug.androidapp",
-    "in.amazon.mShop.android.shopping",
-    "com.mobikwik_new",
-    "com.tatadigital.tcp",
-    "in.gokiwi.kiwitpap",
-    "money.super.payments",
-    "com.popclub.android",
+    "com.google.android.apps.nbu.paisa.user", "com.phonepe.app", "net.one97.paytm",
+    "in.org.npci.upiapp", "com.dreamplug.androidapp", "in.amazon.mShop.android.shopping",
+    "com.mobikwik_new", "com.tatadigital.tcp", "in.gokiwi.kiwitpap",
+    "money.super.payments", "com.popclub.android",
   )

@@ -166,9 +166,11 @@ internal fun CardSwipeLogSheetContent(
       onValueChange = { raw -> if (!amountFixed) amountText = raw.filter { it.isDigit() || it == '.' }.take(10) },
       modifier = Modifier.fillMaxWidth(),
       label = stringResource(if (amountFixed) Res.string.recommend_amount_fixed else Res.string.recommend_amount),
+      placeholder = "0",
       prefix = "₹",
       readOnly = amountFixed,
       singleLine = true,
+      textStyle = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
     )
     if (!amountFixed) {

@@ -86,6 +86,8 @@ internal fun DebugUpiLauncherSheet(
   wardenPlusInstalled: Boolean,
   launchViaWardenPlus: Boolean,
   onAutoLaunch: (pkg: String, deepLinks: List<String>, activities: List<String>, viaWarden: Boolean) -> Boolean,
+  onWardenLaunch: (pkg: String, deepLinks: List<String>, activities: List<String>) -> Boolean,
+  resolveDeepLinks: (pkg: String, serverLinks: List<String>) -> List<String>,
   onDeepLink: (pkg: String, uri: String) -> Boolean,
   onLauncher: (pkg: String) -> Boolean,
   onSaveReport: (String) -> String?,
@@ -123,7 +125,7 @@ internal fun DebugUpiLauncherSheet(
           if (wardenPlusInstalled) {
             add(MethodReport("wardenplus", pkg, (marks["$pkg|wardenplus"] ?: TestMark.UNTESTED).code))
           }
-          app.scannerDeepLinks.forEach { uri ->
+          resolveDeepLinks(pkg, app.scannerDeepLinks).forEach { uri ->
             add(MethodReport("deeplink", uri, (marks["$pkg|deeplink|$uri"] ?: TestMark.UNTESTED).code))
           }
           add(MethodReport("launcher", pkg, (marks["$pkg|launcher"] ?: TestMark.UNTESTED).code))
@@ -253,20 +255,21 @@ internal fun DebugUpiLauncherSheet(
                 label = "WardenPlus",
                 mark = marks["$pkg|wardenplus"] ?: TestMark.UNTESTED,
                 onLaunch = {
-                  val ok = onAutoLaunch(pkg, app.scannerDeepLinks, app.scannerActivities, true)
+                  val ok = onWardenLaunch(pkg, app.scannerDeepLinks, app.scannerActivities)
                   if (!ok) {
                     marks["$pkg|wardenplus"] = TestMark.FAILED
                     persistMarks()
                   }
-                  lastStatus = "${app.name} WardenPlus: ${if (ok) "Opened" else "Failed"}"
+                  lastStatus = "${app.name} WardenPlus: ${if (ok) "Handed off" else "Failed (no handoff)"}"
                 },
                 onCycleMark = { cycleMark("$pkg|wardenplus", "${app.name} WardenPlus") },
               )
             }
-            app.scannerDeepLinks.forEach { uri ->
+            resolveDeepLinks(pkg, app.scannerDeepLinks).forEach { uri ->
               val key = "$pkg|deeplink|$uri"
+              val chipLabel = formatLinkChipLabel(uri)
               MethodRow(
-                label = uri,
+                label = chipLabel,
                 mark = marks[key] ?: TestMark.UNTESTED,
                 onLaunch = {
                   val ok = onDeepLink(pkg, uri)
@@ -274,9 +277,9 @@ internal fun DebugUpiLauncherSheet(
                     marks[key] = TestMark.FAILED
                     persistMarks()
                   }
-                  lastStatus = "${app.name} ($uri): ${if (ok) "Opened" else "No match"}"
+                  lastStatus = "${app.name} ($chipLabel): ${if (ok) "Opened" else "No match"}"
                 },
-                onCycleMark = { cycleMark(key, "${app.name} ($uri)") },
+                onCycleMark = { cycleMark(key, "${app.name} ($chipLabel)") },
               )
             }
             MethodRow(
@@ -298,6 +301,15 @@ internal fun DebugUpiLauncherSheet(
       }
     }
   }
+}
+
+private fun formatLinkChipLabel(uri: String): String {
+  if (uri.startsWith("intent:", ignoreCase = true)) {
+    val extra =
+      uri.split(";").firstOrNull { it.startsWith("S.") }?.substringAfter("=")
+    return if (!extra.isNullOrBlank()) "Shortcut ($extra)" else "Shortcut intent"
+  }
+  return if (uri.length > 44) uri.take(41) + "..." else uri
 }
 
 @OptIn(ExperimentalLayoutApi::class)

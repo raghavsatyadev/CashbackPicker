@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.theme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -101,6 +102,7 @@ fun CashbackTheme(
   val typography = expressiveTypography(darkTheme = dark)
   CompositionLocalProvider(
     LocalAppEnergyHue provides EnergyHue.Emerald,
+    LocalContentColor provides scheme.onBackground,
     LocalAnimationsEnabled provides animationsEnabled,
     // AppKit components (shelf pager, flying tokens) follow the same switch.
     LocalReduceMotion provides !animationsEnabled,

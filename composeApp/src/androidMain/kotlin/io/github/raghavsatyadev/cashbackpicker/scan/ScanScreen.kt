@@ -44,15 +44,14 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.PaddingValues
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -326,7 +325,7 @@ private fun Picture(
         .windowInsetsPadding(WindowInsets.safeDrawing.only(insets))
         .padding(8.dp)
     ) {
-      FilledTonalIconButton(onClick = onClose, Modifier.align(Alignment.TopStart).sizeIn(48.dp, 48.dp)) {
+      EnergyIconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopStart), size = 48.dp) {
         Icon(painterResource(Res.drawable.ic_close_filled), stringResource(Res.string.import_close))
       }
       controls.lightOn?.let { on ->
@@ -336,9 +335,8 @@ private fun Picture(
             TorchMode.ON -> "On"
             TorchMode.OFF -> "Off"
           }
-        FilledTonalButton(
+        EnergySecondaryButton(
           onClick = onCycleTorch,
-          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
           modifier = Modifier.align(Alignment.TopEnd).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
         ) {
           Icon(
@@ -370,7 +368,10 @@ private fun Panel(
   insets: WindowInsetsSides,
   modifier: Modifier,
 ) {
-  Surface(modifier, color = MaterialTheme.colorScheme.surface) {
+  GlassPanel(
+    modifier = modifier,
+    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+  ) {
     Column(
       Modifier.verticalScroll(rememberScrollState())
         .windowInsetsPadding(WindowInsets.safeDrawing.only(insets))
@@ -388,7 +389,7 @@ private fun Panel(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           val current = steps.lastOrNull { it <= controls.zoom + 0.05f }
           steps.forEach { step ->
-            FilterChip(
+            EnergyChip(
               selected = step == current,
               onClick = { onZoom(step) },
               label = { Text(stringResource(Res.string.scanner_zoom_level, step.toInt().toString())) },
@@ -396,7 +397,7 @@ private fun Panel(
           }
         }
       }
-      OutlinedButton(onClick = onPickPhoto) {
+      EnergySecondaryButton(onClick = onPickPhoto) {
         Icon(painterResource(Res.drawable.rounded_image_24), null, Modifier.padding(end = 8.dp))
         Text(stringResource(Res.string.home_pick_image))
       }

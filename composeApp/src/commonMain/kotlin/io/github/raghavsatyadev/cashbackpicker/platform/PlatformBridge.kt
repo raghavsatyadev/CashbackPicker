@@ -93,6 +93,16 @@ interface PlatformBridge {
   /** Opens WardenPlus to add [packages] to its protected watch list. */
   fun openWardenPlusSetup(packages: List<String>): Boolean = false
 
+  /** Debug helper: returns the effective scanner deep links (server + built-in fallback) for [packageName]. */
+  fun resolveScannerDeepLinks(packageName: String, serverLinks: List<String>): List<String> = serverLinks
+
+  /** Debug helper: launches strictly via WardenPlus (no silent fallback to direct launch). */
+  fun testLaunchViaWardenPlus(
+    packageName: String,
+    scannerDeepLinks: List<String> = emptyList(),
+    scannerActivities: List<String> = emptyList(),
+  ): Boolean = false
+
   /** Debug helper: launches a single deep link URI targeting [packageName]. */
   fun testLaunchDeepLink(packageName: String, uri: String): Boolean = false
 

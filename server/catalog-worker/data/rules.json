@@ -13744,8 +13744,7 @@
         "gpay"
       ],
       "scannerDeepLinks": [
-        "tez://upi/scan",
-        "gpay://upi/scan"
+        "https://pay.google.com/app?destination=CCKiBAsKCQoH0gIECAEQAQ==&utm_source=android_scan_qr_home_screen_widget_scan_button"
       ],
       "scannerActivities": [
         "com.google.android.apps.nbu.paisa.user.qrcode.QrCodeScanActivity",
@@ -13762,7 +13761,7 @@
         "phonepe"
       ],
       "scannerDeepLinks": [
-        "phonepe://scan"
+        "phonepe://native?id=scanQR"
       ],
       "scannerActivities": [
         "com.phonepe.app.v4.nativeapps.scanner.ScannerActivity"
@@ -13778,7 +13777,6 @@
         "paytm"
       ],
       "scannerDeepLinks": [
-        "paytmmp://scan",
         "paytmmp://cash_wallet?featureType=scan"
       ],
       "scannerActivities": [
@@ -13794,7 +13792,9 @@
       "matchNames": [
         "bhim"
       ],
-      "scannerDeepLinks": [],
+      "scannerDeepLinks": [
+        "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;component=in.org.npci.upiapp/in.org.npci.upiapp.LauncherDefault;S.android.intent.extra.shortcut.NAME=ScanQRNavigator;end"
+      ],
       "scannerActivities": [
         "in.org.npci.upiapp.scanner.QrScannerActivity"
       ]
@@ -13809,8 +13809,8 @@
         "cred"
       ],
       "scannerDeepLinks": [
-        "cred://upi/scan",
-        "cred://app/launch"
+        "cred://app/launch?target=scan_pay",
+        "cred://app/launch?source=upi_cc&target=scan_pay&is_flutter_target=true"
       ]
     },
     {
@@ -13823,7 +13823,8 @@
         "amazon"
       ],
       "scannerDeepLinks": [
-        "in.amazon.mShop.android.shopping://amazon.in/amazonpay/home/scan"
+        "https://www.amazon.in/gp/pwain/landing?ref_=scan_widget&ref_tag=scan_widget",
+        "com.amazon.mobile.shopping://www.amazon.in/gp/pwain/landing?ref_tag=apay_launcher"
       ]
     },
     {
@@ -13851,8 +13852,9 @@
         "neu"
       ],
       "scannerDeepLinks": [
-        "tcp://open/scan",
-        "tcpscheme://open/scan"
+        "tcp://open/upi/scan-qr",
+        "tcpscheme://open/upi/scan-qr",
+        "https://www.tataneu.com/upi/scan-qr"
       ]
     },
     {
@@ -13865,8 +13867,7 @@
         "kiwi"
       ],
       "scannerDeepLinks": [
-        "gokiwi://scan",
-        "kiwi://scan"
+        "gokiwi://scan"
       ]
     },
     {
@@ -13880,7 +13881,7 @@
         "supermoney"
       ],
       "scannerDeepLinks": [
-        "supermoney://open/scan"
+        "super.money://widgetShortcut?path=%2Fhomepage"
       ]
     },
     {
@@ -13895,7 +13896,7 @@
         "popclub"
       ],
       "scannerDeepLinks": [
-        "popclubapp://scan"
+        "intent:#Intent;action=android.intent.action.VIEW;component=com.popclub.android/com.popclub.android.POPMainActivity;S.shortcut_target=scan;end"
       ]
     }
   ],

@@ -142,6 +142,10 @@ fun PayAppSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
       onAutoLaunch = { pkg, deepLinks, activities, viaWarden ->
         bridge.openApp(pkg, deepLinks, activities, viaWardenPlus = viaWarden)
       },
+      onWardenLaunch = { pkg, deepLinks, activities ->
+        bridge.testLaunchViaWardenPlus(pkg, deepLinks, activities)
+      },
+      resolveDeepLinks = { pkg, server -> bridge.resolveScannerDeepLinks(pkg, server) },
       onDeepLink = { pkg, uri -> bridge.testLaunchDeepLink(pkg, uri) },
       onLauncher = { pkg -> bridge.testLaunchLauncher(pkg) },
       onSaveReport = { text -> bridge.writeDebugReport("upi-scanner-test-report.json", text) },
