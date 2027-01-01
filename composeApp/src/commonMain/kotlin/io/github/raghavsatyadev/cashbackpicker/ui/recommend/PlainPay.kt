@@ -145,16 +145,10 @@ fun PlainPayCard(
     color = s.surfaceContainerLow,
     contentColor = content,
     hue = if (secondary) null else cardHue,
-    glow = { if (secondary) 0f else 0.65f },
+    glow = { if (secondary) 0f else 0.50f },
   ) {
     Column(
-      Modifier
-        .fillMaxWidth()
-        .then(
-          if (secondary) Modifier
-          else Modifier.aurora(hue = { cardHue }, shape = AuroraShape.HORIZON, time = cardTime, gain = { 0.48f })
-        )
-        .padding(16.dp),
+      Modifier.fillMaxWidth().padding(16.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Text(stringResource(Res.string.pay_plain_title), style = MaterialTheme.typography.titleMedium)

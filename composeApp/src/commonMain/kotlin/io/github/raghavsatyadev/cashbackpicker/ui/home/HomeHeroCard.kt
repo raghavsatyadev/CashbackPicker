@@ -111,10 +111,10 @@ internal fun HomeBestCardHero(
     onClick = { if (cardId != null) onCard(cardId) else onCompareAll() },
     shape = HeroShape,
     hue = hue,
-    glow = { if (cardId != null) 1f else 0.4f },
+    glow = { if (cardId != null) 0.72f else 0.36f },
     modifier = modifier.fillMaxWidth().then(container),
   ) {
-    Column(Modifier.aurora(gliding, AuroraShape.ARC, time, lift = 0.86f, gain = { if (cardId != null) 1f else 0.4f }).padding(bottom = 20.dp)) {
+    Column(Modifier.padding(bottom = 20.dp)) {
       HeroHeader(categoryName, onCompareAll)
       AnimatedContent(
         targetState = topPick to categoryName,

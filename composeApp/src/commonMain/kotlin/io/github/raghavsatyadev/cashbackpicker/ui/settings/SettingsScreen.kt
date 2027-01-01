@@ -142,6 +142,7 @@ fun SettingsContent(
               EcosystemApps.WardenPlus,
               EcosystemApps.ReleaseDeck.takeIf { showReleaseDeck },
             ),
+          modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
         )
       }
     }

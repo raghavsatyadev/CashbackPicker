@@ -286,8 +286,7 @@ private fun WhatIfHeader(result: WhatIfResult, modifier: Modifier = Modifier) {
         shape = shape,
       )
       Column(
-        Modifier.aurora({ EnergyHue.Gold }, AuroraShape.ARC, time, lift = 0.85f, gain = { 0.8f })
-          .padding(20.dp),
+        Modifier.padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         Text(

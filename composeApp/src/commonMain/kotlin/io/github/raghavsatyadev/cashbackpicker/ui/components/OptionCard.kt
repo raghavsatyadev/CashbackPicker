@@ -189,9 +189,7 @@ fun OptionCard(
     contentColor = s.onSurface,
   ) {
     Column(
-      modifier =
-        (if (hero) Modifier.aurora({ cardHue }, AuroraShape.HORIZON, time, lift = 0.75f, gain = { 0.8f }) else Modifier)
-          .padding(if (hero) 14.dp else 12.dp),
+      modifier = Modifier.padding(if (hero) 14.dp else 12.dp),
       verticalArrangement = Arrangement.spacedBy(if (hero) 8.dp else 6.dp),
     ) {
       if (hero) {

@@ -389,9 +389,7 @@ private fun Summary(state: HistoryUiState) {
     val largeText = LocalDensity.current.fontScale >= 1.5f
     // Side by side the amount leaves too little width for "payments" once the text is large.
     FlowRow(
-      modifier =
-        Modifier.aurora({ EnergyHue.Gold }, AuroraShape.ARC, time, lift = 0.95f, gain = { 0.6f })
-          .padding(horizontal = 20.dp, vertical = 16.dp),
+      modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
       horizontalArrangement = Arrangement.spacedBy(12.dp),
       verticalArrangement = Arrangement.spacedBy(4.dp),
       itemVerticalAlignment = Alignment.CenterVertically,

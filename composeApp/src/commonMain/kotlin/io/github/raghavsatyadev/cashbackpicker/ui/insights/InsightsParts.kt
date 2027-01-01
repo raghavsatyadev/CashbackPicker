@@ -80,12 +80,12 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
   val time = rememberEnergyTime(summary)
   GlassPanel(
     hue = EnergyHue.Gold,
-    glow = { progress },
+    glow = { progress * 0.65f },
     shape = RoundedCornerShape(36.dp),
     modifier = modifier.fillMaxWidth(),
   ) {
     Column(
-      Modifier.aurora({ EnergyHue.Gold }, AuroraShape.ARC, time, lift = 0.95f, gain = { progress }).padding(20.dp),
+      Modifier.padding(20.dp),
       verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
       Text(stringResource(Res.string.insights_earned), style = MaterialTheme.typography.titleSmall)
