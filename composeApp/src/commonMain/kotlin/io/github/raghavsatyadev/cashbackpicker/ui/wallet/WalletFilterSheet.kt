@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,7 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -147,7 +147,7 @@ fun WalletFilterSheetContent(
               stringResource(t.titleRes),
               style = MaterialTheme.typography.labelLarge,
               color =
-                if (selected) (if (dark) EnergyHue.Emerald.high else EnergyHue.Emerald.ink)
+                if (selected) (if (dark) EnergyHue.Emerald.darkInk else EnergyHue.Emerald.ink)
                 else s.onSurfaceVariant,
               fontWeight = if (selected || activeInTab > 0) FontWeight.Bold else FontWeight.Medium,
               maxLines = 2,
@@ -166,7 +166,7 @@ fun WalletFilterSheetContent(
           }
         }
       }
-      VerticalDivider(color = s.outlineVariant.copy(alpha = 0.5f))
+      Box(Modifier.width(1.dp).fillMaxHeight().background(s.outlineVariant.copy(alpha = 0.45f)))
 
       Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 12.dp)) {
         when (tab) {

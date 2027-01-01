@@ -174,7 +174,7 @@ fun MerchantDonateContent(
               stringResource(Res.string.donate_copied),
               style = MaterialTheme.typography.labelMedium,
               fontWeight = FontWeight.SemiBold,
-              color = if (isDarkEnergy) EnergyHue.Emerald.high else EnergyHue.Emerald.ink,
+              color = if (isDarkEnergy) EnergyHue.Emerald.darkInk else EnergyHue.Emerald.ink,
             )
           }
         }
@@ -252,7 +252,7 @@ private fun PrivacyNote() {
       Icon(
         painterResource(Res.drawable.ic_info_outline),
         contentDescription = null,
-        tint = if (isDarkEnergy) EnergyHue.Emerald.high else EnergyHue.Emerald.ink,
+        tint = if (isDarkEnergy) EnergyHue.Emerald.darkInk else EnergyHue.Emerald.ink,
         modifier = Modifier.padding(top = 1.dp).size(18.dp),
       )
       Text(

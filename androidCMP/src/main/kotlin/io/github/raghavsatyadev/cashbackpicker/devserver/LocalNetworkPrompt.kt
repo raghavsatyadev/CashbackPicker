@@ -17,12 +17,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +34,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.BuildConfig
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 
@@ -99,9 +99,11 @@ fun LocalNetworkPromptContent(
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  Card(
+  GlassPanel(
     modifier = modifier.padding(16.dp).fillMaxWidth(),
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    shape = MaterialTheme.shapes.extraLarge,
+    hue = EnergyHue.Cobalt,
+    glow = { 0.65f },
   ) {
     Column(Modifier.padding(16.dp)) {
       Text("Debug: local network access", style = MaterialTheme.typography.titleMedium)
@@ -111,12 +113,16 @@ fun LocalNetworkPromptContent(
         style = MaterialTheme.typography.bodyMedium,
       )
       Spacer(Modifier.height(12.dp))
-      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = onDismiss) { Text("Not now") }
+      Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        EnergyGhostButton(onClick = onDismiss, hue = EnergyHue.Cobalt) { Text("Not now") }
         if (permanentlyDenied) {
-          Button(onClick = onOpenSettings) { Text("Open settings") }
+          EnergyButton(onClick = onOpenSettings, hue = EnergyHue.Cobalt) { Text("Open settings") }
         } else {
-          Button(onClick = onGrant) { Text("Grant") }
+          EnergyButton(onClick = onGrant, hue = EnergyHue.Cobalt) { Text("Grant") }
         }
       }
     }

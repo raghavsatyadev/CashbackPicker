@@ -360,7 +360,7 @@ internal fun HomePendingBanner(
       FourPointSparkIcon(
         size = 18.dp,
         spectral = false,
-        tint = if (dark) EnergyHue.Gold.high else EnergyHue.Gold.ink,
+        tint = if (dark) EnergyHue.Gold.darkInk else EnergyHue.Gold.ink,
       )
       Text(
         text = pluralStringResource(Res.plurals.home_pending_compact, pendingCount, pendingCount.toString()),

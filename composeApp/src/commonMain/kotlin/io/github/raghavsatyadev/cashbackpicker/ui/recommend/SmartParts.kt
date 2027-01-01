@@ -38,6 +38,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.label
 import io.github.raghavsatyadev.appkit.energy.EnergyChip
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -51,8 +52,8 @@ fun LastTimeLine(last: LastTime, modifier: Modifier = Modifier) {
     last.appName?.let { stringResource(Res.string.smart_last_time, payWith, it, back) }
       ?: stringResource(Res.string.smart_last_time_one, payWith, back)
   GlassPanel(
-    color = MaterialTheme.colorScheme.tertiaryContainer,
-    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+    hue = EnergyHue.Gold,
+    glow = { 0.55f },
     shape = MaterialTheme.shapes.large,
     modifier = modifier.fillMaxWidth(),
   ) {
@@ -109,8 +110,8 @@ fun AmountPresetRow(amount: Double?, onPick: (Double) -> Unit, modifier: Modifie
 fun CategoryAskCard(ask: CategoryAsk, onPick: (Category) -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
   val haptics = rememberAppHaptics()
   GlassPanel(
-    color = MaterialTheme.colorScheme.secondaryContainer,
-    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    hue = EnergyHue.Cobalt,
+    glow = { 0.65f },
     shape = MaterialTheme.shapes.extraLarge,
     modifier = modifier.fillMaxWidth(),
   ) {

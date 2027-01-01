@@ -5,15 +5,15 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -92,7 +92,7 @@ fun ListDetailPanes(list: @Composable () -> Unit, detailKey: Any?, detail: (@Com
   val slide = AppMotion.spatial<IntOffset>()
   Row(Modifier.fillMaxSize()) {
     Box(Modifier.weight(0.42f).fillMaxHeight()) { list() }
-    VerticalDivider()
+    Box(Modifier.width(1.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)))
     AnimatedContent(
       targetState = detailKey,
       modifier = Modifier.weight(0.58f).fillMaxHeight(),
@@ -123,7 +123,7 @@ private fun DetailHint() {
 @Composable
 private fun ListDetailPanesLightPreview() {
   PreviewHost(dark = false) {
-    Surface {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
       ListDetailPanes(
         list = { Text("Wallet", Modifier.padding(24.dp)) },
         detailKey = "card",
@@ -137,6 +137,8 @@ private fun ListDetailPanesLightPreview() {
 @Composable
 private fun ListDetailPanesDarkEmptyPreview() {
   PreviewHost(dark = true) {
-    Surface { ListDetailPanes(list = { Text("Wallet", Modifier.padding(24.dp)) }, detailKey = null, detail = null) }
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+      ListDetailPanes(list = { Text("Wallet", Modifier.padding(24.dp)) }, detailKey = null, detail = null)
+    }
   }
 }

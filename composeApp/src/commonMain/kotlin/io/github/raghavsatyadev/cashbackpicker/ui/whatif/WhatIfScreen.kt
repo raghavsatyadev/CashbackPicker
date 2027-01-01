@@ -358,7 +358,7 @@ private fun WhatIfStatTile(
         value,
         style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
         fontWeight = FontWeight.SemiBold,
-        color = accent?.let { if (dark) it.high else it.ink } ?: s.onSurface,
+        color = accent?.let { if (dark) it.darkInk else it.ink } ?: s.onSurface,
         maxLines = 1,
       )
     }

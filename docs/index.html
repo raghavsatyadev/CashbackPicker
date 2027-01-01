@@ -8,51 +8,73 @@
   <meta name="description" content="On-device RuPay credit card and UPI cashback recommender for India. You pay in your own UPI app, zero cloud tracking." />
   <style>
     :root {
-      --bg: #131316;
-      --surface: #1b1b1f;
-      --surface-hi: #25252b;
-      --text: #ecebf0;
-      --muted: #b5b3be;
-      --accent: #e0a100;
-      --accent-ink: #1b1b1f;
-      --border: #32323a;
+      --bg: #000000;
+      --surface: rgba(14, 18, 28, 0.82);
+      --surface-hi: rgba(24, 30, 46, 0.88);
+      --text: #f2f5fb;
+      --muted: #9aa7bf;
+      --accent: #34d399;
+      --accent-grad: linear-gradient(135deg, #10b981 0%, #34d399 55%, #f5b731 100%);
+      --accent-ink: #07130d;
+      --border: rgba(255, 255, 255, 0.11);
+      --rim: inset 0 1px 0 rgba(255, 255, 255, 0.10);
     }
-    html { -webkit-tap-highlight-color: transparent; }
+    html { -webkit-tap-highlight-color: transparent; background: #000; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
+      min-height: 100vh;
+      font-family: "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(760px 420px at 14% -6%, rgba(16, 185, 129, 0.22), transparent 70%),
+        radial-gradient(620px 360px at 88% 0%, rgba(245, 183, 49, 0.15), transparent 72%);
+      background-repeat: no-repeat;
       color: var(--text);
       line-height: 1.6;
     }
     .wrap { max-width: 820px; margin: 0 auto; padding: 48px 20px 64px; }
     header { margin-bottom: 36px; }
     .badge {
-      display: inline-block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--accent);
-      background: rgba(224, 161, 0, 0.14);
-      padding: 4px 10px;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      padding: 5px 12px;
       border-radius: 999px;
       margin-bottom: 14px;
     }
-    h1 { font-size: 2.2rem; line-height: 1.15; margin: 0 0 12px; }
-    .lead { font-size: 1.08rem; color: var(--muted); margin: 0 0 24px; max-width: 64ch; }
+    h1 { font-size: clamp(2rem, 4.5vw, 2.5rem); line-height: 1.12; letter-spacing: -0.025em; margin: 0 0 12px; }
+    .lead { font-size: 1.06rem; color: var(--muted); margin: 0 0 24px; max-width: 64ch; }
     .cta { display: flex; flex-wrap: wrap; gap: 12px; }
     .btn {
-      display: inline-block;
-      padding: 11px 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
       text-decoration: none;
       font-size: 0.95rem;
     }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); }
-    .btn-ghost { background: var(--surface-hi); color: var(--text); border: 1px solid var(--border); }
+    .btn-primary {
+      background: var(--accent-grad);
+      color: var(--accent-ink);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 8px 24px -6px rgba(16, 185, 129, 0.55);
+    }
+    .btn-ghost {
+      background: var(--surface-hi);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: var(--rim);
+    }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -61,18 +83,23 @@
     }
     .card {
       background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 22px;
       padding: 20px;
+      box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.8), var(--rim);
     }
     .card h2 { font-size: 1.05rem; margin: 0 0 8px; color: var(--text); }
     .card p { margin: 0; font-size: 0.93rem; color: var(--muted); }
     section.privacy {
       background: var(--surface);
+      backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 24px;
       padding: 24px;
       margin-top: 24px;
+      box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.8), var(--rim);
     }
     section.privacy h2 { margin-top: 0; font-size: 1.2rem; }
     section.privacy ul { padding-left: 20px; color: var(--muted); }

@@ -88,15 +88,14 @@ fun PaymentPanel(
   /** Opens the app picker; null when this phone has no UPI app to pick. */
   onChooseApp: (() -> Unit)? = null,
 ) {
-  val s = MaterialTheme.colorScheme
   val failed = pending.stage == PayStage.FAILED || pending.stage == PayStage.COULD_NOT_OPEN
   val panelHue = if (failed) EnergyHue.Coral else EnergyHue.Emerald
   GlassPanel(
     modifier = modifier.fillMaxWidth(),
     // 40dp buttons (20dp radius), 24dp in counting their touch-target slack.
     shape = RoundedCornerShape(44.dp),
-    color = if (failed) s.errorContainer else s.secondaryContainer,
-    contentColor = if (failed) s.onErrorContainer else s.onSecondaryContainer,
+    hue = panelHue,
+    glow = { 0.85f },
   ) {
     // Scrolls when large text makes it taller than the screen.
     Column(

@@ -251,7 +251,7 @@ private fun WhatIfTxnRow(txn: WhatIfTxn, dark: Boolean) {
               deltaText,
               style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
               fontWeight = FontWeight.SemiBold,
-              color = if (dark) hue.high else hue.ink,
+              color = if (dark) hue.darkInk else hue.ink,
               modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
             )
           }

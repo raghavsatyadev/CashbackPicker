@@ -253,6 +253,7 @@ dependencies {
   // Pin androidx foundation to the androidx.compose.ui version (a mismatch crashed release builds).
   implementation(appkit.androidx.compose.foundation)
   implementation(appkit.compose.material3)
+  implementation(appkit.bundles.appkit.energy)
   implementation(appkit.koin.android)
   implementation(appkit.androidx.profileinstaller)
   "baselineProfile"(projects.baselineprofile)

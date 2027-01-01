@@ -34,6 +34,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.SpendContextRow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRate
 import io.github.raghavsatyadev.cashbackpicker.ui.components.formatRupees
 import io.github.raghavsatyadev.cashbackpicker.ui.components.spendContextLabelRes
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergySegmentedRow
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewFixtures
@@ -149,8 +150,8 @@ internal fun MissingAppNote(missing: PayOption, best: PayOption?, modifier: Modi
   val with = missing.cardName ?: app
   val reward = missing.rewardRupees
   GlassPanel(
-    color = MaterialTheme.colorScheme.secondaryContainer,
-    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    hue = EnergyHue.Cobalt,
+    glow = { 0.55f },
     shape = MaterialTheme.shapes.large,
     modifier = modifier.fillMaxWidth(),
   ) {
