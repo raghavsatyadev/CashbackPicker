@@ -67,11 +67,11 @@ internal val HOME_QUICK_CATEGORIES =
 
 private val DiscSize = 54.dp
 private val LabelGap = 5.dp
-private const val MIN_LABEL_SP = 7f
+private const val MIN_LABEL_SP = 10.5f
 
 /**
- * The kinds of spend: one row of round keys with their names underneath. A single body of light sits
- * on the chosen one and slides to the next, turning into its hue on the way, like the tab bar's pill.
+ * The kinds of spend: one row of round keys with their names underneath (wrapping cleanly to a
+ * 2x3 grid at `fontScale >= 1.3f` so large-text users keep readable `>= 11.sp` labels).
  */
 @Composable
 internal fun HomeCategoryKeys(
@@ -91,34 +91,69 @@ internal fun HomeCategoryKeys(
   val measurer = rememberTextMeasurer()
   val density = LocalDensity.current
   BoxWithConstraints(modifier.widthIn(max = 560.dp).fillMaxWidth()) {
-    val column = constraints.maxWidth / names.size - with(density) { LabelGap.toPx() }
-    // One size for all six, small enough for the longest name to fit its column.
-    val labelSize =
-      remember(names, style, column, density) {
-        val widest = names.maxOf { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width }
-        (style.fontSize.value * minOf(1f, column / widest)).coerceAtLeast(MIN_LABEL_SP).sp
-      }
-    Row(
-      Modifier
-        .fillMaxWidth()
-        .drawBehind {
-          discs(scheme.surfaceContainerLow, scheme.outlineVariant.copy(alpha = 0.55f))
-          if (at >= 0) discLight(lead.value, follow.value, hue().fill())
+    val twoRowGrid = density.fontScale >= 1.3f || maxWidth < 330.dp
+    if (twoRowGrid) {
+      val gridColumn = constraints.maxWidth / 3 - with(density) { LabelGap.toPx() }
+      val gridLabelSize =
+        remember(names, style, gridColumn, density) {
+          val widest = names.maxOf { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width }
+          (style.fontSize.value * minOf(1f, gridColumn / widest)).coerceAtLeast(11f).sp
         }
-        .selectableGroup()
-    ) {
-      HOME_QUICK_CATEGORIES.forEachIndexed { i, category ->
-        CategoryKey(
-          names[i],
-          category,
-          labelSize,
-          on = category == selected,
-          onClick = {
-            haptics.tick()
-            onSelect(category)
-          },
-          modifier = Modifier.weight(1f),
-        )
+      Column(
+        Modifier.fillMaxWidth().selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        HOME_QUICK_CATEGORIES.indices.chunked(3).forEach { rowIndices ->
+          Row(Modifier.fillMaxWidth()) {
+            rowIndices.forEach { i ->
+              val category = HOME_QUICK_CATEGORIES[i]
+              val on = category == selected
+              CategoryKey(
+                name = names[i],
+                category = category,
+                labelSize = gridLabelSize,
+                on = on,
+                drawIndividualDisc = true,
+                onClick = {
+                  haptics.tick()
+                  onSelect(category)
+                },
+                modifier = Modifier.weight(1f),
+              )
+            }
+          }
+        }
+      }
+    } else {
+      val column = constraints.maxWidth / names.size - with(density) { LabelGap.toPx() }
+      // One size for all six, small enough for the longest name to fit its column.
+      val labelSize =
+        remember(names, style, column, density) {
+          val widest = names.maxOf { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width }
+          (style.fontSize.value * minOf(1f, column / widest)).coerceAtLeast(MIN_LABEL_SP).sp
+        }
+      Row(
+        Modifier
+          .fillMaxWidth()
+          .drawBehind {
+            discs(scheme.surfaceContainerLow, scheme.outlineVariant.copy(alpha = 0.55f))
+            if (at >= 0) discLight(lead.value, follow.value, hue().fill())
+          }
+          .selectableGroup()
+      ) {
+        HOME_QUICK_CATEGORIES.forEachIndexed { i, category ->
+          CategoryKey(
+            names[i],
+            category,
+            labelSize,
+            on = category == selected,
+            onClick = {
+              haptics.tick()
+              onSelect(category)
+            },
+            modifier = Modifier.weight(1f),
+          )
+        }
       }
     }
   }
@@ -136,17 +171,41 @@ private fun CategoryKey(
   on: Boolean,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
+  drawIndividualDisc: Boolean = false,
 ) {
   val scheme = MaterialTheme.colorScheme
   val press = remember { MutableInteractionSource() }
   val ink by
     animateColorAsState(if (on) scheme.onSurface else scheme.onSurfaceVariant, AppMotion.effects(fast = true), label = "category-ink")
+  val fill = remember(category) { category.energy().fill() }
   Column(
     modifier.selectable(on, interactionSource = press, indication = null, role = Role.Tab, onClick = onClick),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    Box(Modifier.size(DiscSize).pressScale(rememberPress(press), 0.1f), contentAlignment = Alignment.Center) {
+    Box(
+      Modifier.size(DiscSize)
+        .then(
+          if (drawIndividualDisc) {
+            Modifier.drawBehind {
+              val r = size.minDimension / 2f
+              val line = 1.dp.toPx()
+              drawCircle(scheme.surfaceContainerLow, r)
+              drawCircle(scheme.outlineVariant.copy(alpha = 0.55f), r - line / 2f, style = Stroke(line))
+              if (on) {
+                drawRoundRect(
+                  Brush.linearGradient(fill, Offset.Zero, Offset(size.width, size.height)),
+                  Offset.Zero,
+                  size,
+                  CornerRadius(r),
+                )
+              }
+            }
+          } else Modifier
+        )
+        .pressScale(rememberPress(press), 0.1f),
+      contentAlignment = Alignment.Center,
+    ) {
       EnergyIcon(painterResource(category.iconRes()), category.energy(), on, pool = false)
     }
     BasicText(

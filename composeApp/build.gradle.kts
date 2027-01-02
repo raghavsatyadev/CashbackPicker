@@ -43,7 +43,8 @@ kotlin {
       implementation(appkit.bundles.compose.mp)
       implementation(appkit.bundles.lifecycle.mp)
       implementation(appkit.bundles.koin.mp)
-      implementation(appkit.navigation3.ui.mp)
+      implementation(appkit.appkit.ui.nav)
+      implementation(appkit.androidx.navigation.compose)
       implementation(appkit.kotlinx.coroutines.core)
       implementation(appkit.kotlinx.serialization.json)
       implementation(appkit.kotlinx.collections.immutable)
@@ -69,10 +70,6 @@ kotlin {
       implementation(libs.pdfbox.android)
       implementation(appkit.androidx.work.runtime)
       implementation(appkit.bundles.glance)
-      // Android runs ahead of CMP: androidx Navigation 3 alpha and Compose Animation alpha bring
-      // SharedContentConfig / DeferredTransitionBehavior.SeekToTarget for predictive back.
-      implementation(appkit.bundles.navigation)
-      implementation(appkit.lifecycle.viewmodel.navigation3)
       implementation(appkit.androidx.compose.animation)
     }
   }

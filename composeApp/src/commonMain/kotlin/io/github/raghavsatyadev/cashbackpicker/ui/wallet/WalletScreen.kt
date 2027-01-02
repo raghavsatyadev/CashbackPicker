@@ -43,7 +43,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_tab_debit_count
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_title
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
-import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncEmptyContent
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncCard
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowLoader
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowVariant
@@ -132,7 +132,7 @@ fun WalletContent(
         title = { Text(stringResource(Res.string.wallet_title)) },
         navigationIcon = { BackArrow(onBack) },
         actions = {
-          if (state.catalog != null) {
+          if (state.loaded) {
             val label = stringResource(Res.string.wallet_manage_action)
             IconTooltip(label) {
               EnergyIconButton(onClick = onManage, modifier = Modifier.testTag(WALLET_MANAGE_TAG)) {
@@ -144,6 +144,7 @@ fun WalletContent(
       )
     }
   ) { padding ->
+    val remoteCatalogMissing = state.catalog == null || state.catalog.version == 0
     Crossfade(
       targetState = state.loaded,
       animationSpec = AppMotion.effects(),
@@ -151,50 +152,59 @@ fun WalletContent(
     ) { loaded ->
       when {
         !loaded -> EnergyFlowLoader(Modifier.padding(padding), EnergyFlowVariant.WALLET)
-        state.catalog == null ->
-          CatalogSyncEmptyContent(
-            status = syncStatus,
-            onRetry = onRetrySync,
-            modifier = Modifier.padding(padding),
-          )
         availableKinds.isEmpty() ->
           Column(
             Modifier.fillMaxSize()
               .verticalScroll(rememberScrollState())
               .padding(padding)
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp + tabInset)
-        ) {
-          EmptyState(
-            lottie = LottieFiles.EMPTY_WALLET,
-            title = stringResource(Res.string.wallet_empty_title),
-            body = stringResource(Res.string.wallet_empty_body),
-            action = stringResource(Res.string.wallet_add_cards),
-            onAction = onManage,
-            modifier = Modifier.fillMaxWidth(),
-          )
-        }
-      else ->
-        Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
-          WalletKindSwitcher(
-            availableKinds = availableKinds,
-            selected = activeKind,
-            onSelect = { selectedKindName = it.name },
-          )
-          Box(Modifier.weight(1f).fillMaxWidth()) {
-            val activeDeck = if (activeKind == CardKind.DEBIT) debitCards else creditCards
-            key("deck-${activeKind.name}") {
-              WalletCardShelf(
-                state = state,
-                cards = activeDeck,
-                onCard = onCard,
-                onManage = onManage,
-                onEditCard = { editingCustomId = it },
-                bottomInset = padding.calculateBottomPadding() + tabInset,
-                modifier = Modifier.fillMaxSize(),
+              .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp + tabInset),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+          ) {
+            if (remoteCatalogMissing) {
+              CatalogSyncCard(
+                status = syncStatus,
+                onRetry = onRetrySync,
+                modifier = Modifier.fillMaxWidth(),
               )
             }
+            EmptyState(
+              lottie = LottieFiles.EMPTY_WALLET,
+              title = stringResource(Res.string.wallet_empty_title),
+              body = stringResource(Res.string.wallet_empty_body),
+              action = stringResource(Res.string.wallet_add_cards),
+              onAction = onManage,
+              modifier = Modifier.fillMaxWidth(),
+            )
           }
-        }
+        else ->
+          Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+            if (remoteCatalogMissing) {
+              CatalogSyncCard(
+                status = syncStatus,
+                onRetry = onRetrySync,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+              )
+            }
+            WalletKindSwitcher(
+              availableKinds = availableKinds,
+              selected = activeKind,
+              onSelect = { selectedKindName = it.name },
+            )
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+              val activeDeck = if (activeKind == CardKind.DEBIT) debitCards else creditCards
+              key("deck-${activeKind.name}") {
+                WalletCardShelf(
+                  state = state,
+                  cards = activeDeck,
+                  onCard = onCard,
+                  onManage = onManage,
+                  onEditCard = { editingCustomId = it },
+                  bottomInset = padding.calculateBottomPadding() + tabInset,
+                  modifier = Modifier.fillMaxSize(),
+                )
+              }
+            }
+          }
       }
     }
   }

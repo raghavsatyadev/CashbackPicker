@@ -74,6 +74,7 @@ android {
       applicationId = libs.versions.appIdProd.get()
       resValue("string", "app_name", libs.versions.releaseAppName.get())
       buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
+      buildConfigField("boolean", "SMS_TRACKING_ENABLED", "false")
     }
     // The GitHub Releases APK: same app as Prod, plus the in-app self-updater (src/Git).
     create("Git") {
@@ -81,6 +82,7 @@ android {
       applicationId = libs.versions.appIdProd.get()
       resValue("string", "app_name", libs.versions.releaseAppName.get())
       buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
+      buildConfigField("boolean", "SMS_TRACKING_ENABLED", "true")
       // No Git flavor in :baselineprofile: GitRelease is the same code, so it uses Prod's profile.
       matchingFallbacks += "Prod"
     }
@@ -89,6 +91,7 @@ android {
       applicationId = "${libs.versions.appIdProd.get()}.debug"
       resValue("string", "app_name", "${libs.versions.releaseAppName.get()} [D]")
       buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
+      buildConfigField("boolean", "SMS_TRACKING_ENABLED", "true")
     }
   }
   buildFeatures {

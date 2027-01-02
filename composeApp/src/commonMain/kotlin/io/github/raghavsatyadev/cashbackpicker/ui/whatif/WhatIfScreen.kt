@@ -49,7 +49,6 @@ import io.github.raghavsatyadev.appkit.energy.HalftoneSparkleSurface
 import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
-import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.appkit.energy.rewardNumerals
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
 import io.github.raghavsatyadev.cashbackpicker.resources.whatif_all_owned
@@ -270,7 +269,6 @@ private fun WhatIfHeader(result: WhatIfResult, modifier: Modifier = Modifier) {
   val bestNet = result.cards.firstOrNull()?.net ?: 0.0
   val extraGain = (bestNet - result.actualEarned).coerceAtLeast(0.0)
   val dark = isDarkEnergy
-  val time = rememberEnergyTime(result)
   val shape = RoundedCornerShape(32.dp)
   GlassPanel(
     hue = EnergyHue.Gold,

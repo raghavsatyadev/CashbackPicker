@@ -50,7 +50,6 @@ import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.appkit.energy.fill
-import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.appkit.energy.rewardNumerals
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.AppMotion
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.LocalAnimationsEnabled
@@ -77,7 +76,6 @@ internal fun MonthSummaryCard(summary: MonthSummary, modifier: Modifier = Modifi
   val spoken = rememberRupeeSpeech().speak(summary.earned)
   val progress =
     if (summary.earned <= 0.0) 1f else (counted / summary.earned.toFloat()).coerceIn(0f, 1f)
-  val time = rememberEnergyTime(summary)
   GlassPanel(
     hue = EnergyHue.Gold,
     glow = { progress * 0.65f },

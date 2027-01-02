@@ -108,11 +108,18 @@ class CatalogRepository(
     )
   }
 
-  /** Like [catalogs], but starts with the empty placeholder (version 0) while nothing is downloaded. */
+  /**
+   * Like [catalogs], but emits [EMPTY_CATALOG] (merged with user [Wallet.customCards]) whenever Room
+   * has not synced yet, and re-emits live on offline custom-card edits.
+   */
   val catalogsOrEmpty: Flow<Catalog> =
     flow {
-        emit(catalog())
-        emitAll(catalogs)
+        rawOrNull()
+        emitAll(
+          combine(current, wallet.map { it.customCards }.distinctUntilChanged()) { c, custom ->
+            (c ?: EMPTY_CATALOG).withCustom(custom)
+          }
+        )
       }
       .distinctUntilChanged()
 
@@ -254,6 +261,20 @@ class CatalogRepository(
   companion object {
     const val DEFAULT_TEMPLATE_KEY = "default"
     private const val DIFF_KEY = "catalog.diff.v1"
-    val EMPTY_CATALOG = Catalog(version = 0, updatedOn = "", cards = emptyList(), apps = emptyList())
+    private val OFFLINE_UPI_APPS =
+      listOf(
+        io.github.raghavsatyadev.cashbackpicker.rules.PayApp("gpay", "Google Pay", listOf("com.google.android.apps.nbu.paisa.user"), listOf("google pay", "gpay")),
+        io.github.raghavsatyadev.cashbackpicker.rules.PayApp("phonepe", "PhonePe", listOf("com.phonepe.app"), listOf("phonepe")),
+        io.github.raghavsatyadev.cashbackpicker.rules.PayApp("paytm", "Paytm", listOf("net.one97.paytm"), listOf("paytm")),
+        io.github.raghavsatyadev.cashbackpicker.rules.PayApp("bhim", "BHIM", listOf("in.org.npci.upiapp"), listOf("bhim")),
+        io.github.raghavsatyadev.cashbackpicker.rules.PayApp("cred", "CRED", listOf("com.dreamplug.androidapp"), listOf("cred")),
+        io.github.raghavsatyadev.cashbackpicker.rules.PayApp("amazonpay", "Amazon Pay", listOf("in.amazon.mShop.android.shopping"), listOf("amazon")),
+        io.github.raghavsatyadev.cashbackpicker.rules.PayApp("mobikwik", "MobiKwik", listOf("com.mobikwik_new"), listOf("mobikwik")),
+        io.github.raghavsatyadev.cashbackpicker.rules.PayApp("tataneu", "Tata Neu", listOf("com.tatadigital.tcp"), listOf("tata neu", "neu")),
+        io.github.raghavsatyadev.cashbackpicker.rules.PayApp("kiwi", "Kiwi", listOf("in.gokiwi.kiwitpap"), listOf("kiwi")),
+        io.github.raghavsatyadev.cashbackpicker.rules.PayApp("supermoney", "super.money", listOf("money.super.payments"), listOf("super.money", "supermoney")),
+        io.github.raghavsatyadev.cashbackpicker.rules.PayApp("pop", "POP UPI", listOf("com.popclub.android"), listOf("pop", "pop upi", "popclub")),
+      )
+    val EMPTY_CATALOG = Catalog(version = 0, updatedOn = "", cards = emptyList(), apps = OFFLINE_UPI_APPS)
   }
 }

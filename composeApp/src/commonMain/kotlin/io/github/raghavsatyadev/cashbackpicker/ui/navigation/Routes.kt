@@ -1,61 +1,47 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.navigation
 
-import androidx.navigation3.runtime.NavKey
-import androidx.savedstate.serialization.SavedStateConfiguration
+import io.github.raghavsatyadev.appkit.nav.serializableNavType
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
+import kotlin.reflect.typeOf
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.modules.SerializersModule
-import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.modules.subclass
 
-@Serializable data object HomeRoute : NavKey
+/** Type-safe route hierarchy for pure Android `androidx.navigation.compose.NavHost`. */
+sealed interface AppRoute
+
+@Serializable data object HomeRoute : AppRoute
 
 /** [raw] is the scanned or pasted QR text; the screen parses it. */
-@Serializable data class RecommendRoute(val raw: String, val origin: QrOrigin) : NavKey
+@Serializable data class RecommendRoute(val raw: String, val origin: QrOrigin) : AppRoute
 
-@Serializable data object WalletRoute : NavKey
+@Serializable data object WalletRoute : AppRoute
 
 /** Add or remove cards, custom cards and UPI apps; the Wallet tab itself shows only the cards. */
-@Serializable data object ManageWalletRoute : NavKey
+@Serializable data object ManageWalletRoute : AppRoute
 
-@Serializable data class CardDetailRoute(
+@Serializable
+data class CardDetailRoute(
   val cardId: String,
-  /** False when a notification opened it: there is no tile to grow from or shrink into. */
+  /** False when a notification or lookup row opened it: there is no tile to grow from or shrink into. */
   val fromTile: Boolean = true,
-) : NavKey
+) : AppRoute
 
-@Serializable data object HistoryRoute : NavKey
+@Serializable data object HistoryRoute : AppRoute
 
-@Serializable data object InsightsRoute : NavKey
+@Serializable data object InsightsRoute : AppRoute
 
-@Serializable data object WhatIfRoute : NavKey
+@Serializable data object WhatIfRoute : AppRoute
 
-@Serializable data object SettingsRoute : NavKey
+@Serializable data object SettingsRoute : AppRoute
 
 /** Dedicated per-bank PDF statement password manager. */
-@Serializable data object StatementPasswordsRoute : NavKey
+@Serializable data object StatementPasswordsRoute : AppRoute
 
-@Serializable data object OnboardingRoute : NavKey
+@Serializable data object OnboardingRoute : AppRoute
 
 /** Search a shop or brand and rank the wallet for it. */
-@Serializable data class LookupRoute(val category: Category? = null) : NavKey
+@Serializable data class LookupRoute(val category: Category? = null) : AppRoute
 
-val navConfig = SavedStateConfiguration {
-  serializersModule = SerializersModule {
-    polymorphic(NavKey::class) {
-      subclass(HomeRoute::class)
-      subclass(RecommendRoute::class)
-      subclass(WalletRoute::class)
-      subclass(ManageWalletRoute::class)
-      subclass(CardDetailRoute::class)
-      subclass(HistoryRoute::class)
-      subclass(InsightsRoute::class)
-      subclass(WhatIfRoute::class)
-      subclass(SettingsRoute::class)
-      subclass(StatementPasswordsRoute::class)
-      subclass(OnboardingRoute::class)
-      subclass(LookupRoute::class)
-    }
-  }
-}
+val recommendTypeMap = mapOf(typeOf<QrOrigin>() to serializableNavType<QrOrigin>())
+
+val lookupTypeMap = mapOf(typeOf<Category?>() to serializableNavType<Category?>())

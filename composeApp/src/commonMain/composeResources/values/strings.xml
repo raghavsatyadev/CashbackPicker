@@ -7,6 +7,14 @@
   <string name="home_scan">Scan QR</string>
   <string name="home_pick_image">From photo</string>
   <string name="home_paste">Paste link</string>
+  <string name="paste_sheet_title">Paste UPI link</string>
+  <string name="paste_sheet_hint">upi://pay?pa=shop@bank&amp;pn=Shop&amp;am=250</string>
+  <string name="paste_sheet_action">Check best card</string>
+  <string name="empty_scan_action">Scan your first QR</string>
+  <string name="sms_disclosure_title">Read bank SMS on this phone?</string>
+  <string name="sms_disclosure_body">CashbackPicker reads card spend alerts from bank SMS senders on your phone solely to keep your monthly cashback caps and spend totals accurate. Your SMS messages never leave your device.</string>
+  <string name="sms_disclosure_allow">Allow SMS access</string>
+  <string name="settings_debug_title">Debug tools</string>
   <string name="home_wallet">Wallet</string>
   <string name="home_month_title">This month</string>
   <plurals name="home_month_payments">

@@ -167,8 +167,8 @@ class WalletViewModel(
 
   init {
     viewModelScope.launch {
-      catalogs.catalogs.collect {
-        store.keepOneVariant(it)
+      catalogs.catalogsOrEmpty.collect {
+        if (it.version > 0) store.keepOneVariant(it)
         catalog.value = it
       }
     }

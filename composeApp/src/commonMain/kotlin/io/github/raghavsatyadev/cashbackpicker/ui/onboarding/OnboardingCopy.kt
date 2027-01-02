@@ -149,7 +149,7 @@ internal fun rememberOnboardingCopy(
   val notifsName = stringResource(Res.string.onboard_summary_source_notifs)
   val gmailName = stringResource(Res.string.onboard_summary_source_gmail)
   val connectedSources = buildList {
-    if (state.settings.tracking.sms && setupEnv.trackingStatus.smsGranted) add(smsName)
+    if (setupEnv.smsSupported && state.settings.tracking.sms && setupEnv.trackingStatus.smsGranted) add(smsName)
     if (setupEnv.trackingStatus.listenerOn) add(notifsName)
     if (state.settings.tracking.gmail) add(gmailName)
   }

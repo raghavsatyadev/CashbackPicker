@@ -4,25 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.navigation3.runtime.NavKey
 import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.platform.BridgeEvent
 import io.github.raghavsatyadev.cashbackpicker.platform.PlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.surfaces.EntryAction
 import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
-
-/** Brings [route] to the top by popping anything above it, or pushes it if not yet in the stack. */
-internal fun MutableList<NavKey>.openSingleTop(route: NavKey) {
-  val idx = indexOf(route)
-  if (idx >= 0) {
-    while (size > idx + 1) removeAt(lastIndex)
-  } else {
-    add(route)
-  }
-}
 
 private sealed interface DeferredNav {
   data class QrText(val text: String, val origin: QrOrigin) : DeferredNav
@@ -53,34 +43,38 @@ private val DeferredNavSaver =
   )
 
 /**
- * Routes external [BridgeEvent]s into [backStack], deferring screen-opening events while
- * [OnboardingRoute] is active so setup is never covered by notifications, widgets or shares.
+ * Routes external [BridgeEvent]s into navigation actions, deferring screen-opening events while
+ * [onboardingActive] is true so setup is never covered by notifications, widgets or shares.
  */
 @Composable
 internal fun AppBridgeEventEffect(
   bridge: PlatformBridge,
-  backStack: MutableList<NavKey>,
+  onboardingActive: Boolean,
   settingsStore: SettingsStore,
   onOpenQr: (String, QrOrigin) -> Unit,
+  onOpenCard: (String) -> Unit,
   onOpenWallet: () -> Unit,
+  onPopToHome: () -> Unit,
   onEntry: (EntryAction) -> Unit,
   onOpenReview: () -> Unit,
 ) {
   var deferred by rememberSaveable(stateSaver = DeferredNavSaver) { mutableStateOf<DeferredNav?>(null) }
-  val onboardingActive = OnboardingRoute in backStack
+  val isOnboarding by rememberUpdatedState(onboardingActive)
+  val openQr by rememberUpdatedState(onOpenQr)
+  val openCard by rememberUpdatedState(onOpenCard)
+  val openWallet by rememberUpdatedState(onOpenWallet)
+  val popToHome by rememberUpdatedState(onPopToHome)
+  val runEntry by rememberUpdatedState(onEntry)
+  val openRev by rememberUpdatedState(onOpenReview)
 
   fun dispatch(nav: DeferredNav) {
     when (nav) {
       is DeferredNav.QrText -> {
         settingsStore.update { s -> s.copy(scanCount = s.scanCount + 1) }
-        onOpenQr(nav.text, nav.origin)
+        openQr(nav.text, nav.origin)
       }
-      is DeferredNav.OpenCard -> {
-        // Clear to Home first so predictive back slides smoothly to Home instead of holding for a missing tile.
-        backStack.removeAll { it != HomeRoute }
-        backStack.add(CardDetailRoute(nav.cardId, fromTile = false))
-      }
-      DeferredNav.OpenWallet -> onOpenWallet()
+      is DeferredNav.OpenCard -> openCard(nav.cardId)
+      DeferredNav.OpenWallet -> openWallet()
     }
   }
 
@@ -97,23 +91,23 @@ internal fun AppBridgeEventEffect(
       when (event) {
         is BridgeEvent.QrText -> {
           val nav = DeferredNav.QrText(event.text, event.origin)
-          if (OnboardingRoute in backStack) deferred = nav else dispatch(nav)
+          if (isOnboarding) deferred = nav else dispatch(nav)
         }
         is BridgeEvent.Entry -> {
-          backStack.removeAll { r -> r != HomeRoute && r != OnboardingRoute }
-          onEntry(event.action)
+          if (!isOnboarding) popToHome()
+          runEntry(event.action)
         }
         is BridgeEvent.OpenCard -> {
           val nav = DeferredNav.OpenCard(event.cardId)
-          if (OnboardingRoute in backStack) deferred = nav else dispatch(nav)
+          if (isOnboarding) deferred = nav else dispatch(nav)
         }
         BridgeEvent.OpenReview -> {
-          backStack.removeAll { r -> r != HomeRoute && r != OnboardingRoute }
-          onOpenReview()
+          if (!isOnboarding) popToHome()
+          openRev()
         }
         BridgeEvent.OpenWallet -> {
           val nav = DeferredNav.OpenWallet
-          if (OnboardingRoute in backStack) deferred = nav else dispatch(nav)
+          if (isOnboarding) deferred = nav else dispatch(nav)
         }
         else -> Unit
       }

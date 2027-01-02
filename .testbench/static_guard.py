@@ -40,6 +40,14 @@ def permissions(flavor: str) -> dict[str, str | None]:
     return {n.get(f"{ANDROID}name"): n.get(f"{TOOLS}node") for n in root.findall("uses-permission")}
 
 
+def receivers(flavor: str) -> dict[str, str | None]:
+    root = ET.parse(ROOT / f"androidCMP/src/{flavor}/AndroidManifest.xml").getroot()
+    app = root.find("application")
+    if app is None:
+        return {}
+    return {n.get(f"{ANDROID}name"): n.get(f"{TOOLS}node") for n in app.findall("receiver")}
+
+
 def check_play() -> list[str]:
     errors = []
     main, prod = permissions("main"), permissions("Prod")
@@ -49,6 +57,21 @@ def check_play() -> list[str]:
             errors.append(f"main manifest declares {short}")
         if prod.get(name) != "remove":
             errors.append(f"Prod manifest does not remove {short}")
+    for sms_perm in ("RECEIVE_SMS", "READ_SMS"):
+        name = f"android.permission.{sms_perm}"
+        if prod.get(name) != "remove":
+            errors.append(f"Prod manifest does not remove {sms_perm}")
+    prod_receivers = receivers("Prod")
+    sms_receiver = "io.github.raghavsatyadev.cashbackpicker.track.SmsReceiver"
+    if prod_receivers.get(sms_receiver) != "remove":
+        errors.append("Prod manifest does not remove SmsReceiver")
+    merged_dir = ROOT / "androidCMP/build/intermediates/merged_manifests/ProdRelease"
+    if merged_dir.exists():
+        for merged in sorted(merged_dir.rglob("AndroidManifest.xml")):
+            text = merged.read_text(encoding="utf-8")
+            for forbidden in ("READ_SMS", "RECEIVE_SMS", "SmsReceiver", "REQUEST_INSTALL_PACKAGES", "REQUEST_DELETE_PACKAGES"):
+                if forbidden in text:
+                    errors.append(f"merged ProdRelease manifest ({merged.relative_to(ROOT)}) still contains {forbidden}")
     gradle = (ROOT / "androidCMP/build.gradle.kts").read_text(encoding="utf-8")
     for line in gradle.splitlines():
         code = line.strip()

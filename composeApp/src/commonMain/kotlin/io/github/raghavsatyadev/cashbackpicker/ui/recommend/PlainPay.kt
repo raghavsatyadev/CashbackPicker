@@ -50,7 +50,6 @@ import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.EnergySheet
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.aurora
-import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
 import io.github.raghavsatyadev.cashbackpicker.upi.QrOrigin
 import kotlinx.collections.immutable.ImmutableList
@@ -137,7 +136,6 @@ fun PlainPayCard(
   val s = MaterialTheme.colorScheme
   val content = s.onSurface
   val cardHue = EnergyHue.Gold
-  val cardTime = rememberEnergyTime(plain.app?.packageName ?: "plain")
   GlassPanel(
     modifier = modifier.fillMaxWidth(),
     // Concentric with the pay button, like the best-pick card.

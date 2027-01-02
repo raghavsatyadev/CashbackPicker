@@ -1,5 +1,11 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.onboarding
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFeature
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingIcons
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSetupItem
@@ -7,6 +13,56 @@ import io.github.raghavsatyadev.appkit.onboarding.OnboardingSetupStatus
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingStep
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSummaryHighlight
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncStatus
+import io.github.raghavsatyadev.cashbackpicker.platform.TrackingStatus
+import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.sms_disclosure_allow
+import io.github.raghavsatyadev.cashbackpicker.resources.sms_disclosure_body
+import io.github.raghavsatyadev.cashbackpicker.resources.sms_disclosure_title
+import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
+import io.github.raghavsatyadev.cashbackpicker.ui.components.LottieFiles
+import org.jetbrains.compose.resources.stringResource
+
+/** Live platform capability snapshot for in-flow onboarding setup actions. */
+@Immutable
+data class OnboardingSetupEnv(
+  val smsSupported: Boolean = true,
+  val notificationsNeeded: Boolean = false,
+  val notificationsAllowed: Boolean = false,
+  val notificationsDenied: Boolean = false,
+  val gmailAvailable: Boolean = false,
+  val gmailConnecting: Boolean = false,
+  val gmailFailed: Boolean = false,
+  val smsDenied: Boolean = false,
+  val trackingStatus: TrackingStatus = TrackingStatus(),
+)
+
+/** Callbacks wired to platform bridges for in-flow onboarding setup steps. */
+data class OnboardingSetupActions(
+  val onRequestNotifications: () -> Unit = {},
+  val onOpenNotificationSettings: () -> Unit = {},
+  val onConnectGmail: () -> Unit = {},
+  val onOpenListenerSettings: () -> Unit = {},
+  val onRequestSms: () -> Unit = {},
+  val onOpenRestrictedHelp: () -> Unit = {},
+)
+
+/** Prominent pre-permission SMS disclosure sheet shown ahead of `READ_SMS`/`RECEIVE_SMS`. */
+@Composable
+internal fun OnboardingSmsDisclosureSheet(
+  onDismiss: () -> Unit,
+  onAllow: () -> Unit,
+) {
+  EnergySheet(onDismissRequest = onDismiss) {
+    EmptyState(
+      lottie = LottieFiles.ONBOARD_WALLET,
+      title = stringResource(Res.string.sms_disclosure_title),
+      body = stringResource(Res.string.sms_disclosure_body),
+      action = stringResource(Res.string.sms_disclosure_allow),
+      onAction = onAllow,
+      modifier = Modifier.padding(bottom = 24.dp),
+    )
+  }
+}
 
 /** Builds the first-run onboarding steps. All setup runs in-flow and every step is skippable. */
 internal fun resolveOnboardingSteps(
@@ -102,22 +158,24 @@ private fun trackingStep(
 ): OnboardingStep.SetupStep {
   val tracking = state.settings.tracking
   val items = buildList {
-    add(
-      OnboardingSetupItem(
-        id = "sms_alerts",
-        title = copy.smsTitle,
-        subtitle = copy.smsBody,
-        actionLabel = copy.smsAction,
-        status =
-          when {
-            setupEnv.trackingStatus.smsGranted && tracking.sms -> OnboardingSetupStatus.Completed
-            setupEnv.smsDenied -> OnboardingSetupStatus.NeedsAttention(copy.smsDenied)
-            else -> OnboardingSetupStatus.Pending
-          },
-        icon = OnboardingIcons.Check,
-        onAction = setupActions.onRequestSms,
+    if (setupEnv.smsSupported) {
+      add(
+        OnboardingSetupItem(
+          id = "sms_alerts",
+          title = copy.smsTitle,
+          subtitle = copy.smsBody,
+          actionLabel = copy.smsAction,
+          status =
+            when {
+              setupEnv.trackingStatus.smsGranted && tracking.sms -> OnboardingSetupStatus.Completed
+              setupEnv.smsDenied -> OnboardingSetupStatus.NeedsAttention(copy.smsDenied)
+              else -> OnboardingSetupStatus.Pending
+            },
+          icon = OnboardingIcons.Check,
+          onAction = setupActions.onRequestSms,
+        )
       )
-    )
+    }
     add(
       OnboardingSetupItem(
         id = "notif_alerts",

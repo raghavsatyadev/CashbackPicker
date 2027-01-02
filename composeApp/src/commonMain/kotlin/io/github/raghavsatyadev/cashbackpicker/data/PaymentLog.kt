@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.cashbackpicker.data
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import com.russhwolf.settings.Settings
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.cashbackpicker.data.db.AlertEvidenceEntity
 import io.github.raghavsatyadev.cashbackpicker.data.db.PaymentDao
 import io.github.raghavsatyadev.cashbackpicker.data.db.ScanCheckpointEntity
@@ -36,7 +37,11 @@ class PaymentLog(
   private val settings: Settings,
 ) {
   private val errorHandler = CoroutineExceptionHandler { _, t ->
-    println("PaymentLog: unhandled ${t::class.simpleName}")
+    DiagnosticsManager.recordNonFatal(
+      "PaymentLog",
+      "Unhandled coroutine error (${t::class.simpleName})",
+      t,
+    )
   }
   private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + errorHandler)
   private val writeMutex = Mutex()
@@ -68,7 +73,11 @@ class PaymentLog(
     } catch (e: CancellationException) {
       throw e
     } catch (e: Throwable) {
-      println("PaymentLog: startup step failed (${e::class.simpleName})")
+      DiagnosticsManager.recordNonFatal(
+        "PaymentLog",
+        "Startup step failed (${e::class.simpleName})",
+        e,
+      )
     }
   }
 

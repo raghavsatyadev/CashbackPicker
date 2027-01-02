@@ -154,11 +154,14 @@ fun LookupContent(
         val clearable = state.query.isNotEmpty() || state.merchant != null
         LookupSearchField(state.query, clearable, { onEvent(LookupEvent.Query(it)) }, focus)
       }
-      if (state.suggestions.isNotEmpty()) {
+      val showSuggestions =
+        state.suggestions.isNotEmpty() &&
+          !(state.suggestions.size == 1 && state.suggestions.first() == state.merchant)
+      if (showSuggestions) {
         item(key = "suggestions") {
           FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
           ) {
             state.suggestions.forEach { suggestion ->
               EnergyChip(
@@ -182,7 +185,7 @@ fun LookupContent(
         item(key = "categories") {
           FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
           ) {
             BROWSE.forEach { category ->
               EnergyChip(

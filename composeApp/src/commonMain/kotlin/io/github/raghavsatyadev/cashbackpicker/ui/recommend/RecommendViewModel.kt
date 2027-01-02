@@ -6,6 +6,7 @@ import io.github.raghavsatyadev.cashbackpicker.ui.components.CoinFlightEvent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.russhwolf.settings.Settings
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.cashbackpicker.data.CatalogRepository
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.PaymentLog
@@ -376,7 +377,11 @@ class RecommendViewModel(
         } catch (e: CancellationException) {
           throw e
         } catch (e: Throwable) {
-          println("Recommend: payment not saved (${e::class.simpleName})")
+          DiagnosticsManager.recordNonFatal(
+            "RecommendViewModel",
+            "Payment not saved (${e::class.simpleName})",
+            e,
+          )
           false
         }
       if (!written) {

@@ -124,7 +124,7 @@ class InsightsViewModel(
   }
 
   init {
-    viewModelScope.launch { catalogs.catalogs.collect { catalog.value = it } }
+    viewModelScope.launch { catalogs.catalogsOrEmpty.collect { catalog.value = it } }
   }
 
   fun onEvent(event: InsightsEvent) {

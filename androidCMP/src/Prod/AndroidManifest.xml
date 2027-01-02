@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Play build: no self-update, so no install or delete permission, even if a library adds one. -->
+<!-- Play build: no self-update and no restricted SMS permissions/receiver (Play v1 scope). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:tools="http://schemas.android.com/tools">
   <uses-permission
@@ -11,4 +11,16 @@
   <uses-permission
     android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"
     tools:node="remove" />
+  <uses-permission
+    android:name="android.permission.RECEIVE_SMS"
+    tools:node="remove" />
+  <uses-permission
+    android:name="android.permission.READ_SMS"
+    tools:node="remove" />
+
+  <application>
+    <receiver
+      android:name="io.github.raghavsatyadev.cashbackpicker.track.SmsReceiver"
+      tools:node="remove" />
+  </application>
 </manifest>

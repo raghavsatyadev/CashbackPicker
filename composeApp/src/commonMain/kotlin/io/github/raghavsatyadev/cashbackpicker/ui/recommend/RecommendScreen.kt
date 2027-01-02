@@ -1,30 +1,35 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.recommend
 
-import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
-import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSync
+import io.github.raghavsatyadev.cashbackpicker.data.CatalogSyncTrigger
+import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
 import io.github.raghavsatyadev.cashbackpicker.platform.LocalPlatformBridge
 import io.github.raghavsatyadev.cashbackpicker.resources.Res
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_amount_copied
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_save_failed
-import io.github.raghavsatyadev.cashbackpicker.resources.home_paste_empty
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_saved_no_reward
-import io.github.raghavsatyadev.cashbackpicker.data.SettingsStore
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_upi_id
+import io.github.raghavsatyadev.cashbackpicker.resources.pay_upi_id_copied
+import io.github.raghavsatyadev.cashbackpicker.resources.recommend_amount
 import io.github.raghavsatyadev.cashbackpicker.surfaces.PasteCheck
+import io.github.raghavsatyadev.cashbackpicker.ui.home.PasteLinkSheet
+import io.github.raghavsatyadev.cashbackpicker.ui.theme.PreviewHost
+import io.github.raghavsatyadev.cashbackpicker.upi.PaymentResult
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
-import io.github.raghavsatyadev.cashbackpicker.upi.PaymentResult
-import io.github.raghavsatyadev.cashbackpicker.resources.recommend_amount
-import io.github.raghavsatyadev.cashbackpicker.resources.pay_upi_id
-import io.github.raghavsatyadev.cashbackpicker.resources.pay_amount_copied
-import io.github.raghavsatyadev.cashbackpicker.resources.pay_upi_id_copied
 
 /** Wires the ViewModel to the platform: effects out through the bridge, payment results back in. */
 @Composable
@@ -42,18 +47,20 @@ fun RecommendScreen(
   val state by viewModel.state.collectAsStateWithLifecycle()
   val snackbar = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
-  // Same as Home: the camera explanation shows once there, so a scan from here goes back to Home first.
+  var pastingLink by rememberSaveable { mutableStateOf(false) }
+
   fun recover(action: QrRecovery) {
     when (action) {
       QrRecovery.SCAN -> if (settingsStore.settings.value.scanExplained) bridge.scanWithCamera() else onBack()
       QrRecovery.PHOTO -> bridge.pickQrImage()
-      QrRecovery.PASTE ->
-        PasteCheck.upiText(bridge.clipboardText())?.let(onQrText)
-          ?: scope.launch { snackbar.showSnackbar(getString(Res.string.home_paste_empty)) }
+      QrRecovery.PASTE -> {
+        val text = PasteCheck.upiText(bridge.clipboardText())
+        if (text != null) onQrText(text) else pastingLink = true
+      }
     }
   }
+
   LaunchedEffect(Unit) { viewModel.onEvent(RecommendEvent.InstalledApps(bridge.installedUpiApps())) }
-  // Coming back with a newly installed app ranks the options again.
   LifecycleResumeEffect(Unit) {
     viewModel.onEvent(RecommendEvent.InstalledApps(bridge.installedUpiApps()))
     onPauseOrDispose {}
@@ -105,4 +112,45 @@ fun RecommendScreen(
     onRetrySync = syncTrigger::triggerSyncNow,
     onCard = onCard,
   )
+  if (pastingLink) {
+    PasteLinkSheet(
+      onSubmit = { upi ->
+        pastingLink = false
+        onQrText(upi)
+      },
+      onDismiss = { pastingLink = false },
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RecommendScreenLightPreview() {
+  PreviewHost(dark = false) {
+    RecommendContent(
+      state = sampleRecommendState(),
+      isDebug = false,
+      onEvent = {},
+      onBack = {},
+      onWallet = {},
+      onSource = {},
+      onCard = {},
+    )
+  }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun RecommendScreenDarkPreview() {
+  PreviewHost(dark = true) {
+    RecommendContent(
+      state = sampleRecommendState(),
+      isDebug = false,
+      onEvent = {},
+      onBack = {},
+      onWallet = {},
+      onSource = {},
+      onCard = {},
+    )
+  }
 }

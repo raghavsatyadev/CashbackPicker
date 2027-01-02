@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.cashbackpicker.data
 
 import com.russhwolf.settings.Settings
 import io.github.raghavsatyadev.appkit.crypto.SecretStore
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.cashbackpicker.merchant.Category
 import io.github.raghavsatyadev.cashbackpicker.merchant.PayeeKind
 import io.github.raghavsatyadev.cashbackpicker.rules.CardProduct
@@ -65,6 +66,7 @@ internal class EncryptedJsonSlot<T>(
   private val serializer: KSerializer<T>,
   default: T,
 ) {
+  private var decryptFailed = false
   private val state = MutableStateFlow(loadInitial(default))
   val flow: StateFlow<T> = state.asStateFlow()
 
@@ -75,9 +77,31 @@ internal class EncryptedJsonSlot<T>(
         runCatching { appJson.decodeFromString(serializer, raw) }.getOrNull()
       } ?: default
     }
-    val encrypted = runCatching { store.get(secretKey) }.getOrNull()
+    val encryptedResult = runCatching { store.get(secretKey) }
+    if (encryptedResult.isFailure) {
+      decryptFailed = true
+      DiagnosticsManager.recordNonFatal(
+        "EncryptedJsonSlot",
+        "Keystore read failed for $secretKey; blocking automatic overwrites",
+        encryptedResult.exceptionOrNull(),
+      )
+      return default
+    }
+    val encrypted = encryptedResult.getOrNull()
     if (encrypted != null) {
-      return runCatching { appJson.decodeFromString(serializer, encrypted) }.getOrNull() ?: default
+      return runCatching { appJson.decodeFromString(serializer, encrypted) }
+        .getOrElse { e ->
+          val corruptKey = "$secretKey.corrupt"
+          runCatching {
+            if (store.get(corruptKey) == null) store.put(corruptKey, encrypted)
+          }
+          DiagnosticsManager.recordNonFatal(
+            "EncryptedJsonSlot",
+            "Corrupt JSON in $secretKey; backed up to $corruptKey",
+            e,
+          )
+          default
+        }
     }
     val legacy = settings.getStringOrNull(legacyKey) ?: return default
     val decoded = runCatching { appJson.decodeFromString(serializer, legacy) }.getOrNull() ?: return default
@@ -88,16 +112,28 @@ internal class EncryptedJsonSlot<T>(
     return decoded
   }
 
-  fun update(transform: (T) -> T) {
+  fun update(forceOverwrite: Boolean = false, transform: (T) -> T) {
     state.update { old ->
-      transform(old).also { next ->
-        val encoded = appJson.encodeToString(serializer, next)
-        if (secretStore != null) {
-          secretStore.put(secretKey, encoded)
-        } else {
-          settings.putString(legacyKey, encoded)
+      val next = transform(old)
+      if (next == old && !forceOverwrite) return@update old
+      val encoded = appJson.encodeToString(serializer, next)
+      val store = secretStore
+      if (store != null) {
+        if (!decryptFailed || forceOverwrite) {
+          runCatching { store.put(secretKey, encoded) }
+            .onSuccess { if (forceOverwrite) decryptFailed = false }
+            .onFailure { e ->
+              DiagnosticsManager.recordNonFatal(
+                "EncryptedJsonSlot",
+                "Keystore write failed for $secretKey",
+                e,
+              )
+            }
         }
+      } else {
+        settings.putString(legacyKey, encoded)
       }
+      next
     }
   }
 }
@@ -115,7 +151,7 @@ class WalletStore(settings: Settings, secretStore: SecretStore? = null) {
   val wallet: StateFlow<Wallet> = slot.flow
 
   /** Restore: swaps the whole wallet. */
-  fun replaceAll(wallet: Wallet) = slot.update { wallet }
+  fun replaceAll(wallet: Wallet) = slot.update(forceOverwrite = true) { wallet }
 
   fun toggleCard(cardId: String) = slot.update { w ->
     if (w.ownsCard(cardId)) w.copy(cards = w.cards.filterNot { it.cardId == cardId })

@@ -126,7 +126,7 @@ fun CategoryAskCard(ask: CategoryAsk, onPick: (Category) -> Unit, onDismiss: () 
       Text(stringResource(Res.string.smart_ask_body), style = MaterialTheme.typography.bodySmall)
       FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         ask.choices.forEach { c ->
           val isGuess = c == guess

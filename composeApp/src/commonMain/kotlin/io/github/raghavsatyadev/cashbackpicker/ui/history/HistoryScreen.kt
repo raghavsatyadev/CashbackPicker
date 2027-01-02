@@ -67,8 +67,8 @@ import io.github.raghavsatyadev.appkit.energy.EnergySnackbarHost
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
-import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.appkit.energy.rewardNumerals
+import io.github.raghavsatyadev.cashbackpicker.resources.empty_scan_action
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.ChipRow
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.HistoryQuery
 import io.github.raghavsatyadev.cashbackpicker.ui.filter.HistorySort
@@ -238,7 +238,7 @@ fun HistoryContent(
             lottie = LottieFiles.EMPTY_HISTORY,
             title = stringResource(Res.string.empty_history_title),
             body = stringResource(Res.string.empty_history_body),
-            action = if (onScan != null) stringResource(Res.string.home_scan) else null,
+            action = if (onScan != null) stringResource(Res.string.empty_scan_action) else null,
             onAction = { onScan?.invoke() },
             modifier = Modifier.padding(vertical = 24.dp),
           )
@@ -380,7 +380,6 @@ private fun LoggedPayment.shareOf(top: Double): Float =
 private fun Summary(state: HistoryUiState) {
   val animatedSpent by animateCountUp(state.totalSpent)
   val animatedEarned by animateCountUp(state.totalEarned)
-  val time = rememberEnergyTime(state.payments.size)
   GlassPanel(
     shape = MaterialTheme.shapes.extraLarge,
     hue = EnergyHue.Gold,

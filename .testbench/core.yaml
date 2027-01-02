@@ -29,6 +29,10 @@
     - action: assert_ui_text
       value: "Search a shop, brand or MCC"
     - action: assert_ui_text
+      value: "From photo"
+    - action: assert_ui_text
+      value: "Paste link"
+    - action: assert_ui_text
       value: "Scan QR"
     - action: assert_ui_text
       value: "Add cards|Best pick|Best card for|Compare all"

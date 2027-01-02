@@ -150,7 +150,7 @@ class HistoryViewModel(
       .stateIn(viewModelScope, SharingStarted.Lazily, HistoryUiState(loaded = false))
 
   init {
-    viewModelScope.launch { catalogs.catalogs.collect { catalog.value = it } }
+    viewModelScope.launch { catalogs.catalogsOrEmpty.collect { catalog.value = it } }
   }
 
   suspend fun applySelectedImport(): ImportApplyResult {

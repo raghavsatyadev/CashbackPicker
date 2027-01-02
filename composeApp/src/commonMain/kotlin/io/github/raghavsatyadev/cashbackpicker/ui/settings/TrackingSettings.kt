@@ -59,6 +59,10 @@ import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_sms
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_track_sms_body
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_tracking
 import io.github.raghavsatyadev.cashbackpicker.resources.settings_tracking_body
+import io.github.raghavsatyadev.cashbackpicker.resources.sms_disclosure_allow
+import io.github.raghavsatyadev.cashbackpicker.resources.sms_disclosure_body
+import io.github.raghavsatyadev.cashbackpicker.resources.sms_disclosure_title
+import io.github.raghavsatyadev.cashbackpicker.resources.onboard_notif_not_now
 import io.github.raghavsatyadev.cashbackpicker.track.GmailSync
 import io.github.raghavsatyadev.cashbackpicker.track.LockedStatements
 import io.github.raghavsatyadev.cashbackpicker.track.ScanCoordinator
@@ -73,6 +77,8 @@ import org.koin.compose.koinInject
 private enum class TrackSheet {
   LISTENER,
   RESTRICTED,
+  SMS_DISCLOSURE,
+  SMS_DISCLOSURE_FULL_SCAN,
 }
 
 /**
@@ -118,6 +124,14 @@ fun TrackingSettings(
     }
   }
 
+  fun promptSmsPermission(fullScan: Boolean) {
+    access.requestSms { granted ->
+      status = access.status()
+      if (granted) startSms(fullScan = fullScan)
+      else if (access.restrictedLikely()) sheet = TrackSheet.RESTRICTED
+    }
+  }
+
   val onSms: (Boolean) -> Unit = { on ->
     haptics.tick()
     when {
@@ -126,11 +140,7 @@ fun TrackingSettings(
         store.setTracking { it.copy(sms = false) }
       }
       status.smsGranted -> startSms(fullScan = false)
-      else ->
-        access.requestSms { granted ->
-          status = access.status()
-          if (granted) startSms(fullScan = false) else if (access.restrictedLikely()) sheet = TrackSheet.RESTRICTED
-        }
+      else -> sheet = TrackSheet.SMS_DISCLOSURE
     }
   }
 
@@ -139,10 +149,7 @@ fun TrackingSettings(
     if (status.smsGranted) {
       startSms(fullScan = true)
     } else {
-      access.requestSms { granted ->
-        status = access.status()
-        if (granted) startSms(fullScan = true) else if (access.restrictedLikely()) sheet = TrackSheet.RESTRICTED
-      }
+      sheet = TrackSheet.SMS_DISCLOSURE_FULL_SCAN
     }
   }
 
@@ -196,6 +203,7 @@ fun TrackingSettings(
 
   content {
     trackingRows(
+      smsSupported = access.smsSupported,
       sms = tracking.sms,
       notifications = tracking.notifications,
       status = status,
@@ -254,11 +262,28 @@ fun TrackingSettings(
         },
         onDismiss = { sheet = null },
       )
+    TrackSheet.SMS_DISCLOSURE,
+    TrackSheet.SMS_DISCLOSURE_FULL_SCAN -> {
+      val fullScan = sheet == TrackSheet.SMS_DISCLOSURE_FULL_SCAN
+      ExplainSheet(
+        title = Res.string.sms_disclosure_title,
+        body = Res.string.sms_disclosure_body,
+        action = Res.string.sms_disclosure_allow,
+        onAction = {
+          sheet = null
+          promptSmsPermission(fullScan = fullScan)
+        },
+        secondary = Res.string.onboard_notif_not_now,
+        onSecondary = { sheet = null },
+        onDismiss = { sheet = null },
+      )
+    }
     null -> Unit
   }
 }
 
 private fun LazyListScope.trackingRows(
+  smsSupported: Boolean,
   sms: Boolean,
   notifications: Boolean,
   status: TrackingStatus,
@@ -280,18 +305,20 @@ private fun LazyListScope.trackingRows(
       title = stringResource(Res.string.settings_tracking),
       subtitle = stringResource(Res.string.settings_tracking_body),
     ) {
-      val smsOn = sms && status.smsGranted
-      SwitchRow(
-        stringResource(Res.string.settings_track_sms),
-        stringResource(if (sms && !status.smsGranted) Res.string.settings_track_needs_access else Res.string.settings_track_sms_body),
-        smsOn,
-        onChange = onSms,
-      )
-      ScanProgressRow(
-        checkpoint = smsCheckpoint,
-        onStartOrResume = onSmsFullScan,
-        onPause = onSmsPause,
-      )
+      if (smsSupported) {
+        val smsOn = sms && status.smsGranted
+        SwitchRow(
+          stringResource(Res.string.settings_track_sms),
+          stringResource(if (sms && !status.smsGranted) Res.string.settings_track_needs_access else Res.string.settings_track_sms_body),
+          smsOn,
+          onChange = onSms,
+        )
+        ScanProgressRow(
+          checkpoint = smsCheckpoint,
+          onStartOrResume = onSmsFullScan,
+          onPause = onSmsPause,
+        )
+      }
       val needsAccess = notifications && !status.listenerOn
       SwitchRow(
         stringResource(Res.string.settings_track_notifications),

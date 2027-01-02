@@ -76,8 +76,6 @@ import io.github.raghavsatyadev.cashbackpicker.ui.energy.energy
 import io.github.raghavsatyadev.appkit.energy.energyNumerals
 import io.github.raghavsatyadev.appkit.energy.fill
 import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
-import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
-import io.github.raghavsatyadev.appkit.energy.rememberGlidingHue
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedContainer
@@ -102,9 +100,7 @@ internal fun HomeBestCardHero(
   val categoryName = stringResource(category.label())
   // The kind of spend sets the hue: the key above, this card and its light all turn together.
   val hue = category.energy()
-  val gliding = rememberGlidingHue(hue)
   val cardId = topPick?.card?.id
-  val time = rememberEnergyTime(cardId, category)
   val container = if (cardId != null) Modifier.sharedContainer(cardContainerKey(cardId), corner = HeroCorner) else Modifier
 
   GlassPanel(
@@ -143,18 +139,18 @@ private val ArtSlotHeight = 124.dp
 /** The question on the left and the way to every other card on the right, on one line of text. */
 @Composable
 private fun HeroHeader(categoryName: String, onCompareAll: () -> Unit) {
-  Row(Modifier.fillMaxWidth().padding(start = HeroPadding, end = HeroPadding - 12.dp, top = 8.dp, bottom = 4.dp)) {
+  Row(
+    Modifier.fillMaxWidth().padding(start = HeroPadding, end = HeroPadding - 12.dp, top = 8.dp, bottom = 4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
     Text(
       text = stringResource(Res.string.home_best_for, categoryName),
       style = MaterialTheme.typography.titleSmall,
-      maxLines = 1,
+      maxLines = 2,
       overflow = TextOverflow.Ellipsis,
-      modifier = Modifier.weight(1f).alignByBaseline(),
+      modifier = Modifier.weight(1f),
     )
-    EnergyGhostButton(
-      onClick = onCompareAll,
-      modifier = Modifier.alignByBaseline(),
-    ) {
+    EnergyGhostButton(onClick = onCompareAll) {
       Text(
         stringResource(Res.string.home_see_all_cards),
         style = MaterialTheme.typography.titleSmall,

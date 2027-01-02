@@ -350,7 +350,7 @@ private fun DismissTagPicker(
       )
       FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         filtered.forEach { (tag, label) ->
           val isFalse = tag.reason == DismissReason.FALSE_DETECTION

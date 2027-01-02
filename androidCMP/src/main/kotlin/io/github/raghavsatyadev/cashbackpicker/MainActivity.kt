@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
       var firstContentLoaded by remember { mutableStateOf(false) }
       ReportDrawnWhen { firstContentLoaded }
       CompositionLocalProvider(
-        LocalTrackingAccess provides rememberAndroidTrackingAccess(),
+        LocalTrackingAccess provides rememberAndroidTrackingAccess(BuildConfig.SMS_TRACKING_ENABLED),
         LocalReminderAccess provides rememberAndroidReminderAccess(),
         LocalSurfaceAccess provides rememberAndroidSurfaceAccess(),
         LocalAppUpdates provides updates,

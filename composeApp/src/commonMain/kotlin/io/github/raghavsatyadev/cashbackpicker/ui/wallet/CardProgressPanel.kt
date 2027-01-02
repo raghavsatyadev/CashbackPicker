@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -106,11 +107,13 @@ internal fun CardProgressPanel(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
-      ChipRow {
+      FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
         progress.steps.forEach { step ->
           EnergyBadge(
             hue = if (step.reached) EnergyHue.Emerald else null,
-            modifier = Modifier.padding(vertical = 6.dp),
           ) {
             if (step.reached) {
               Icon(

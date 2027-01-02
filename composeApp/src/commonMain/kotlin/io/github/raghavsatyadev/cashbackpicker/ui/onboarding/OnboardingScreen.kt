@@ -83,29 +83,6 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-/** Live platform capability snapshot for in-flow onboarding setup actions. */
-@Immutable
-data class OnboardingSetupEnv(
-  val notificationsNeeded: Boolean = false,
-  val notificationsAllowed: Boolean = false,
-  val notificationsDenied: Boolean = false,
-  val gmailAvailable: Boolean = false,
-  val gmailConnecting: Boolean = false,
-  val gmailFailed: Boolean = false,
-  val smsDenied: Boolean = false,
-  val trackingStatus: TrackingStatus = TrackingStatus(),
-)
-
-/** Callbacks wired to platform bridges for in-flow onboarding setup steps. */
-data class OnboardingSetupActions(
-  val onRequestNotifications: () -> Unit = {},
-  val onOpenNotificationSettings: () -> Unit = {},
-  val onConnectGmail: () -> Unit = {},
-  val onOpenListenerSettings: () -> Unit = {},
-  val onRequestSms: () -> Unit = {},
-  val onOpenRestrictedHelp: () -> Unit = {},
-)
-
 /**
  * First-run setup flow powered by AppKit [OnboardingFlowScaffold].
  * Skippable at every step; skipping or finishing marks onboarding done.
@@ -130,6 +107,7 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
   var gmailConnecting by remember { mutableStateOf(false) }
   var gmailFailed by rememberSaveable { mutableStateOf(false) }
   var smsDenied by rememberSaveable { mutableStateOf(false) }
+  var smsDisclosureOpen by rememberSaveable { mutableStateOf(false) }
   var restrictedSheetOpen by rememberSaveable { mutableStateOf(false) }
 
   LifecycleResumeEffect(trackingAccess, reminderAccess) {
@@ -149,6 +127,7 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
 
   val setupEnv =
     OnboardingSetupEnv(
+      smsSupported = trackingAccess.smsSupported,
       notificationsNeeded = reminderAccess.notificationsPermissionNeeded(),
       notificationsAllowed = notificationsAllowed,
       notificationsDenied = notificationsDenied,
@@ -200,6 +179,22 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
         trackingAccess.openListenerSettings()
       },
       onRequestSms = {
+        if (trackingStatus.smsGranted) {
+          viewModel.onEvent(OnboardingEvent.SetTracking { it.copy(sms = true) })
+          scanCoordinator.scheduleAutoScan()
+          scanCoordinator.startOrResume(ScanSource.SMS, fullScan = false)
+        } else {
+          smsDisclosureOpen = true
+        }
+      },
+      onOpenRestrictedHelp = { restrictedSheetOpen = true },
+    )
+
+  if (smsDisclosureOpen) {
+    OnboardingSmsDisclosureSheet(
+      onDismiss = { smsDisclosureOpen = false },
+      onAllow = {
+        smsDisclosureOpen = false
         trackingAccess.requestSms { granted ->
           trackingStatus = trackingAccess.status()
           showRestricted = trackingAccess.restrictedLikely()
@@ -216,8 +211,8 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
           }
         }
       },
-      onOpenRestrictedHelp = { restrictedSheetOpen = true },
     )
+  }
 
   OnboardingContent(
     state = state,

@@ -14,10 +14,26 @@ private const val TAG = "QrModel"
  * once installed.
  */
 internal fun requestQrModel(context: Context) {
+  val appContext = context.applicationContext
+  val client = ModuleInstall.getClient(appContext)
   val scanner = BarcodeScanning.getClient()
-  ModuleInstall.getClient(context.applicationContext)
-    .installModules(ModuleInstallRequest.newBuilder().addApi(scanner).build())
-    .addOnSuccessListener { Log.i(TAG, "barcode model installed=${it.areModulesAlreadyInstalled()}") }
-    .addOnFailureListener { Log.w(TAG, "barcode model request failed", it) }
-    .addOnCompleteListener { scanner.close() }
+  client
+    .areModulesAvailable(scanner)
+    .addOnSuccessListener { avail ->
+      if (avail.areModulesAvailable()) {
+        scanner.close()
+      } else {
+        client
+          .installModules(ModuleInstallRequest.newBuilder().addApi(scanner).build())
+          .addOnSuccessListener {
+            Log.d(TAG, "barcode model installed=${it.areModulesAlreadyInstalled()}")
+          }
+          .addOnFailureListener { Log.d(TAG, "barcode model install unavailable: ${it.message}") }
+          .addOnCompleteListener { scanner.close() }
+      }
+    }
+    .addOnFailureListener {
+      scanner.close()
+      Log.d(TAG, "barcode module check skipped: ${it.message}")
+    }
 }

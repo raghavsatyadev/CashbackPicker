@@ -74,7 +74,6 @@ import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.appkit.energy.fill
-import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.appkit.energy.rewardNumerals
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.cardContainerKey
 import io.github.raghavsatyadev.cashbackpicker.ui.navigation.sharedCardArt
@@ -170,7 +169,6 @@ fun OptionCard(
     remember(option.cardArtColor, option.cardIssuer) {
       option.cardIssuer?.let { EnergyHue.from(Color(ArtColors.forCard(option.cardArtColor, it).toInt())) } ?: EnergyHue.Emerald
     }
-  val time = rememberEnergyTime(option.cardId)
   GlassPanel(
     hue = if (hero) cardHue else null,
     modifier =

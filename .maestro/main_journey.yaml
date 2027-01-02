@@ -18,10 +18,9 @@ appId: io.github.raghavsatyadev.cashbackpicker.debug
       - tapOn: "Continue|Not now"
       - waitForAnimationToEnd
 - tapOn: "Open CashbackPicker"
-# Home: onboarding preselects installed UPI apps, so the wallet is not empty and Home has no
-# "Set up wallet" card. Go to Wallet from the bottom bar (point = % of the screen) and turn on the first RuPay card.
-- tapOn:
-    point: "44%,93%"
+# Home: open Manage wallet from the Wallet tab and turn on the first RuPay card.
+- tapOn: "Wallet"
+- tapOn: "Add cards|Add or remove cards"
 - assertVisible: "Your cards"
 # Expand "Add more cards" until the first card switch is in the tree (the first tap can miss while the list loads).
 - repeat:

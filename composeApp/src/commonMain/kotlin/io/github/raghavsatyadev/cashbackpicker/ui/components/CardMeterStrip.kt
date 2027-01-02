@@ -33,6 +33,7 @@ import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.OnEnergy
 import io.github.raghavsatyadev.appkit.energy.fill
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.cashbackpicker.data.IndiaTime
 import io.github.raghavsatyadev.cashbackpicker.data.LoggedPayment
 import io.github.raghavsatyadev.cashbackpicker.data.OwnedCard
@@ -106,7 +107,7 @@ fun CardMeterStrip(meter: CardMeter?, landed: Double?, modifier: Modifier = Modi
               formatRupees(earned.toDouble()),
               style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
               fontWeight = FontWeight.Bold,
-              color = EnergyHue.Gold.core,
+              color = if (isDarkEnergy) EnergyHue.Gold.core else EnergyHue.Gold.ink,
             )
           }
         }

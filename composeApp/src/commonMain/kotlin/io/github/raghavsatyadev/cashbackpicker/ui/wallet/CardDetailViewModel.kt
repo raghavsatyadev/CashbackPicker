@@ -88,7 +88,7 @@ class CardDetailViewModel(
 ) : ViewModel() {
   @OptIn(ExperimentalTime::class)
   val state: StateFlow<CardDetailUiState> =
-    combine(catalogs.catalogs, store.wallet, paymentLog.payments, passwordStore.entries, locked.summary) {
+    combine(catalogs.catalogsOrEmpty, store.wallet, paymentLog.payments, passwordStore.entries, locked.summary) {
         catalog,
         wallet,
         payments,

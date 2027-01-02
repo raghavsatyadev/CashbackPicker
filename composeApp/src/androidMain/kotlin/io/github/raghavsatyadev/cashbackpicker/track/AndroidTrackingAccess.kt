@@ -21,9 +21,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun rememberAndroidTrackingAccess(): TrackingAccess {
+fun rememberAndroidTrackingAccess(smsSupported: Boolean = true): TrackingAccess {
   val context = LocalContext.current
-  val access = remember(context) { AndroidTrackingAccess(context) }
+  val access = remember(context, smsSupported) { AndroidTrackingAccess(context, smsSupported) }
   access.smsLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
       access.onSmsResult(result[Manifest.permission.RECEIVE_SMS] == true)
@@ -31,9 +31,22 @@ fun rememberAndroidTrackingAccess(): TrackingAccess {
   return access
 }
 
-internal class AndroidTrackingAccess(private val context: Context) : TrackingAccess {
+internal class AndroidTrackingAccess(
+  private val context: Context,
+  flavorSmsSupported: Boolean = true,
+) : TrackingAccess {
   lateinit var smsLauncher: ManagedActivityResultLauncher<Array<String>, Map<String, Boolean>>
   private var smsCallback: ((Boolean) -> Unit)? = null
+
+  override val smsSupported: Boolean =
+    flavorSmsSupported &&
+      runCatching {
+          context.packageManager
+            .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+            .requestedPermissions
+            ?.contains(Manifest.permission.RECEIVE_SMS) == true
+        }
+        .getOrDefault(flavorSmsSupported)
 
   private fun granted(permission: String) =
     context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
@@ -41,12 +54,16 @@ internal class AndroidTrackingAccess(private val context: Context) : TrackingAcc
   override fun status(): TrackingStatus {
     val listeners = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners").orEmpty()
     return TrackingStatus(
-      smsGranted = granted(Manifest.permission.RECEIVE_SMS),
+      smsGranted = smsSupported && granted(Manifest.permission.RECEIVE_SMS),
       listenerOn = listeners.split(':').any { ComponentName.unflattenFromString(it)?.packageName == context.packageName },
     )
   }
 
   override fun requestSms(onResult: (Boolean) -> Unit) {
+    if (!smsSupported) {
+      onResult(false)
+      return
+    }
     smsCallback = onResult
     smsLauncher.launch(arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS))
   }
@@ -80,7 +97,12 @@ internal class AndroidTrackingAccess(private val context: Context) : TrackingAcc
 
   override fun restrictedLikely(): Boolean {
     val s = status()
-    return RestrictedSettings.likely(Build.VERSION.SDK_INT, packageSource(), s.smsGranted, s.listenerOn)
+    return RestrictedSettings.likely(
+      Build.VERSION.SDK_INT,
+      packageSource(),
+      if (smsSupported) s.smsGranted else true,
+      s.listenerOn,
+    )
   }
 
   private fun packageSource(): Int? =

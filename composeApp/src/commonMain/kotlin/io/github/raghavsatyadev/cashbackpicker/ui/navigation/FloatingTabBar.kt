@@ -57,9 +57,9 @@ fun FloatingTabBar(
 
 private val BarTabs = listOf(RailTab.HOME, RailTab.WALLET, RailTab.HISTORY, RailTab.INSIGHTS)
 
-/** The scan button beside the spectral dock: a living volumetric energy orb. */
+/** The scan button beside the spectral dock or compact navigation rail: a living volumetric energy orb. */
 @Composable
-private fun FloatingScanFab(onClick: () -> Unit) {
+internal fun FloatingScanFab(onClick: () -> Unit, size: Dp = 58.dp) {
   val label = stringResource(Res.string.home_scan)
   val haptics = rememberAppHaptics()
   EnergyVolumetricOrb(
@@ -69,7 +69,7 @@ private fun FloatingScanFab(onClick: () -> Unit) {
     },
     active = true,
     hue = EnergyHue.Emerald,
-    size = 58.dp,
+    size = size,
     modifier = Modifier.semantics { contentDescription = label },
   ) {
     Icon(

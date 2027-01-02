@@ -42,6 +42,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.pay_app_any
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_app_settings_body
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_app_settings_title
 import io.github.raghavsatyadev.cashbackpicker.resources.pay_app_title
+import io.github.raghavsatyadev.cashbackpicker.resources.settings_debug_title
 import io.github.raghavsatyadev.cashbackpicker.resources.warden_promo_body
 import io.github.raghavsatyadev.cashbackpicker.resources.warden_promo_title
 import io.github.raghavsatyadev.cashbackpicker.resources.warden_setup_body
@@ -112,12 +113,19 @@ fun PayAppSettings(content: @Composable (LazyListScope.() -> Unit) -> Unit) {
             bridge.openUrl(WARDEN_PLUS_URL)
           }
         }
-        if (bridge.isDebug) {
+      }
+    }
+    if (bridge.isDebug) {
+      item(key = "cat-debug") {
+        SettingsCategoryCard(title = stringResource(Res.string.settings_debug_title)) {
           LinkRow(debugTestTitle, body = debugTestBody) {
             haptics.tick()
             debugTestOpen = true
           }
-          LinkRow("Preview Energy Loader (Debug)", body = "Open the full-screen energy ribbon loader to inspect its motion.") {
+          LinkRow(
+            "Preview Energy Loader (Debug)",
+            body = "Open the full-screen energy ribbon loader to inspect its motion.",
+          ) {
             haptics.tick()
             loaderPreviewOpen = true
           }

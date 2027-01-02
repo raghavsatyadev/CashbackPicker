@@ -8,6 +8,10 @@ data class TrackingStatus(val smsGranted: Boolean = false, val listenerOn: Boole
 
 /** Phone access the auto-tracking sources need. Reading and parsing stay on the device. */
 interface TrackingAccess {
+  /** False in Google Play (`Prod`) builds where `READ_SMS` / `RECEIVE_SMS` are stripped. */
+  val smsSupported: Boolean
+    get() = true
+
   fun status(): TrackingStatus
 
   /** Asks for SMS access; [onResult] gets false when denied or blocked by restricted settings. */

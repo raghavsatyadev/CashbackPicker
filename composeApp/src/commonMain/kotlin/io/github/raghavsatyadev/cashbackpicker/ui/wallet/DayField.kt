@@ -1,6 +1,8 @@
 package io.github.raghavsatyadev.cashbackpicker.ui.wallet
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +24,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
@@ -48,12 +52,23 @@ internal fun DayField(label: StringResource, day: Int?, onDay: (Int?) -> Unit) {
   val name = stringResource(label)
   var text by rememberSaveable { mutableStateOf(day?.toString().orEmpty()) }
   var focused by remember { mutableStateOf(false) }
+  val focusRequester = remember { FocusRequester() }
   // A statement read meanwhile can fill it in, but never while typing.
   LaunchedEffect(day) { if (!focused && day != null) text = day.toString() }
   val style =
     MaterialTheme.typography.titleMedium.copy(color = s.onSurface, textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)
   Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-    Text(name, Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
+    Text(
+      name,
+      Modifier.weight(1f)
+        .padding(end = 12.dp)
+        .clickable(
+          interactionSource = remember { MutableInteractionSource() },
+          indication = null,
+          onClick = { focusRequester.requestFocus() },
+        ),
+      style = MaterialTheme.typography.bodyLarge,
+    )
     BasicTextField(
       value = text,
       onValueChange = { raw ->
@@ -69,11 +84,14 @@ internal fun DayField(label: StringResource, day: Int?, onDay: (Int?) -> Unit) {
       cursorBrush = SolidColor(s.primary),
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
       modifier =
-        Modifier.widthIn(min = 76.dp, max = 96.dp).onFocusChanged { focused = it.isFocused }.semantics { contentDescription = name },
+        Modifier.widthIn(min = 76.dp, max = 96.dp)
+          .focusRequester(focusRequester)
+          .onFocusChanged { focused = it.isFocused }
+          .semantics { contentDescription = name },
     ) { field ->
       Box(
-        Modifier.heightIn(min = 44.dp)
-          .border(if (focused) 2.dp else 1.dp, if (focused) s.primary else s.outlineVariant, CircleShape)
+        Modifier.heightIn(min = 48.dp)
+          .border(if (focused) 2.dp else 1.dp, if (focused) s.primary else s.outline.copy(alpha = 0.8f), CircleShape)
           .padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
       ) {

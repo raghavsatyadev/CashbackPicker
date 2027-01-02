@@ -40,7 +40,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_credit_card
 import io.github.raghavsatyadev.cashbackpicker.resources.wallet_your_debit_cards
 import io.github.raghavsatyadev.cashbackpicker.rules.CardKind
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
-import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncEmptyContent
+import io.github.raghavsatyadev.cashbackpicker.ui.components.CatalogSyncCard
 import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
@@ -103,14 +103,7 @@ fun ManageWalletContent(
     }
   ) { padding ->
     val catalog = state.catalog
-    if (catalog == null) {
-      CatalogSyncEmptyContent(
-        status = syncStatus,
-        onRetry = onRetrySync,
-        modifier = Modifier.padding(padding),
-      )
-      return@EnergyScaffold
-    }
+    val remoteCatalogSynced = catalog != null && catalog.version > 0
     val q = state.query
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var filterSheetTab by rememberSaveable { mutableStateOf<FilterTab?>(null) }
@@ -187,47 +180,57 @@ fun ManageWalletContent(
           }
         }
       }
-      item(key = "add-more") {
-        SectionTitle(stringResource(Res.string.wallet_add_more, state.cards.size))
-      }
-      item(key = "search") {
-        SearchField(
-          q.text,
-          { onQuery(q.copy(text = it)) },
-          stringResource(Res.string.filter_search_wallet),
-        )
-      }
-      item(key = "filter-bar") {
-        WalletFilterTriggerBar(
-          query = q,
-          facets = state.facets,
-          onQuery = onQuery,
-          onOpenSheet = { filterSheetTab = it },
-        )
-      }
-      if (state.cards.isEmpty() && q != WalletQuery()) {
-        item(key = "no-match") { NoMatch(onReset = { onQuery(WalletQuery()) }) }
-      }
-      items(state.cards, key = { "card-${it.group ?: it.id}" }) { card ->
-        val group = remember(catalog, card.group) { catalog.group(card.group) }
-        val variants = remember(catalog, card.id, card.group) { catalog.variantsOf(card) }
-        Box(
-          Modifier.animateItem(
-            fadeInSpec = itemFade,
-            placementSpec = itemPlace,
-            fadeOutSpec = itemFade,
+      if (remoteCatalogSynced && catalog != null) {
+        item(key = "add-more") {
+          SectionTitle(stringResource(Res.string.wallet_add_more, state.cards.size))
+        }
+        item(key = "search") {
+          SearchField(
+            q.text,
+            { onQuery(q.copy(text = it)) },
+            stringResource(Res.string.filter_search_wallet),
           )
-        ) {
-          GroupedCardRow(
-            shown = card,
-            group = group,
-            variants = variants,
-            owned = null,
-            yearSpend = 0.0,
-            onEvent = onEvent,
-            onSource = onSource,
-            onDetails = onCard,
-            onEdit = onEdit,
+        }
+        item(key = "filter-bar") {
+          WalletFilterTriggerBar(
+            query = q,
+            facets = state.facets,
+            onQuery = onQuery,
+            onOpenSheet = { filterSheetTab = it },
+          )
+        }
+        if (state.cards.isEmpty() && q != WalletQuery()) {
+          item(key = "no-match") { NoMatch(onReset = { onQuery(WalletQuery()) }) }
+        }
+        items(state.cards, key = { "card-${it.group ?: it.id}" }) { card ->
+          val group = remember(catalog, card.group) { catalog.group(card.group) }
+          val variants = remember(catalog, card.id, card.group) { catalog.variantsOf(card) }
+          Box(
+            Modifier.animateItem(
+              fadeInSpec = itemFade,
+              placementSpec = itemPlace,
+              fadeOutSpec = itemFade,
+            )
+          ) {
+            GroupedCardRow(
+              shown = card,
+              group = group,
+              variants = variants,
+              owned = null,
+              yearSpend = 0.0,
+              onEvent = onEvent,
+              onSource = onSource,
+              onDetails = onCard,
+              onEdit = onEdit,
+            )
+          }
+        }
+      } else {
+        item(key = "catalog-sync") {
+          CatalogSyncCard(
+            status = syncStatus,
+            onRetry = onRetrySync,
+            modifier = Modifier.animateItem(fadeInSpec = itemFade, placementSpec = itemPlace, fadeOutSpec = itemFade),
           )
         }
       }
@@ -265,13 +268,15 @@ fun ManageWalletContent(
           )
         }
       }
-      item(key = "catalog") {
-        Text(
-          stringResource(Res.string.wallet_catalog, catalog.updatedOn),
-          style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.padding(top = 8.dp, start = 4.dp),
-        )
+      if (remoteCatalogSynced && catalog != null && catalog.updatedOn.isNotEmpty()) {
+        item(key = "catalog") {
+          Text(
+            stringResource(Res.string.wallet_catalog, catalog.updatedOn),
+            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp, start = 4.dp),
+          )
+        }
       }
     }
   }

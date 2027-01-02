@@ -199,7 +199,9 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
     // Auto zoom: bank BharatQR stands pack ~200 characters into a small code, too fine to read unzoomed.
     val options =
       GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).enableAutoZoom().build()
-    GmsBarcodeScanning.getClient(context, options)
+    val scanner = GmsBarcodeScanning.getClient(context, options)
+    val startedAt = SystemClock.elapsedRealtime()
+    scanner
       .startScan()
       .addOnSuccessListener { code ->
         code.rawValue?.let { _events.tryEmit(BridgeEvent.QrText(it, QrOrigin.CAMERA)) }
@@ -207,14 +209,14 @@ internal class AndroidPlatformBridge(private val context: Context) : PlatformBri
       }
       .addOnFailureListener { e ->
         val code = (e as? MlKitException)?.errorCode
-        // Pressing Back / closing the scanner can arrive via onFailure with CODE_SCANNER_CANCELLED,
-        // CODE_SCANNER_TASK_IN_PROGRESS, or INTERNAL ("Failed to scan code.") on some Play Services
-        // builds (seen on Samsung S25 Ultra GitRelease). Only report unavailable when the scanner
-        // module itself cannot run.
+        // Pressing Back / closing an open scanner can arrive as CODE_SCANNER_CANCELLED,
+        // CODE_SCANNER_TASK_IN_PROGRESS, or a delayed INTERNAL after the UI opened. If startScan()
+        // fails immediately (< 600 ms) with INTERNAL (e.g. Play Store / barcode_ui absent), open
+        // ScannerUnavailableSheet so "From photo" and "Paste link" remain reachable without CAMERA.
         if (
           code == MlKitException.CODE_SCANNER_CANCELLED ||
             code == MlKitException.CODE_SCANNER_TASK_IN_PROGRESS ||
-            code == MlKitException.INTERNAL
+            (code == MlKitException.INTERNAL && SystemClock.elapsedRealtime() - startedAt >= 600L)
         ) {
           return@addOnFailureListener
         }

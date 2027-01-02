@@ -89,6 +89,7 @@ fun HomeScreen(
   onLookup: (Category?) -> Unit,
   onCard: (String) -> Unit = {},
   onSettings: () -> Unit = {},
+  showSettingsAction: Boolean = true,
   entry: EntryAction? = null,
   onEntryHandled: () -> Unit = {},
   openReview: Boolean = false,
@@ -97,6 +98,7 @@ fun HomeScreen(
   val bridge = LocalPlatformBridge.current
   var scannerDown by rememberSaveable { mutableStateOf(false) }
   var explainScan by rememberSaveable { mutableStateOf(false) }
+  var pastingLink by rememberSaveable { mutableStateOf(false) }
   var reviewing by rememberSaveable { mutableStateOf(false) }
   var addingManual by rememberSaveable { mutableStateOf(false) }
   var seeingDiff by rememberSaveable { mutableStateOf(false) }
@@ -144,11 +146,11 @@ fun HomeScreen(
       }
     }
   val onPaste: () -> Unit =
-    remember(bridge, scope, snackbar, onQrText) {
+    remember(bridge, onQrText) {
       {
         val text = PasteCheck.upiText(bridge.clipboardText())
         if (text == null) {
-          scope.launch { snackbar.showSnackbar(getString(Res.string.home_paste_empty)) }
+          pastingLink = true
         } else {
           onQrText(text)
         }
@@ -175,12 +177,15 @@ fun HomeScreen(
     themeMode = settings.themeMode,
     onThemeMode = { mode -> settingsStore.update { it.copy(themeMode = mode) } },
     onLookup = onLookup,
+    onPickImage = bridge::pickQrImage,
+    onPasteLink = onPaste,
     onCategory = { viewModel.onEvent(HomeEvent.SelectCategory(it)) },
     onCard = onCard,
     onSettings = onSettings,
+    showSettingsAction = showSettingsAction,
     syncStatus = syncStatus,
     onRetrySync = syncTrigger::triggerSyncNow,
-    sheetOpen = reviewing || addingManual,
+    sheetOpen = reviewing || addingManual || pastingLink,
     onCoinLanded = { viewModel.onEvent(HomeEvent.CoinLanded(it)) },
   )
   val diff = state.catalogDiff
@@ -226,12 +231,25 @@ fun HomeScreen(
       },
     )
   }
+  if (pastingLink) {
+    PasteLinkSheet(
+      onSubmit = { upi ->
+        pastingLink = false
+        onQrText(upi)
+      },
+      onDismiss = { pastingLink = false },
+    )
+  }
   if (scannerDown) {
     ScannerUnavailableSheet(
       onDismiss = { scannerDown = false },
       onPickImage = {
         scannerDown = false
         bridge.pickQrImage()
+      },
+      onPasteLink = {
+        scannerDown = false
+        onPaste()
       },
     )
   }
@@ -251,9 +269,12 @@ fun HomeContent(
   onThemeMode: (AppThemeMode) -> Unit = {},
   /** Opens merchant search, already on a kind of spend if given; the bar is hidden when null. */
   onLookup: ((Category?) -> Unit)? = null,
+  onPickImage: (() -> Unit)? = null,
+  onPasteLink: (() -> Unit)? = null,
   onCategory: (Category) -> Unit = {},
   onCard: (String) -> Unit = {},
   onSettings: () -> Unit = {},
+  showSettingsAction: Boolean = true,
   syncStatus: CatalogSyncStatus = CatalogSyncStatus(),
   onRetrySync: () -> Unit = {},
   /** True while a tracking sheet covers the screen: a coin waits for it to close. */
@@ -262,8 +283,9 @@ fun HomeContent(
 ) {
   val listState = rememberLazyListState()
   val stageHue = rememberGlidingHue(state.selectedCategory.energy())
-  // Prompt, lookup bar when shown and category keys come before the best card.
-  val bestCardItem = if (onLookup != null) 3 else 2
+  val showQuickActions = onLookup != null || onPickImage != null || onPasteLink != null
+  // Prompt, lookup bar + quick actions when shown, and category keys come before the best card.
+  val bestCardItem = 2 + (if (onLookup != null) 1 else 0) + (if (showQuickActions) 1 else 0)
   HomeCoinHost(state, sheetOpen, listState, bestCardItem, onCoinLanded) { earnedThisMonth, topPick ->
     EnergyScaffold(
       topBar = {
@@ -276,12 +298,14 @@ fun HomeContent(
               onModeChange = onThemeMode,
               toLightLabel = stringResource(Res.string.theme_switch_to_light),
               toDarkLabel = stringResource(Res.string.theme_switch_to_dark),
-              modifier = Modifier.padding(end = 6.dp),
+              modifier = Modifier.padding(end = if (showSettingsAction) 6.dp else 10.dp),
             )
-            val settingsLabel = stringResource(Res.string.settings_open)
-            IconTooltip(settingsLabel) {
-              EnergyIconButton(onClick = onSettings, size = 40.dp, modifier = Modifier.padding(end = 8.dp)) {
-                Icon(painterResource(Res.drawable.ic_settings_outline), settingsLabel, Modifier.size(20.dp))
+            if (showSettingsAction) {
+              val settingsLabel = stringResource(Res.string.settings_open)
+              IconTooltip(settingsLabel) {
+                EnergyIconButton(onClick = onSettings, modifier = Modifier.padding(end = 8.dp)) {
+                  Icon(painterResource(Res.drawable.ic_settings_outline), settingsLabel, Modifier.size(20.dp))
+                }
               }
             }
           },
@@ -313,11 +337,22 @@ fun HomeContent(
         if (onLookup != null) {
           item(key = "lookup") { LookupBar(onClick = { onLookup(null) }) }
         }
+        if (showQuickActions) {
+          item(key = "quick-actions") {
+            HomeQuickActions(
+              onPickImage = onPickImage ?: {},
+              onPasteLink = onPasteLink ?: {},
+            )
+          }
+        }
         if (state.walletEmpty) {
           item(key = "setup") { SetupCard(onWallet) }
-        } else if (state.catalogMissing) {
+        } else if (state.catalogMissing && state.cards.isEmpty()) {
           item(key = "card-list") { CatalogSyncCard(syncStatus, onRetrySync, Modifier.animateItem()) }
         } else {
+          if (state.catalogMissing) {
+            item(key = "card-list") { CatalogSyncCard(syncStatus, onRetrySync, Modifier.animateItem()) }
+          }
           item(key = "categories") {
             HomeCategoryKeys(selected = state.selectedCategory, onSelect = onCategory, Modifier.padding(vertical = 12.dp))
           }

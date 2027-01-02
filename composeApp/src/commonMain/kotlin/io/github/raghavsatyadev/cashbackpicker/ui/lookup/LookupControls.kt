@@ -106,7 +106,7 @@ internal fun LookupAmount(amountText: String, onAmount: (String) -> Unit) {
   val focusManager = LocalFocusManager.current
   FlowRow(
     horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
     itemVerticalAlignment = Alignment.CenterVertically,
   ) {
     QUICK_AMOUNTS.forEach { (value, label) ->

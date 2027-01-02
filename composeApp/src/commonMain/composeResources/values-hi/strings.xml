@@ -7,6 +7,14 @@
   <string name="home_scan">QR स्कैन करें</string>
   <string name="home_pick_image">फ़ोटो से</string>
   <string name="home_paste">लिंक पेस्ट करें</string>
+  <string name="paste_sheet_title">UPI लिंक पेस्ट करें</string>
+  <string name="paste_sheet_hint">upi://pay?pa=shop@bank&amp;pn=Shop&amp;am=250</string>
+  <string name="paste_sheet_action">सबसे अच्छा कार्ड देखें</string>
+  <string name="empty_scan_action">पहला QR स्कैन करें</string>
+  <string name="sms_disclosure_title">इस फ़ोन पर बैंक SMS पढ़ें?</string>
+  <string name="sms_disclosure_body">CashbackPicker आपके मासिक कैशबैक कैप और खर्च का हिसाब सही रखने के लिए केवल आपके फ़ोन पर बैंक SMS अलर्ट पढ़ता है। आपके SMS कभी फ़ोन से बाहर नहीं भेजे जाते।</string>
+  <string name="sms_disclosure_allow">SMS अनुमति दें</string>
+  <string name="settings_debug_title">डीबग टूल्स</string>
   <string name="home_wallet">वॉलेट</string>
   <string name="home_month_title">इस महीने</string>
   <!-- Hindi CLDR: "one" covers 0 and 1, so the count stays in the text. -->

@@ -37,6 +37,7 @@ import io.github.raghavsatyadev.cashbackpicker.resources.insights_export_failed
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_exported
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_prev
 import io.github.raghavsatyadev.cashbackpicker.resources.insights_title
+import io.github.raghavsatyadev.cashbackpicker.resources.empty_scan_action
 import io.github.raghavsatyadev.cashbackpicker.ui.components.BackArrow
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EmptyState
 import io.github.raghavsatyadev.cashbackpicker.ui.components.EnergyFlowLoader
@@ -158,10 +159,10 @@ fun InsightsContent(
           val emptyAction: Pair<String, () -> Unit>? =
             when {
               !state.hasAnyPayments && onScan != null ->
-                stringResource(Res.string.home_scan) to onScan
+                stringResource(Res.string.empty_scan_action) to onScan
               state.hasAnyPayments && state.canGoBack ->
                 stringResource(Res.string.insights_prev) to { onEvent(InsightsEvent.PrevMonth) }
-              onScan != null -> stringResource(Res.string.home_scan) to onScan
+              onScan != null -> stringResource(Res.string.empty_scan_action) to onScan
               else -> null
             }
           EmptyState(
